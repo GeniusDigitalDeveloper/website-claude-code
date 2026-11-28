@@ -3,6 +3,7 @@ import { ArrowLeft, Compass, Heart, Library, Pause, Play, Search, SkipBack, Skip
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { loadContent } from "@/lib/content";
+import { playFromList } from "@/lib/radio";
 import { searchYouTube, youtubePlaylist } from "@/lib/yt-search";
 import { useAsync } from "@/lib/useAsync";
 import type { Track } from "@/lib/types";
@@ -78,7 +79,7 @@ function Row({ title, tracks }: { title: string; tracks: Track[] }) {
       <h2 className="mb-4 font-display text-2xl font-bold">{title}</h2>
       <HScroll tv className="gap-6 p-3 md:gap-6">
         {tracks.map((t, i) => (
-          <button key={`${t.id}-${i}`} data-tv onClick={() => usePlayer.getState().playList(tracks, i, { shuffle: false })} className="group w-52 shrink-0 snap-start cursor-pointer rounded-2xl p-2 text-left transition focus:scale-105 focus:bg-card">
+          <button key={`${t.id}-${i}`} data-tv onClick={() => void playFromList(tracks, i)} className="group w-52 shrink-0 snap-start cursor-pointer rounded-2xl p-2 text-left transition focus:scale-105 focus:bg-card">
             <span className="relative block">
               <Artwork src={t.artwork} alt="" className="aspect-square w-full shadow-xl" rounded="rounded-xl" />
               <TvProgress id={t.id} />

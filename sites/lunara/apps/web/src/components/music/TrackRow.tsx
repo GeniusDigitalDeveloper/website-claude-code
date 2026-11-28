@@ -1,5 +1,5 @@
 "use client";
-import { playRadio } from "@/lib/radio";
+import { playFromList } from "@/lib/radio";
 import { Heart, Pause, Play } from "lucide-react";
 import Link from "next/link";
 import type { Track } from "@/lib/types";
@@ -28,7 +28,7 @@ export function TrackRow({ t, i, list, onRemove, removeLabel, showAlbum = true, 
   const livePos = usePlayer((s) => (s.queue[s.index]?.id === t.id ? s.position : -1));
   const click = () => {
     if (isCur) usePlayer.getState().toggle();
-    else if (radio) void playRadio(t); // search results: same-kind songs follow, not other versions of it
+    else if (radio) void playFromList(list, i); // same-kind songs only, in order
     else void usePlayer.getState().playList(list, i, { shuffle: false });
   };
   return (

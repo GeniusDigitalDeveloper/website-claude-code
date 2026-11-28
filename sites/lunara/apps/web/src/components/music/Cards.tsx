@@ -7,6 +7,7 @@ import { useLayout } from "@/store/layout";
 import { usePlayer } from "@/store/player";
 import { Artwork, cx, fmt, SourceBadge } from "../ui";
 import { useLibrary } from "@/store/library";
+import { playFromList } from "@/lib/radio";
 
 export const cardWidth = (s: "s" | "m" | "l") => (s === "s" ? "w-32 md:w-36" : s === "l" ? "w-44 md:w-56" : "w-36 md:w-44");
 
@@ -57,10 +58,10 @@ function Shell({ href, children, grid, onClick, label }: { href?: string; childr
   );
 }
 
-export function TrackCard({ t, list, i, grid }: { t: Track; list: Track[]; i: number; grid?: boolean }) {
+export function TrackCard({ t, list, i, grid, smart }: { t: Track; list: Track[]; i: number; grid?: boolean; smart?: boolean }) {
   const isCur = usePlayer((s) => s.queue[s.index]?.id === t.id);
   const playing = usePlayer((s) => s.playing);
-  const go = () => (isCur ? usePlayer.getState().toggle() : usePlayer.getState().playList(list, i, { shuffle: false }));
+  const go = () => (isCur ? usePlayer.getState().toggle() : smart ? void playFromList(list, i) : usePlayer.getState().playList(list, i, { shuffle: false }));
   const pr = useLibrary((s) => s.progress[t.id]);
   return (
     <Shell grid={grid} href={t.albumId ? `/album?id=${t.albumId}` : undefined} onClick={t.albumId ? undefined : go} label={isCur && playing ? `Jeda ${t.title}` : `Main ${t.title}`}>

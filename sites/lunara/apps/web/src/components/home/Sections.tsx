@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { type Category, loadContent, MOODS, normName, shuffle } from "@/lib/content";
-import { kindOf } from "@/lib/radio";
+import { kindOf, playFromList } from "@/lib/radio";
 import { useAsync } from "@/lib/useAsync";
 import { youtubeChannel, youtubePlaylist } from "@/lib/yt-search";
 import type { Track } from "@/lib/types";
@@ -46,8 +46,9 @@ function ErrorNote({ msg }: { msg: string }) {
 }
 
 function Tracks({ tracks, kind }: { tracks: Track[]; kind: SectionConfig["kind"] }) {
-  if (kind === "list") return <TrackList tracks={tracks} limit={10} numbered showAlbum />;
-  const cards = tracks.map((t, i) => <TrackCard key={`${t.id}-${i}`} t={t} list={tracks} i={i} grid={kind === "grid"} />);
+  // tapping a song: the queue is the songs of that same kind only (jiwang → jiwang …), in order
+  if (kind === "list") return <TrackList tracks={tracks} limit={10} numbered showAlbum radio />;
+  const cards = tracks.map((t, i) => <TrackCard key={`${t.id}-${i}`} t={t} list={tracks} i={i} grid={kind === "grid"} smart />);
   return kind === "grid" ? <Collection kind="grid">{cards.slice(0, 12)}</Collection> : <HScroll>{cards}</HScroll>;
 }
 
@@ -129,7 +130,7 @@ function Greeting() {
         <div className="grid grid-cols-2 gap-2.5">
           {quick.length
             ? quick.map((t, i) => (
-                <button key={t.id} onClick={() => usePlayer.getState().playList(quick, i, { shuffle: false })} className="chip-glass group flex cursor-pointer items-center gap-3 overflow-hidden rounded-2xl pr-2 text-left transition hover:bg-card-hover">
+                <button key={t.id} onClick={() => void playFromList(quick, i)} className="chip-glass group flex cursor-pointer items-center gap-3 overflow-hidden rounded-2xl pr-2 text-left transition hover:bg-card-hover">
                   <Artwork src={t.artwork} alt="" className="h-14 w-14" rounded="rounded-none" />
                   <span translate="no" className="line-clamp-2 min-w-0 text-xs font-semibold md:text-sm">{t.title}</span>
                 </button>
@@ -152,7 +153,7 @@ function ContinueCard({ t, pos, dur, list, i }: { t: Track; pos: number; dur: nu
   const live = usePlayer((s) => (s.queue[s.index]?.id === t.id ? s.position : -1));
   const at = live >= 0 ? live : pos;
   const total = dur || t.duration || 0;
-  const go = () => (isCur ? usePlayer.getState().toggle() : usePlayer.getState().playList(list, i, { shuffle: false }));
+  const go = () => (isCur ? usePlayer.getState().toggle() : void playFromList(list, i));
   return (
     <button
       onClick={go}
@@ -206,7 +207,7 @@ async function mixFor(seeds: { id: string }[], home: Awaited<ReturnType<typeof l
   const kinds = new Set<Category>();
   for (const t of chans.flat()) {
     const k = kindOf(t);
-    kinds.add(k === "ai-rock" ? "ai" : k ?? "english");
+    if (k) kinds.add(k === "ai-rock" ? "ai" : k === "selawat" || k === "mengaji" ? "zikir" : k);
   }
   const pools = [...chans, ...[...kinds].map((k) => shuffle(home.tracks[k]).slice(0, 12))];
   const out: Track[] = [];

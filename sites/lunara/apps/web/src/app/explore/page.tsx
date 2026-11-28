@@ -29,7 +29,7 @@ function Category({ title, sub, cat }: { title: string; sub: string; cat: Catego
   return (
     <section>
       <SectionHead title={title} sub={sub} action={<PlayAll tracks={tracks} />} />
-      {tracks ? <TrackList tracks={tracks} numbered limit={12} /> : <Skeleton className="h-72" />}
+      {tracks ? <TrackList tracks={tracks} numbered limit={12} radio /> : <Skeleton className="h-72" />}
     </section>
   );
 }
