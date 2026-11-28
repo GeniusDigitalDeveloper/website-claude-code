@@ -1,10 +1,10 @@
 "use client";
-import { Search, X } from "lucide-react";
+import { History, Search, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { suggestYouTube } from "@/lib/yt-search";
 import type { Track } from "@/lib/types";
-import { useLibrary } from "@/store/library";
+import { recentSearches, useLibrary } from "@/store/library";
 import { usePlayer } from "@/store/player";
 import { Artwork, cx } from "../ui";
 
@@ -74,6 +74,11 @@ function TopSearchInner({ className }: { className?: string }) {
   };
 
   const showDrop = open && q.trim().length >= 2 && q.trim() !== urlQ;
+  // empty box + focus: the searches made today and yesterday (older ones are gone)
+  const searchList = useLibrary((s) => s.searchHistory);
+  const searchAt = useLibrary((s) => s.searchAt);
+  const history = useMemo(() => recentSearches({ searchHistory: searchList, searchAt }), [searchList, searchAt]);
+  const showHistory = open && !q.trim() && history.length > 0;
 
   return (
     <form
@@ -116,6 +121,43 @@ function TopSearchInner({ className }: { className?: string }) {
         >
           <X className="h-4 w-4" />
         </button>
+      )}
+      {showHistory && (
+        <div role="listbox" aria-label="Carian terkini" className="panel panel-strong absolute inset-x-0 top-full z-50 mt-2 max-h-[70vh] overflow-y-auto p-1.5 shadow-2xl">
+          <div className="flex items-center justify-between px-3 pt-1.5 pb-1">
+            <span className="text-[11px] font-semibold tracking-wide text-faint uppercase">Carian terkini · hari ini &amp; semalam</span>
+            <button type="button" onClick={() => useLibrary.getState().clearSearch()} className="cursor-pointer text-[11px] font-semibold text-muted hover:text-fg">
+              Padam semua
+            </button>
+          </div>
+          {history.map((h) => (
+            <div key={h} className="group flex items-center rounded-lg hover:bg-card-hover">
+              <button
+                type="button"
+                role="option"
+                aria-selected={false}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  setQ(h);
+                  go(h);
+                }}
+                className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 px-3 py-2 text-left"
+              >
+                <History className="h-4 w-4 shrink-0 text-faint" />
+                <span translate="no" className="truncate text-sm font-medium">{h}</span>
+              </button>
+              <button
+                type="button"
+                aria-label={`Buang "${h}" dari sejarah`}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => useLibrary.getState().removeSearch(h)}
+                className="mr-1 grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full text-faint hover:text-fg"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
       )}
       {showDrop && (
         <div role="listbox" aria-label="Cadangan carian" className="panel panel-strong absolute inset-x-0 top-full z-50 mt-2 max-h-[70vh] overflow-y-auto p-1.5 shadow-2xl">

@@ -7,6 +7,7 @@
  * The YouTube Data API (with its daily quota) is only a last fallback. Results are cached on the device.
  */
 import type { Artist, PlaylistSummary, Track } from "./types";
+import { musicOnly } from "./music-filter";
 
 const KEY = process.env.NEXT_PUBLIC_YT_KEY ?? "";
 const API = "https://www.googleapis.com/youtube/v3";
@@ -290,13 +291,13 @@ async function idsToTracks(ids: string[], channel?: { id: string; name: string }
 
 /** Songs, artists (channels) and playlists for anything typed: free search first, Data API only as a fallback. */
 export async function searchYouTube(q: string): Promise<{ tracks: Track[]; channels: Artist[]; playlists: PlaylistSummary[] }> {
-  return cached(`s4:${q.toLowerCase()}`, async () => {
+  return cached(`s5:${q.toLowerCase()}`, async () => {
     const r = (await ok(pipedSearch(q))) ?? (KEY ? await ok(apiSearch(q)) : null);
     if (!r) throw new Error("Carian tidak dapat dicapai sekarang. Cuba lagi sebentar.");
     // the channels behind the top songs are artists too (e.g. "Artist - Topic", AI music channels)
     for (const t of r.tracks.slice(0, 8)) if (t.artistId && !r.channels.some((c) => c.id === t.artistId)) r.channels.push({ id: t.artistId, name: t.artist, picture: t.artwork });
     rememberChannels(r.channels);
-    return { tracks: r.tracks, channels: r.channels.slice(0, 12), playlists: r.playlists };
+    return { tracks: musicOnly(r.tracks), channels: r.channels.slice(0, 12), playlists: r.playlists };
   });
 }
 
@@ -313,10 +314,10 @@ async function apiSearch(q: string) {
 /** A YouTube playlist (or album): read by the YouTube player + oEmbed, free. */
 export async function youtubePlaylist(id: string): Promise<{ title: string; cover?: string; creator?: string; tracks: Track[] }> {
   const pid = id.replace(/^ytp-/, "");
-  return cached(`p4:${pid}`, async () => {
+  return cached(`p5:${pid}`, async () => {
     const [meta, ids] = await Promise.all([oembed(`https://www.youtube.com/playlist?list=${pid}`), ok(listIds(pid))]);
     if (ids?.length) {
-      const tracks = await idsToTracks(ids.slice(0, 150));
+      const tracks = musicOnly(await idsToTracks(ids.slice(0, 150)));
       return { title: decode(meta?.title ?? "Playlist"), cover: meta?.thumbnail_url ?? tracks[0]?.artwork, creator: meta ? cleanName(meta.author_name) : undefined, tracks };
     }
     if (!KEY) throw new Error("Playlist tidak dapat dibuka.");
@@ -324,7 +325,7 @@ export async function youtubePlaylist(id: string): Promise<{ title: string; cove
     const sn = p.items[0]?.snippet;
     if (!sn) throw new Error("Playlist tidak dijumpai.");
     const items = await api<{ items: { contentDetails: { videoId: string } }[] }>(`playlistItems?part=contentDetails&maxResults=50&playlistId=${pid}`);
-    return { title: decode(sn.title), cover: thumb(sn), creator: decode(sn.channelTitle), tracks: await videosToTracks(items.items.map((i) => i.contentDetails.videoId)) };
+    return { title: decode(sn.title), cover: thumb(sn), creator: decode(sn.channelTitle), tracks: musicOnly(await videosToTracks(items.items.map((i) => i.contentDetails.videoId))) };
   });
 }
 
@@ -333,7 +334,7 @@ const PAGE = 50;
 /** A YouTube channel shown as an artist: details + all its uploads (50 at a time), free. */
 export async function youtubeChannel(id: string): Promise<{ artist: Artist; tracks: Track[]; uploads: string; next?: string }> {
   const cid = id.replace(/^ytc:/, "");
-  return cached(`c4:${cid}`, async () => {
+  return cached(`c5:${cid}`, async () => {
     const info = await ok(piped<{ name: string; avatarUrl?: string; subscriberCount?: number; relatedStreams?: PItem[] }>(`/channel/${cid}`));
     const uploads = "UU" + cid.slice(2);
     let name = info?.name ? cleanName(info.name) : "";
@@ -356,6 +357,7 @@ export async function youtubeChannel(id: string): Promise<{ artist: Artist; trac
       name = decode(c.items[0]?.snippet.title ?? "");
     }
     if (!name && !tracks.length) throw new Error("Artis tidak dijumpai.");
+    tracks = musicOnly(tracks);
     for (const t of tracks) if (!t.artistId) Object.assign(t, { artistId: id });
     return {
       artist: { id, name: name || tracks[0]?.artist || "Artis", picture: unproxy(info?.avatarUrl) ?? tracks[0]?.artwork, fans: info?.subscriberCount && info.subscriberCount > 0 ? info.subscriberCount : undefined, nbAlbums: ids?.length || undefined },
@@ -374,7 +376,7 @@ export async function uploadsPage(playlistId: string, pageToken?: string): Promi
   const first = await ok(idsToTracks(slice.slice(0, 1)));
   const name = first?.[0]?.artist;
   const tracks = await idsToTracks(slice, name ? { id: `ytc:UC${playlistId.slice(2)}`, name } : undefined);
-  return { tracks, next: ids.length > from + PAGE ? String(from + PAGE) : undefined };
+  return { tracks: musicOnly(tracks), next: ids.length > from + PAGE ? String(from + PAGE) : undefined };
 }
 
 const normName = (s: string) => s.toLowerCase().replace(/\s*-\s*topic$/, "").replace(/[^a-z0-9]+/g, "");

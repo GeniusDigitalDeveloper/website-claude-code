@@ -7,6 +7,7 @@
 import { type Category, loadContent, shuffle as shuf } from "./content";
 import type { Track } from "./types";
 import { searchYouTube, youtubeChannel } from "./yt-search";
+import { musicOnly } from "./music-filter";
 import { usePlayer } from "@/store/player";
 
 type Kind = "ai-rock" | "ai" | "zikir" | "nasyid" | "rock" | "jiwang" | null;
@@ -93,7 +94,7 @@ export async function similar(seed: Track): Promise<Track[]> {
     mixed.push(...sa.splice(0, 2));
     mixed.push(...sb.splice(0, 1));
   }
-  return variety(seed, mixed.filter((t) => t.playable));
+  return variety(seed, musicOnly(mixed.filter((t) => t.playable)));
 }
 
 /** Play a song now, and fill "Up next" with songs of the same kind. */

@@ -6,7 +6,7 @@ import { MOODS } from "@/lib/content";
 import { useAsync } from "@/lib/useAsync";
 import { searchYouTube } from "@/lib/yt-search";
 import type { Track } from "@/lib/types";
-import { useLibrary } from "@/store/library";
+import { recentSearches, useLibrary } from "@/store/library";
 import { AlbumCard, ArtistCircle, PlaylistCard } from "@/components/music/Cards";
 import { TrackList } from "@/components/music/TrackRow";
 import { Empty, HScroll, SectionHead, Segmented, Skeleton } from "@/components/ui";
@@ -18,7 +18,9 @@ export function SearchView() {
   const router = useRouter();
   const submitted = (params.get("q") ?? "").trim();
   const [tab, setTab] = useState<Tab>("all");
-  const history = useLibrary((s) => s.searchHistory);
+  const searchList = useLibrary((s) => s.searchHistory);
+  const searchAt = useLibrary((s) => s.searchAt);
+  const history = useMemo(() => recentSearches({ searchHistory: searchList, searchAt }), [searchList, searchAt]);
   const local = useLibrary((s) => s.localTracks);
 
   useEffect(() => setTab("all"), [submitted]);

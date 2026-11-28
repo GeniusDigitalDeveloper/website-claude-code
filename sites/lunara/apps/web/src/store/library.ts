@@ -20,6 +20,8 @@ export interface LibraryState {
   playlists: UserPlaylist[];
   recent: Track[];
   searchHistory: string[];
+  /** when each search was last made (lower-cased query → ms) */
+  searchAt: Record<string, number>;
   savedAlbums: Album[];
   /** device-only, never synced to the cloud */
   localTracks: LocalTrack[];
@@ -64,6 +66,7 @@ export const useLibrary = create<LibraryState>()(
         playlists: [],
         recent: [],
         searchHistory: [],
+        searchAt: {},
         savedAlbums: [],
         localTracks: [],
         artistPlays: {},
@@ -101,9 +104,19 @@ export const useLibrary = create<LibraryState>()(
             return { progress, ...touch("progress") };
           }),
         addSearch: (q) =>
-          set((s) => ({ searchHistory: [q, ...s.searchHistory.filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 15), ...touch("searchHistory") })),
-        removeSearch: (q) => set((s) => ({ searchHistory: s.searchHistory.filter((x) => x !== q), ...touch("searchHistory") })),
-        clearSearch: () => set({ searchHistory: [], ...touch("searchHistory") }),
+          set((s) => {
+            const cut = searchCutoff();
+            const at = Object.fromEntries(Object.entries({ ...s.searchAt, [q.toLowerCase()]: Date.now() }).filter(([, t]) => t >= cut));
+            const list = [q, ...s.searchHistory.filter((x) => x.toLowerCase() !== q.toLowerCase())].filter((x) => at[x.toLowerCase()]).slice(0, 30);
+            return { searchHistory: list, searchAt: at, ...touch("searchHistory", "searchAt") };
+          }),
+        removeSearch: (q) =>
+          set((s) => {
+            const at = { ...s.searchAt };
+            delete at[q.toLowerCase()];
+            return { searchHistory: s.searchHistory.filter((x) => x !== q), searchAt: at, ...touch("searchHistory", "searchAt") };
+          }),
+        clearSearch: () => set({ searchHistory: [], searchAt: {}, ...touch("searchHistory", "searchAt") }),
         toggleSavedAlbum: (a) =>
           set((s) => ({
             savedAlbums: s.savedAlbums.some((x) => x.id === a.id) ? s.savedAlbums.filter((x) => x.id !== a.id) : [{ ...a, tracks: undefined }, ...s.savedAlbums],
@@ -218,4 +231,17 @@ export function purgeLegacyLibrary() {
   if (!changed.length) return;
   const t = Date.now();
   useLibrary.setState({ ...patch, updatedAt: { ...s.updatedAt, ...Object.fromEntries(changed.map((k) => [k, t])) } });
+}
+
+/** Search history is kept for 2 days: today and yesterday (from midnight yesterday, local time). */
+export function searchCutoff() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d.getTime() - 86_400_000;
+}
+
+/** The searches made today and yesterday, newest first. */
+export function recentSearches(s: Pick<LibraryState, "searchHistory" | "searchAt">) {
+  const cut = searchCutoff();
+  return s.searchHistory.filter((q) => (s.searchAt?.[q.toLowerCase()] ?? 0) >= cut);
 }

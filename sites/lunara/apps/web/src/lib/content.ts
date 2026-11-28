@@ -4,6 +4,7 @@
  * so opening the app costs visitors no API quota. Sections: nasyid, zikir, jiwang, 80s/90s rock, AI covers, English hits.
  */
 import type { Album, Artist, Track } from "./types";
+import { musicOnly } from "./music-filter";
 
 export type Category = "nasyid" | "zikir" | "jiwang" | "rock" | "ai" | "english";
 
@@ -28,7 +29,7 @@ export function loadContent(): Promise<HomeContent> {
       const tracks = { nasyid: [], zikir: [], jiwang: [], rock: [], ai: [], english: [] } as HomeContent["tracks"];
       return {
         ...c,
-        tracks: Object.assign(tracks, c.tracks),
+        tracks: Object.fromEntries(Object.entries(Object.assign(tracks, c.tracks)).map(([k, v]) => [k, musicOnly(v)])) as HomeContent["tracks"],
         albums: Object.assign({ malay: [], english: [] }, c.albums),
         artists: Object.assign({ malay: [], english: [] }, c.artists),
         channels: c.channels ?? {},
