@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { type Category, loadContent, MOODS, normName, shuffle } from "@/lib/content";
 import { kindOf, playFromList } from "@/lib/radio";
+import { AlbumsYouLike, FavouriteArtists, JumpBackIn, OpenedTile, RecommendedToday, Stations, SuggestedArtists, TopMixes, useMostOpened } from "./Discover";
 import { useAsync } from "@/lib/useAsync";
 import { youtubeChannel, youtubePlaylist } from "@/lib/yt-search";
 import type { Track } from "@/lib/types";
@@ -69,7 +70,15 @@ function useHero(): Hero | undefined {
   const topId = top && top[1].count >= 2 ? top[0] : null;
   const [day, setDay] = useState(0);
   useEffect(() => setDay(new Date().getDate()), []);
-  const { data } = useAsync(`hero3:${topId ?? "default"}:${day}`, async (): Promise<Hero | undefined> => {
+  const most = useMostOpened(1)[0];
+  const opened = most && most.count >= 2 ? most : undefined;
+  const { data } = useAsync(`hero4:${opened ? `${opened.kind}:${opened.id}` : ""}:${topId ?? "default"}:${day}`, async (): Promise<Hero | undefined> => {
+    // the album / artist / playlist the listener opens most
+    if (opened) {
+      const href = opened.kind === "album" ? `/album?id=${opened.id}` : opened.kind === "artist" ? `/artist?id=${opened.id}` : `/playlist?id=${opened.id}`;
+      const tracks = opened.kind === "artist" ? (await youtubeChannel(opened.id).catch(() => null))?.tracks : undefined;
+      return { kicker: "Paling kerap anda buka", title: opened.title, sub: opened.sub ?? "", cover: opened.cover, href, linkLabel: opened.kind === "artist" ? "Lihat artis" : "Buka", playlistId: opened.kind !== "artist" ? opened.id : undefined, tracks };
+    }
     const home = await loadContent();
     // the listener's most played artist, through their YouTube channel
     const channel = topId?.startsWith("ytc:") ? topId : top ? home.channels[normName(top[1].name)] : undefined;
@@ -95,6 +104,8 @@ function Greeting() {
   const home = useHome();
   const recent = useLibrary((s) => s.recent);
   const quick = recent.length >= 4 ? recent.slice(0, 6) : (home.data?.tracks.nasyid ?? []).slice(0, 6);
+  // the albums / artists / playlists opened most often (once there are a few)
+  const mostOpened = useMostOpened(6);
   const playHero = async () => {
     if (!hero) return;
     const tracks = hero.tracks ?? (hero.playlistId ? (await youtubePlaylist(hero.playlistId)).tracks : []);
@@ -128,7 +139,9 @@ function Greeting() {
           <Skeleton className="min-h-[220px] md:min-h-[260px]" />
         )}
         <div className="grid grid-cols-2 gap-2.5">
-          {quick.length
+          {mostOpened.length >= 4
+            ? mostOpened.map((o) => <OpenedTile key={`${o.kind}:${o.id}`} o={o} />)
+            : quick.length
             ? quick.map((t, i) => (
                 <button key={t.id} onClick={() => void playFromList(quick, i)} className="chip-glass group flex cursor-pointer items-center gap-3 overflow-hidden rounded-2xl pr-2 text-left transition hover:bg-card-hover">
                   <Artwork src={t.artwork} alt="" className="h-14 w-14" rounded="rounded-none" />
@@ -399,6 +412,13 @@ function MalayArtists() {
 
 export const SECTION_COMPONENT: Record<SectionId, (p: { kind: SectionConfig["kind"] }) => React.ReactNode> = {
   greeting: () => <Greeting />,
+  stations: () => <Stations />,
+  topMixes: () => <TopMixes />,
+  jumpBack: () => <JumpBackIn />,
+  favArtists: () => <FavouriteArtists />,
+  forToday: ({ kind }) => <RecommendedToday kind={kind} />,
+  albumsLike: ({ kind }) => <AlbumsYouLike kind={kind} />,
+  suggestedArtists: () => <SuggestedArtists />,
   nasyid: ({ kind }) => <CategoryTracks cat="nasyid" kind={kind} />,
   zikir: ({ kind }) => <CategoryTracks cat="zikir" kind={kind} />,
   jiwang: ({ kind }) => <CategoryTracks cat="jiwang" kind={kind} />,

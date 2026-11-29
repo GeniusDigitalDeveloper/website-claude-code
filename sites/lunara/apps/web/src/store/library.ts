@@ -15,11 +15,24 @@ export const syncSafe = (t: Track): Track => {
   return rest;
 };
 
+export interface OpenedItem {
+  kind: "album" | "artist" | "playlist";
+  id: string;
+  title: string;
+  sub?: string;
+  cover?: string;
+  count: number;
+  at: number;
+}
+
 export interface LibraryState {
   favourites: Track[];
   playlists: UserPlaylist[];
   recent: Track[];
   searchHistory: string[];
+  /** albums, artists and playlists the listener opened: "kind:id" → details, how often, last time */
+  opened: Record<string, OpenedItem>;
+  trackOpen: (it: Omit<OpenedItem, "count" | "at">) => void;
   /** when each search was last made (lower-cased query → ms) */
   searchAt: Record<string, number>;
   savedAlbums: Album[];
@@ -67,6 +80,7 @@ export const useLibrary = create<LibraryState>()(
         recent: [],
         searchHistory: [],
         searchAt: {},
+        opened: {},
         savedAlbums: [],
         localTracks: [],
         artistPlays: {},
@@ -115,6 +129,17 @@ export const useLibrary = create<LibraryState>()(
             const at = { ...s.searchAt };
             delete at[q.toLowerCase()];
             return { searchHistory: s.searchHistory.filter((x) => x !== q), searchAt: at, ...touch("searchHistory", "searchAt") };
+          }),
+        trackOpen: (it) =>
+          set((s) => {
+            const key = `${it.kind}:${it.id}`;
+            const prev = s.opened[key];
+            // a re-render or quick re-visit within 10 minutes is not counted again
+            if (prev && Date.now() - prev.at < 10 * 60_000) return {};
+            const all = { ...s.opened, [key]: { ...it, count: (prev?.count ?? 0) + 1, at: Date.now() } };
+            // keep the 80 most recent
+            const kept = Object.fromEntries(Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, 80));
+            return { opened: kept, ...touch("opened") };
           }),
         clearSearch: () => set({ searchHistory: [], searchAt: {}, ...touch("searchHistory", "searchAt") }),
         toggleSavedAlbum: (a) =>

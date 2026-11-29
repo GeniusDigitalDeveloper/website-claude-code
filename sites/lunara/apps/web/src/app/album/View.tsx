@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import { Bookmark, BookmarkCheck, ListEnd, Play, Shuffle } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -24,6 +25,9 @@ export function View() {
   const id = useSearchParams().get("id") ?? "";
   const { data: a, loading, error } = useAsync(`album2:${id}`, () => ytAlbum(id));
   const saved = useLibrary((s) => s.savedAlbums.some((x) => x.id === id));
+  useEffect(() => {
+    if (a) useLibrary.getState().trackOpen({ kind: "album", id, title: a.title, sub: a.artist, cover: a.cover ?? a.tracks?.[0]?.artwork });
+  }, [a, id]);
   if (error) return <p className="p-8 text-muted">Album tidak dapat dimuatkan: {error}</p>;
   if (loading || !a) return <Skeleton className="m-8 h-72" />;
   const tracks = a.tracks ?? [];

@@ -1,7 +1,7 @@
 "use client";
 import { Copy, Globe, ImagePlus, ListEnd, Lock, Pencil, Play, Plus, Search, Shuffle, Trash2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAsync } from "@/lib/useAsync";
 import { searchYouTube, youtubePlaylist } from "@/lib/yt-search";
 import type { Track } from "@/lib/types";
@@ -17,6 +17,9 @@ import { Artwork, Btn, Empty, Field, fmtLong, inputCls, Modal, Skeleton, Switch 
 
 function YouTubePlaylist({ id }: { id: string }) {
   const { data, loading, error } = useAsync(`ytp:${id}`, () => youtubePlaylist(id));
+  useEffect(() => {
+    if (data) useLibrary.getState().trackOpen({ kind: "playlist", id, title: data.title, sub: data.creator ?? "Playlist", cover: data.cover ?? data.tracks[0]?.artwork });
+  }, [data, id]);
   if (error) return <p className="p-8 text-muted">Playlist tidak dapat dimuatkan: {error}</p>;
   if (loading || !data) return <Skeleton className="m-8 h-72" />;
   return (

@@ -1,11 +1,12 @@
 "use client";
 import { Play, Shuffle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAsync } from "@/lib/useAsync";
 import { channelPlaylists, uploadsPage, youtubeChannel } from "@/lib/yt-search";
 import type { Track } from "@/lib/types";
 import { toast } from "@/store/toast";
+import { useLibrary } from "@/store/library";
 import { usePlayer } from "@/store/player";
 import { CollectionHeader } from "@/components/media/CollectionHeader";
 import { PlaylistCard } from "@/components/music/Cards";
@@ -22,6 +23,9 @@ export function View() {
 function ChannelView({ id, children }: { id: string; children?: React.ReactNode }) {
   const { data, loading, error } = useAsync(`ytc:${id}`, () => youtubeChannel(id), 30 * 60_000);
   const pls = useAsync(`ytcp:${id}`, () => channelPlaylists(id), 30 * 60_000);
+  useEffect(() => {
+    if (data) useLibrary.getState().trackOpen({ kind: "artist", id, title: data.artist.name, sub: "Artis", cover: data.artist.picture ?? data.tracks[0]?.artwork });
+  }, [data, id]);
   const [extra, setExtra] = useState<Track[]>([]);
   const [next, setNext] = useState<string | undefined | null>(null); // null = use the first page's token
   const [busy, setBusy] = useState(false);

@@ -2,6 +2,8 @@
 import { Check, Eye, EyeOff, LayoutDashboard, PencilRuler, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { motion } from "motion/react";
+import { useState } from "react";
+import { HomeFilterCtx } from "./Discover";
 import { SECTION_KINDS, SECTION_LABEL, useLayout, type LayoutPreset, type SectionKind } from "@/store/layout";
 import { SortableItem, SortableList } from "../music/Sortable";
 import { cx, inputCls, Segmented } from "../ui";
@@ -17,7 +19,9 @@ export function HomeView() {
   const density = useLayout((s) => s.density);
   const L = useLayout.getState;
   const ids = sections.map((s) => s.id);
-  const shown = editing ? sections : sections.filter((s) => s.visible);
+  // "Semua" = everything, "Muzik" = songs only (zikir, selawat and mengaji left out)
+  const [filter, setFilter] = useState<"all" | "music">("all");
+  const shown = (editing ? sections : sections.filter((s) => s.visible)).filter((s) => filter === "all" || s.id !== "zikir");
 
   return (
     <div className={cx("relative px-4 pt-5 md:px-8 md:pt-7", density === "compact" ? "space-y-6" : "space-y-9")}>
@@ -47,6 +51,22 @@ export function HomeView() {
         </div>
       )}
 
+      {!editing && (
+        <div role="tablist" aria-label="Tapis halaman utama" className="relative z-[2] flex gap-2">
+          {(
+            [
+              ["all", "Semua"],
+              ["music", "Muzik"],
+            ] as const
+          ).map(([v, l]) => (
+            <button key={v} type="button" role="tab" aria-selected={filter === v} onClick={() => setFilter(v)} className={cx("cursor-pointer rounded-full px-4 py-1.5 text-sm font-semibold ring-1", filter === v ? "btn-luxe ring-transparent" : "chip-glass ring-line hover:bg-card-hover")}>
+              {l}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <HomeFilterCtx.Provider value={filter}>
       <SortableList ids={ids} onMove={(a, b) => L().moveSection(a, b)}>
         <div className={cx("relative flex flex-col", density === "compact" ? "gap-6" : "gap-10")}>
           {shown.map((sec) => {
@@ -80,6 +100,7 @@ export function HomeView() {
           })}
         </div>
       </SortableList>
+      </HomeFilterCtx.Provider>
     </div>
   );
 }

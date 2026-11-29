@@ -238,6 +238,7 @@ export const EN: Record<string, string> = {
   "Alamat \"lagu sedang dimainkan\" untuk sistem live / OBS": "\"Now playing\" address for live systems / OBS", "Salin alamat lagu sedang dimainkan": "Copy now-playing address", "Salin alamat": "Copy address", "Alamat disalin.": "Address copied.", "Dikemas kini sendiri bila lagu bertukar atau dimain/dijeda semasa anda log masuk, di mana-mana peranti. Alamat ini mengandungi key anda: jangan kongsi.": "Updates by itself when the song changes or is played/paused while you are signed in, on any device. This address contains your key: don't share it.",
   "Menu": "Menu", "Menu lain": "More menu",
   "Carian terkini · hari ini & semalam": "Recent searches · today & yesterday",
+  "Stesen Disyorkan": "Recommended Stations", "Mix Teratas Anda": "Your Top Mixes", "Sambung Semula": "Jump Back In", "Artis Kegemaran Anda": "Your Favourite Artists", "Pilihan Hari Ini": "Recommended For Today", "Album Dengan Lagu Yang Anda Suka": "Albums Featuring Songs You Like", "Artis Dicadangkan": "Suggested Artists", "Muzik": "Music", "Radio": "Radio", "Paling kerap anda buka": "Your most opened", "Buka": "Open", "Mix Jiwang": "Jiwang Mix", "Mix Rock Kapak": "Rock Kapak Mix", "Mix Nasyid": "Nasyid Mix", "Mix AI Cover": "AI Cover Mix", "Mix Zikir": "Zikir Mix", "Mix Selawat": "Selawat Mix", "Mix Mengaji": "Quran Recitation Mix", "Album, artis dan playlist yang anda buka akan muncul di sini.": "Albums, artists and playlists you open will appear here.", "Stesen ini belum ada lagu.": "This station has no songs yet.", "Belum ada album.": "No albums yet.", "artis serupa": "similar artists", "Tapis halaman utama": "Filter home",
 };
 
 /** Dynamic strings (numbers, names). Applied when no exact match exists. */
@@ -336,6 +337,9 @@ export const EN_PATTERNS: [RegExp, string][] = [
   [/^Artis tidak dapat dimuatkan: (.+)$/, "Artist couldn't be loaded: $1"],
   [/^Playlist tidak dapat dimuatkan: (.+)$/, "Playlist couldn't be loaded: $1"],
   [/^(\d+) lagu terkini$/, "$1 latest songs"],
+  [/^Bersama (.+)$/, "With $1"],
+  [/^Stesen (.+)$/, "$1 station"],
+  [/^Main stesen (.+)$/, "Play $1 station"],
   [/^Dijana pada (.+)$/, "Generated on $1"],
   [/^Kandungan tidak dapat dimuatkan sekarang \((.+)\)\. Muzik peranti anda masih boleh dimainkan\.$/, "Content can't be loaded right now ($1). Your device music can still be played."],
   [/^Tidak dapat dicapai: (.+)$/, "Unreachable: $1"],

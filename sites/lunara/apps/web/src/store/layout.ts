@@ -11,6 +11,13 @@ export type SectionKind = "row" | "grid" | "list" | "hero" | "circles";
 
 export type SectionId =
   | "greeting"
+  | "stations"
+  | "topMixes"
+  | "jumpBack"
+  | "favArtists"
+  | "forToday"
+  | "albumsLike"
+  | "suggestedArtists"
   | "nasyid"
   | "zikir"
   | "jiwang"
@@ -39,6 +46,13 @@ export interface SectionConfig {
 
 export const SECTION_LABEL: Record<SectionId, string> = {
   greeting: "Ucapan & sorotan",
+  stations: "Stesen Disyorkan",
+  topMixes: "Mix Teratas Anda",
+  jumpBack: "Sambung Semula",
+  favArtists: "Artis Kegemaran Anda",
+  forToday: "Pilihan Hari Ini",
+  albumsLike: "Album Dengan Lagu Yang Anda Suka",
+  suggestedArtists: "Artis Dicadangkan",
   nasyid: "Nasyid Pilihan",
   zikir: "Zikir & Selawat",
   jiwang: "Rock Jiwang & Balada Melayu",
@@ -61,6 +75,13 @@ export const SECTION_LABEL: Record<SectionId, string> = {
 
 export const SECTION_KINDS: Record<SectionId, SectionKind[]> = {
   greeting: ["hero"],
+  stations: ["row"],
+  topMixes: ["row"],
+  jumpBack: ["row"],
+  favArtists: ["circles"],
+  forToday: ["row", "grid"],
+  albumsLike: ["row", "grid"],
+  suggestedArtists: ["circles"],
   nasyid: ["row", "grid", "list"],
   zikir: ["list", "row", "grid"],
   jiwang: ["row", "list", "grid"],
@@ -86,18 +107,25 @@ export const SECTION_KINDS: Record<SectionId, SectionKind[]> = {
 export const GLOBAL_SECTIONS: SectionId[] = ["trending", "topHits", "newReleases", "artists", "albums", "genres"];
 const DEFAULT_SECTIONS: SectionConfig[] = [
   { id: "greeting", visible: true, kind: "hero" },
+  { id: "stations", visible: true, kind: "row" },
+  { id: "topMixes", visible: true, kind: "row" },
+  { id: "recent", visible: true, kind: "row" },
+  { id: "jumpBack", visible: true, kind: "row" },
+  { id: "favArtists", visible: true, kind: "circles" },
+  { id: "forToday", visible: true, kind: "row" },
+  { id: "albumsLike", visible: true, kind: "row" },
+  { id: "suggestedArtists", visible: true, kind: "circles" },
   { id: "continue", visible: true, kind: "row" },
   { id: "madeForYou", visible: true, kind: "row" },
   { id: "nasyid", visible: true, kind: "row" },
   { id: "zikir", visible: true, kind: "list" },
   { id: "jiwang", visible: true, kind: "row" },
   { id: "rockAlbums", visible: true, kind: "row" },
-  { id: "malayArtists", visible: true, kind: "circles" },
   { id: "dailyMix", visible: true, kind: "row" },
-  { id: "recent", visible: true, kind: "row" },
   { id: "favourites", visible: true, kind: "list" },
   { id: "recentlyAdded", visible: true, kind: "list" },
   { id: "playlists", visible: true, kind: "row" },
+  { id: "malayArtists", visible: false, kind: "circles" },
   { id: "trending", visible: false, kind: "list" },
   { id: "newReleases", visible: false, kind: "row" },
   { id: "artists", visible: false, kind: "circles" },
@@ -171,15 +199,27 @@ export const useLayout = create<LayoutState>()(
         set((s) => ({ sections: s.sections.map((x) => (x.id === id ? { ...x, ...patch } : x)), updatedAt: Date.now() })),
       applyPreset: (p) => set({ preset: p, ...PRESET_DEFAULTS[p], updatedAt: Date.now() }),
       reset: () => set({ ...base, sections: DEFAULT_SECTIONS, updatedAt: Date.now() }),
-      replace: (s) => set(s),
+      // a copy from the cloud saved by an older version (no new sections) keeps the new home order
+      replace: (s) => {
+        if (s.sections && !s.sections.some((x) => x.id === "stations")) {
+          const rest = { ...s };
+          delete rest.sections;
+          return set(rest);
+        }
+        set(s);
+      },
     }),
     {
       name: "lunara-layout",
-      version: 2,
+      version: 3,
       migrate: (s, v) => {
         const st = s as Partial<LayoutState>;
-        // v2: Malay-first home. Put the new Malay sections first and hide global charts.
-        if (v < 2) st.sections = DEFAULT_SECTIONS;
+        // v3: home laid out like the big streaming apps (stations, mixes, jump back in, artists …).
+        // Newer than any copy in the cloud, so this order is what every device gets.
+        if (v < 3) {
+          st.sections = DEFAULT_SECTIONS;
+          st.updatedAt = Date.now();
+        }
         return st as LayoutState;
       },
       skipHydration: true,
