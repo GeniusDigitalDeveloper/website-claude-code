@@ -451,3 +451,16 @@ export async function channelPlaylists(id: string): Promise<PlaylistSummary[]> {
       .map((p) => ({ id: `ytp-${p.id}`, title: decode(p.snippet.title), cover: thumb(p.snippet), nbTracks: p.contentDetails?.itemCount }));
   });
 }
+
+/** A channel's profile picture (free, one request, cached). Falls back to the Data API (1 unit). */
+export async function channelAvatar(id: string): Promise<string | null> {
+  const cid = id.replace(/^ytc:/, "");
+  return cached(`av:${cid}`, async () => {
+    const p = await ok(piped<{ avatarUrl?: string }>(`/channel/${cid}`));
+    const a = unproxy(p?.avatarUrl);
+    if (a) return a;
+    if (!KEY) return null;
+    const c = await ok(api<{ items: { snippet: Snip }[] }>(`channels?part=snippet&id=${cid}`));
+    return (c?.items[0] && thumb(c.items[0].snippet)) ?? null;
+  });
+}

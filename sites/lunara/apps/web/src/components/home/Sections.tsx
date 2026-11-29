@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { type Category, loadContent, MOODS, normName, shuffle } from "@/lib/content";
 import { kindOf, playFromList } from "@/lib/radio";
-import { AlbumsYouLike, FavouriteArtists, JumpBackIn, OpenedTile, RecommendedToday, Stations, SuggestedArtists, TopMixes, useMostOpened } from "./Discover";
+import { AlbumsYouLike, DailyMixCard, FavouriteArtists, JumpBackIn, OpenedTile, RecommendedToday, Stations, SuggestedArtists, TopMixes, useMostOpened } from "./Discover";
 import { useAsync } from "@/lib/useAsync";
 import { youtubeChannel, youtubePlaylist } from "@/lib/yt-search";
 import type { Track } from "@/lib/types";
@@ -258,15 +258,7 @@ function DailyMix({ kind }: { kind: SectionConfig["kind"] }) {
       toast((e as Error).message);
     }
   };
-  const cards = seeds.map((s, i) => (
-    <button key={s.id} onClick={() => play(s.id, s.name)} className={cx("group relative shrink-0 cursor-pointer overflow-hidden rounded-[var(--radius)] text-left", kind === "grid" ? "" : "w-40 md:w-52")} aria-label={`Main Daily Mix ${i + 1}: ${s.name}`}>
-      <div className="grad-bg aspect-square w-full p-4" style={{ filter: `hue-rotate(${i * 35}deg)` }}>
-        <Artwork src={s.picture} alt="" className="h-2/3 w-2/3 shadow-xl" rounded="rounded-full" />
-        <p className="absolute bottom-3 left-4 font-display text-lg font-extrabold text-white drop-shadow">Daily Mix {i + 1}</p>
-      </div>
-      <p className="mt-2 truncate px-1 text-xs text-muted">{s.name} &amp; lagi</p>
-    </button>
-  ));
+  const cards = seeds.map((s, i) => <DailyMixCard key={s.id} a={s} i={i} wide={kind === "grid"} onPlay={() => play(s.id, s.name)} />);
   return kind === "grid" ? <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{cards}</div> : <HScroll>{cards}</HScroll>;
 }
 

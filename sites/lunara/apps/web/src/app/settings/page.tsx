@@ -316,8 +316,8 @@ export default function SettingsPage() {
     <div className="mx-auto max-w-3xl space-y-5 px-4 pt-5 md:px-8 md:pt-7">
       <h1 className="font-display text-3xl font-extrabold tracking-tight">Tetapan</h1>
       {/* tabs stay at the top while scrolling; one section is shown at a time */}
-      <div className="sticky top-[var(--hdr,0px)] z-20 -mx-4 bg-[color:var(--bg)]/85 px-4 py-2 backdrop-blur-md md:-mx-8 md:px-8">
-        <nav aria-label="Bahagian tetapan" role="tablist" className="no-scrollbar flex gap-2 overflow-x-auto">
+      <div className="sticky top-[var(--hdr,0px)] z-20 -mx-4 px-4 py-2.5 md:-mx-8 md:px-8">
+        <nav aria-label="Bahagian tetapan" role="tablist" className="no-scrollbar -my-2 flex gap-2.5 overflow-x-auto py-2">
           {TABS.map(([id, l]) => (
             <button
               key={id}
@@ -327,7 +327,7 @@ export default function SettingsPage() {
               aria-selected={tab === id}
               aria-controls={`sec-${id}`}
               onClick={() => pick(id)}
-              className={cx("shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold ring-1", tab === id ? "btn-luxe ring-transparent" : "ring-line hover:bg-card")}
+              className={cx("shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition-transform active:scale-95", tab === id ? "btn-luxe [box-shadow:inset_0_1px_0_rgb(255_255_255/0.35),0_10px_22px_-10px_var(--btn-b)]" : "chip-raised hover:brightness-105")}
             >
               {l}
             </button>

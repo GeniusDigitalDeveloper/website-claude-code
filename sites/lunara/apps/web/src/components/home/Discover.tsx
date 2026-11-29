@@ -15,8 +15,8 @@ import { useAsync } from "@/lib/useAsync";
 import { searchYouTube, youtubeChannel } from "@/lib/yt-search";
 import { useLibrary, type OpenedItem } from "@/store/library";
 import { toast } from "@/store/toast";
-import { AlbumCard, ArtistCircle, Collection, TrackCard } from "../music/Cards";
-import { Artwork, HScroll, Skeleton } from "../ui";
+import { AlbumCard, ArtistCircle, Collection, TrackCard, useArtistPicture } from "../music/Cards";
+import { Artwork, cx, HScroll, Skeleton } from "../ui";
 
 /** "Semua" (everything) or "Muzik" (songs only: no zikir, selawat or mengaji). */
 export const HomeFilterCtx = createContext<"all" | "music">("all");
@@ -76,6 +76,11 @@ async function playStation(a: Artist) {
   }
 }
 
+function StationPicture({ a }: { a: Artist }) {
+  const picture = useArtistPicture(a);
+  return <Artwork src={picture} alt="" className="absolute inset-x-[18%] top-[18%] aspect-square w-[64%] shadow-xl ring-4 ring-white/25 transition-transform duration-300 group-hover:scale-105" rounded="rounded-full" />;
+}
+
 export function Stations() {
   const pool = useArtistPool();
   if (!pool) return <RowSkeleton />;
@@ -90,7 +95,7 @@ export function Stations() {
               <span className="flex items-center gap-1 text-[10px] font-bold tracking-widest text-white/90 uppercase">
                 <Radio className="h-3 w-3" /> Radio
               </span>
-              <Artwork src={a.picture} alt="" className="absolute inset-x-[18%] top-[18%] aspect-square w-[64%] shadow-xl ring-4 ring-white/25 transition-transform duration-300 group-hover:scale-105" rounded="rounded-full" />
+              <StationPicture a={a} />
               <p translate="no" className="absolute right-3 bottom-2.5 left-3 truncate font-display text-base font-extrabold text-white drop-shadow">{a.name}</p>
             </div>
             <p className="mt-2 line-clamp-2 px-0.5 text-xs text-muted">Bersama {others.join(", ") || "artis serupa"}</p>
@@ -265,3 +270,37 @@ export function AlbumsYouLike({ kind }: { kind: "row" | "grid" | "list" | "hero"
   return kind === "grid" ? <Collection kind="grid">{cards}</Collection> : <HScroll>{cards}</HScroll>;
 }
 
+
+/* ---------- Daily Mix card: a collage of the artist and their songs ---------- */
+
+export function DailyMixCard({ a, i, wide, onPlay }: { a: Artist; i: number; wide?: boolean; onPlay: () => void }) {
+  const picture = useArtistPicture(a);
+  const recent = useLibrary((s) => s.recent);
+  const favs = useLibrary((s) => s.favourites);
+  const { data: home } = useHome();
+  const covers = useMemo(() => {
+    const mine = [...recent, ...favs].filter((t) => t.artistId === a.id || t.artist === a.name);
+    const more = home ? Object.values(home.tracks).flat().filter((t) => t.artistId === a.id || t.artist === a.name) : [];
+    const seen = new Set<string>();
+    return [...mine, ...more].map((t) => t.artwork).filter((u): u is string => !!u && !seen.has(u) && !!seen.add(u)).slice(0, 3);
+  }, [recent, favs, home, a.id, a.name]);
+  const tiles = [picture, ...covers];
+  return (
+    <button type="button" onClick={onPlay} className={cx("group relative shrink-0 cursor-pointer text-left", wide ? "" : "w-40 md:w-52")} aria-label={`Main Daily Mix ${i + 1}: ${a.name}`}>
+      <div className="relative aspect-square overflow-hidden rounded-[var(--radius)] shadow-[var(--shadow)]">
+        <div className="grid h-full w-full grid-cols-2 grid-rows-2">
+          {[0, 1, 2, 3].map((k) =>
+            tiles[k] ? (
+              <Artwork key={k} src={tiles[k]} alt="" className="h-full w-full" rounded="rounded-none" />
+            ) : (
+              <div key={k} style={{ background: `linear-gradient(150deg, hsl(${HUES[(i + k) % HUES.length]} 70% 58%), hsl(${HUES[(i + k + 3) % HUES.length]} 65% 42%))` }} />
+            ),
+          )}
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
+        <p className="absolute right-3 bottom-2.5 left-3 font-display text-lg font-extrabold text-white drop-shadow">Daily Mix {i + 1}</p>
+      </div>
+      <p translate="no" className="mt-2 truncate px-1 text-xs text-muted">{a.name} &amp; lagi</p>
+    </button>
+  );
+}

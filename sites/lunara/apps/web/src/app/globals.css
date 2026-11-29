@@ -175,6 +175,23 @@ body {
   }
 }
 
+/* Raised pill (no outline): solid surface with a soft lift, like an iOS button */
+@utility chip-raised {
+  background-color: var(--panel-strong);
+  color: var(--fg);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    0 6px 14px -8px rgb(15 23 42 / 0.45),
+    0 1px 3px rgb(15 23 42 / 0.12);
+  [data-theme="dark"] & {
+    background-color: color-mix(in oklab, var(--panel-strong) 70%, white 8%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 8px 18px -8px rgb(0 0 0 / 0.75),
+      0 1px 3px rgb(0 0 0 / 0.4);
+  }
+}
+
 /* Soft colour orbs behind the glass so the blur has something to show */
 .bg-orbs {
   position: fixed;

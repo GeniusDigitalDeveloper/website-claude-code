@@ -8,6 +8,8 @@ import { usePlayer } from "@/store/player";
 import { Artwork, cx, fmt, SourceBadge } from "../ui";
 import { useLibrary } from "@/store/library";
 import { playFromList } from "@/lib/radio";
+import { useAsync } from "@/lib/useAsync";
+import { channelAvatar } from "@/lib/yt-search";
 
 export const cardWidth = (s: "s" | "m" | "l") => (s === "s" ? "w-32 md:w-36" : s === "l" ? "w-44 md:w-56" : "w-36 md:w-44");
 
@@ -118,11 +120,19 @@ export function PlaylistCard({ p, href, onPlay, grid }: { p: PlaylistSummary; hr
   );
 }
 
+/** The artist's picture; for a YouTube channel without one, its profile picture is fetched once. */
+export function useArtistPicture(a: Pick<Artist, "id" | "picture">) {
+  const need = !a.picture && a.id.startsWith("ytc:");
+  const { data } = useAsync(need ? `av:${a.id}` : null, () => channelAvatar(a.id), 24 * 3600_000);
+  return a.picture ?? data ?? undefined;
+}
+
 export function ArtistCircle({ a, grid }: { a: Artist; grid?: boolean }) {
   const size = useLayout((s) => s.cardSize);
+  const picture = useArtistPicture(a);
   return (
     <Link href={`/artist?id=${a.id}`} className={cx("group block shrink-0 snap-start cursor-pointer rounded-[var(--radius)] p-2.5 text-center transition hover:bg-card-hover", !grid && cardWidth(size))}>
-      <Artwork src={a.picture} alt={a.name} className="aspect-square w-full shadow-[var(--shadow)] transition-transform duration-300 group-hover:scale-[1.03]" rounded="rounded-full" />
+      <Artwork src={picture} alt={a.name} className="aspect-square w-full shadow-[var(--shadow)] transition-transform duration-300 group-hover:scale-[1.03]" rounded="rounded-full" />
       <p translate="no" className="mt-2.5 truncate text-sm font-semibold">{a.name}</p>
       <p className="mt-0.5 text-xs text-muted">{a.id.startsWith("ytc:") ? "Artis" : a.fans ? `${Intl.NumberFormat("ms", { notation: "compact" }).format(a.fans)} peminat` : "Artis"}</p>
     </Link>
