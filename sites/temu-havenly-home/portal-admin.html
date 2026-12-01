@@ -18,7 +18,13 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta id="adminTwImage" name="twitter:image" content="https://arleta.site/interactivelink/5719/750936997.jpg">
   <link id="adminLinkSrc" rel="image_src" href="https://arleta.site/interactivelink/5719/750936997.jpg">
-  <link id="adminFavicon" rel="shortcut icon" type="image/jpeg" href="https://arleta.site/interactivelink/5719/750936997.jpg">
+  <link id="adminFavicon" rel="shortcut icon" type="image/png" href="/admin-192.png">
+  <!-- Aplikasi Admin (PWA): boleh dipasang dari dalam portal ini sahaja -->
+  <link rel="manifest" href="/manifest-admin.webmanifest">
+  <meta name="theme-color" content="#047857">
+  <link rel="apple-touch-icon" sizes="180x180" href="/admin-apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TEMU Admin">
 
   <!-- Google Fonts Termasuk Poppins Bold -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -252,6 +258,10 @@
         <button onclick="switchTab('tabLocks')" id="btnTabLocks" class="tab-btn px-3.5 py-2 rounded-xl transition flex items-center gap-2 text-slate-600 hover:text-slate-900">
           <i data-lucide="lock" class="w-4 h-4"></i>
           <span>Kunci Bilik & Kalendar</span>
+        </button>
+        <button onclick="switchTab('tabApps')" id="btnTabApps" class="tab-btn px-3.5 py-2 rounded-xl transition flex items-center gap-2 text-slate-600 hover:text-slate-900">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Muat Turun Aplikasi</span>
         </button>
       </div>
     </div>
@@ -995,6 +1005,54 @@
 
       </section>
 
+      <!-- TAB 8: MUAT TURUN APLIKASI (ADMIN SAHAJA) -->
+      <section id="tabApps" class="tab-panel hidden space-y-6">
+        <div class="border-b border-slate-200 pb-4">
+          <h2 class="font-display text-2xl font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="download" class="w-6 h-6 text-emerald-600"></i>
+            <span>Muat Turun Aplikasi</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">Pasang Portal Admin dan Panel Awam sebagai <strong>dua aplikasi berasingan</strong> di telefon atau komputer. Pilihan ini hanya ada di dalam portal admin. Kedua-dua aplikasi sentiasa memaparkan versi terkini website, jadi tidak perlu muat turun semula selepas setiap kemas kini.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="glass-card p-5 sm:p-6 rounded-2xl space-y-4">
+            <div class="flex items-center gap-4">
+              <img src="/admin-192.png" alt="Ikon aplikasi TEMU Admin" class="w-16 h-16 rounded-2xl border border-slate-200">
+              <div>
+                <h3 class="font-bold text-slate-900">Aplikasi Admin</h3>
+                <p class="text-xs text-slate-500">TEMU Admin: buka terus Portal Pengurusan Admin.</p>
+              </div>
+            </div>
+            <button id="btnInstallAdminApp" onclick="installAdminApp()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Pasang Aplikasi Admin</span>
+            </button>
+            <p id="adminAppStatus" class="text-xs text-slate-500"></p>
+          </div>
+
+          <div class="glass-card p-5 sm:p-6 rounded-2xl space-y-4">
+            <div class="flex items-center gap-4">
+              <img src="/icon-192.png" alt="Ikon aplikasi TEMU Havenly Home" class="w-16 h-16 rounded-2xl border border-slate-200">
+              <div>
+                <h3 class="font-bold text-slate-900">Aplikasi Awam</h3>
+                <p class="text-xs text-slate-500">TEMU Havenly Home: buka terus Panel Awam (laman tetamu).</p>
+              </div>
+            </div>
+            <a href="/pasang-aplikasi-awam" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Pasang Aplikasi Awam</span>
+            </a>
+            <p class="text-xs text-slate-500">Akan buka halaman pemasangan khas, kemudian tekan butang pasang di situ.</p>
+          </div>
+        </div>
+
+        <div class="glass-card p-5 rounded-2xl text-xs text-slate-600 space-y-1.5">
+          <p><strong>iPhone / iPad:</strong> buka dalam Safari, tekan <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong> &rarr; <strong>Add</strong>.</p>
+          <p><strong>Android / Komputer (Chrome, Edge):</strong> tekan butang pasang di atas. Jika butang tidak berfungsi, buka menu pelayar (&#8942;) &rarr; <strong>Install app</strong>.</p>
+        </div>
+      </section>
+
       <!-- TAB 7: KUNCI BILIK & KALENDAR (MERAH PUDAR & HIJAU CERAH) -->
       <section id="tabLocks" class="tab-panel hidden space-y-6">
         <div class="border-b border-slate-200 pb-4">
@@ -1596,7 +1654,8 @@
         tabGallery: 'btnTabGallery',
         tabStats: 'btnTabStats',
         tabCms: 'btnTabCms',
-        tabLocks: 'btnTabLocks'
+        tabLocks: 'btnTabLocks',
+        tabApps: 'btnTabApps'
       };
       const activeBtn = document.getElementById(btnMap[tabId]);
       if (activeBtn) activeBtn.classList.add('tab-active');
@@ -3348,6 +3407,32 @@
     window.handleReleaseAllLocks = handleReleaseAllLocks;
     window.handleAdminCalSelectChange = handleAdminCalSelectChange;
     window.drawBarCharts = drawBarCharts;
+
+    // ===== APLIKASI ADMIN (PWA) =====
+    let thhAdminInstallPrompt = null;
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); thhAdminInstallPrompt = e; });
+    window.addEventListener('appinstalled', () => {
+      const s = document.getElementById('adminAppStatus');
+      if (s) s.innerText = 'Aplikasi Admin berjaya dipasang.';
+    });
+    function installAdminApp() {
+      const s = document.getElementById('adminAppStatus');
+      if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+        if (s) s.innerText = 'Anda sedang menggunakan Aplikasi Admin.';
+        return;
+      }
+      if (thhAdminInstallPrompt) {
+        thhAdminInstallPrompt.prompt();
+        thhAdminInstallPrompt.userChoice.finally(() => { thhAdminInstallPrompt = null; });
+      } else if (s) {
+        const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        s.innerText = ios
+          ? 'iPhone/iPad: tekan Share, kemudian Add to Home Screen.'
+          : 'Buka menu pelayar (⋮) dan pilih Install app. Jika tiada, aplikasi mungkin sudah dipasang.';
+      }
+    }
+    window.installAdminApp = installAdminApp;
 
     window.onload = function() {
       if (sessionStorage.getItem('thh_admin_auth') === 'true') {

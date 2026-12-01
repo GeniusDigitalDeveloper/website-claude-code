@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Pasang Aplikasi Awam | TEMU Admin</title>
+  <link rel="manifest" href="/manifest-awam.webmanifest">
+  <meta name="theme-color" content="#047857">
+  <link rel="icon" type="image/png" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TEMU Homestay">
+  <script>
+    // Dibuka sebagai aplikasi awam selepas dipasang: terus ke Panel Awam
+    if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) location.replace('/');
+    // Halaman ini untuk admin sahaja
+    else if (sessionStorage.getItem('thh_admin_auth') !== 'true') location.replace('/AdminTEMU');
+  </script>
+  <style>
+    :root{--emerald:#047857;--ink:#0f2e26;--muted:#475569}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f1f5f4;color:var(--ink);min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+    .card{background:#fff;border:1px solid #dbe5e1;border-radius:20px;max-width:440px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 20px 40px -24px rgba(15,46,38,.35)}
+    .card img{width:96px;height:96px;border-radius:22px;border:1px solid #e2e8f0}
+    h1{font-size:20px;margin:16px 0 6px}
+    p{color:var(--muted);font-size:14px;line-height:1.55}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:18px;padding:13px 18px;border-radius:14px;border:0;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;background:var(--emerald);color:#fff;min-height:48px}
+    .btn[disabled]{opacity:.5;cursor:not-allowed}
+    .btn.ghost{background:#fff;color:var(--ink);border:1px solid #cbd5e1;margin-top:10px;text-decoration:none}
+    .steps{text-align:left;margin-top:16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;font-size:13.5px;color:#334155;line-height:1.6;display:none}
+    .ok{color:var(--emerald);font-weight:600;margin-top:14px;display:none}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img src="/icon-192.png" alt="Ikon aplikasi TEMU Havenly Home">
+    <h1>Aplikasi Awam: TEMU Havenly Home</h1>
+    <p>Pasang Panel Awam sebagai aplikasi di peranti ini. Aplikasi ini berasingan daripada aplikasi Admin dan sentiasa memaparkan versi terkini website.</p>
+    <button id="btnInstall" class="btn" disabled>Menyediakan…</button>
+    <div id="iosSteps" class="steps"><strong>iPhone / iPad (Safari):</strong><br>1. Tekan butang <strong>Share</strong> (kotak dengan anak panah ke atas).<br>2. Pilih <strong>Add to Home Screen</strong>.<br>3. Tekan <strong>Add</strong>.</div>
+    <div id="manualSteps" class="steps">Jika butang tidak aktif: buka menu pelayar (⋮) dan pilih <strong>Install app</strong> / <strong>Add to Home screen</strong>.</div>
+    <div id="done" class="ok">Aplikasi awam berjaya dipasang.</div>
+    <a href="/AdminTEMU" class="btn ghost">Kembali ke Portal Admin</a>
+  </div>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function(){});
+    var deferred = null, btn = document.getElementById('btnInstall');
+    var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS) { btn.style.display = 'none'; document.getElementById('iosSteps').style.display = 'block'; }
+    window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; btn.disabled = false; btn.textContent = 'Pasang Aplikasi Awam'; });
+    setTimeout(function(){ if (!deferred && !isIOS) { btn.textContent = 'Pasang Aplikasi Awam'; document.getElementById('manualSteps').style.display = 'block'; } }, 3000);
+    btn.addEventListener('click', function(){ if (!deferred) return; deferred.prompt(); deferred.userChoice.finally(function(){ deferred = null; }); });
+    window.addEventListener('appinstalled', function(){ btn.style.display = 'none'; document.getElementById('done').style.display = 'block'; });
+  </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "id": "/AdminTEMU",
+  "name": "TEMU Admin",
+  "short_name": "TEMU Admin",
+  "description": "Portal Pengurusan Admin Temu Havenly Home",
+  "start_url": "/AdminTEMU",
+  "scope": "/AdminTEMU",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#047857",
+  "icons": [
+    { "src": "/admin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

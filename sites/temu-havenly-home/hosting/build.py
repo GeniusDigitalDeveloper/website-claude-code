@@ -12,8 +12,13 @@ if pub.exists():
 pub.mkdir()
 shutil.copyfile(site / "panel-awam.html", pub / "index.html")
 shutil.copyfile(site / "portal-admin.html", pub / "AdminTEMU.html")
-for icon in (site / "icons").iterdir():  # favicon logo sebenar
+for icon in (site / "icons").iterdir():  # favicon logo sebenar + ikon aplikasi
     shutil.copyfile(icon, pub / icon.name)
+# Aplikasi (PWA): manifest admin & awam, service worker, halaman pasang aplikasi awam (admin sahaja)
+app = site / "app"
+for f in ("manifest-admin.webmanifest", "manifest-awam.webmanifest", "sw.js"):
+    shutil.copyfile(app / f, pub / f)
+shutil.copyfile(app / "pasang-awam.html", pub / "pasang-aplikasi-awam.html")
 today = datetime.date.today().isoformat()
 (pub / "sitemap.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

@@ -130,6 +130,11 @@ URL seksyen panel awam (rewrite di `hosting/firebase.json`, peta dalam `THH_PATH
 /kalendar, /tempah-sekarang (butang Tempah Sekarang -> kalendar), /bilik-penginapan, /koleksi-gambar, /soalan-lazim,
 /maklum-balas, /hubungi. Canonical = https://temuhomestay.com/.
 
+Aplikasi (PWA), dipasang dari Portal Admin sahaja (tab "Muat Turun Aplikasi"): **TEMU Admin** (`app/manifest-admin.webmanifest`,
+start `/AdminTEMU`) dan **TEMU Havenly Home** awam (`app/manifest-awam.webmanifest`, start `/`, dipasang melalui
+`/pasang-aplikasi-awam` yang hanya terbuka selepas log masuk admin). Panel awam TIDAK boleh ada manifest atau butang pasang.
+`app/sw.js` tanpa cache supaya aplikasi sentiasa versi terkini.
+
 ## Temu Havenly Home: hosting (Firebase)
 
 - Hosting: projek Firebase **`temuhavenlyhome`** (site `temuhavenlyhome`, domain temuhomestay.com). Sejak 24 Nov 2026, bukan lagi Interactive Link.
