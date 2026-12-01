@@ -35,6 +35,10 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
 - Awam: /app/awam.webmanifest (id /?app=awam, skop /), SW /sw-awam.js. Admin: /app/admin.webmanifest (id /admin?app=admin, skop /admin), SW /sw-admin.js.
 - Ikon: hosting/public/app/. SW TIADA cache. Pautan "Laman Awam" admin: jika tetapan masih interactivelink, guna domain semasa.
 
+## Dibuang atas permintaan ustaz (jangan tambah semula kecuali diminta)
+- Pembantu sembang / chatbot robot Camar di laman awam (dibuang 2026-12-01).
+- Butang pasang aplikasi di laman awam (pemasangan hanya melalui admin).
+
 ## SEO / Google
 - index.html: canonical https://permatacamar.org/, JSON-LD (WebSite "Permata Camar" + NGO), og:url. admin.html: noindex.
 - hosting/public: robots.txt (Disallow /admin), sitemap.xml, logo-camar.png, favicon.ico + favicon-48/96/144/192.png (ikon Google: fail sebenar, gandaan 48px; JANGAN guna data URL). Search Console: harta Domain permatacamar.org (TXT di Namecheap).
