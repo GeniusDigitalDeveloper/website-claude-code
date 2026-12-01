@@ -5,7 +5,12 @@
   "targets": {
     "permata-camar": {
       "hosting": {
-        "akademik": ["pemarkahan-akademik-permata-camar"]
+        "akademik": [
+          "akademik-permatacamar"
+        ],
+        "akademik-lama": [
+          "pemarkahan-akademik-permata-camar"
+        ]
       }
     }
   }
