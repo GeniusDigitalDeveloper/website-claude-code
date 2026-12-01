@@ -13,7 +13,8 @@ const MESEJ: Record<string, string> = {
   "auth/invalid-email": "Format emel tidak sah.",
   "auth/too-many-requests": "Terlalu banyak cubaan. Cuba lagi sebentar.",
   "auth/network-request-failed": "Tiada sambungan internet.",
-  "auth/unauthorized-domain": "Domain ini belum dibenarkan untuk log masuk Google. Hubungi admin.",
+  "auth/unauthorized-domain": "Log masuk Google belum diaktifkan untuk domain ini (Firebase → Authentication → Settings → Authorized domains). Tetapan sekali sahaja oleh pemilik projek.",
+  "auth/operation-not-allowed": "Kaedah log masuk ini belum diaktifkan dalam Firebase Authentication.",
   "auth/account-exists-with-different-credential": "Emel ini sudah didaftarkan dengan cara lain.",
 };
 const mesej = (e: unknown) => MESEJ[(e as { code?: string })?.code ?? ""] ?? (e as Error)?.message ?? String(e);
@@ -117,16 +118,16 @@ function DaftarGoogle() {
       <Card className="p-6">
         <div className="mb-4 flex items-start gap-3 rounded-xl bg-sky-50 px-4 py-3 text-sm text-sky-900">
           <ShieldCheck className="mt-0.5 size-5 shrink-0" aria-hidden />
-          <span>Admin telah menghidupkan <b>Mod Daftar</b>. Daftar atau log masuk dengan akaun Google anda untuk meneruskan.</span>
+          <span>Daftar atau log masuk dengan <b>akaun Google</b> anda. Pilih mana-mana emel Google yang ada dalam peranti ini. <b>Tiada kelulusan admin diperlukan.</b></span>
         </div>
         <Button variant="secondary" onClick={google} loading={sibuk} className="h-12 w-full text-base">
           {!sibuk && <GoogleIcon />} Teruskan dengan Google
         </Button>
         {ralat && <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{ralat}</p>}
-        <p className="mt-4 text-center text-xs text-muted">Pilih emel Google anda. Kali pertama akan didaftarkan secara automatik.</p>
+        <p className="mt-4 text-center text-xs text-muted">Kali pertama, akaun anda didaftarkan secara automatik sebagai guru/staf. Tiada kata laluan diperlukan.</p>
       </Card>
       <button onClick={() => setPaparLoginAdmin(true)} className="mx-auto mt-4 block cursor-pointer text-xs font-medium text-muted hover:text-fg">
-        Log masuk admin
+        Log masuk admin (emel & kata laluan)
       </button>
     </>
   );
