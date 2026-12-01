@@ -1,0 +1,14 @@
+PERMATA CAMAR - KOD TERKINI (setiap kod ialah satu fail berasingan)
+
+index.html                 Laman awam
+admin.html                 Panel admin
+database.rules.json        Rules Realtime Database
+firestore.rules            Rules Firestore (ada blok ASET - jangan buang)
+firebase.json              Konfigurasi Firebase
+.firebaserc                Projek Firebase (permata-camar)
+firestore.indexes.json     Indeks Firestore
+tools/build-css.py         Alat bina CSS Tailwind
+tools/tailwind.config.js   Konfigurasi Tailwind
+PROMPT-PEMINDAHAN.txt      Prompt untuk sesi baru
+
+Untuk hosting: salin index.html dan admin.html sahaja. Rules ditampal di Firebase Console.

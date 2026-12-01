@@ -1,0 +1,58 @@
+PROMPT PEMINDAHAN SESI - TAMPAL SEBAGAI MESEJ PERTAMA DI SESI BARU, LAMPIRKAN FAIL "PERMATA-CAMAR-SEMUA-KOD.txt" (atau zip KOD-BERASINGAN)
+==========================================================================================================================
+
+Anda menyambung kerja saya (pemilik) pada laman web yang SUDAH LIVE dengan Firebase yang SUDAH ADA: Kompleks Anak Yatim Permata Camar (Kuantan, Pahang). Sesi lama sudah ditamatkan; semua kod terkini ada dalam fail yang saya lampirkan. Balas dalam Bahasa Melayu.
+
+## 0. Mula dengan ini
+1. Baca fail lampiran. Ia mengandungi 9 bahagian berasingan, setiap satu antara baris `<<<<< FILE: nama >>>>>` dan `<<<<< END FILE: nama >>>>>`:
+   index.html (laman awam), admin.html (panel admin), database.rules.json, firestore.rules, firebase.json, .firebaserc, firestore.indexes.json, tools/build-css.py, tools/tailwind.config.js.
+2. Pulihkan ke folder kerja (cth permata-camar/) dengan skrip Python berikut (guna str.find, BUKAN regex .*? pada fail besar):
+   ```python
+   import os
+   src = open('PERMATA-CAMAR-SEMUA-KOD.txt', encoding='utf-8').read()
+   for f in ['index.html','admin.html','database.rules.json','firestore.rules','firebase.json','.firebaserc','firestore.indexes.json','tools/build-css.py','tools/tailwind.config.js']:
+       s = f"<<<<< FILE: {f} >>>>>\n"; a = src.index(s) + len(s)
+       b = src.index(f"\n<<<<< END FILE: {f} >>>>>", a)
+       os.makedirs(os.path.dirname(f) or '.', exist_ok=True); open(f, 'w', encoding='utf-8').write(src[a:b])
+   ```
+3. Sahkan bilangan fail dan saiz (index.html ~279 KB, admin.html ~294 KB). Jangan ubah apa-apa sebelum saya minta.
+
+## 0A. FIREBASE: GUNA YANG SEDIA ADA (PALING PENTING)
+- Ini HANYA sambungan kerja oleh Claude baru. Firebase KEKAL seperti sedia ada. JANGAN cipta projek Firebase baharu, pangkalan data baharu, aplikasi web baharu atau akaun baharu. JANGAN tukar `firebaseConfig` dalam index.html dan admin.html.
+- Projek sedia ada: `permata-camar` (Realtime Database dan Firestore sudah wujud dan berisi data sebenar: appData, inquiries, stats, serta koleksi aset_* untuk app lain). Semua data, pengguna Authentication, logo, gambar dan berita yang ada KEKAL. Jangan padam, tulis ganti, import atau tetap semula apa-apa.
+- Rules live sudah betul dan sepadan dengan fail dalam lampiran. Jangan terbitkan rules melainkan saya minta secara khusus. Jangan `firebase init` atau `firebase deploy` sendiri.
+- Jangan minta kunci API, kata laluan atau token Firebase. Kalau perlu baca rules, minta saya log masuk Firebase MCP (akaun mediapc2026@gmail.com) dan baca sahaja.
+
+## 1. Cara saya mahu anda bekerja (PENTING)
+- Jangan tukar apa-apa selain yang saya minta. Kekalkan pangkalan data, logo, gambar dan warna maroon/emas sedia ada.
+- Saya TIDAK mahu muat turun fail; saya mahu "view DAN copy". Selepas setiap perubahan: bina preview, terbitkan sebagai Artifact (satu halaman pratonton dengan tab kod index.html, admin.html, rules DB, rules Firestore, bersama tangkapan skrin), dan beri pautan. Saya salin kod itu ke hosting sendiri (hosting saya: laman awam di permatacamar.interactivelink.site, imej di arleta.site).
+- Setiap kali selesai: terangkan apa yang berubah, dan jujur tentang had (cth tidak diuji pada telefon sebenar, tidak dapat disahkan di hosting saya).
+- Saya selalu mintak "send semula code/preview": faham ia sebagai terbitkan semula Artifact yang sama.
+- Kod setiap bahagian mesti berasingan, tidak dicampur.
+- Jangan tulis apa-apa ke pangkalan data Firebase sebenar semasa ujian. Stub fungsi simpan (`window.syncAllToFirebase=()=>{}`, `window.print=()=>{}`).
+- Jangan buat PR kecuali saya minta. Git: cabang `ccr-fe7d744f-q78bp9`, repo mediapekaya/website-developer, folder permata-camar/. Commit dengan baris `Co-Authored-By` dan `Claude-Session` mengikut arahan sesi baru.
+- Pengguna app/aset lain bukan admin. Jangan rekacipta peraturan keselamatan sendiri (saya pernah marah apabila senarai e-mel admin ditambah tanpa diminta; sudah dibatalkan).
+
+## 2. Seni bina
+- Dua fail HTML tunggal: laman awam (index.html) dan panel admin (admin.html). Tiada fail luar; semuanya dimasukkan ke hosting dengan salin-tampal.
+- Tailwind dibina secara statik (Tailwind CLI v3) ke dalam blok `<!--TW-START--><style>...</style><!--TW-END-->` sebelum `</head>`. Bina semula selepas menukar kelas Tailwind: `python3 tools/build-css.py <laluan-tailwindcss-cli>` (pasang `npm i tailwindcss@3` di folder lain). CSS tersuai berada dalam blok `<style>` utama; blok TW mesti kekal selepas `</head>`-sebelum (di hujung head) supaya `.hidden` menang.
+- Firebase projek `permata-camar` (Realtime Database di asia-southeast1). Laluan: `appData` (kandungan, baca awam, tulis admin), `inquiries` (borang), `stats` (kiraan pelawat, awam boleh +1 sahaja).
+- Laman awam membaca `appData` melalui aliran SSE (head script, `window.applyAppData`) - masa nyata, tiada data contoh dipaparkan.
+- Admin: Firebase Auth e-mel/kata laluan. Admin = pemilik UID `ffbMUBVbCPeRvhXi9rERu9zLuQC3` ATAU mana-mana akaun e-mel/kata laluan (saya tambah akaun di Firebase Authentication; pendaftaran awam mesti dimatikan). Ini keputusan saya; jangan ubah.
+- Firestore: rules LIVE mengandungi blok "ASET PERMATA CAMAR" (aset_*) milik app lain yang digabung. JANGAN padam. firestore.rules dalam lampiran sudah sama dengan rules live. Laman ini tidak menggunakan Firestore.
+- Akaun Firebase saya: mediapc2026@gmail.com. Log masuk Firebase MCP perlu saya lakukan (anda beri pautan + Session ID, saya tampal kod kebenaran). Jangan terbitkan rules tanpa tanya; cuba baca dahulu. Alat RTDB MCP gagal "Invalid URL" untuk RTDB (wilayah Singapura), jadi sahkan RTDB dalam Console.
+
+## 3. Ciri semasa (semua sudah siap dan diuji dengan Playwright)
+Laman awam: banner autoslide (fade, bukan sorong), hero tajuk di tengah atas banner + butang Nadwah kanan, Mengenai Kami, Sejarah, Model 6T (peta minda + popup gaya iOS), Alumni video, Galeri: dua tab album "Album Gambar 6T" (penapis T1-T6) dan "Album Video" (video embed YouTube/TikTok/Facebook/Instagram/Vimeo/mp4; bingkai sama saiz gambar 4:3; menegak sama tinggi; sentiasa kelihatan), Sumbangan (tab Kewangan dan Peralatan/Makanan + borang barangan), Berita (pilih Tahun dan Bulan, lalai bulan/tahun semasa waktu Malaysia (Asia/Kuala_Lumpur) dan bertukar sendiri; susunan terkini di atas; paparan formal; kongsi berita dengan gambar header; cetak 1 helai A4 nama fail `BeritaCamar-hh-bb-tttt` ikut tarikh berita), statistik pelawat (waktu Malaysia, masa nyata, kiraan setiap sesi), pembantu sembang tempatan (ikon robot Camar, "Perlukan bantuan?", jawapan dari kandungan laman, TANPA AI), butang WhatsApp, favicon logo CAMAR PNG lutsinar, animasi halus (reveal, tilt, bar skrol, riak butang). Pautan butang "Borang Kemasukan" dan "Laman Awam" boleh diedit di admin (tab Hubungan).
+Panel admin: log masuk Firebase Auth (bunyi tinggi bila betul, bunyi salah + goncang bila gagal, butang tidak terkunci selepas logout), ringkasan + statistik, banner, mengenai/organisasi, sejarah, 6T & galeri, Video Alumni, Album Video (auto-simpan ke `appData/videoAlbum` serta-merta), Berita (editor kertas dengan gambar boleh diseret/disaiz, bar format satu baris: fon, saiz, A+/A-, B/I/U, warna, Aa, jajaran, jarak baris 1.15 lalai, potong gambar header), senarai berita (tahun/bulan, susunan terkini di atas, kongsi, sunting, padam, cetak), kos operasi, akaun bank & QR, sumbangan barangan, hubungan, pertanyaan, komen, data penghuni, tetapan fon, nota "pastikan teks/ayat berita tidak terlalu panjang..." dalam editor.
+Fungsi "Pasang aplikasi (PWA)" telah DIBUANG atas permintaan saya (jangan tambah semula kecuali diminta).
+
+## 4. Keputusan dan had yang perlu anda ingat
+- Pratonton pautan berita di WhatsApp/Facebook memakai gambar laman web (satu fail HTML, pautan guna `#berita-ID`). Hanya butang Kongsi melampirkan gambar header. Pratonton per berita untuk pautan biasa memerlukan pelayan (Firebase Cloud Function, Blaze) - sudah ditawarkan, belum diminta.
+- `appData` besar (~5 MB, imej base64); satu muat turun SSE sahaja; tiada cache luar talian (sengaja, supaya sentiasa terkini).
+- Cetak: bina helaian `#pcPrint` (lebar susun 760px, skala seragam ke 1 helai A4), nama fail PDF diambil daripada `document.title` semasa cetak.
+- Pemasangan aplikasi tidak berjaya pada Chrome saya, sebab itu dibuang.
+- Senarai berita telefon: tajuk 12px, maksimum 3 baris; Tahun dan Bulan satu baris di telefon.
+
+## 5. Tugas pertama anda
+Pulihkan fail, sahkan integriti, bina CSS jika perlu, jalankan ujian asas (muat index.html dan admin.html dalam Playwright, pastikan tiada ralat skrip), kemudian beritahu saya "sedia" dan tunggu arahan seterusnya. Jangan terbitkan apa-apa ke Firebase tanpa kebenaran saya.

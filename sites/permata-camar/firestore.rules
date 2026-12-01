@@ -1,0 +1,157 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pentadbir = pemilik asal (UID tetap) atau akaun E-mel/Kata Laluan yang dicipta dalam Firebase Authentication.
+    // Pendaftaran awam mesti dimatikan di Firebase supaya hanya akaun yang anda cipta wujud.
+    function isAdmin() {
+      return request.auth != null
+          && (request.auth.uid == 'ffbMUBVbCPeRvhXi9rERu9zLuQC3'
+              || request.auth.token.firebase.sign_in_provider == 'password');
+    }
+
+    // Pertanyaan pengunjung: hanya medan yang dibenarkan, panjang terhad.
+    function validInquiry() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'email', 'phone', 'subject', 'comment', 'timestamp'])
+          && d.keys().hasAll(['name', 'email', 'phone', 'subject', 'comment'])
+          && d.name is string    && d.name.size()    > 0 && d.name.size()    <= 120
+          && d.email is string   && d.email.size()   > 0 && d.email.size()   <= 160
+          && d.phone is string   && d.phone.size()   > 0 && d.phone.size()   <= 30
+          && d.subject is string && d.subject.size() > 0 && d.subject.size() <= 200
+          && d.comment is string && d.comment.size() > 0 && d.comment.size() <= 3000;
+    }
+
+    // Kandungan laman (tetapan, berita, dll.): semua boleh baca, admin sahaja tulis.
+    match /site/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /news/{newsId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Pertanyaan: pengunjung boleh hantar sahaja; hanya admin boleh baca/padam.
+    match /inquiries/{inquiryId} {
+      allow create: if validInquiry();
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //  ASET PERMATA CAMAR — mula (blok ini TAMBAHAN sahaja; rules lain tidak diubah)
+    //
+    //  • Semua koleksi sistem aset berawalan "aset_" supaya tidak bercampur dengan
+    //    data app Permata Camar sedia ada. Nama fungsi berawalan "aset" untuk
+    //    mengelak berlanggar dengan fungsi rules lain.
+    //  • TAPAK AWAM (imbas QR) = BACA SAHAJA: hanya boleh `get` satu dokumen dalam
+    //    `aset_public` dan `aset_site/main`. Tiada penulisan. Senarai semua aset (index)
+//      hanya jika admin hidupkan "Senaraikan semua aset" di Panel Awam (aset_site/main.listPublic).
+    //  • PANEL ADMIN: sama seperti rules website di atas — pemilik asal (UID) ATAU mana-mana
+    //    akaun E-mel/Kata Laluan dalam Firebase Authentication. Akaun baharu yang anda tambah di
+    //    Authentication TERUS boleh masuk, tiada senarai kebenaran berasingan.
+    //    PENTING: matikan "Enable create (sign-up)" di Authentication → Settings → User actions.
+    // ═══════════════════════════════════════════════════════════════════════
+
+    // Pemilik sistem aset = pemilik asal website (UID yang sama dengan rules website di atas).
+    function asetOwnerUids() {
+      return ['ffbMUBVbCPeRvhXi9rERu9zLuQC3'];
+    }
+    function asetSignedIn() {
+      return request.auth != null && request.auth.token.email != null;
+    }
+    function asetMe() {
+      return request.auth.token.email.lower();
+    }
+    // Admin = pemilik asal ATAU akaun E-mel/Kata Laluan (cara yang sama seperti isAdmin() website).
+    function asetIsAdmin() {
+      return asetSignedIn() && (
+        request.auth.uid in asetOwnerUids() ||
+        request.auth.token.firebase.sign_in_provider == 'password'
+      );
+    }
+    // Admin boleh menghidup/matikan senarai awam melalui aset_site/main.listPublic (Panel Awam).
+    function asetListPublic() {
+      return get(/databases/$(database)/documents/aset_site/main).data.get('listPublic', false) == true;
+    }
+    function asetOneOf(v, allowed) {
+      return v is string && v in allowed;
+    }
+    function asetValid(id) {
+      let d = request.resource.data;
+      return d.code == id
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 150
+        && d.category is string && d.category.matches('^[A-Z0-9]{2,4}$')
+        && asetOneOf(d.status, ['aktif', 'simpanan', 'dipinjam', 'pembaikan', 'rosak', 'hilang', 'lupus'])
+        && asetOneOf(d.condition, ['baru', 'baik', 'sederhana', 'buruk'])
+        && d.price is number && d.price >= 0
+        && (!('extra' in d) || d.extra is map)
+        && (!('qrActive' in d) || d.qrActive is bool)
+        && (!('publicNote' in d) || (d.publicNote is string && d.publicNote.size() <= 300))
+        && (!('serialNo' in d) || (d.serialNo is string && d.serialNo.matches('^(PC|SN)-[A-Z0-9]{2,4}-[0-9]{6,}$')));   // No. siri automatik (PC-…; SN-… ialah format lama)
+    }
+
+    // ── Aset (ADMIN SAHAJA): dokumen ID = kod aset unik, cth PC-IT-0001 ──
+    match /aset_assets/{code} {
+      allow read: if asetIsAdmin();
+
+      allow create: if asetIsAdmin()
+        && code.matches('^PC-[A-Z0-9]{2,4}-[0-9]{4,}$')
+        && asetValid(code)
+        && request.resource.data.createdBy == asetMe();
+
+      allow update: if asetIsAdmin()
+        && asetValid(code)
+        && request.resource.data.code == resource.data.code            // kod tidak boleh diubah
+        && request.resource.data.category == resource.data.category    // kategori tidak boleh diubah
+        && request.resource.data.createdAt == resource.data.createdAt  // tarikh daftar kekal
+        // No. siri tidak boleh diubah; satu-satunya pengecualian: format lama SN-XX-000001 → PC-XX-000001 (nombor sama)
+        && (!('serialNo' in resource.data)
+            || request.resource.data.serialNo == resource.data.serialNo
+            || (resource.data.serialNo.matches('^SN-.*') && request.resource.data.serialNo == resource.data.serialNo.replace('^SN-', 'PC-')))
+        && request.resource.data.updatedBy == asetMe();
+
+      allow delete: if asetIsAdmin();
+    }
+
+    // ── Salinan AWAM aset (tiada harga/pembekal/invois/catatan dalaman) ──
+    //    Orang awam: BACA satu dokumen jika tahu kodnya (get). TIDAK boleh tulis, ubah atau padam.
+    //    Senarai (index tapak awam) hanya dibenarkan bila admin menghidupkan listPublic, maksimum 1000 dokumen.
+    match /aset_public/{code} {
+      allow get: if true;
+      allow list: if asetIsAdmin() || (asetListPublic() && request.query.limit <= 1000);
+      allow create, update, delete: if asetIsAdmin();
+    }
+
+    // ── Jenama & teks tapak awam (logo dsb.): awam baca sahaja, admin tulis ──
+    match /aset_site/{docId} {
+      allow get: if docId == 'main';
+      allow write: if asetIsAdmin() && docId == 'main'
+        && request.resource.data.brandName is string
+        && request.resource.data.brandName.size() <= 120
+        && (!('listPublic' in request.resource.data) || request.resource.data.listPublic is bool)
+        && (!('pubVersion' in request.resource.data) || request.resource.data.pubVersion is number)
+        && (!('logo' in request.resource.data) || (request.resource.data.logo is string && request.resource.data.logo.size() < 250000));
+    }
+
+    // ── Tetapan admin: kaunter kod unik & senarai pilihan (kategori/lokasi/jabatan) ──
+    match /aset_settings/{docId} {
+      allow read: if asetIsAdmin();
+      allow write: if asetIsAdmin() && docId in ['counters', 'lists'];
+    }
+
+    // ── Log aktiviti admin: tambah sahaja, tidak boleh diubah/dipadam ──
+    match /aset_logs/{id} {
+      allow read: if asetIsAdmin();
+      allow create: if asetIsAdmin() && request.resource.data.by == asetMe();
+      allow update, delete: if false;
+    }
+    // ═══════════════════ ASET PERMATA CAMAR — tamat ═══════════════════
+
+    // Selain itu ditolak.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
