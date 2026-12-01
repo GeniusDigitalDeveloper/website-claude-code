@@ -35,7 +35,7 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
 
 ## SEO / Google
 - index.html: canonical https://permatacamar.org/, JSON-LD (WebSite "Permata Camar" + NGO), og:url. admin.html: noindex.
-- hosting/public: robots.txt (Disallow /admin), sitemap.xml, logo-camar.png. Search Console: harta Domain permatacamar.org (TXT di Namecheap).
+- hosting/public: robots.txt (Disallow /admin), sitemap.xml, logo-camar.png, favicon.ico + favicon-48/96/144/192.png (ikon Google: fail sebenar, gandaan 48px; JANGAN guna data URL). Search Console: harta Domain permatacamar.org (TXT di Namecheap).
 
 ## Hosting dan link
 - Firebase Hosting, site `permata-camar`. Folder deploy: `hosting/` (firebase.json di situ HANYA ada hosting).
