@@ -15,7 +15,8 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
 - Jika perubahan menyentuh rules dalam fail (database.rules.json / firestore.rules), deploy rules itu sahaja juga.
   Firestore rules mesti kekalkan blok ASET.
 - Tidak termasuk: menulis/memadam data dalam pangkalan data, atau mencipta projek/app/auth baharu. Itu tetap perlu izin.
-- Jika deploy gagal (cth log masuk Firebase tamat), beritahu ustaz dan minta log masuk semula.
+- Jika deploy MCP gagal 403 (MCP guna ADC, bukan akaun ustaz): `cd hosting && env -u FIREBASE_TOKEN firebase deploy --only hosting --project permata-camar`.
+  Jika log masuk tamat, beritahu ustaz dan minta log masuk semula.
 
 ## Gambar: jangan biar appData membesar (kelajuan)
 - Gambar disimpan sebagai fail di Firebase Hosting `hosting/public/m/` (link https://permata-camar.web.app/m/<sha>.jpg, cache 1 tahun).
@@ -25,6 +26,10 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
 - Setiap kemas kini: jalankan `python3 -I tools/migrate-media.py <patch.json>`; jika ada medan, deploy hosting DAHULU,
   kemudian `firebase database:update /appData <patch.json> --instance permata-camar-default-rtdb` (unset FIREBASE_TOKEN).
 - Sandaran appData sebelum pemindahan: `backup/`.
+
+## SEO / Google
+- index.html: canonical https://permatacamar.org/, JSON-LD (WebSite "Permata Camar" + NGO), og:url. admin.html: noindex.
+- hosting/public: robots.txt (Disallow /admin), sitemap.xml, logo-camar.png. Search Console: harta Domain permatacamar.org (TXT di Namecheap).
 
 ## Hosting dan link
 - Firebase Hosting, site `permata-camar`. Folder deploy: `hosting/` (firebase.json di situ HANYA ada hosting).
