@@ -23,25 +23,35 @@ sebelum gred/TP ditentukan. Bagi subjek yang ada beberapa kertas: jumlah semua k
 
 Kod: `src/lib/grading/` (enjin kiraan dan skala). Ujian: `src/lib/grading/kira.test.ts` menyemak setiap peratus 0–100 bagi setiap skala.
 
-## Pasang Firebase (sekali sahaja)
+## Firebase (projek dikongsi dengan apps lain)
 
-1. Firebase Console → projek **PERMATA CAMAR**:
-   - **Authentication** → Sign-in method → aktifkan **Email/Password**.
-   - **Firestore Database** → Create database (mod production, region `asia-southeast1`).
-   - **Project settings → Your apps → Web app** → salin objek `firebaseConfig`.
-2. Tampal config tersebut dalam [`src/firebase-config.ts`](src/firebase-config.ts) (ganti `null`).
-3. Tukar `permata-camar` dalam [`.firebaserc`](.firebaserc) kepada **Project ID** sebenar.
-4. Deploy:
-   ```bash
-   npm install
-   npx firebase login
-   npm run build
-   npx firebase deploy --only hosting,firestore:rules
-   ```
-5. Buka laman web, kemudian **daftar akaun pertama**. Akaun pertama yang didaftarkan akan **menjadi admin secara automatik**.
-   Guru/warden lain mendaftar sendiri, kemudian admin luluskan mereka di **Pengguna** dan tandakan kelas mereka.
+Projek `permata-camar` turut digunakan oleh apps lain, jadi sistem ini dibina supaya **tidak mengusik** apa-apa yang sedia ada:
 
-Selagi config belum ditampal, sistem berjalan dalam **Mod Demo** (data disimpan dalam browser sahaja).
+- **Firestore:** semua koleksi berawalan `akademik_` (`akademik_kelas`, `akademik_markah`, ...).
+- **Rules:** fail [`firestore.akademik.rules`](firestore.akademik.rules) hanya untuk ujian. Yang dideploy ialah blok
+  `=== AKADEMIK MULA/TAMAT ===` sahaja, yang **disisip ke dalam rules sedia ada** menggunakan
+  [`scripts/gabung-rules.mjs`](scripts/gabung-rules.mjs). Rules Realtime Database tidak disentuh.
+  **Jangan** tambah `firestore` ke dalam `firebase.json`, kerana `firebase deploy` akan menimpa rules apps lain.
+- **Hosting:** site berasingan `permata-camar-akademik` (target `akademik`), disambungkan ke
+  **akademik.permatacamar.org**. Laman lain dalam projek tidak terjejas.
+- **Auth:** guna akaun Firebase Auth sedia ada. Bila pengguna log masuk kali pertama, profil akademik dicipta
+  dengan status "menunggu" sehingga admin meluluskannya. Pengguna pertama yang mencipta profil akademik menjadi admin.
+
+### Kemas kini rules akademik
+
+```bash
+npx firebase login
+# 1. Ambil rules sedia ada (Firebase Console → Firestore → Rules, salin ke fail), cth. live.rules
+node scripts/gabung-rules.mjs live.rules > firestore.gabung.rules   # blok akademik diganti/ditambah
+# 2. Semak fail firestore.gabung.rules, kemudian tampal semula ke Console → Publish
+```
+
+### Deploy laman
+
+```bash
+npm install
+npm run deploy      # build + firebase deploy --only hosting:akademik
+```
 
 ## Peranan
 

@@ -35,62 +35,62 @@ describe.skipIf(!HOST)("firestore.rules", () => {
 
   it("pengguna pertama boleh bootstrap sebagai admin", async () => {
     const b = writeBatch(admin);
-    b.set(doc(admin, "meta", "bootstrap"), { uid: "u-admin" });
-    b.set(doc(admin, "pengguna", "u-admin"), { nama: "Admin", email: "a@x", peranan: "admin", kelasIds: [] });
+    b.set(doc(admin, "akademik_meta", "bootstrap"), { uid: "u-admin" });
+    b.set(doc(admin, "akademik_pengguna", "u-admin"), { nama: "Admin", email: "a@x", peranan: "admin", kelasIds: [] });
     await b.commit();
   });
 
   it("pengguna kedua TIDAK boleh bootstrap / jadi admin sendiri", async () => {
     const b = writeBatch(guru);
-    b.set(doc(guru, "meta", "bootstrap"), { uid: "u-guru" });
-    b.set(doc(guru, "pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "admin", kelasIds: [] });
+    b.set(doc(guru, "akademik_meta", "bootstrap"), { uid: "u-guru" });
+    b.set(doc(guru, "akademik_pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "admin", kelasIds: [] });
     await tolak(b.commit());
-    await tolak(setDoc(doc(guru, "pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "admin", kelasIds: [] }));
-    await tolak(setDoc(doc(guru, "pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "menunggu", kelasIds: ["k1"] }));
+    await tolak(setDoc(doc(guru, "akademik_pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "admin", kelasIds: [] }));
+    await tolak(setDoc(doc(guru, "akademik_pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "menunggu", kelasIds: ["k1"] }));
   });
 
   it("daftar sebagai menunggu dibenarkan, tetapi tiada akses data", async () => {
-    await setDoc(doc(guru, "pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "menunggu", kelasIds: [] });
-    await setDoc(doc(warden, "pengguna", "u-warden"), { nama: "Warden", email: "w@x", peranan: "menunggu", kelasIds: [] });
-    await setDoc(doc(admin, "kelas", "k1"), { nama: "4 Bestari", peringkat: "RENDAH", tahun: 4 });
-    await setDoc(doc(admin, "kelas", "k2"), { nama: "2 Amanah", peringkat: "MENENGAH", tahun: 2 });
-    await tolak(getDoc(doc(guru, "kelas", "k1")));
+    await setDoc(doc(guru, "akademik_pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "menunggu", kelasIds: [] });
+    await setDoc(doc(warden, "akademik_pengguna", "u-warden"), { nama: "Warden", email: "w@x", peranan: "menunggu", kelasIds: [] });
+    await setDoc(doc(admin, "akademik_kelas", "k1"), { nama: "4 Bestari", peringkat: "RENDAH", tahun: 4 });
+    await setDoc(doc(admin, "akademik_kelas", "k2"), { nama: "2 Amanah", peringkat: "MENENGAH", tahun: 2 });
+    await tolak(getDoc(doc(guru, "akademik_kelas", "k1")));
   });
 
   it("tanpa log masuk: semua ditolak", async () => {
-    await tolak(getDoc(doc(anon, "kelas", "k1")));
-    await tolak(setDoc(doc(anon, "markah", "x"), { kelasId: "k1" }));
+    await tolak(getDoc(doc(anon, "akademik_kelas", "k1")));
+    await tolak(setDoc(doc(anon, "akademik_markah", "x"), { kelasId: "k1" }));
   });
 
   it("admin luluskan guru (k1) dan warden (k2)", async () => {
-    await setDoc(doc(admin, "pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "guru", kelasIds: ["k1"] });
-    await setDoc(doc(admin, "pengguna", "u-warden"), { nama: "Warden", email: "w@x", peranan: "warden", kelasIds: ["k2"] });
+    await setDoc(doc(admin, "akademik_pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "guru", kelasIds: ["k1"] });
+    await setDoc(doc(admin, "akademik_pengguna", "u-warden"), { nama: "Warden", email: "w@x", peranan: "warden", kelasIds: ["k2"] });
   });
 
   it("guru: baca semua, tulis kelas sendiri sahaja", async () => {
-    expect((await getDoc(doc(guru, "kelas", "k2"))).exists()).toBe(true);
-    await setDoc(doc(guru, "markah", "k1__UASA__R-BM"), { kelasId: "k1", data: {} });
-    await setDoc(doc(guru, "pelajar", "p1"), { nama: "A", kelasId: "k1" });
-    await tolak(setDoc(doc(guru, "markah", "k2__UASA__M-SEJ"), { kelasId: "k2", data: {} }));
-    await tolak(setDoc(doc(guru, "pelajar", "p1"), { nama: "A", kelasId: "k2" })); // pindah ke kelas lain
-    await tolak(setDoc(doc(guru, "markah", "k1__UASA__R-BM"), { kelasId: "k2", data: {} })); // tukar kelasId
+    expect((await getDoc(doc(guru, "akademik_kelas", "k2"))).exists()).toBe(true);
+    await setDoc(doc(guru, "akademik_markah", "k1__UASA__R-BM"), { kelasId: "k1", data: {} });
+    await setDoc(doc(guru, "akademik_pelajar", "p1"), { nama: "A", kelasId: "k1" });
+    await tolak(setDoc(doc(guru, "akademik_markah", "k2__UASA__M-SEJ"), { kelasId: "k2", data: {} }));
+    await tolak(setDoc(doc(guru, "akademik_pelajar", "p1"), { nama: "A", kelasId: "k2" })); // pindah ke kelas lain
+    await tolak(setDoc(doc(guru, "akademik_markah", "k1__UASA__R-BM"), { kelasId: "k2", data: {} })); // tukar kelasId
   });
 
   it("guru tidak boleh ubah kelas, skala, tetapan atau peranan sendiri", async () => {
-    await tolak(setDoc(doc(guru, "kelas", "k1"), { nama: "X" }));
-    await tolak(setDoc(doc(guru, "skala", "GRED_MA"), { bands: [] }));
-    await tolak(setDoc(doc(guru, "tetapan", "app"), { namaSekolah: "X" }));
-    await tolak(setDoc(doc(guru, "pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "admin", kelasIds: ["k1", "k2"] }));
-    await tolak(getDoc(doc(guru, "pengguna", "u-admin")));
+    await tolak(setDoc(doc(guru, "akademik_kelas", "k1"), { nama: "X" }));
+    await tolak(setDoc(doc(guru, "akademik_skala", "GRED_MA"), { bands: [] }));
+    await tolak(setDoc(doc(guru, "akademik_tetapan", "app"), { namaSekolah: "X" }));
+    await tolak(setDoc(doc(guru, "akademik_pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "admin", kelasIds: ["k1", "k2"] }));
+    await tolak(getDoc(doc(guru, "akademik_pengguna", "u-admin")));
   });
 
   it("warden: tulis markah kelas k2 sahaja", async () => {
-    await setDoc(doc(warden, "markah", "k2__UASA__M-SEJ"), { kelasId: "k2", data: {} });
-    await tolak(setDoc(doc(warden, "markah", "k1__UASA__R-BM"), { kelasId: "k1", data: {} }));
+    await setDoc(doc(warden, "akademik_markah", "k2__UASA__M-SEJ"), { kelasId: "k2", data: {} });
+    await tolak(setDoc(doc(warden, "akademik_markah", "k1__UASA__R-BM"), { kelasId: "k1", data: {} }));
   });
 
   it("admin: tulis semua", async () => {
-    await setDoc(doc(admin, "skala", "GRED_MA"), { id: "GRED_MA", bands: [] });
-    await setDoc(doc(admin, "markah", "k2__UASA__M-BM"), { kelasId: "k2", data: {} });
+    await setDoc(doc(admin, "akademik_skala", "GRED_MA"), { id: "GRED_MA", bands: [] });
+    await setDoc(doc(admin, "akademik_markah", "k2__UASA__M-BM"), { kelasId: "k2", data: {} });
   });
 });

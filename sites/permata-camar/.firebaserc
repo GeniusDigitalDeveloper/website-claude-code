@@ -1,5 +1,12 @@
 {
   "projects": {
     "default": "permata-camar"
+  },
+  "targets": {
+    "permata-camar": {
+      "hosting": {
+        "akademik": ["permata-camar-akademik"]
+      }
+    }
   }
 }

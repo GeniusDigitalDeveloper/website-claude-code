@@ -1,0 +1,55 @@
+rules_version = '2';
+
+// Fail ini untuk UJIAN (emulator) sahaja. Yang dideploy ialah blok bertanda di bawah,
+// disisip ke dalam rules SEDIA ADA projek permata-camar menggunakan scripts/gabung-rules.mjs.
+// JANGAN deploy fail ini terus: ia akan memadam rules apps lain.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // === AKADEMIK MULA === (Sistem Pemarkahan akademik.permatacamar.org — koleksi akademik_*)
+    function akSignedIn() { return request.auth != null; }
+    function akProfilPath() { return /databases/$(database)/documents/akademik_pengguna/$(request.auth.uid); }
+    function akAdaProfil() { return akSignedIn() && exists(akProfilPath()); }
+    function akSaya() { return get(akProfilPath()).data; }
+    function akAdmin() { return akAdaProfil() && akSaya().peranan == 'admin'; }
+    function akStaf() { return akAdaProfil() && akSaya().peranan in ['admin', 'guru', 'warden']; }
+    function akMilikKelas(kelasId) { return akAdmin() || (akStaf() && kelasId in akSaya().kelasIds); }
+    function akBootPath() { return /databases/$(database)/documents/akademik_meta/bootstrap; }
+
+    match /akademik_meta/bootstrap {
+      allow read: if akSignedIn();
+      allow create: if akSignedIn() && !exists(akBootPath())
+        && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+    match /akademik_pengguna/{uid} {
+      allow read: if akSignedIn() && (request.auth.uid == uid || akAdmin());
+      allow create: if akAdmin() || (
+        akSignedIn() && request.auth.uid == uid && (
+          (request.resource.data.peranan == 'menunggu' && request.resource.data.kelasIds.size() == 0)
+          || (request.resource.data.peranan == 'admin'
+              && !exists(akBootPath())
+              && getAfter(akBootPath()).data.uid == request.auth.uid)
+        )
+      );
+      allow update, delete: if akAdmin();
+    }
+    match /akademik_tetapan/{id} { allow read: if akStaf(); allow write: if akAdmin(); }
+    match /akademik_skala/{id}   { allow read: if akStaf(); allow write: if akAdmin(); }
+    match /akademik_jenis/{id}   { allow read: if akStaf(); allow write: if akAdmin(); }
+    match /akademik_subjek/{id}  { allow read: if akStaf(); allow write: if akAdmin(); }
+    match /akademik_kelas/{id}   { allow read: if akStaf(); allow write: if akAdmin(); }
+    match /akademik_pelajar/{id} {
+      allow read: if akStaf();
+      allow create: if akMilikKelas(request.resource.data.kelasId);
+      allow update: if akMilikKelas(resource.data.kelasId) && akMilikKelas(request.resource.data.kelasId);
+      allow delete: if akMilikKelas(resource.data.kelasId);
+    }
+    match /akademik_markah/{id} {
+      allow read: if akStaf();
+      allow create: if akMilikKelas(request.resource.data.kelasId);
+      allow update: if akMilikKelas(resource.data.kelasId) && akMilikKelas(request.resource.data.kelasId);
+      allow delete: if akMilikKelas(resource.data.kelasId);
+    }
+    // === AKADEMIK TAMAT ===
+  }
+}

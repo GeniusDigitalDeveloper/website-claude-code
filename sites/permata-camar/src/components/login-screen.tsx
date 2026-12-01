@@ -90,7 +90,7 @@ export function LoginScreen() {
             )}
           </div>
         </Card>
-        <p className="mt-4 text-center text-xs text-muted">Akaun guru/warden baharu perlu diluluskan oleh admin sekolah.</p>
+        <p className="mt-4 text-center text-xs text-muted">Guna akaun Permata Camar sedia ada, atau daftar akaun baharu. Akses akademik perlu diluluskan oleh admin.</p>
       </div>
     </div>
   );
