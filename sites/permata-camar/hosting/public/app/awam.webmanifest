@@ -1,0 +1,32 @@
+{
+ "id": "/?app=awam",
+ "name": "Permata Camar",
+ "short_name": "Permata Camar",
+ "description": "Laman rasmi Kompleks Anak Yatim Permata Camar, Kuantan.",
+ "lang": "ms",
+ "start_url": "/?app=awam",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#4a000a",
+ "icons": [
+  {
+   "src": "/app/awam-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/app/awam-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/app/awam-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -15,6 +15,7 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
 - Jika perubahan menyentuh rules dalam fail (database.rules.json / firestore.rules), deploy rules itu sahaja juga.
   Firestore rules mesti kekalkan blok ASET.
 - Tidak termasuk: menulis/memadam data dalam pangkalan data, atau mencipta projek/app/auth baharu. Itu tetap perlu izin.
+- Deploy rules dan tulis data melalui CLI disekat oleh pengelas keselamatan sesi: minta ustaz tampal/ubah sendiri.
 - Jika deploy MCP gagal 403 (MCP guna ADC, bukan akaun ustaz): `cd hosting && env -u FIREBASE_TOKEN firebase deploy --only hosting --project permata-camar`.
   Jika log masuk tamat, beritahu ustaz dan minta log masuk semula.
 
@@ -26,6 +27,11 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
 - Setiap kemas kini: jalankan `python3 -I tools/migrate-media.py <patch.json>`; jika ada medan, deploy hosting DAHULU,
   kemudian `firebase database:update /appData <patch.json> --instance permata-camar-default-rtdb` (unset FIREBASE_TOKEN).
 - Sandaran appData sebelum pemindahan: `backup/`.
+
+## Aplikasi (PWA): DUA aplikasi berasingan
+- Awam: manifest /app/awam.webmanifest (id /?app=awam, skop /), SW /sw-awam.js. Admin: /app/admin.webmanifest (id /admin?app=admin, skop /admin), SW /sw-admin.js.
+- Ikon: hosting/public/app/ (awam putih; admin maroon + jalur ADMIN). SW TIADA cache (sentiasa terkini). Kod butang: tools/pwa_snippet.py.
+- Butang data-pc-install: awam (header, ikon telefon, menu telefon, footer); admin (skrin log masuk, bar atas).
 
 ## SEO / Google
 - index.html: canonical https://permatacamar.org/, JSON-LD (WebSite "Permata Camar" + NGO), og:url. admin.html: noindex.
