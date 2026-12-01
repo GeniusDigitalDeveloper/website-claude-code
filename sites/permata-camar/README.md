@@ -32,12 +32,12 @@ Projek `permata-camar` turut digunakan oleh apps lain, jadi sistem ini dibina su
   `=== AKADEMIK MULA/TAMAT ===` sahaja, yang **disisip ke dalam rules sedia ada** menggunakan
   [`scripts/gabung-rules.mjs`](scripts/gabung-rules.mjs). Rules Realtime Database tidak disentuh.
   **Jangan** tambah `firestore` ke dalam `firebase.json`, kerana `firebase deploy` akan menimpa rules apps lain.
-- **Hosting:** site berasingan `pemarkahan-akademik-permata-camar` (target `akademik`), disambungkan ke
+- **Hosting:** site berasingan `akademik-permatacamar` (target `akademik`), disambungkan ke
   **akademik.permatacamar.org**. Laman lain dalam projek tidak terjejas.
 - **Auth:** guna akaun Firebase Auth sedia ada (tiada pendaftaran awam di laman ini). **Pemilik asal projek**
   (UID yang sama dalam rules website/aset) ialah admin akademik. Akaun lain mendapat profil "menunggu" bila log masuk
   kali pertama; admin luluskan di halaman **Pengguna**. Akaun guru baharu dicipta di Firebase Console → Authentication → Add user.
-- **Domain:** `akademik.permatacamar.org` → rekod DNS **CNAME `akademik` → `pemarkahan-akademik-permata-camar.web.app`**
+- **Domain:** `akademik.permatacamar.org` → rekod DNS **CNAME `akademik` → `akademik-permatacamar.web.app`**
   (DNS domain diurus di Namecheap).
 
 ### Kemas kini rules akademik
