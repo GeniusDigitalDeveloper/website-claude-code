@@ -1,6 +1,6 @@
 "use client";
 
-import { KeyRound, LogIn, UserPlus } from "lucide-react";
+import { KeyRound, LogIn } from "lucide-react";
 import { useState } from "react";
 import { useApp } from "./app-provider";
 import { Button, Card, Field, Input } from "./ui";
@@ -9,8 +9,7 @@ const MESEJ: Record<string, string> = {
   "auth/invalid-credential": "Emel atau kata laluan salah.",
   "auth/user-not-found": "Akaun tidak dijumpai.",
   "auth/wrong-password": "Kata laluan salah.",
-  "auth/email-already-in-use": "Emel ini sudah didaftarkan. Sila log masuk.",
-  "auth/weak-password": "Kata laluan terlalu lemah (sekurang-kurangnya 6 aksara).",
+  "auth/user-disabled": "Akaun ini telah dinyahaktifkan.",
   "auth/invalid-email": "Format emel tidak sah.",
   "auth/too-many-requests": "Terlalu banyak cubaan. Cuba lagi sebentar.",
   "auth/network-request-failed": "Tiada sambungan internet.",
@@ -19,9 +18,7 @@ const MESEJ: Record<string, string> = {
 const mesej = (e: unknown) => MESEJ[(e as { code?: string })?.code ?? ""] ?? (e as Error)?.message ?? String(e);
 
 export function LoginScreen() {
-  const { logMasuk, daftar, lupaKata, toast } = useApp();
-  const [mod, setMod] = useState<"masuk" | "daftar">("masuk");
-  const [nama, setNama] = useState("");
+  const { logMasuk, lupaKata, toast } = useApp();
   const [email, setEmail] = useState("");
   const [kata, setKata] = useState("");
   const [sibuk, setSibuk] = useState(false);
@@ -32,8 +29,7 @@ export function LoginScreen() {
     setRalat("");
     setSibuk(true);
     try {
-      if (mod === "masuk") await logMasuk(email.trim(), kata);
-      else await daftar(nama.trim(), email.trim(), kata);
+      await logMasuk(email.trim(), kata);
     } catch (err) {
       setRalat(mesej(err));
     } finally {
@@ -58,39 +54,28 @@ export function LoginScreen() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icon.svg" alt="" className="mb-3 size-14" />
           <h1 className="text-2xl font-bold tracking-tight">PERMATA CAMAR</h1>
-          <p className="text-sm text-muted">Sistem Pemarkahan Murid · Gred & Tahap Penguasaan</p>
+          <p className="text-sm text-muted">Sistem Pemarkahan Akademik · Gred & Tahap Penguasaan</p>
         </div>
         <Card className="p-6">
           <form onSubmit={hantar} className="space-y-4">
-            {mod === "daftar" && (
-              <Field label="Nama penuh">
-                <Input required value={nama} onChange={(e) => setNama(e.target.value)} autoComplete="name" />
-              </Field>
-            )}
             <Field label="Emel">
               <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
             </Field>
-            <Field label="Kata laluan" hint={mod === "daftar" ? "Sekurang-kurangnya 6 aksara." : undefined}>
-              <Input type="password" required minLength={6} value={kata} onChange={(e) => setKata(e.target.value)} autoComplete={mod === "masuk" ? "current-password" : "new-password"} />
+            <Field label="Kata laluan">
+              <Input type="password" required value={kata} onChange={(e) => setKata(e.target.value)} autoComplete="current-password" />
             </Field>
             {ralat && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{ralat}</p>}
             <Button type="submit" loading={sibuk} className="w-full">
-              {mod === "masuk" ? <LogIn className="size-4" aria-hidden /> : <UserPlus className="size-4" aria-hidden />}
-              {mod === "masuk" ? "Log masuk" : "Daftar akaun"}
+              <LogIn className="size-4" aria-hidden /> Log masuk
             </Button>
           </form>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
-            <button className="cursor-pointer font-medium text-sky-800 hover:underline" onClick={() => { setMod(mod === "masuk" ? "daftar" : "masuk"); setRalat(""); }}>
-              {mod === "masuk" ? "Guru baru? Daftar akaun" : "Sudah ada akaun? Log masuk"}
+          <div className="mt-4 flex justify-end text-sm">
+            <button className="inline-flex cursor-pointer items-center gap-1 text-muted hover:text-fg" onClick={lupa}>
+              <KeyRound className="size-3.5" aria-hidden /> Lupa kata laluan
             </button>
-            {mod === "masuk" && (
-              <button className="inline-flex cursor-pointer items-center gap-1 text-muted hover:text-fg" onClick={lupa}>
-                <KeyRound className="size-3.5" aria-hidden /> Lupa kata laluan
-              </button>
-            )}
           </div>
         </Card>
-        <p className="mt-4 text-center text-xs text-muted">Guna akaun Permata Camar sedia ada, atau daftar akaun baharu. Akses akademik perlu diluluskan oleh admin.</p>
+        <p className="mt-4 text-center text-xs text-muted">Guna akaun Permata Camar sedia ada. Belum ada akaun? Minta admin sekolah menciptanya untuk anda.</p>
       </div>
     </div>
   );

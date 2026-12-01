@@ -43,3 +43,5 @@ next-env.d.ts
 # firebase
 .firebase/
 *-debug.log
+firestore.gabung.rules
+firebase.*-deploy.json

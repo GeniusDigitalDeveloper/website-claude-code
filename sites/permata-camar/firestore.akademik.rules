@@ -6,30 +6,24 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // === AKADEMIK MULA === (Sistem Pemarkahan akademik.permatacamar.org — koleksi akademik_*)
+    // Admin akademik = pemilik asal projek (UID sama seperti rules website/aset di atas)
+    // ATAU akaun yang dijadikan admin oleh admin dalam Pengurusan Pengguna akademik.
+    // Akaun E-mel/Kata Laluan lain hanya mendapat profil "menunggu" sehingga diluluskan.
     function akSignedIn() { return request.auth != null; }
+    function akPemilik() { return akSignedIn() && request.auth.uid in ['ffbMUBVbCPeRvhXi9rERu9zLuQC3']; }
     function akProfilPath() { return /databases/$(database)/documents/akademik_pengguna/$(request.auth.uid); }
     function akAdaProfil() { return akSignedIn() && exists(akProfilPath()); }
     function akSaya() { return get(akProfilPath()).data; }
-    function akAdmin() { return akAdaProfil() && akSaya().peranan == 'admin'; }
-    function akStaf() { return akAdaProfil() && akSaya().peranan in ['admin', 'guru', 'warden']; }
+    function akAdmin() { return akPemilik() || (akAdaProfil() && akSaya().peranan == 'admin'); }
+    function akStaf() { return akPemilik() || (akAdaProfil() && akSaya().peranan in ['admin', 'guru', 'warden']); }
     function akMilikKelas(kelasId) { return akAdmin() || (akStaf() && kelasId in akSaya().kelasIds); }
-    function akBootPath() { return /databases/$(database)/documents/akademik_meta/bootstrap; }
 
-    match /akademik_meta/bootstrap {
-      allow read: if akSignedIn();
-      allow create: if akSignedIn() && !exists(akBootPath())
-        && request.resource.data.uid == request.auth.uid;
-      allow update, delete: if false;
-    }
     match /akademik_pengguna/{uid} {
       allow read: if akSignedIn() && (request.auth.uid == uid || akAdmin());
       allow create: if akAdmin() || (
-        akSignedIn() && request.auth.uid == uid && (
-          (request.resource.data.peranan == 'menunggu' && request.resource.data.kelasIds.size() == 0)
-          || (request.resource.data.peranan == 'admin'
-              && !exists(akBootPath())
-              && getAfter(akBootPath()).data.uid == request.auth.uid)
-        )
+        akSignedIn() && request.auth.uid == uid
+        && request.resource.data.peranan == 'menunggu'
+        && request.resource.data.kelasIds.size() == 0
       );
       allow update, delete: if akAdmin();
     }

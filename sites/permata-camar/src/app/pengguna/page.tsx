@@ -45,6 +45,10 @@ export default function PenggunaPage() {
   return (
     <div>
       <PageHeader title="Pengguna" sub="Luluskan akaun guru/warden dan tetapkan kelas yang boleh mereka isi markah." />
+      <p className="mb-4 rounded-xl bg-sky-50 px-4 py-3 text-sm text-sky-900">
+        <b>Tambah guru/warden baharu:</b> cipta akaun di Firebase Console → Authentication → <i>Add user</i> (emel & kata laluan).
+        Selepas guru log masuk kali pertama di laman ini, nama mereka muncul di bawah sebagai <b>Menunggu kelulusan</b>. Luluskan dan tandakan kelas mereka.
+      </p>
       {!senarai ? <Spinner /> : (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">

@@ -24,7 +24,6 @@ interface Ctx {
   bolehUbahKelas: (kelasId: string) => boolean;
   isAdmin: boolean;
   logMasuk: (email: string, kata: string) => Promise<void>;
-  daftar: (nama: string, email: string, kata: string) => Promise<void>;
   logKeluar: () => Promise<void>;
   lupaKata: (email: string) => Promise<void>;
 }
@@ -57,24 +56,19 @@ async function seedAsas() {
 
 /**
  * Pastikan pengguna Auth (akaun sedia ada atau baharu) ada profil akademik.
- * Pengguna pertama yang dibenarkan oleh rules menjadi admin (bootstrap); selebihnya "menunggu".
+ * Pemilik asal projek (ditetapkan dalam rules) menjadi admin; selebihnya "menunggu" sehingga diluluskan.
  */
 async function pastikanProfil(uid: string, nama: string, email: string): Promise<Pengguna> {
   const st = getStore();
   const ada = await st.get<Pengguna>("pengguna", uid);
   if (ada) return ada;
   const asas = { nama, email, kelasIds: [] as string[] };
-  const boot = await st.get("meta", "bootstrap").catch(() => null);
-  if (!boot) {
-    try {
-      await st.batch([
-        { col: "meta", id: "bootstrap", data: { uid } },
-        { col: "pengguna", id: uid, data: { ...asas, peranan: "admin" } },
-      ]);
-      return { id: uid, ...asas, peranan: "admin" };
-    } catch {
-      /* bukan calon admin: teruskan sebagai menunggu */
-    }
+  // Pemilik asal projek dibenarkan oleh rules untuk mencipta profil admin; selain itu ditolak → "menunggu".
+  try {
+    await st.set("pengguna", uid, { ...asas, peranan: "admin" });
+    return { id: uid, ...asas, peranan: "admin" };
+  } catch {
+    /* bukan pemilik: teruskan sebagai menunggu */
   }
   await st.set("pengguna", uid, { ...asas, peranan: "menunggu" });
   return { id: uid, ...asas, peranan: "menunggu" };
@@ -91,7 +85,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [kelas, setKelas] = useState<Kelas[]>([]);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const tid = useRef(0);
-  const namaBaru = useRef("");
 
   const toast = useCallback((teks: string, j: Toast["jenis"] = "ok") => {
     const id = ++tid.current;
@@ -143,7 +136,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       unsub = onAuthStateChanged(await firebaseAuth(firebaseConfig), async (u) => {
         try {
           if (!u) return mula(null);
-          await mula(await pastikanProfil(u.uid, namaBaru.current || u.displayName || u.email || "", u.email ?? ""));
+          await mula(await pastikanProfil(u.uid, u.displayName || u.email || "", u.email ?? ""));
         } catch (e) {
           toast("Gagal memuatkan data: " + (e as Error).message, "ralat");
           setSedia(true);
@@ -157,15 +150,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const { signInWithEmailAndPassword } = await import("firebase/auth");
     const { firebaseAuth } = await import("@/lib/store/firestore");
     await signInWithEmailAndPassword(await firebaseAuth(firebaseConfig!), email, kata);
-  }, []);
-
-  const daftar = useCallback(async (nama: string, email: string, kata: string) => {
-    const { createUserWithEmailAndPassword, updateProfile } = await import("firebase/auth");
-    const { firebaseAuth } = await import("@/lib/store/firestore");
-    namaBaru.current = nama;
-    const cred = await createUserWithEmailAndPassword(await firebaseAuth(firebaseConfig!), email, kata);
-    await updateProfile(cred.user, { displayName: nama }).catch(() => {});
-    // Profil akademik dicipta oleh onAuthStateChanged → pastikanProfil()
   }, []);
 
   const logKeluar = useCallback(async () => {
@@ -188,8 +172,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const value = useMemo<Ctx>(
-    () => ({ sedia, mod, pengguna, tetapan, skala, jenis, subjek, kelas, muatSemula, toast, bolehUbahKelas, isAdmin, logMasuk, daftar, logKeluar, lupaKata }),
-    [sedia, mod, pengguna, tetapan, skala, jenis, subjek, kelas, muatSemula, toast, bolehUbahKelas, isAdmin, logMasuk, daftar, logKeluar, lupaKata],
+    () => ({ sedia, mod, pengguna, tetapan, skala, jenis, subjek, kelas, muatSemula, toast, bolehUbahKelas, isAdmin, logMasuk, logKeluar, lupaKata }),
+    [sedia, mod, pengguna, tetapan, skala, jenis, subjek, kelas, muatSemula, toast, bolehUbahKelas, isAdmin, logMasuk, logKeluar, lupaKata],
   );
 
   return (

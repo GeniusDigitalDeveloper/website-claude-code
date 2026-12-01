@@ -24,7 +24,7 @@ describe.skipIf(!HOST)("firestore.rules", () => {
   let admin: Firestore, guru: Firestore, warden: Firestore, anon: Firestore;
   beforeAll(async () => {
     await fetch(`http://${HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: "DELETE" });
-    admin = db("u-admin");
+    admin = db("ffbMUBVbCPeRvhXi9rERu9zLuQC3"); // pemilik asal projek
     guru = db("u-guru");
     warden = db("u-warden");
     anon = db(null);
@@ -33,20 +33,15 @@ describe.skipIf(!HOST)("firestore.rules", () => {
     await Promise.all(apps.map((a) => deleteApp(a)));
   });
 
-  it("pengguna pertama boleh bootstrap sebagai admin", async () => {
-    const b = writeBatch(admin);
-    b.set(doc(admin, "akademik_meta", "bootstrap"), { uid: "u-admin" });
-    b.set(doc(admin, "akademik_pengguna", "u-admin"), { nama: "Admin", email: "a@x", peranan: "admin", kelasIds: [] });
-    await b.commit();
+  it("pemilik asal projek boleh cipta profil admin sendiri", async () => {
+    await setDoc(doc(admin, "akademik_pengguna", "ffbMUBVbCPeRvhXi9rERu9zLuQC3"), { nama: "Pemilik", email: "a@x", peranan: "admin", kelasIds: [] });
   });
 
-  it("pengguna kedua TIDAK boleh bootstrap / jadi admin sendiri", async () => {
-    const b = writeBatch(guru);
-    b.set(doc(guru, "akademik_meta", "bootstrap"), { uid: "u-guru" });
-    b.set(doc(guru, "akademik_pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "admin", kelasIds: [] });
-    await tolak(b.commit());
+  it("akaun lain TIDAK boleh jadikan diri admin", async () => {
     await tolak(setDoc(doc(guru, "akademik_pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "admin", kelasIds: [] }));
+    await tolak(setDoc(doc(guru, "akademik_pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "guru", kelasIds: [] }));
     await tolak(setDoc(doc(guru, "akademik_pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "menunggu", kelasIds: ["k1"] }));
+    await tolak(setDoc(doc(guru, "akademik_pengguna", "u-lain"), { nama: "X", email: "x@x", peranan: "menunggu", kelasIds: [] }));
   });
 
   it("daftar sebagai menunggu dibenarkan, tetapi tiada akses data", async () => {
