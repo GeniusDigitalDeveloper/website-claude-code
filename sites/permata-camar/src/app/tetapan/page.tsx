@@ -3,6 +3,7 @@
 import { ClipboardList, Layers, Pencil, Plus, RotateCcw, Ruler, School, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useApp } from "@/components/app-provider";
+import { ModDaftarCard } from "@/components/mod-daftar";
 import { Button, Card, Empty, Field, Input, KodBadge, Modal, PageHeader, Select, Tabs, cx } from "@/components/ui";
 import { SKALA_DEFAULT, TP_MENENGAH_DESKRIPTOR, semakSkala, type Band, type SkalaId } from "@/lib/grading/skala";
 import { getStore } from "@/lib/store";
@@ -30,6 +31,7 @@ function TabSekolah() {
   };
   return (
     <div className="space-y-4">
+      <ModDaftarCard />
       <Card className="p-5">
         <form onSubmit={simpan} className="grid gap-4 md:grid-cols-2">
           <Field label="Nama sekolah / institusi" hint="Dipaparkan pada slip PDF dan fail Excel."><Input required value={nama} onChange={(e) => setNama(e.target.value)} /></Field>

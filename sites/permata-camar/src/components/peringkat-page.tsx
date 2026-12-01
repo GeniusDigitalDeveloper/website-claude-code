@@ -60,7 +60,7 @@ function RingkasSkala({ peringkat }: { peringkat: Peringkat }) {
 }
 
 export function PeringkatPage({ peringkat }: { peringkat: Peringkat }) {
-  const { kelas, isAdmin, pengguna } = useApp();
+  const { kelas, bolehUrusKelas, pengguna } = useApp();
   const [bil, setBil] = useState<Record<string, number>>({});
   const [form, setForm] = useState(false);
   const r = peringkat === "RENDAH";
@@ -84,7 +84,7 @@ export function PeringkatPage({ peringkat }: { peringkat: Peringkat }) {
         eyebrow={<PeringkatBadge peringkat={peringkat} />}
         title={r ? "Sekolah Rendah" : "Sekolah Menengah"}
         sub={r ? "Tahun 1 hingga Tahun 6" : "Tingkatan 1 hingga Tingkatan 5"}
-        actions={isAdmin && (
+        actions={bolehUrusKelas && (
           <Button variant={r ? "rendah" : "menengah"} onClick={() => setForm(true)}>
             <Plus className="size-4" aria-hidden /> Kelas baharu
           </Button>
@@ -94,7 +94,7 @@ export function PeringkatPage({ peringkat }: { peringkat: Peringkat }) {
       {senarai.length === 0 ? (
         <Card>
           <Empty icon={r ? <School className="size-6" /> : <GraduationCap className="size-6" />} title="Belum ada kelas">
-            {isAdmin ? "Tekan “Kelas baharu” untuk mula." : "Admin belum mencipta kelas untuk peringkat ini."}
+            {bolehUrusKelas ? "Tekan “Kelas baharu” untuk mula." : "Belum ada kelas untuk peringkat ini."}
           </Empty>
         </Card>
       ) : (

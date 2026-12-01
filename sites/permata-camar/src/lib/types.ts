@@ -66,7 +66,8 @@ export interface Markah {
   oleh: string;
 }
 
-export type Peranan = "admin" | "guru" | "warden" | "menunggu";
+/** staf = boleh isi semua kelas; guru/warden = kelas yang ditanda sahaja */
+export type Peranan = "admin" | "staf" | "guru" | "warden" | "menunggu";
 
 export interface Pengguna {
   id: string;
@@ -74,6 +75,10 @@ export interface Pengguna {
   email: string;
   peranan: Peranan;
   kelasIds: string[];
+  /** Tarikh daftar (ISO) */
+  didaftar?: string;
+  /** Masuk tanpa log masuk (Mod Terbuka) — tidak disimpan */
+  terbuka?: boolean;
 }
 
 export interface SkalaSimpan {

@@ -1,91 +1,94 @@
 /**
- * Ujian security rules Firestore. Jalankan:
- *   npm run test:rules   (firebase emulators:exec)
+ * Ujian security rules Firestore (blok akademik). Jalankan: npm run test:rules
  */
 import { deleteApp, initializeApp, type FirebaseApp } from "firebase/app";
-import { connectFirestoreEmulator, doc, getDoc, getFirestore, setDoc, writeBatch, type Firestore } from "firebase/firestore";
+import { connectFirestoreEmulator, deleteDoc, doc, getDoc, getFirestore, setDoc, type Firestore } from "firebase/firestore";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const HOST = process.env.FIRESTORE_EMULATOR_HOST;
 const PROJECT = "demo-permata-camar";
+const PEMILIK = "ffbMUBVbCPeRvhXi9rERu9zLuQC3";
 const apps: FirebaseApp[] = [];
 
-function db(uid: string | null): Firestore {
-  const app = initializeApp({ projectId: PROJECT, apiKey: "demo" }, `app-${uid ?? "anon"}-${apps.length}`);
+function db(uid: string | null, provider = "anonymous"): Firestore {
+  const app = initializeApp({ projectId: PROJECT, apiKey: "demo" }, `app-${uid ?? "x"}-${apps.length}`);
   apps.push(app);
   const d = getFirestore(app);
   const [h, p] = HOST!.split(":");
-  connectFirestoreEmulator(d, h, Number(p), uid ? { mockUserToken: { sub: uid, user_id: uid } } : undefined);
+  connectFirestoreEmulator(d, h, Number(p), uid ? { mockUserToken: { sub: uid, user_id: uid, firebase: { sign_in_provider: provider } } as never } : undefined);
   return d;
 }
 const tolak = (p: Promise<unknown>) => expect(p).rejects.toMatchObject({ code: "permission-denied" });
 
-describe.skipIf(!HOST)("firestore.rules", () => {
-  let admin: Firestore, guru: Firestore, warden: Firestore, anon: Firestore;
+describe.skipIf(!HOST)("firestore.rules akademik", () => {
+  let admin: Firestore, anon: Firestore, google: Firestore, googleLain: Firestore, tanpaLog: Firestore;
   beforeAll(async () => {
     await fetch(`http://${HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: "DELETE" });
-    admin = db("ffbMUBVbCPeRvhXi9rERu9zLuQC3"); // pemilik asal projek
-    guru = db("u-guru");
-    warden = db("u-warden");
-    anon = db(null);
+    admin = db(PEMILIK, "password");
+    anon = db("u-anon");
+    google = db("u-google", "google.com");
+    googleLain = db("u-google-2", "google.com");
+    tanpaLog = db(null);
   });
   afterAll(async () => {
     await Promise.all(apps.map((a) => deleteApp(a)));
   });
 
-  it("pemilik asal projek boleh cipta profil admin sendiri", async () => {
-    await setDoc(doc(admin, "akademik_pengguna", "ffbMUBVbCPeRvhXi9rERu9zLuQC3"), { nama: "Pemilik", email: "a@x", peranan: "admin", kelasIds: [] });
+  it("tanpa log masuk langsung: ditolak", async () => {
+    await tolak(getDoc(doc(tanpaLog, "akademik_kelas", "k1")));
   });
 
-  it("akaun lain TIDAK boleh jadikan diri admin", async () => {
-    await tolak(setDoc(doc(guru, "akademik_pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "admin", kelasIds: [] }));
-    await tolak(setDoc(doc(guru, "akademik_pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "guru", kelasIds: [] }));
-    await tolak(setDoc(doc(guru, "akademik_pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "menunggu", kelasIds: ["k1"] }));
-    await tolak(setDoc(doc(guru, "akademik_pengguna", "u-lain"), { nama: "X", email: "x@x", peranan: "menunggu", kelasIds: [] }));
+  it("MOD TERBUKA (default): pengguna tanpa nama boleh isi kelas, murid, markah", async () => {
+    await setDoc(doc(anon, "akademik_kelas", "k1"), { nama: "4 Bestari" });
+    await setDoc(doc(anon, "akademik_pelajar", "p1"), { nama: "A", kelasId: "k1" });
+    await setDoc(doc(anon, "akademik_markah", "k1__UASA__R-BM"), { kelasId: "k1", data: {} });
+    expect((await getDoc(doc(anon, "akademik_kelas", "k1"))).exists()).toBe(true);
   });
 
-  it("daftar sebagai menunggu dibenarkan, tetapi tiada akses data", async () => {
-    await setDoc(doc(guru, "akademik_pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "menunggu", kelasIds: [] });
-    await setDoc(doc(warden, "akademik_pengguna", "u-warden"), { nama: "Warden", email: "w@x", peranan: "menunggu", kelasIds: [] });
-    await setDoc(doc(admin, "akademik_kelas", "k1"), { nama: "4 Bestari", peringkat: "RENDAH", tahun: 4 });
-    await setDoc(doc(admin, "akademik_kelas", "k2"), { nama: "2 Amanah", peringkat: "MENENGAH", tahun: 2 });
-    await tolak(getDoc(doc(guru, "akademik_kelas", "k1")));
+  it("MOD TERBUKA: tanpa nama TIDAK boleh ubah tetapan/skala/mod/pengguna atau padam kelas", async () => {
+    await tolak(setDoc(doc(anon, "akademik_tetapan", "app"), { namaSekolah: "X" }));
+    await tolak(setDoc(doc(anon, "akademik_skala", "GRED_MA"), { bands: [] }));
+    await tolak(setDoc(doc(anon, "akademik_meta", "mod"), { daftar: false }));
+    await tolak(setDoc(doc(anon, "akademik_pengguna", "u-anon"), { peranan: "admin", kelasIds: [] }));
+    await tolak(deleteDoc(doc(anon, "akademik_kelas", "k1")));
   });
 
-  it("tanpa log masuk: semua ditolak", async () => {
+  it("MOD TERBUKA: tidak boleh daftar profil sendiri", async () => {
+    await tolak(setDoc(doc(google, "akademik_pengguna", "u-google"), { nama: "G", email: "g@x", peranan: "staf", kelasIds: [] }));
+  });
+
+  it("admin (pemilik) hidupkan MOD DAFTAR", async () => {
+    await setDoc(doc(admin, "akademik_meta", "mod"), { daftar: true });
+    await setDoc(doc(admin, "akademik_tetapan", "app"), { namaSekolah: "PERMATA CAMAR" });
+  });
+
+  it("MOD DAFTAR: tanpa nama terus disekat", async () => {
     await tolak(getDoc(doc(anon, "akademik_kelas", "k1")));
-    await tolak(setDoc(doc(anon, "akademik_markah", "x"), { kelasId: "k1" }));
+    await tolak(setDoc(doc(anon, "akademik_markah", "k1__UASA__R-BM"), { kelasId: "k1", data: {} }));
   });
 
-  it("admin luluskan guru (k1) dan warden (k2)", async () => {
-    await setDoc(doc(admin, "akademik_pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "guru", kelasIds: ["k1"] });
-    await setDoc(doc(admin, "akademik_pengguna", "u-warden"), { nama: "Warden", email: "w@x", peranan: "warden", kelasIds: ["k2"] });
+  it("MOD DAFTAR: daftar dengan Google sebagai staf → boleh isi semua kelas", async () => {
+    await tolak(setDoc(doc(anon, "akademik_pengguna", "u-anon"), { nama: "A", email: "", peranan: "staf", kelasIds: [] }));
+    await tolak(setDoc(doc(google, "akademik_pengguna", "u-google"), { nama: "G", email: "g@x", peranan: "admin", kelasIds: [] }));
+    await setDoc(doc(google, "akademik_pengguna", "u-google"), { nama: "G", email: "g@x", peranan: "staf", kelasIds: [] });
+    await setDoc(doc(google, "akademik_markah", "k1__UASA__R-BM"), { kelasId: "k1", data: { a: 1 } });
+    await tolak(setDoc(doc(google, "akademik_tetapan", "app"), { namaSekolah: "X" }));
+    await tolak(setDoc(doc(google, "akademik_pengguna", "u-google"), { nama: "G", email: "g@x", peranan: "admin", kelasIds: [] }));
   });
 
-  it("guru: baca semua, tulis kelas sendiri sahaja", async () => {
-    expect((await getDoc(doc(guru, "akademik_kelas", "k2"))).exists()).toBe(true);
-    await setDoc(doc(guru, "akademik_markah", "k1__UASA__R-BM"), { kelasId: "k1", data: {} });
-    await setDoc(doc(guru, "akademik_pelajar", "p1"), { nama: "A", kelasId: "k1" });
-    await tolak(setDoc(doc(guru, "akademik_markah", "k2__UASA__M-SEJ"), { kelasId: "k2", data: {} }));
-    await tolak(setDoc(doc(guru, "akademik_pelajar", "p1"), { nama: "A", kelasId: "k2" })); // pindah ke kelas lain
-    await tolak(setDoc(doc(guru, "akademik_markah", "k1__UASA__R-BM"), { kelasId: "k2", data: {} })); // tukar kelasId
+  it("MOD DAFTAR: Google belum daftar tidak boleh baca data", async () => {
+    await tolak(getDoc(doc(googleLain, "akademik_kelas", "k1")));
   });
 
-  it("guru tidak boleh ubah kelas, skala, tetapan atau peranan sendiri", async () => {
-    await tolak(setDoc(doc(guru, "akademik_kelas", "k1"), { nama: "X" }));
-    await tolak(setDoc(doc(guru, "akademik_skala", "GRED_MA"), { bands: [] }));
-    await tolak(setDoc(doc(guru, "akademik_tetapan", "app"), { namaSekolah: "X" }));
-    await tolak(setDoc(doc(guru, "akademik_pengguna", "u-guru"), { nama: "Guru", email: "g@x", peranan: "admin", kelasIds: ["k1", "k2"] }));
-    await tolak(getDoc(doc(guru, "akademik_pengguna", "u-admin")));
+  it("admin boleh hadkan pengguna kepada guru kelas tertentu", async () => {
+    await setDoc(doc(admin, "akademik_kelas", "k2"), { nama: "2 Amanah" });
+    await setDoc(doc(admin, "akademik_pengguna", "u-google"), { nama: "G", email: "g@x", peranan: "guru", kelasIds: ["k2"] });
+    await setDoc(doc(google, "akademik_markah", "k2__UASA__M-SEJ"), { kelasId: "k2", data: {} });
+    await tolak(setDoc(doc(google, "akademik_markah", "k1__UASA__R-BM"), { kelasId: "k1", data: {} }));
   });
 
-  it("warden: tulis markah kelas k2 sahaja", async () => {
-    await setDoc(doc(warden, "akademik_markah", "k2__UASA__M-SEJ"), { kelasId: "k2", data: {} });
-    await tolak(setDoc(doc(warden, "akademik_markah", "k1__UASA__R-BM"), { kelasId: "k1", data: {} }));
-  });
-
-  it("admin: tulis semua", async () => {
-    await setDoc(doc(admin, "akademik_skala", "GRED_MA"), { id: "GRED_MA", bands: [] });
-    await setDoc(doc(admin, "akademik_markah", "k2__UASA__M-BM"), { kelasId: "k2", data: {} });
+  it("tutup MOD DAFTAR → kembali terbuka", async () => {
+    await setDoc(doc(admin, "akademik_meta", "mod"), { daftar: false });
+    expect((await getDoc(doc(anon, "akademik_kelas", "k1"))).exists()).toBe(true);
   });
 });

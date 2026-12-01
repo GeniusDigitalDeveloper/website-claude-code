@@ -73,3 +73,15 @@ input[type="number"] { -moz-appearance: textfield; }
 
 /* Bekas jadual yang boleh scroll mesti jadi containing block untuk elemen absolute (cth. .sr-only) */
 .overflow-x-auto, .overflow-auto { position: relative; }
+
+/* Skrin sentuh (iPhone/iPad/Android): elak Safari zoom automatik bila kotak isian ditekan */
+@media (pointer: coarse) {
+  input, select, textarea { font-size: 16px !important; }
+}
+/* TV & monitor besar: tulisan lebih besar, kandungan lebih lebar */
+@media (min-width: 1800px) {
+  html { font-size: 17px; }
+}
+@media (min-width: 2400px) {
+  html { font-size: 19px; }
+}

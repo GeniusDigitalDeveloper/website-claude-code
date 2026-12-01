@@ -81,7 +81,7 @@ function KeputusanInner() {
 
   return (
     <div>
-      <Link href={`/kelas/?id=${encodeURIComponent(kelasId)}&jenis=${encodeURIComponent(jenisId)}`} className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-fg">
+      <Link href={`/kelas/?id=${encodeURIComponent(kelasId)}&jenis=${encodeURIComponent(jenisId)}`} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-fg">
         <ArrowLeft className="size-4" aria-hidden /> {k.nama}
       </Link>
       <PageHeader

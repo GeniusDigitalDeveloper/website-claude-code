@@ -246,7 +246,7 @@ function KelasInner() {
   const sp = useSearchParams();
   const router = useRouter();
   const id = sp.get("id") ?? "";
-  const { kelas, jenis, isAdmin, bolehUbahKelas, toast, muatSemula } = useApp();
+  const { kelas, jenis, isAdmin, bolehUrusKelas, bolehUbahKelas, toast, muatSemula } = useApp();
   const k = kelas.find((x) => x.id === id);
   const [tab, setTab] = useState<"markah" | "murid">((sp.get("tab") as "murid") ?? "markah");
   const [pelajar, setPelajar] = useState<Pelajar[] | null>(null);
@@ -303,17 +303,17 @@ function KelasInner() {
   const p = peraturan(k.peringkat, k.tahun);
   return (
     <div>
-      <Link href={k.peringkat === "RENDAH" ? "/rendah/" : "/menengah/"} className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-fg">
+      <Link href={k.peringkat === "RENDAH" ? "/rendah/" : "/menengah/"} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-fg">
         <ArrowLeft className="size-4" aria-hidden /> {k.peringkat === "RENDAH" ? "Sekolah Rendah" : "Sekolah Menengah"}
       </Link>
       <PageHeader
         eyebrow={<PeringkatBadge peringkat={k.peringkat} />}
         title={k.nama}
         sub={<>{labelTahun(k.peringkat, k.tahun)} · Sesi {k.sesi}{k.guruKelas ? ` · Guru kelas: ${k.guruKelas}` : ""} · {p.skalaGred ? "Gred auto" : "Tiada gred"} · {p.tpManual ? "TP diisi guru" : "TP auto"}</>}
-        actions={isAdmin && (
+        actions={bolehUrusKelas && (
           <>
             <Button variant="secondary" size="sm" onClick={() => setForm(true)}><Pencil className="size-4" aria-hidden /> Ubah kelas</Button>
-            <Button variant="ghost" size="sm" onClick={padamKelas} className="text-red-700 hover:bg-red-50 hover:text-red-800"><Trash2 className="size-4" aria-hidden /> Padam</Button>
+            {isAdmin && <Button variant="ghost" size="sm" onClick={padamKelas} className="text-red-700 hover:bg-red-50 hover:text-red-800"><Trash2 className="size-4" aria-hidden /> Padam</Button>}
           </>
         )}
       />

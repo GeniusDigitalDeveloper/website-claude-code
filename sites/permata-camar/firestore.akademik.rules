@@ -6,23 +6,35 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // === AKADEMIK MULA === (Sistem Pemarkahan akademik.permatacamar.org — koleksi akademik_*)
-    // Admin akademik = pemilik asal projek (UID sama seperti rules website/aset di atas)
-    // ATAU akaun yang dijadikan admin oleh admin dalam Pengurusan Pengguna akademik.
-    // Akaun E-mel/Kata Laluan lain hanya mendapat profil "menunggu" sehingga diluluskan.
+    //  MOD TERBUKA (default): sesiapa yang membuka laman (log masuk tanpa nama secara automatik)
+    //    boleh membaca & mengisi kelas, murid dan markah. Tetapan/skala/pengguna & padam kelas: admin sahaja.
+    //  MOD DAFTAR (admin hidupkan akademik_meta/mod.daftar = true): hanya pengguna berdaftar
+    //    (daftar dengan Google semasa mod ini hidup) dan admin boleh masuk. Sesi tanpa nama terus disekat.
+    //  Admin = pemilik asal projek (UID sama seperti rules website/aset) atau profil peranan 'admin'.
     function akSignedIn() { return request.auth != null; }
     function akPemilik() { return akSignedIn() && request.auth.uid in ['ffbMUBVbCPeRvhXi9rERu9zLuQC3']; }
+    function akModPath() { return /databases/$(database)/documents/akademik_meta/mod; }
+    function akModDaftar() { return exists(akModPath()) && get(akModPath()).data.get('daftar', false) == true; }
     function akProfilPath() { return /databases/$(database)/documents/akademik_pengguna/$(request.auth.uid); }
     function akAdaProfil() { return akSignedIn() && exists(akProfilPath()); }
     function akSaya() { return get(akProfilPath()).data; }
     function akAdmin() { return akPemilik() || (akAdaProfil() && akSaya().peranan == 'admin'); }
-    function akStaf() { return akPemilik() || (akAdaProfil() && akSaya().peranan in ['admin', 'guru', 'warden']); }
-    function akMilikKelas(kelasId) { return akAdmin() || (akStaf() && kelasId in akSaya().kelasIds); }
+    function akTerbuka() { return akSignedIn() && !akModDaftar(); }
+    function akStafPenuh() { return akAdmin() || akTerbuka() || (akAdaProfil() && akSaya().peranan == 'staf'); }
+    function akStaf() { return akStafPenuh() || (akAdaProfil() && akSaya().peranan in ['guru', 'warden']); }
+    function akMilikKelas(kelasId) { return akStafPenuh() || (akStaf() && kelasId in akSaya().kelasIds); }
 
+    match /akademik_meta/mod {
+      allow read: if akSignedIn();
+      allow write: if akAdmin();
+    }
     match /akademik_pengguna/{uid} {
       allow read: if akSignedIn() && (request.auth.uid == uid || akAdmin());
+      // Daftar sendiri hanya semasa Mod Daftar hidup, melalui Google, sebagai 'staf'
       allow create: if akAdmin() || (
-        akSignedIn() && request.auth.uid == uid
-        && request.resource.data.peranan == 'menunggu'
+        akSignedIn() && request.auth.uid == uid && akModDaftar()
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.resource.data.peranan == 'staf'
         && request.resource.data.kelasIds.size() == 0
       );
       allow update, delete: if akAdmin();
@@ -31,7 +43,11 @@ service cloud.firestore {
     match /akademik_skala/{id}   { allow read: if akStaf(); allow write: if akAdmin(); }
     match /akademik_jenis/{id}   { allow read: if akStaf(); allow write: if akAdmin(); }
     match /akademik_subjek/{id}  { allow read: if akStaf(); allow write: if akAdmin(); }
-    match /akademik_kelas/{id}   { allow read: if akStaf(); allow write: if akAdmin(); }
+    match /akademik_kelas/{id} {
+      allow read: if akStaf();
+      allow create, update: if akStafPenuh();
+      allow delete: if akAdmin();
+    }
     match /akademik_pelajar/{id} {
       allow read: if akStaf();
       allow create: if akMilikKelas(request.resource.data.kelasId);

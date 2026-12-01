@@ -1,11 +1,11 @@
 "use client";
 
-import { BookOpenCheck, GraduationCap, Hourglass, LayoutDashboard, LogOut, School, Settings, Users } from "lucide-react";
+import { BookOpenCheck, GraduationCap, LayoutDashboard, LogOut, School, Settings, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useApp } from "./app-provider";
 import { LoginScreen } from "./login-screen";
-import { Button, Card, Spinner, cx } from "./ui";
+import { Spinner, cx } from "./ui";
 
 const NAV = [
   { href: "/", label: "Utama", icon: LayoutDashboard, admin: false },
@@ -22,34 +22,18 @@ function Logo() {
       <img src="/icon.svg" alt="" className="size-10" />
       <div className="leading-tight">
         <div className="text-[15px] font-bold tracking-wide text-fg">PERMATA CAMAR</div>
-        <div className="text-xs text-muted">Sistem Pemarkahan Murid</div>
+        <div className="text-xs text-muted">Sistem Pemarkahan Akademik</div>
       </div>
     </Link>
   );
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { sedia, mod, pengguna, isAdmin, logKeluar, tetapan } = useApp();
+  const { sedia, mod, pengguna, isAdmin, logKeluar, tetapan, akses, paparLoginAdmin, setPaparLoginAdmin, terbuka } = useApp();
   const path = usePathname();
 
   if (!sedia) return <div className="app-bg min-h-dvh"><Spinner /></div>;
-  if (mod === "firebase" && !pengguna) return <LoginScreen />;
-  if (pengguna?.peranan === "menunggu") {
-    return (
-      <div className="app-bg grid min-h-dvh place-items-center p-4">
-        <Card className="max-w-md p-8 text-center">
-          <Hourglass className="mx-auto mb-4 size-10 text-amber-600" aria-hidden />
-          <h1 className="text-xl font-bold">Menunggu kelulusan admin</h1>
-          <p className="mt-2 text-sm text-muted">
-            Akaun <b>{pengguna.email}</b> telah didaftarkan. Admin perlu meluluskan akaun dan menetapkan kelas anda sebelum anda boleh mengisi markah.
-          </p>
-          <Button variant="secondary" className="mt-6" onClick={() => logKeluar()}>
-            <LogOut className="size-4" aria-hidden /> Log keluar
-          </Button>
-        </Card>
-      </div>
-    );
-  }
+  if (mod === "firebase" && (akses === "perlu-daftar" || paparLoginAdmin || !pengguna)) return <LoginScreen />;
 
   const nav = NAV.filter((n) => (!n.admin || isAdmin) && (!n.firebase || mod === "firebase"));
   const aktif = (href: string) => (href === "/" ? path === "/" : path.startsWith(href.replace(/\/$/, "")));
@@ -82,12 +66,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         </nav>
         <div className="rounded-xl border border-line bg-white/80 p-3">
-          <div className="truncate text-sm font-semibold">{pengguna?.nama}</div>
-          <div className="text-xs capitalize text-muted">{pengguna?.peranan}</div>
-          {mod === "firebase" && (
-            <button onClick={() => logKeluar()} className="mt-2 inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-red-700 hover:underline">
-              <LogOut className="size-3.5" aria-hidden /> Log keluar
-            </button>
+          {terbuka ? (
+            <>
+              <div className="text-sm font-semibold">Mod Terbuka</div>
+              <div className="text-xs text-muted">Sesiapa boleh isi markah</div>
+              <button onClick={() => setPaparLoginAdmin(true)} className="mt-2 inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-sky-800 hover:underline">
+                <ShieldCheck className="size-3.5" aria-hidden /> Log masuk admin
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="truncate text-sm font-semibold">{pengguna?.nama}</div>
+              <div className="text-xs capitalize text-muted">{pengguna?.peranan}</div>
+              {mod === "firebase" && (
+                <button onClick={() => logKeluar()} className="mt-2 inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-red-700 hover:underline">
+                  <LogOut className="size-3.5" aria-hidden /> Log keluar
+                </button>
+              )}
+            </>
           )}
         </div>
       </aside>
@@ -95,11 +91,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Header mudah alih */}
       <header className="no-print sticky top-0 z-30 flex items-center justify-between border-b border-white/80 bg-white/75 px-4 py-3 backdrop-blur-xl lg:hidden">
         <Logo />
-        {mod === "firebase" && (
-          <button onClick={() => logKeluar()} aria-label="Log keluar" className="cursor-pointer rounded-lg p-2 text-muted hover:bg-slate-100">
-            <LogOut className="size-5" />
-          </button>
-        )}
+        {mod === "firebase" &&
+          (terbuka ? (
+            <button onClick={() => setPaparLoginAdmin(true)} aria-label="Log masuk admin" className="cursor-pointer rounded-lg p-2 text-muted hover:bg-slate-100">
+              <ShieldCheck className="size-5" />
+            </button>
+          ) : (
+            <button onClick={() => logKeluar()} aria-label="Log keluar" className="cursor-pointer rounded-lg p-2 text-muted hover:bg-slate-100">
+              <LogOut className="size-5" />
+            </button>
+          ))}
       </header>
 
       <main className="relative lg:pl-64">
@@ -108,7 +109,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             Mod Demo — data disimpan dalam browser ini sahaja. Tampal config Firebase dalam <code className="font-mono">src/firebase-config.ts</code> untuk guna pangkalan data sebenar.
           </div>
         )}
-        <div className="mx-auto max-w-7xl px-4 pb-28 pt-6 md:px-8 md:pt-10 lg:pb-12">{children}</div>
+        <div className="mx-auto max-w-7xl px-4 pb-28 pt-6 md:px-8 md:pt-10 lg:pb-12 min-[1800px]:max-w-[1600px]">{children}</div>
         <footer className="no-print px-4 pb-24 text-center text-xs text-muted lg:pb-6">{tetapan.namaSekolah} · Sesi {tetapan.sesiSemasa}</footer>
       </main>
 

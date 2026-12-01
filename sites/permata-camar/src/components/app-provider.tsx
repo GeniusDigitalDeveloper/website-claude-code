@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import type { User } from "firebase/auth";
 import { firebaseConfig } from "@/firebase-config";
 import { JENIS_DEFAULT, SUBJEK_DEFAULT, TETAPAN_DEFAULT } from "@/lib/data/default";
 import type { SkalaMap } from "@/lib/grading/kira";
@@ -10,22 +11,39 @@ import type { JenisPenilaian, Kelas, Pengguna, SkalaSimpan, Subjek, Tetapan } fr
 
 type Toast = { id: number; teks: string; jenis: "ok" | "ralat" | "info" };
 
+/**
+ * Status akses:
+ *  - "masuk"        : boleh guna sistem (pengguna terbuka / berdaftar / admin)
+ *  - "perlu-daftar" : Mod Daftar hidup → mesti daftar/log masuk dengan Google
+ *  - "ditolak"      : akaun Google tidak berdaftar & Mod Daftar tutup (sepatutnya jarang)
+ */
+type Akses = "masuk" | "perlu-daftar";
+
 interface Ctx {
   sedia: boolean;
   mod: "demo" | "firebase";
+  akses: Akses;
   pengguna: Pengguna | null;
   tetapan: Tetapan;
   skala: SkalaMap;
   jenis: JenisPenilaian[];
   subjek: Subjek[];
   kelas: Kelas[];
+  modDaftar: boolean;
+  setModDaftar: (buka: boolean) => Promise<void>;
   muatSemula: () => Promise<void>;
   toast: (teks: string, jenis?: Toast["jenis"]) => void;
   bolehUbahKelas: (kelasId: string) => boolean;
+  bolehUrusKelas: boolean;
   isAdmin: boolean;
-  logMasuk: (email: string, kata: string) => Promise<void>;
+  /** Pengguna masuk tanpa log masuk (Mod Terbuka) */
+  terbuka: boolean;
+  masukGoogle: () => Promise<void>;
+  logMasukAdmin: (email: string, kata: string) => Promise<void>;
   logKeluar: () => Promise<void>;
   lupaKata: (email: string) => Promise<void>;
+  paparLoginAdmin: boolean;
+  setPaparLoginAdmin: (v: boolean) => void;
 }
 
 const AppCtx = createContext<Ctx | null>(null);
@@ -54,35 +72,49 @@ async function seedAsas() {
   await st.batch(ops);
 }
 
-/**
- * Pastikan pengguna Auth (akaun sedia ada atau baharu) ada profil akademik.
- * Pemilik asal projek (ditetapkan dalam rules) menjadi admin; selebihnya "menunggu" sehingga diluluskan.
- */
-async function pastikanProfil(uid: string, nama: string, email: string): Promise<Pengguna> {
+const auth = async () => {
+  const { firebaseAuth } = await import("@/lib/store/firestore");
+  return firebaseAuth(firebaseConfig!);
+};
+
+/** Tentukan profil pengguna yang log masuk (bukan tanpa nama). null = tiada akses. */
+async function profilUntuk(u: User, modDaftar: boolean): Promise<Pengguna | null> {
   const st = getStore();
-  const ada = await st.get<Pengguna>("pengguna", uid);
-  if (ada) return ada;
-  const asas = { nama, email, kelasIds: [] as string[] };
-  // Pemilik asal projek dibenarkan oleh rules untuk mencipta profil admin; selain itu ditolak → "menunggu".
+  const ada = await st.get<Pengguna>("pengguna", u.uid).catch(() => null);
+  if (ada && ada.peranan !== "menunggu") return ada;
+  const asas = { nama: u.displayName || u.email || "Pengguna", email: u.email ?? "", kelasIds: [] as string[], didaftar: new Date().toISOString() };
+  // 1. Pemilik asal projek → admin (rules hanya membenarkan pemilik)
   try {
-    await st.set("pengguna", uid, { ...asas, peranan: "admin" });
-    return { id: uid, ...asas, peranan: "admin" };
+    await st.set("pengguna", u.uid, { ...asas, peranan: "admin" });
+    return { id: u.uid, ...asas, peranan: "admin" };
   } catch {
-    /* bukan pemilik: teruskan sebagai menunggu */
+    /* bukan pemilik */
   }
-  await st.set("pengguna", uid, { ...asas, peranan: "menunggu" });
-  return { id: uid, ...asas, peranan: "menunggu" };
+  // 2. Mod Daftar hidup + Google → daftar sebagai staf
+  if (modDaftar) {
+    try {
+      await st.set("pengguna", u.uid, { ...asas, peranan: "staf" });
+      return { id: u.uid, ...asas, peranan: "staf" };
+    } catch {
+      return null;
+    }
+  }
+  // 3. Mod Terbuka: sesiapa yang log masuk boleh guna seperti pengguna terbuka
+  return { id: u.uid, ...asas, peranan: "staf", terbuka: true };
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const mod = firebaseConfig ? "firebase" : "demo";
   const [sedia, setSedia] = useState(false);
+  const [akses, setAkses] = useState<Akses>("masuk");
   const [pengguna, setPengguna] = useState<Pengguna | null>(null);
   const [tetapan, setTetapan] = useState<Tetapan>(TETAPAN_DEFAULT);
   const [skala, setSkala] = useState<SkalaMap>(SKALA_DEFAULT);
   const [jenis, setJenis] = useState<JenisPenilaian[]>([]);
   const [subjek, setSubjek] = useState<Subjek[]>([]);
   const [kelas, setKelas] = useState<Kelas[]>([]);
+  const [modDaftar, setModDaftarState] = useState(false);
+  const [paparLoginAdmin, setPaparLoginAdmin] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const tid = useRef(0);
 
@@ -103,22 +135,61 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     ]);
     setTetapan(t ?? TETAPAN_DEFAULT);
     setSkala(gabungSkala(sk));
-    setJenis(j.sort((a, b) => a.susunan - b.susunan));
-    setSubjek(s);
+    // Jika admin belum memulakan data asas, guna senarai lalai (ID sama seperti yang akan disimpan)
+    setJenis((j.length ? j : JENIS_DEFAULT).sort((a, b) => a.susunan - b.susunan));
+    setSubjek(s.length ? s : SUBJEK_DEFAULT);
     setKelas(k.sort((a, b) => a.tahun - b.tahun || a.nama.localeCompare(b.nama, "ms")));
   }, []);
 
   const mula = useCallback(
-    async (p: Pengguna | null) => {
+    async (p: Pengguna | null, a: Akses = "masuk") => {
       setPengguna(p);
-      if (p && p.peranan !== "menunggu") {
-        const t = await getStore().get<Tetapan>("tetapan", "app");
-        if (!t && p.peranan === "admin") await seedAsas();
+      setAkses(a);
+      if (p && a === "masuk") {
+        if (p.peranan === "admin") {
+          const t = await getStore().get<Tetapan>("tetapan", "app");
+          if (!t) await seedAsas();
+        }
         await muatSemula();
       }
       setSedia(true);
     },
     [muatSemula],
+  );
+
+  // Proses perubahan status log masuk Firebase
+  const proses = useCallback(
+    async (u: User | null) => {
+      const { signInAnonymously } = await import("firebase/auth");
+      if (!u) {
+        // Tiada sesi: masuk tanpa nama secara automatik (Mod Terbuka / skrin daftar)
+        try {
+          await signInAnonymously(await auth());
+        } catch {
+          // Log masuk tanpa nama belum dihidupkan dalam Firebase Auth → paparkan skrin log masuk
+          setModDaftarState(true);
+          return mula(null, "perlu-daftar");
+        }
+        return; // onAuthStateChanged akan dipanggil semula
+      }
+      const m = await getStore().get<{ daftar?: boolean }>("meta", "mod").catch(() => null);
+      const daftar = m?.daftar === true;
+      setModDaftarState(daftar);
+      if (u.isAnonymous) {
+        if (daftar) return mula(null, "perlu-daftar");
+        return mula({ id: u.uid, nama: "Pengguna", email: "", peranan: "staf", kelasIds: [], terbuka: true });
+      }
+      const p = await profilUntuk(u, daftar);
+      if (!p) {
+        toast("Akaun ini belum berdaftar. Minta admin hidupkan Mod Daftar, kemudian cuba lagi.", "ralat");
+        const { signOut } = await import("firebase/auth");
+        await signOut(await auth());
+        return;
+      }
+      setPaparLoginAdmin(false);
+      return mula(p);
+    },
+    [mula, toast],
   );
 
   useEffect(() => {
@@ -131,49 +202,82 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
     let unsub = () => {};
     (async () => {
-      const { onAuthStateChanged } = await import("firebase/auth");
-      const { firebaseAuth } = await import("@/lib/store/firestore");
-      unsub = onAuthStateChanged(await firebaseAuth(firebaseConfig), async (u) => {
-        try {
-          if (!u) return mula(null);
-          await mula(await pastikanProfil(u.uid, u.displayName || u.email || "", u.email ?? ""));
-        } catch (e) {
+      const { onAuthStateChanged, getRedirectResult } = await import("firebase/auth");
+      const a = await auth();
+      getRedirectResult(a).catch((e) => toast("Log masuk Google gagal: " + (e as Error).message, "ralat"));
+      unsub = onAuthStateChanged(a, (u) => {
+        proses(u).catch((e) => {
           toast("Gagal memuatkan data: " + (e as Error).message, "ralat");
           setSedia(true);
-        }
+        });
       });
     })();
     return () => unsub();
-  }, [mula, toast]);
+  }, [mula, proses, toast]);
 
-  const logMasuk = useCallback(async (email: string, kata: string) => {
+  const masukGoogle = useCallback(async () => {
+    const { GoogleAuthProvider, signInWithPopup, signInWithRedirect } = await import("firebase/auth");
+    const a = await auth();
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    try {
+      await signInWithPopup(a, provider);
+    } catch (e) {
+      const code = (e as { code?: string }).code ?? "";
+      if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+        await signInWithRedirect(a, provider);
+        return;
+      }
+      if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return;
+      throw e;
+    }
+  }, []);
+
+  const logMasukAdmin = useCallback(async (email: string, kata: string) => {
     const { signInWithEmailAndPassword } = await import("firebase/auth");
-    const { firebaseAuth } = await import("@/lib/store/firestore");
-    await signInWithEmailAndPassword(await firebaseAuth(firebaseConfig!), email, kata);
+    await signInWithEmailAndPassword(await auth(), email, kata);
   }, []);
 
   const logKeluar = useCallback(async () => {
     if (!firebaseConfig) return;
     const { signOut } = await import("firebase/auth");
-    const { firebaseAuth } = await import("@/lib/store/firestore");
-    await signOut(await firebaseAuth(firebaseConfig));
+    setSedia(false);
+    await signOut(await auth()); // proses() akan masuk semula tanpa nama
   }, []);
 
   const lupaKata = useCallback(async (email: string) => {
     const { sendPasswordResetEmail } = await import("firebase/auth");
-    const { firebaseAuth } = await import("@/lib/store/firestore");
-    await sendPasswordResetEmail(await firebaseAuth(firebaseConfig!), email);
+    await sendPasswordResetEmail(await auth(), email);
   }, []);
 
+  const setModDaftar = useCallback(
+    async (buka: boolean) => {
+      await getStore().set("meta", "mod", { daftar: buka, dikemaskini: new Date().toISOString() });
+      setModDaftarState(buka);
+      toast(buka ? "Mod Daftar DIHIDUPKAN: pengguna mesti daftar dengan Google." : "Mod Daftar DITUTUP: sesiapa boleh terus masuk.");
+    },
+    [toast],
+  );
+
   const isAdmin = pengguna?.peranan === "admin";
+  const terbuka = !!pengguna?.terbuka;
+  const bolehUrusKelas = !!pengguna && (pengguna.peranan === "admin" || pengguna.peranan === "staf");
   const bolehUbahKelas = useCallback(
-    (kelasId: string) => !!pengguna && (pengguna.peranan === "admin" || ((pengguna.peranan === "guru" || pengguna.peranan === "warden") && pengguna.kelasIds.includes(kelasId))),
+    (kelasId: string) =>
+      !!pengguna &&
+      (pengguna.peranan === "admin" ||
+        pengguna.peranan === "staf" ||
+        ((pengguna.peranan === "guru" || pengguna.peranan === "warden") && pengguna.kelasIds.includes(kelasId))),
     [pengguna],
   );
 
   const value = useMemo<Ctx>(
-    () => ({ sedia, mod, pengguna, tetapan, skala, jenis, subjek, kelas, muatSemula, toast, bolehUbahKelas, isAdmin, logMasuk, logKeluar, lupaKata }),
-    [sedia, mod, pengguna, tetapan, skala, jenis, subjek, kelas, muatSemula, toast, bolehUbahKelas, isAdmin, logMasuk, logKeluar, lupaKata],
+    () => ({
+      sedia, mod, akses, pengguna, tetapan, skala, jenis, subjek, kelas, modDaftar, setModDaftar, muatSemula, toast,
+      bolehUbahKelas, bolehUrusKelas, isAdmin, terbuka, masukGoogle, logMasukAdmin, logKeluar, lupaKata, paparLoginAdmin, setPaparLoginAdmin,
+    }),
+    [sedia, mod, akses, pengguna, tetapan, skala, jenis, subjek, kelas, modDaftar, setModDaftar, muatSemula, toast,
+      bolehUbahKelas, bolehUrusKelas, isAdmin, terbuka, masukGoogle, logMasukAdmin, logKeluar, lupaKata, paparLoginAdmin],
   );
 
   return (

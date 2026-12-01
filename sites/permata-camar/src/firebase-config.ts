@@ -6,7 +6,8 @@ import type { FirebaseOptions } from "firebase/app";
  *  Firebase Console → Project settings → Your apps → Web app → Config
  *  Ganti `null` dengan objek config, contoh:
  *
- *  export const firebaseConfig: FirebaseOptions | null = {
+ *  // NEXT_PUBLIC_MOD_DEMO=1 → paksa mod demo (untuk ujian QA tempatan sahaja)
+export const firebaseConfig: FirebaseOptions | null = process.env.NEXT_PUBLIC_MOD_DEMO === "1" ? null : {
  *    apiKey: "AIza...",
  *    authDomain: "permata-camar.firebaseapp.com",
  *    projectId: "permata-camar",
@@ -18,7 +19,8 @@ import type { FirebaseOptions } from "firebase/app";
  *  Selagi `null`, sistem berjalan dalam MOD DEMO (data dalam browser sahaja).
  * ================================================================
  */
-export const firebaseConfig: FirebaseOptions | null = {
+// NEXT_PUBLIC_MOD_DEMO=1 → paksa mod demo (untuk ujian QA tempatan sahaja)
+export const firebaseConfig: FirebaseOptions | null = process.env.NEXT_PUBLIC_MOD_DEMO === "1" ? null : {
   apiKey: "AIzaSyCF1lY3_0j0aGMwFnjWNMG3KiNB6mGzKtw",
   authDomain: "permata-camar.firebaseapp.com",
   databaseURL: "https://permata-camar-default-rtdb.asia-southeast1.firebasedatabase.app",

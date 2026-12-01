@@ -7,13 +7,41 @@ import "./globals.css";
 const firaSans = Fira_Sans({ variable: "--font-fira-sans", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
 const firaCode = Fira_Code({ variable: "--font-fira-code", subsets: ["latin"], weight: ["500", "600"] });
 
+const URL_UTAMA = "https://akademik.permatacamar.org";
+const TAJUK = "Sistem Pemarkahan Akademik — Permata Camar";
+const KETERANGAN = "Sistem pemarkahan murid Kompleks Anak Yatim Permata Camar: gred dan Tahap Penguasaan (TP) automatik untuk Sekolah Rendah dan Menengah, slip PDF dan Excel.";
+
 export const metadata: Metadata = {
-  title: "Permata Camar — Sistem Pemarkahan Murid",
-  description: "Sistem pemarkahan, gred dan Tahap Penguasaan (TP) untuk Sekolah Rendah dan Menengah.",
-  icons: { icon: "/icon.svg" },
+  // Imej dihoskan di web.app (sentiasa aktif); URL kanonik tetap domain utama.
+  metadataBase: new URL("https://akademik-permatacamar.web.app"),
+  title: TAJUK,
+  description: KETERANGAN,
+  applicationName: "Akademik Permata Camar",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon-96.png", sizes: "96x96", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  appleWebApp: { capable: true, title: "Akademik PC", statusBarStyle: "default" },
+  openGraph: {
+    type: "website",
+    locale: "ms_MY",
+    url: URL_UTAMA,
+    siteName: "Akademik Permata Camar",
+    title: TAJUK,
+    description: KETERANGAN,
+    images: [{ url: "/og-akademik.jpg", width: 1200, height: 630, alt: "Sistem Pemarkahan Akademik Permata Camar" }],
+  },
+  twitter: { card: "summary_large_image", title: TAJUK, description: KETERANGAN, images: ["/og-akademik.jpg"] },
+  robots: { index: true, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: "#1e293b", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#1e293b", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

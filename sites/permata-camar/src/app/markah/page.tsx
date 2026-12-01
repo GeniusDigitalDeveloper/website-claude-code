@@ -213,7 +213,7 @@ function MarkahInner() {
 
   return (
     <div className="pb-20">
-      <Link href={`/kelas/?id=${encodeURIComponent(kelasId)}&jenis=${encodeURIComponent(jenisId)}`} className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-fg">
+      <Link href={`/kelas/?id=${encodeURIComponent(kelasId)}&jenis=${encodeURIComponent(jenisId)}`} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-fg">
         <ArrowLeft className="size-4" aria-hidden /> {k.nama}
       </Link>
       <PageHeader
@@ -366,8 +366,8 @@ function MarkahInner() {
 
       {boleh && pelajar.length > 0 && (
         <div className="no-print fixed inset-x-0 bottom-16 z-20 px-4 lg:bottom-4 lg:pl-68">
-          <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 rounded-2xl border border-line bg-white/90 px-4 py-3 shadow-xl backdrop-blur-xl">
-            <span className={cx("text-sm", kotor ? "font-medium text-amber-800" : "text-muted")}>
+          <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 rounded-2xl border border-line bg-white/90 px-3 py-2 shadow-xl backdrop-blur-xl md:px-4 md:py-3">
+            <span className={cx("text-xs md:text-sm", kotor ? "font-medium text-amber-800" : "text-muted")}>
               {ralatSel ? "Ada markah tidak sah (kotak merah) — tidak akan disimpan." : kotor ? "Ada perubahan belum disimpan" : "Semua perubahan disimpan"}
             </span>
             <Button variant={warna} onClick={() => simpan()} loading={sibuk} disabled={!kotor}>
