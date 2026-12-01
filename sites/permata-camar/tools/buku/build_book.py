@@ -13,7 +13,8 @@ pv='<section class="panel" id="p-pv"><div class="note">'+NOTE+'</div><div class=
  f'<figure class="{ "phone" if "-m" in f else "" }"><img src="{img(f)}" alt="{c}"><figcaption>{c}</figcaption></figure>' for f,c in shots)+'</div></section>'
 panels.append(pv)
 links=[('Laman awam','https://permatacamar.org'),('Panel admin','https://permatacamar.org/admin'),
- ('Laman awam (www)','https://www.permatacamar.org'),('Panel admin (www)','https://www.permatacamar.org/admin')]
+ ('Laman awam (www)','https://www.permatacamar.org'),('Panel admin (www)','https://www.permatacamar.org/admin'),
+ ('Mengenai Kami','https://permatacamar.org/mengenai-kami'),('Bidang Teras','https://permatacamar.org/bidang-teras'),('Alumni','https://permatacamar.org/alumni'),('Berita','https://permatacamar.org/berita'),('Galeri','https://permatacamar.org/galeri'),('Sumbangan Kewangan','https://permatacamar.org/sumbangan/kewangan'),('Sumbangan Peralatan / Makanan','https://permatacamar.org/sumbangan/peralatan-makanan'),('Hubungi','https://permatacamar.org/hubungi'),('Borang Kemasukan','https://permatacamar.org/borang')]
 tabs.append('<button role="tab" id="t-link" aria-selected="false" data-p="link">Link</button>')
 panels.append('<section class="panel" id="p-link" hidden><div class="links">'+''.join(
  f'<div class="lk"><div class="lk-t"><b>{n}</b><a href="{u}" target="_blank" rel="noopener">{u}</a></div>'
