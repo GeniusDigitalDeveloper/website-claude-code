@@ -204,11 +204,18 @@ function TabMarkah({ kelasId, jenisId, setJenisId, markah, bilMurid }: { kelasId
             {jenisSesuai.map((j) => <option key={j.id} value={j.id}>{j.nama}</option>)}
           </Select>
         </Field>
+        <div className="flex flex-col gap-2 sm:flex-row">
+        <Link href={`/excel/?kelas=${encodeURIComponent(kelasId)}&jenis=${encodeURIComponent(jenisId)}`}>
+          <Button variant="secondary" className="w-full md:w-auto">
+            <FileSpreadsheet className="size-4" aria-hidden /> Excel (semua subjek)
+          </Button>
+        </Link>
         <Link href={`/keputusan/?kelas=${encodeURIComponent(kelasId)}&jenis=${encodeURIComponent(jenisId)}`}>
           <Button variant={k.peringkat === "RENDAH" ? "rendah" : "menengah"} className="w-full md:w-auto">
             <Printer className="size-4" aria-hidden /> Keputusan, PDF & Excel
           </Button>
         </Link>
+        </div>
       </Card>
       {subs.length === 0 ? (
         <Card><Empty icon={<ClipboardList className="size-6" />} title="Tiada subjek">Ubah kelas untuk memilih subjek.</Empty></Card>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, BookOpen, ClipboardList, GraduationCap, School, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, ClipboardList, FileSpreadsheet, GraduationCap, School, Sparkles } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
@@ -77,6 +77,17 @@ export default function Utama() {
           </motion.div>
         ))}
       </div>
+
+      <Link href="/excel/" className="group mt-4 block">
+        <Card className="flex flex-col gap-4 p-5 transition-shadow group-hover:shadow-lg md:flex-row md:items-center">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-800"><FileSpreadsheet className="size-6" aria-hidden /></div>
+          <div className="flex-1">
+            <p className="font-semibold">Isi markah dengan Excel</p>
+            <p className="text-sm text-muted">Muat turun satu template untuk seluruh kelas (semua subjek), isi, kemudian muat naik. Gred &amp; TP dikira automatik.</p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-800">Buka <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>
+        </Card>
+      </Link>
 
       {mod === "demo" && isAdmin && kelas.length === 0 && (
         <Card className="mt-4 flex flex-col items-start gap-3 p-5 md:flex-row md:items-center md:justify-between">

@@ -11,10 +11,10 @@ export const H_NOID = "No. ID / MyKid";
 export const H_TP = "TP (1-6)";
 export const L_PENUH = "MARKAH PENUH";
 
-const NAVY = "FF1E293B";
-const KUNING = "FFFFF7D6";
-const KELABU = "FFF1F5F9";
-const BORDER: Partial<ExcelJS.Borders> = {
+export const NAVY = "FF1E293B";
+export const KUNING = "FFFFF7D6";
+export const KELABU = "FFF1F5F9";
+export const BORDER: Partial<ExcelJS.Borders> = {
   top: { style: "thin", color: { argb: "FFCBD5E1" } },
   left: { style: "thin", color: { argb: "FFCBD5E1" } },
   bottom: { style: "thin", color: { argb: "FFCBD5E1" } },
@@ -32,12 +32,12 @@ export const colLetter = (n: number) => {
 };
 
 /** Formula LOOKUP Excel daripada skala, cth LOOKUP(x,{0,20,...},{"F","E",...}) */
-function formulaLookup(skala: SkalaMap, id: SkalaId, expr: string) {
+export function formulaLookup(skala: SkalaMap, id: SkalaId, expr: string) {
   const asc = [...skala[id].bands].sort((a, b) => a.min - b.min);
   return `LOOKUP(${expr},{${asc.map((b) => b.min).join(",")}},{${asc.map((b) => `"${b.kod}"`).join(",")}})`;
 }
 
-function tulisMeta(wb: ExcelJS.Workbook, meta: Record<string, string | number>) {
+export function tulisMeta(wb: ExcelJS.Workbook, meta: Record<string, string | number>) {
   const ws = wb.addWorksheet("_meta", { state: "hidden" });
   ws.getCell("A1").value = PENANDA;
   ws.getCell("B1").value = VERSI;
@@ -49,7 +49,7 @@ function tulisMeta(wb: ExcelJS.Workbook, meta: Record<string, string | number>) 
   }
 }
 
-function tajuk(ws: ExcelJS.Worksheet, lastCol: number, baris: string[], tetapan: Tetapan) {
+export function tajuk(ws: ExcelJS.Worksheet, lastCol: number, baris: string[], tetapan: Tetapan) {
   const L = colLetter(lastCol);
   ws.mergeCells(`A1:${L}1`);
   const t = ws.getCell("A1");
@@ -68,7 +68,7 @@ function tajuk(ws: ExcelJS.Worksheet, lastCol: number, baris: string[], tetapan:
   });
 }
 
-function gayaHeader(cell: ExcelJS.Cell) {
+export function gayaHeader(cell: ExcelJS.Cell) {
   cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
   cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: NAVY } };
   cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };

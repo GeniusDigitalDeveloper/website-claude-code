@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpenCheck, GraduationCap, LayoutDashboard, LogOut, School, Settings, ShieldCheck, Users } from "lucide-react";
+import { BookOpenCheck, FileSpreadsheet, GraduationCap, LayoutDashboard, LogOut, School, Settings, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useApp } from "./app-provider";
@@ -11,6 +11,7 @@ const NAV = [
   { href: "/", label: "Utama", icon: LayoutDashboard, admin: false },
   { href: "/rendah/", label: "Sekolah Rendah", pendek: "Rendah", icon: School, admin: false },
   { href: "/menengah/", label: "Sekolah Menengah", pendek: "Menengah", icon: GraduationCap, admin: false },
+  { href: "/excel/", label: "Excel (muat naik)", pendek: "Excel", icon: FileSpreadsheet, admin: false },
   { href: "/tetapan/", label: "Tetapan", icon: Settings, admin: true },
   { href: "/pengguna/", label: "Pengguna", icon: Users, admin: true, firebase: true },
 ];
