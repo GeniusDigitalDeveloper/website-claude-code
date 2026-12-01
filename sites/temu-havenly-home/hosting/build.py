@@ -12,6 +12,8 @@ if pub.exists():
 pub.mkdir()
 shutil.copyfile(site / "panel-awam.html", pub / "index.html")
 shutil.copyfile(site / "portal-admin.html", pub / "AdminTEMU.html")
+for icon in (site / "icons").iterdir():  # favicon logo sebenar
+    shutil.copyfile(icon, pub / icon.name)
 today = datetime.date.today().isoformat()
 (pub / "sitemap.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
