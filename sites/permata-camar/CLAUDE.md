@@ -28,10 +28,12 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
   kemudian `firebase database:update /appData <patch.json> --instance permata-camar-default-rtdb` (unset FIREBASE_TOKEN).
 - Sandaran appData sebelum pemindahan: `backup/`.
 
-## Aplikasi (PWA): DUA aplikasi berasingan
-- Awam: manifest /app/awam.webmanifest (id /?app=awam, skop /), SW /sw-awam.js. Admin: /app/admin.webmanifest (id /admin?app=admin, skop /admin), SW /sw-admin.js.
-- Ikon: hosting/public/app/ (awam putih; admin maroon + jalur ADMIN). SW TIADA cache (sentiasa terkini). Kod butang: tools/pwa_snippet.py.
-- Butang data-pc-install: awam (header, ikon telefon, menu telefon, footer); admin (skrin log masuk, bar atas).
+## Aplikasi (PWA): DUA aplikasi berasingan, pemasangan HANYA dari admin (arahan ustaz)
+- Laman awam: TIADA butang pasang dan tiada manifest untuk pelawat biasa. Manifest awam disuntik hanya bila `?pasang=1`
+  (dibuka dari butang admin "Pasang Aplikasi Awam") atau mod aplikasi (`?app=awam` / standalone).
+- Admin: butang "Pasang Aplikasi Admin" (log masuk + header) dan "Pasang Aplikasi Awam" (header, pautan /?pasang=1).
+- Awam: /app/awam.webmanifest (id /?app=awam, skop /), SW /sw-awam.js. Admin: /app/admin.webmanifest (id /admin?app=admin, skop /admin), SW /sw-admin.js.
+- Ikon: hosting/public/app/. SW TIADA cache. Pautan "Laman Awam" admin: jika tetapan masih interactivelink, guna domain semasa.
 
 ## SEO / Google
 - index.html: canonical https://permatacamar.org/, JSON-LD (WebSite "Permata Camar" + NGO), og:url. admin.html: noindex.
