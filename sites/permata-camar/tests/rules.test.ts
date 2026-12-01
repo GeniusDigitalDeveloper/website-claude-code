@@ -87,6 +87,13 @@ describe.skipIf(!HOST)("firestore.rules akademik", () => {
     await tolak(setDoc(doc(google, "akademik_markah", "k1__UASA__R-BM"), { kelasId: "k1", data: {} }));
   });
 
+  it("akaun E-mel/Kata Laluan lain juga admin; akaun Google bukan admin", async () => {
+    const adminLain = db("u-admin-lain", "password");
+    await setDoc(doc(adminLain, "akademik_tetapan", "app"), { namaSekolah: "PERMATA CAMAR" });
+    await setDoc(doc(adminLain, "akademik_pengguna", "u-admin-lain"), { nama: "Admin 2", email: "a2@x", peranan: "admin", kelasIds: [] });
+    await tolak(setDoc(doc(googleLain, "akademik_tetapan", "app"), { namaSekolah: "X" }));
+  });
+
   it("tutup MOD DAFTAR → kembali terbuka", async () => {
     await setDoc(doc(admin, "akademik_meta", "mod"), { daftar: false });
     expect((await getDoc(doc(anon, "akademik_kelas", "k1"))).exists()).toBe(true);

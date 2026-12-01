@@ -10,7 +10,7 @@ service cloud.firestore {
     //    boleh membaca & mengisi kelas, murid dan markah. Tetapan/skala/pengguna & padam kelas: admin sahaja.
     //  MOD DAFTAR (admin hidupkan akademik_meta/mod.daftar = true): hanya pengguna berdaftar
     //    (daftar dengan Google semasa mod ini hidup) dan admin boleh masuk. Sesi tanpa nama terus disekat.
-    //  Admin = pemilik asal projek (UID sama seperti rules website/aset) atau profil peranan 'admin'.
+    //  Admin = pemilik asal projek, akaun E-mel/Kata Laluan, atau profil peranan 'admin'.
     function akSignedIn() { return request.auth != null; }
     function akPemilik() { return akSignedIn() && request.auth.uid in ['ffbMUBVbCPeRvhXi9rERu9zLuQC3']; }
     function akModPath() { return /databases/$(database)/documents/akademik_meta/mod; }
@@ -18,7 +18,10 @@ service cloud.firestore {
     function akProfilPath() { return /databases/$(database)/documents/akademik_pengguna/$(request.auth.uid); }
     function akAdaProfil() { return akSignedIn() && exists(akProfilPath()); }
     function akSaya() { return get(akProfilPath()).data; }
-    function akAdmin() { return akPemilik() || (akAdaProfil() && akSaya().peranan == 'admin'); }
+    // Akaun E-mel/Kata Laluan (Firebase Authentication) = admin, selaras dengan rules website/aset.
+    // Guru/warden log masuk dengan Google dan BUKAN admin.
+    function akAkaunAdmin() { return akSignedIn() && request.auth.token.firebase.sign_in_provider == 'password'; }
+    function akAdmin() { return akPemilik() || akAkaunAdmin() || (akAdaProfil() && akSaya().peranan == 'admin'); }
     function akTerbuka() { return akSignedIn() && !akModDaftar(); }
     function akStafPenuh() { return akAdmin() || akTerbuka() || (akAdaProfil() && akSaya().peranan == 'staf'); }
     function akStaf() { return akStafPenuh() || (akAdaProfil() && akSaya().peranan in ['guru', 'warden']); }
