@@ -65,8 +65,16 @@ Pautan lama (`/#korporat`, `/korporat`, `/admin/korporat`, ...) auto ditukar ke 
 ## Logo di Google, tab pelayar & thumbnail share
 
 - Favicon petak dari logo NADWAH: `favicon.ico`, `favicon-48x48.png`, `favicon-96x96.png`, `icon-192.png`,
-  `icon-512.png`, `apple-touch-icon.png`, `site.webmanifest`.
+  `icon-512.png`, `apple-touch-icon.png`. Portal awam sengaja TIADA manifest (bukan aplikasi).
 - Thumbnail share (WhatsApp/Facebook/Telegram/X): `og-image.jpg` 1200x630 + tag Open Graph/Twitter.
 - JSON-LD `Organization` (logo) & `WebSite`; `robots.txt` (sekat /admin) & `sitemap.xml`.
 - Google ambil masa (beberapa hari hingga minggu) untuk tukar ikon bumi kepada logo; percepat melalui
   Google Search Console → URL Inspection → Request Indexing.
+
+## Aplikasi Panel Admin (PWA)
+
+- Hanya `/admin` boleh dipasang sebagai aplikasi: `admin.webmanifest` (scope `/admin`, standalone),
+  `admin-sw.js` (service worker, skop `/admin`, cache paparan offline sahaja; data tetap terus dari Firebase),
+  ikon `admin-icon-*.png`, `admin-maskable-*.png`, `admin-apple-touch-icon.png` (logo + jalur ADMIN).
+- Butang **Muat Turun App** di header admin + pautan di skrin log masuk. Chrome/Edge/Android: terus keluar
+  kotak pasang; iPhone/iPad: panduan Share → Add to Home Screen.
