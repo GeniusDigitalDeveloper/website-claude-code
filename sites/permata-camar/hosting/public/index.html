@@ -398,7 +398,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
     <!-- HEADER -->
     <header id="siteHeader" class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-stone-200/70 transition-shadow">
         <div class="wrap flex items-center justify-between h-[76px] gap-6">
-            <a href="#utama" class="flex items-center gap-3 shrink-0 min-w-0">
+            <a href="/utama" class="flex items-center gap-3 shrink-0 min-w-0">
                 <span class="w-12 h-12 rounded-full ring-2 ring-gold-500/70 ring-offset-2 overflow-hidden bg-maroon-800 shrink-0">
                     <img id="headerLogo" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" class="w-full h-full object-cover" alt="Logo Permata Camar" onerror="this.src='data:image/gif;base64,R0lGODlhAQABAAAAACw='">
                 </span>
@@ -430,10 +430,10 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                         </div>
                     </div>
                 </div>
-                <a href="#bidang-teras" class="nav-link">Bidang Teras</a>
-                <a href="#jejak-kejayaan" class="nav-link">Alumni</a>
-                <a href="#berita" class="nav-link">Berita</a>
-                <a href="#galeri" class="nav-link">Galeri</a>
+                <a href="/bidang-teras" class="nav-link">Bidang Teras</a>
+                <a href="/alumni" class="nav-link">Alumni</a>
+                <a href="/berita" class="nav-link">Berita</a>
+                <a href="/galeri" class="nav-link">Galeri</a>
                 <div class="relative has-dd" id="ddSumbangan">
                     <button type="button" onclick="toggleDd(event,'ddSumbangan')" class="nav-link flex items-center gap-1.5" aria-haspopup="true">
                         Sumbangan <i class="dd-icon fa-solid fa-chevron-down text-[9px] text-gold-600"></i>
@@ -449,11 +449,11 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                         </div>
                     </div>
                 </div>
-                <a href="#hubungi" class="nav-link">Hubungi</a>
+                <a href="/hubungi" class="nav-link">Hubungi</a>
             </nav>
 
             <div class="flex items-center gap-3 shrink-0">
-                <a href="https://itd.interactivelink.site/borangcamar" target="_blank" rel="noopener noreferrer" id="ctaBorangKemasukanDesktop" class="js-borang-link hidden sm:inline-flex btn btn-gold !py-2.5 !px-5 !text-[13px]">
+                <a href="/borang" target="_blank" rel="noopener noreferrer" id="ctaBorangKemasukanDesktop" class="js-borang-link hidden sm:inline-flex btn btn-gold !py-2.5 !px-5 !text-[13px]">
                     <i class="fa-solid fa-file-signature"></i> Borang Kemasukan
                 </a>
                 <button type="button" onclick="toggleDrawer(true)" class="xl:hidden w-11 h-11 rounded-full border border-stone-200 text-maroon-900 grid place-items-center hover:bg-ivory-100" aria-label="Buka menu">
@@ -491,16 +491,16 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 <div>
                     <p class="text-[10px] tracking-[.25em] uppercase text-gold-400 font-semibold mb-2">Navigasi</p>
                     <div class="grid gap-1 text-sm">
-                        <a href="#bidang-teras" onclick="toggleDrawer(false)" class="px-3 py-2.5 rounded-lg hover:bg-white/5">Bidang Teras</a>
-                        <a href="#jejak-kejayaan" onclick="toggleDrawer(false)" class="px-3 py-2.5 rounded-lg hover:bg-white/5">Jejak Kejayaan Alumni</a>
-                        <a href="#berita" onclick="toggleDrawer(false)" class="px-3 py-2.5 rounded-lg hover:bg-white/5">Berita & Hebahan</a>
-                        <a href="#galeri" onclick="toggleDrawer(false)" class="px-3 py-2.5 rounded-lg hover:bg-white/5">Galeri 6T</a>
-                        <a href="#hubungi" onclick="toggleDrawer(false)" class="px-3 py-2.5 rounded-lg hover:bg-white/5">Hubungi Kami</a>
+                        <a href="/bidang-teras" onclick="toggleDrawer(false)" class="px-3 py-2.5 rounded-lg hover:bg-white/5">Bidang Teras</a>
+                        <a href="/alumni" onclick="toggleDrawer(false)" class="px-3 py-2.5 rounded-lg hover:bg-white/5">Jejak Kejayaan Alumni</a>
+                        <a href="/berita" onclick="toggleDrawer(false)" class="px-3 py-2.5 rounded-lg hover:bg-white/5">Berita & Hebahan</a>
+                        <a href="/galeri" onclick="toggleDrawer(false)" class="px-3 py-2.5 rounded-lg hover:bg-white/5">Galeri 6T</a>
+                        <a href="/hubungi" onclick="toggleDrawer(false)" class="px-3 py-2.5 rounded-lg hover:bg-white/5">Hubungi Kami</a>
                     </div>
                 </div>
             </div>
             <div class="p-5 border-t border-white/10">
-                <a href="https://itd.interactivelink.site/borangcamar" target="_blank" rel="noopener noreferrer" id="ctaBorangKemasukanMobile" class="js-borang-link btn btn-gold w-full">
+                <a href="/borang" target="_blank" rel="noopener noreferrer" id="ctaBorangKemasukanMobile" class="js-borang-link btn btn-gold w-full">
                     <i class="fa-solid fa-file-signature"></i> Borang Kemasukan
                 </a>
             </div>
@@ -519,8 +519,8 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 </h1>
                 <p id="heroSubtitleDisplay" class="font-subtitle italic text-base sm:text-xl text-gold-700">CORAK ANAK MENGIKUT AJARAN RASULULLAH</p>
                 <div class="flex flex-wrap justify-center gap-3 pt-1">
-                    <a href="#kos-operasi" class="btn btn-maroon"><i class="fa-solid fa-hand-holding-heart text-gold-400"></i> Hulur Sumbangan</a>
-                    <a href="#mengenai" class="btn btn-line">Kenali Kami <i class="fa-solid fa-arrow-right text-xs"></i></a>
+                    <a href="/sumbangan" class="btn btn-maroon"><i class="fa-solid fa-hand-holding-heart text-gold-400"></i> Hulur Sumbangan</a>
+                    <a href="/mengenai-kami" class="btn btn-line">Kenali Kami <i class="fa-solid fa-arrow-right text-xs"></i></a>
                 </div>
             </div>
 
@@ -852,11 +852,11 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             <div class="lg:col-span-2">
                 <h4 class="text-white font-semibold text-sm tracking-wider uppercase mb-5">Pautan</h4>
                 <ul class="space-y-3 text-sm">
-                    <li><a href="#bidang-teras" class="hover:text-gold-400">Bidang Teras</a></li>
-                    <li><a href="#jejak-kejayaan" class="hover:text-gold-400">Alumni</a></li>
-                    <li><a href="#berita" class="hover:text-gold-400">Berita</a></li>
-                    <li><a href="#galeri" class="hover:text-gold-400">Galeri</a></li>
-                    <li><a href="#galeri" onclick="setGalleryFilter('video')" class="hover:text-gold-400">Album Video</a></li>
+                    <li><a href="/bidang-teras" class="hover:text-gold-400">Bidang Teras</a></li>
+                    <li><a href="/alumni" class="hover:text-gold-400">Alumni</a></li>
+                    <li><a href="/berita" class="hover:text-gold-400">Berita</a></li>
+                    <li><a href="/galeri" class="hover:text-gold-400">Galeri</a></li>
+                    <li><a href="/galeri" onclick="setGalleryFilter('video')" class="hover:text-gold-400">Album Video</a></li>
                     <li><button onclick="goDonation('kewangan')" class="hover:text-gold-400">Sumbangan Kewangan</button></li>
                     <li><button onclick="goDonation('barangan')" class="hover:text-gold-400">Sumbangan Peralatan / Makanan</button></li>
                 </ul>
@@ -868,7 +868,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                     <li><button onclick="openModal('ajkUtamaModal')" class="hover:text-gold-400">Ahli Jawatankuasa</button></li>
                     <li><button onclick="openModal('ajkSemasaModal')" class="hover:text-gold-400">Carta Organisasi Pengurusan</button></li>
                     <li><button onclick="openModal('keteranganLogoModal')" class="hover:text-gold-400">Keterangan Logo</button></li>
-                    <li><a href="https://itd.interactivelink.site/borangcamar" target="_blank" rel="noopener noreferrer" class="js-borang-link hover:text-gold-400">Borang Kemasukan</a></li>
+                    <li><a href="/borang" target="_blank" rel="noopener noreferrer" class="js-borang-link hover:text-gold-400">Borang Kemasukan</a></li>
                 </ul>
             </div>
             <div class="lg:col-span-3">
@@ -1670,7 +1670,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 e.textContent = s.contactAddress || '';
                 box.style.display = s.contactAddress ? '' : 'none';
             });
-            { const bu = /^https?:\/\//i.test(s.admissionUrl || '') ? s.admissionUrl : 'https://itd.interactivelink.site/borangcamar'; qsa('.js-borang-link').forEach(e => e.href = bu); }
+            { const bu = /^https?:\/\//i.test(s.admissionUrl || '') ? s.admissionUrl : 'https://itd.interactivelink.site/borangcamar'; qsa('.js-borang-link').forEach(e => e.href = '/borang'); }
             qsa('.js-maps-link').forEach(e => e.href = s.googleMapsUrl || 'https://maps.app.goo.gl/ApQmDpPC9U7h6mxi6');
             qsa('.js-email-wrap').forEach(e => e.classList.toggle('hidden', !s.contactEmail));
             qsa('.js-email').forEach(e => { e.textContent = s.contactEmail || ''; e.href = 'mailto:' + (s.contactEmail || ''); });
@@ -1880,7 +1880,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
 
             window.openModal('newsReader');
             $('newsReader').scrollTop = 0;
-            try { history.replaceState(null, '', '#berita-' + n.id); } catch (e) {}
+            if (window.pcRoute) window.pcRoute.set('/berita/' + encodeURIComponent(n.id));
         };
 
         /* ===== CETAK 1 HELAI (A4) — susun semula automatik, tidak membesarkan tulisan/gambar ===== */
@@ -1958,7 +1958,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         window.shareNews = async function(id) {
             const n = arr(window.appState.newsCards).find(x => String(x.id) === String(id));
             if (!n) return;
-            const url = location.origin + location.pathname + '#berita-' + n.id;
+            const url = location.origin + '/berita/' + encodeURIComponent(n.id);
             const title = cleanTitle(n.title);
             const sum = newsBody(n).replace(/\s+/g, ' ').trim();
             const text = title + (sum ? '\n\n' + sum.slice(0, 160) + (sum.length > 160 ? '…' : '') : '') + '\n\n' + url;
@@ -2034,9 +2034,6 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             } else {
                 el.classList.remove('open');
             }
-            if (id === 'newsReader' && location.hash.startsWith('#berita-')) {
-                try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-            }
         };
         document.addEventListener('click', e => {
             const c = e.target.closest('[data-close]');
@@ -2071,7 +2068,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             if (window.modalStack.includes('newsReader')) window.closeModal('newsReader');
             window.setDonTab(tab === 'barangan' ? 'barangan' : 'kewangan');
             $('kos-operasi').scrollIntoView({ behavior: 'smooth' });
-            try { history.replaceState(null, '', '#sumbangan-' + (tab === 'barangan' ? 'barangan' : 'kewangan')); } catch (e) {}
+            if (window.pcRoute) window.pcRoute.set(tab === 'barangan' ? '/sumbangan/peralatan-makanan' : '/sumbangan/kewangan');
         };
         window.toggleDrawer = function(open) {
             $('mobileDrawer').classList.toggle('hidden', !open);
@@ -2155,8 +2152,6 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             // Paparkan terus data terkini daripada pangkalan data (bukan kandungan contoh).
             if (window.__flushRt) window.__flushRt();
             setTimeout(window.bootFallback, 10000);
-            if (location.hash === '#sumbangan-barangan') window.goDonation('barangan');
-            else if (location.hash === '#sumbangan-kewangan') window.goDonation('kewangan');
 
             const frame = $('heroFrame');
             frame.addEventListener('mouseenter', () => sliderPaused = true);
@@ -2305,6 +2300,112 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         var id = a.getAttribute('href').slice(1); var el = id && document.getElementById(id); if (!el || el.tagName !== 'SECTION') return;
         el.classList.remove('sect-in'); void el.offsetWidth; el.classList.add('sect-in'); setTimeout(function () { el.classList.remove('sect-in'); }, 1400);
     });
+})();
+</script>
+<script>
+/* ===== Laluan bersih (tanpa #): permatacamar.org/berita, /sumbangan/kewangan, /mengenai-kami/sejarah-penubuhan ...
+   Firebase Hosting menghantar semua laluan ke index.html; skrip ini memaparkan bahagian/popup yang betul. ===== */
+(function () {
+    var SEC = { 'utama': '/utama', 'mengenai': '/mengenai-kami', 'bidang-teras': '/bidang-teras', 'jejak-kejayaan': '/alumni',
+                'berita': '/berita', 'galeri': '/galeri', 'kos-operasi': '/sumbangan', 'hubungi': '/hubungi' };
+    var P2S = { '/': 'utama' }; for (var k in SEC) P2S[SEC[k]] = k;
+    var MODAL = { sejarahPenubuhanModal: '/mengenai-kami/sejarah-penubuhan', ajkUtamaModal: '/mengenai-kami/ahli-jawatankuasa',
+                  ajkSemasaModal: '/mengenai-kami/carta-organisasi', keteranganLogoModal: '/mengenai-kami/keterangan-logo' };
+    var P2M = {}; for (var m in MODAL) P2M[MODAL[m]] = m;
+    var DON = { '/sumbangan/kewangan': 'kewangan', '/sumbangan/peralatan-makanan': 'barangan' };
+    var BORANG_ASAL = 'https://itd.interactivelink.site/borangcamar';
+    var routing = false, newsWant = null, touched = false;
+
+    function norm(p) { try { p = decodeURI(p || '/'); } catch (e) {} p = p.replace(/\/+$/, ''); return p || '/'; }
+    function known(p) { return !!(P2S[p] || P2M[p] || DON[p] || p === '/borang' || /^\/berita\/./.test(p) || /^\/bidang-teras\/t[1-6]$/.test(p)); }
+    function set(path, replace) {
+        if (routing) return; path = norm(path);
+        if (norm(location.pathname) === path && !location.hash) return;
+        try { history[replace ? 'replaceState' : 'pushState'](null, '', path); } catch (e) {}
+    }
+    function toSection(id, smooth) {
+        var el = document.getElementById(id); if (!el) return;
+        if (id === 'utama') window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+        else el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' });
+        if (smooth && el.tagName === 'SECTION') { el.classList.remove('sect-in'); void el.offsetWidth; el.classList.add('sect-in'); setTimeout(function () { el.classList.remove('sect-in'); }, 1400); }
+    }
+    function closeAll() { (window.modalStack || []).slice().forEach(function (id) { window.closeModal(id); }); }
+    function newsList() { var l = window.appState && window.appState.newsCards; return Array.isArray(l) ? l : (l ? Object.keys(l).map(function (x) { return l[x]; }) : []); }
+    function tryNews() {
+        if (newsWant == null || !window.__pcLast) return;
+        var id = newsWant;
+        if (newsList().some(function (n) { return n && String(n.id) === id; })) { newsWant = null; routing = true; try { window.openNews(id); } finally { routing = false; } }
+        else if (window.__pcLast) { newsWant = null; set('/berita', true); toSection('berita', false); }
+    }
+    function borang() {
+        var ov = document.createElement('div');
+        ov.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:#fbf7f2;display:grid;place-items:center;font:600 15px Poppins,system-ui,sans-serif;color:#4a000a;text-align:center;padding:24px';
+        ov.innerHTML = '<div><img src="/favicon-96.png" alt="" width="64" height="64" style="display:block;margin:0 auto 14px"><div>Membuka Borang Kemasukan…</div></div>';
+        document.body.appendChild(ov);
+        var t0 = Date.now();
+        (function wait() {
+            var d = window.__pcLast;
+            if (d || Date.now() - t0 > 6000) { var u = d && d.admissionUrl; location.replace(/^https?:\/\//i.test(u || '') ? u : BORANG_ASAL); }
+            else setTimeout(wait, 100);
+        })();
+    }
+    function run(path, smooth, initial) {
+        path = norm(path); routing = true;
+        try {
+            if (path === '/borang') return borang();
+            if (P2S[path]) { closeAll(); return toSection(P2S[path], smooth); }
+            if (P2M[path]) { if (initial) toSection('mengenai', false); else closeAll(); return window.openModal(P2M[path]); }
+            if (DON[path]) { closeAll(); return window.goDonation(DON[path]); }
+            var mb = path.match(/^\/berita\/(.+)$/);
+            if (mb) { if (initial) toSection('berita', false); newsWant = mb[1]; routing = false; return tryNews(); }
+            var mt = path.match(/^\/bidang-teras\/t([1-6])$/);
+            if (mt) { if (initial) toSection('bidang-teras', false); else closeAll(); return window.openTerasGallery(Number(mt[1])); }
+        } finally { routing = false; }
+        set('/', true);   // laluan tidak dikenali: kembali ke laman utama
+    }
+
+    // Popup: kemas kini URL bila dibuka / ditutup
+    var _open = window.openModal, _close = window.closeModal, _teras = window.openTerasGallery;
+    var before = null;   // URL sebelum popup dibuka; dipulihkan bila popup ditutup
+    function remember() { var p = norm(location.pathname); if (!P2M[p] && !/^\/berita\/./.test(p) && !/^\/bidang-teras\/./.test(p)) before = p; }
+    window.openModal = function (id) { if (MODAL[id] || id === 'newsReader' || id === 'terasModal') remember(); _open.apply(this, arguments); if (MODAL[id]) set(MODAL[id]); };
+    window.closeModal = function (id) {
+        _close.apply(this, arguments);
+        var p = norm(location.pathname);
+        if (MODAL[id] && p === MODAL[id]) set(before || '/mengenai-kami', true);
+        else if (id === 'newsReader' && /^\/berita\/./.test(p)) set(before || '/berita', true);
+        else if (id === 'terasModal' && /^\/bidang-teras\/./.test(p)) set(before || '/bidang-teras', true);
+    };
+    if (_teras) window.openTerasGallery = function (n) { _teras.apply(this, arguments); set('/bidang-teras/t' + n); };
+    window.checkNewsDeepLink = tryNews;
+    window.pcRoute = { set: set, run: run };
+
+    // Klik pautan dalaman: tukar URL tanpa muat semula laman
+    document.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var a = e.target.closest && e.target.closest('a[href]');
+        if (!a || (a.target && a.target !== '_self') || a.origin !== location.origin) return;
+        var p = norm(a.pathname);
+        if (!known(p) || p === '/borang') return;
+        e.preventDefault(); set(p); run(p, true, false);
+    });
+    try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+    addEventListener('popstate', function () { run(location.pathname, true, false); });
+    ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { addEventListener(ev, function () { touched = true; }, { passive: true, once: true }); });
+
+    function start() {
+        var p = norm(location.pathname), h = (location.hash || '').slice(1);
+        if (h) {   // pautan lama dengan # -> laluan baharu
+            var lg = /^berita-/.test(h) ? '/berita/' + h.slice(7) : h === 'sumbangan-barangan' ? '/sumbangan/peralatan-makanan'
+                   : h === 'sumbangan-kewangan' ? '/sumbangan/kewangan' : SEC[h] || null;
+            if (lg) { try { history.replaceState(null, '', lg); } catch (e) {} p = norm(lg); }
+        }
+        if (p === '/' || p === '/utama') return;
+        run(p, false, true);
+        // Ulang tatal selepas kandungan dimuat (susun atur berubah), kecuali pelawat sudah menatal sendiri
+        if (P2S[p] || DON[p]) [500, 1300, 2600].forEach(function (ms) { setTimeout(function () { if (!touched) toSection(P2S[p] || 'kos-operasi', false); }, ms); });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
 <div id="pcI-modal" role="dialog" aria-modal="true" aria-labelledby="pcI-title"><div class="pcI-card">

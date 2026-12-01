@@ -1658,8 +1658,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         window.shareNewsAdmin = async function(id) {
             const n = arr(window.appState.newsCards).find(x => String(x.id) === String(id));
             if (!n) return;
-            const pub = /^https?:\/\//i.test(window.appState.publicSiteUrl || '') ? window.appState.publicSiteUrl : 'https://itd.interactivelink.site/permatacamar';
-            const url = pub.split('#')[0] + '#berita-' + n.id;
+            const url = location.origin + '/berita/' + encodeURIComponent(n.id);
             const title = cleanTitle(n.title);
             const sum = String(n.body || n.desc || '').replace(/\s+/g, ' ').trim();
             const text = title + (sum ? '\n\n' + sum.slice(0, 160) + (sum.length > 160 ? '…' : '') : '') + '\n\n' + url;

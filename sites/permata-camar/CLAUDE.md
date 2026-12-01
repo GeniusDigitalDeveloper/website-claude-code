@@ -39,6 +39,13 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
 - Pembantu sembang / chatbot robot Camar di laman awam (dibuang 2026-12-01).
 - Butang pasang aplikasi di laman awam (pemasangan hanya melalui admin).
 
+## Laluan bersih (tanpa #) - arahan ustaz
+- /utama, /mengenai-kami (+ /sejarah-penubuhan, /ahli-jawatankuasa, /carta-organisasi, /keterangan-logo), /bidang-teras (+ /t1../t6),
+  /alumni, /berita (+ /berita/<id>), /galeri, /sumbangan (+ /kewangan, /peralatan-makanan), /hubungi, /borang (-> admissionUrl).
+- firebase.json: rewrite ** -> /index.html (fail statik & /admin didahulukan). Penghala: skrip "Laluan bersih" di hujung index.html.
+- Pautan lama #seksyen / #berita-ID ditukar automatik. Kongsi berita (awam & admin) = https://permatacamar.org/berita/<id>.
+- Pemasang: tools/apply_routes.py (sudah dijalankan; rujukan sahaja).
+
 ## SEO / Google
 - index.html: canonical https://permatacamar.org/, JSON-LD (WebSite "Permata Camar" + NGO), og:url. admin.html: noindex.
 - hosting/public: robots.txt (Disallow /admin), sitemap.xml, logo-camar.png, favicon.ico + favicon-48/96/144/192.png (ikon Google: fail sebenar, gandaan 48px; JANGAN guna data URL). Search Console: harta Domain permatacamar.org (TXT di Namecheap).
