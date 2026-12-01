@@ -67,7 +67,7 @@
   .btn:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
   .btn.primary{background:var(--emerald);color:#fff;box-shadow:0 10px 20px -10px rgba(4,120,87,.7)}
   .btn.ghost{background:#fff;color:#0f2e26;border:1px solid #d6cfbd}
-  .btn.done{background:#0f766e}
+  .btn.done{background:#0f766e;color:#fff;border-color:#0f766e}
 
   .codebox{position:relative;flex:1;min-height:420px;display:flex;flex-direction:column;border-radius:10px;overflow:hidden;
     border:1px solid #1f3a32;background:var(--code)}
@@ -81,6 +81,16 @@
   .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:#0f2e26;color:#fff;
     padding:10px 16px;border-radius:999px;font-size:14px;transition:opacity .25s,transform .25s;pointer-events:none;z-index:9}
   .toast.show{opacity:1;transform:translate(-50%,0)}
+  .intro-list{list-style:none;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.55;color:#334155}
+  .intro-list li{padding-left:14px;border-left:3px solid var(--emerald)}
+  .intro-list code,.linkcard code{font:500 12.5px "JetBrains Mono",monospace;color:#0f2e26;word-break:break-all}
+  .linkcard{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #e3dccb;border-radius:12px;background:#fff}
+  .linkcard .num{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#ecfdf5;color:var(--emerald);font:700 14px "Plus Jakarta Sans",sans-serif}
+  .linkcard .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .linkcard .info strong{font-size:15px;color:#0f2e26}
+  .linkcard .info small{font-size:12.5px;color:#64748b}
+  .linkcard .btns{flex:none}
+  @media (max-width:560px){.linkcard{flex-wrap:wrap}.linkcard .btns{width:100%}.linkcard .btns .btn{flex:1;justify-content:center}}
   footer{text-align:center;color:#a7b8ae;font-size:13px;margin-top:22px}
 
   @media (max-width:960px){
@@ -100,15 +110,67 @@
   <h1>Temu Havenly Home</h1>
   <p>Satu buku, dua sistem. Setiap bab ada paparan sebenar web (gambar &amp; data dari database) di kiri dan kod HTML penuh di kanan dengan butang Copy kod.</p>
   <nav class="tabs" role="tablist" aria-label="Bab buku">
-    <button role="tab" id="tab-awam" aria-controls="bab-awam" aria-selected="true">Bab I · Panel Awam</button>
+    <button role="tab" id="tab-intro" aria-controls="bab-intro" aria-selected="true">Pengenalan &amp; Link</button>
+    <button role="tab" id="tab-awam" aria-controls="bab-awam" aria-selected="false">Bab I · Panel Awam</button>
     <button role="tab" id="tab-admin" aria-controls="bab-admin" aria-selected="false">Bab II · Portal Admin</button>
   </nav>
 </header>
 
 <main class="stage">
   <div class="book">
+    <!-- PENGENALAN & LINK -->
+    <section class="spread active" id="bab-intro" role="tabpanel" aria-labelledby="tab-intro">
+      <div class="page l">
+        <div class="chapter"><small>Pengenalan</small><span class="pg">—</span></div>
+        <h2>Temu Havenly Home</h2>
+        <p class="lead">Homestay di Lot 5795, Lorong Cempaka, Pantai Kg Sri Cempaka, 26060 Kuantan, Pahang. Website ini ada dua sistem yang berkongsi satu database Firebase yang sama.</p>
+        <ul class="intro-list">
+          <li><strong>Panel Awam</strong> (Bab I): laman tetamu untuk lihat bilik, kalendar kekosongan, galeri dan tempah terus melalui WhatsApp.</li>
+          <li><strong>Portal Admin</strong> (Bab II): urus tempahan, kunci tarikh bilik, gambar, teks dan maklum balas. Setiap perubahan terus keluar di Panel Awam.</li>
+          <li><strong>Hosting:</strong> Firebase, domain <code>temuhomestay.com</code> dengan HTTPS.</li>
+        </ul>
+        <p class="note">Tekan <strong>Buka</strong> untuk terus buka link, atau <strong>Copy</strong> untuk salin dan kongsi.</p>
+      </div>
+      <div class="page r">
+        <div class="chapter"><small>Link Penting</small><span class="pg">4 link</span></div>
+        <h3>Link Temu Havenly Home</h3>
+        <div class="linkcard">
+          <div class="num">1</div>
+          <div class="info"><strong>Website (https)</strong><small>Alamat rasmi untuk dikongsi</small><code>https://temuhomestay.com</code></div>
+          <div class="btns">
+            <a class="btn primary" href="https://temuhomestay.com" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span>Buka</span></a>
+            <button class="btn ghost" data-copy="https://temuhomestay.com"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button>
+          </div>
+        </div>
+        <div class="linkcard">
+          <div class="num">2</div>
+          <div class="info"><strong>Website (www)</strong><small>Untuk tetamu yang taip www</small><code>https://www.temuhomestay.com</code></div>
+          <div class="btns">
+            <a class="btn primary" href="https://www.temuhomestay.com" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span>Buka</span></a>
+            <button class="btn ghost" data-copy="https://www.temuhomestay.com"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button>
+          </div>
+        </div>
+        <div class="linkcard">
+          <div class="num">3</div>
+          <div class="info"><strong>Portal Admin</strong><small>Urus tempahan, kunci bilik &amp; kandungan</small><code>https://temuhomestay.com/AdminTEMU</code></div>
+          <div class="btns">
+            <a class="btn primary" href="https://temuhomestay.com/AdminTEMU" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span>Buka</span></a>
+            <button class="btn ghost" data-copy="https://temuhomestay.com/AdminTEMU"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button>
+          </div>
+        </div>
+        <div class="linkcard">
+          <div class="num">4</div>
+          <div class="info"><strong>Buku Preview</strong><small>Buku ini (preview web &amp; kod)</small><code>https://claude.ai/artifact/Mpxkd1KthcvMg1UCrpbLTA</code></div>
+          <div class="btns">
+            <a class="btn primary" href="https://claude.ai/artifact/Mpxkd1KthcvMg1UCrpbLTA" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span>Buka</span></a>
+            <button class="btn ghost" data-copy="https://claude.ai/artifact/Mpxkd1KthcvMg1UCrpbLTA"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- BAB I -->
-    <section class="spread active" id="bab-awam" role="tabpanel" aria-labelledby="tab-awam" data-key="awam" data-file="panel-awam.html">
+    <section class="spread" id="bab-awam" role="tabpanel" aria-labelledby="tab-awam" data-key="awam" data-file="panel-awam.html" hidden>
       <div class="page l">
         <div class="chapter"><small>Bab I · Tetamu</small><span class="pg">i</span></div>
         <h2>Panel Awam</h2>
@@ -167,7 +229,7 @@
 
 
   function load(sec){
-    if (sec.dataset.loaded) return;
+    if (!sec.dataset.key || sec.dataset.loaded) return;
     sec.dataset.loaded = '1';
     var k = sec.dataset.key, t = text(k);
     sec.querySelector('[data-shot]').src = 'data:image/jpeg;base64,' + SRC['shot_' + k];
@@ -198,6 +260,15 @@
     });
   });
 
+  document.querySelectorAll('[data-copy]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var u = b.getAttribute('data-copy'), s = b.querySelector('span');
+      copy(u).then(function(){ s.textContent = 'Dah copy!'; b.classList.add('done'); toast('Link disalin: ' + u);
+        setTimeout(function(){ s.textContent = 'Copy'; b.classList.remove('done'); }, 1800);
+      }, function(){ toast('Tak dapat copy. Tekan lama pada link untuk salin.'); });
+    });
+  });
+
   var tabs = document.querySelectorAll('[role="tab"]');
   tabs.forEach(function(tab){
     tab.addEventListener('click', function(){
@@ -208,9 +279,8 @@
       });
     });
   });
-  load(document.getElementById('bab-awam'));
-  // pra-muat bab II di latar supaya selak buku terus siap
-  setTimeout(function(){ load(document.getElementById('bab-admin')); }, 1500);
+  // pra-muat bab I & II di latar supaya selak buku terus siap
+  setTimeout(function(){ load(document.getElementById('bab-awam')); load(document.getElementById('bab-admin')); }, 800);
 })();
 </script>
 </body>

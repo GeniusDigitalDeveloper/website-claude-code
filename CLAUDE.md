@@ -123,6 +123,13 @@ Setiap kali siap update apa-apa (kod, design, SEO, domain), akhiri balasan denga
 3. Portal Admin: https://temuhomestay.com/AdminTEMU
 4. Buku preview: https://claude.ai/artifact/Mpxkd1KthcvMg1UCrpbLTA (terbitkan semula dulu jika kod berubah)
 
+4 link ini juga ada dalam buku preview, tab pertama **"Pengenalan & Link"** (butang Buka + Copy), dalam
+`sites/temu-havenly-home/buku/template.html`. Setiap kali update: jana semula buku, terbitkan dengan Artifact, dan beri link buku.
+
+URL seksyen panel awam (rewrite di `hosting/firebase.json`, peta dalam `THH_PATH_SECTIONS`): /utama (menu Utama + logo),
+/kalendar, /tempah-sekarang (butang Tempah Sekarang -> kalendar), /bilik-penginapan, /koleksi-gambar, /soalan-lazim,
+/maklum-balas, /hubungi. Canonical = https://temuhomestay.com/.
+
 ## Temu Havenly Home: hosting (Firebase)
 
 - Hosting: projek Firebase **`temuhavenlyhome`** (site `temuhavenlyhome`, domain temuhomestay.com). Sejak 24 Nov 2026, bukan lagi Interactive Link.

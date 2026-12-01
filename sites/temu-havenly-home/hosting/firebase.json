@@ -4,14 +4,75 @@
     "public": "public",
     "cleanUrls": true,
     "trailingSlash": false,
-    "ignore": ["firebase.json", "**/.*"],
+    "ignore": [
+      "firebase.json",
+      "**/.*"
+    ],
     "redirects": [
-      { "source": "/home", "destination": "/", "type": 301 },
-      { "source": "/index", "destination": "/", "type": 301 }
+      {
+        "source": "/home",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/index",
+        "destination": "/",
+        "type": 301
+      }
     ],
     "headers": [
-      { "source": "**/*.html", "headers": [{ "key": "Cache-Control", "value": "public, max-age=300" }] },
-      { "source": "/AdminTEMU", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+      {
+        "source": "**/*.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=300"
+          }
+        ]
+      },
+      {
+        "source": "/AdminTEMU",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          }
+        ]
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/utama",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/kalendar",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/tempah-sekarang",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/bilik-penginapan",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/koleksi-gambar",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/soalan-lazim",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/maklum-balas",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/hubungi",
+        "destination": "/index.html"
+      }
     ]
   }
 }
