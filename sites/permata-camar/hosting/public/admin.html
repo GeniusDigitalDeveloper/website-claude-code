@@ -2731,7 +2731,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+        import { getDatabase, ref, onValue, set, remove, get } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
         // Konfigurasi Pangkalan Data Firebase Permata Camar (Singapore / asia-southeast1)
         const firebaseConfig = {
@@ -2757,15 +2757,59 @@
 
         onValue(ref(db, '.info/connected'), (snap) => window.setConnStatus(snap.val() === true));
 
-        onValue(ref(db, 'appData'), (snapshot) => {
-            const val = snapshot.val();
+        /* ---------- Gambar berasingan (laluan media/) ----------
+           Gambar base64 baharu disimpan di media/<id>; appData hanya menyimpan rujukan "pcm:<id>" supaya laman awam kekal laju.
+           Gambar lama sudah dipindah ke Firebase Hosting (pautan https biasa). */
+        const PC_PH = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+        const pcCache = window.pcMediaCache = window.pcMediaCache || {};
+        const pcWritten = new Set(), pcWait = {};
+        const pcHash = (str) => {   // cyrb53 x2: id ringkas dan stabil untuk kandungan yang sama
+            const h = (seed) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+                for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+                h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+                h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+                return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0'); };
+            return h(1) + h(7);
+        };
+        const pcMap = (v, fn) => typeof v === 'string' ? fn(v) : Array.isArray(v) ? v.map(x => pcMap(x, fn))
+            : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, pcMap(x, fn)])) : v;
+        const pcLoad = (h) => pcWait[h] || (pcWait[h] = get(ref(db, 'media/' + h))
+            .then(s => { const v = s.val(); pcCache[h] = (typeof v === 'string' && v.startsWith('data:image/')) ? v : PC_PH; pcWritten.add(h); })
+            .catch(() => { pcCache[h] = PC_PH; }));
+        const pcResolve = (tree, onReady) => {
+            const miss = new Set();
+            const out = pcMap(tree, v => { if (!v.startsWith('pcm:')) return v; const h = v.slice(4); if (pcCache[h]) return pcCache[h]; miss.add(h); return PC_PH; });
+            if (miss.size && onReady) Promise.all([...miss].map(pcLoad)).then(onReady);
+            return { out, pending: miss.size > 0 };
+        };
+        // Sebelum simpan: pindahkan setiap gambar base64 ke media/<id> dan gantikan dengan rujukan.
+        window.pcExtractMedia = async function(obj) {
+            const found = new Map();
+            pcMap(obj, v => { if (v.startsWith('data:image/') && v.length > 2000 && !found.has(v)) found.set(v, pcHash(v)); return v; });
+            for (const [d, h] of [...found]) {
+                if (!pcWritten.has(h)) {
+                    // Jika laluan media/ belum dibenarkan oleh Rules, simpan gambar seperti dahulu (dalam appData) supaya simpanan tidak gagal.
+                    try { await set(ref(db, 'media/' + h), d); pcWritten.add(h); }
+                    catch (e) { console.warn('media/ tidak dibenarkan, gambar disimpan dalam appData:', e.message); found.delete(d); continue; }
+                }
+                pcCache[h] = d;
+            }
+            return pcMap(obj, v => found.has(v) ? 'pcm:' + found.get(v) : v);
+        };
+
+        let pcMediaReady = false, pcLastRaw;
+        const applyAppDataAdmin = (raw) => {
+            const r = pcResolve(raw, () => { if (pcLastRaw === raw) applyAppDataAdmin(raw); });
+            pcMediaReady = !r.pending;
+            const val = r.out;
             if (val) {
                 window.appState = { ...window.appState, ...val };
                 // Firebase membuang senarai kosong; kosongkan nilai lalai supaya item yang dipadam tidak muncul semula.
                 ['heroSlides','bankAccounts','alumniVideos','videoAlbum','newsCards','userComments','kosChecklist','heroDetailsParagraphs','sejarahParagraphs'].forEach(k => { if (!(k in val)) window.appState[k] = []; });
                 window.populateAdminForms();
             }
-        });
+        };
+        onValue(ref(db, 'appData'), (snapshot) => { pcLastRaw = snapshot.val(); applyAppDataAdmin(pcLastRaw); });
 
         let inquiriesAttached = false;
         function attachInquiries() {
@@ -2838,13 +2882,13 @@
 
         window.syncAllToFirebase = function(successMsg) {
             // Elak menimpa data sedia ada dengan nilai lalai sebelum data Firebase selesai dimuat.
-            if (!dbLoaded) {
+            if (!dbLoaded || !pcMediaReady) {
                 window.showNotification('Data masih dimuatkan dari Firebase. Sila cuba sebentar lagi.', 'warn');
                 return;
             }
             // JSON round-trip membuang nilai undefined (Firebase menolak undefined).
-            const payload = JSON.parse(JSON.stringify(window.appState));
-            set(ref(db, 'appData'), payload)
+            window.pcExtractMedia(JSON.parse(JSON.stringify(window.appState)))
+                .then((payload) => set(ref(db, 'appData'), payload))
                 .then(() => window.showNotification(typeof successMsg === 'string' ? successMsg : 'Data berjaya disimpan dan diselaraskan ke laman awam!'))
                 .catch((err) => {
                     console.error("Save error:", err);
@@ -2854,8 +2898,9 @@
 
         // Tulis satu kunci sahaja (kecil dan segera): laman awam menerima melalui aliran masa nyata tanpa menunggu penyimpanan penuh.
         window.fastSaveKey = function(key, value, msg) {
-            if (!dbLoaded) { window.showNotification('Data masih dimuatkan dari Firebase. Sila cuba sebentar lagi.', 'warn'); return; }
-            set(ref(db, 'appData/' + key), JSON.parse(JSON.stringify(value)))
+            if (!dbLoaded || !pcMediaReady) { window.showNotification('Data masih dimuatkan dari Firebase. Sila cuba sebentar lagi.', 'warn'); return; }
+            window.pcExtractMedia(JSON.parse(JSON.stringify(value)))
+                .then((v) => set(ref(db, 'appData/' + key), v))
                 .then(() => window.showNotification(msg || 'Disimpan.'))
                 .catch((err) => { console.error(err); window.showNotification('Ralat semasa menyimpan ke Firebase!', 'error'); });
         };

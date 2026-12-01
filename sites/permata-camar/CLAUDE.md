@@ -17,6 +17,15 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
 - Tidak termasuk: menulis/memadam data dalam pangkalan data, atau mencipta projek/app/auth baharu. Itu tetap perlu izin.
 - Jika deploy gagal (cth log masuk Firebase tamat), beritahu ustaz dan minta log masuk semula.
 
+## Gambar: jangan biar appData membesar (kelajuan)
+- Gambar disimpan sebagai fail di Firebase Hosting `hosting/public/m/` (link https://permata-camar.web.app/m/<sha>.jpg, cache 1 tahun).
+  appData kini ~42 KB (dulu 13.9 MB). Folder `hosting/public/m/` WAJIB kekal dalam git: deploy hosting menggantikan seluruh site.
+- Admin menyimpan gambar baharu ke laluan `media/<id>` (rujukan `pcm:<id>` dalam appData); laman awam/admin menyelesaikannya sendiri.
+  Jika rules `media` belum aktif, admin automatik simpan gambar base64 dalam appData (cara lama) supaya tidak gagal.
+- Setiap kemas kini: jalankan `python3 -I tools/migrate-media.py <patch.json>`; jika ada medan, deploy hosting DAHULU,
+  kemudian `firebase database:update /appData <patch.json> --instance permata-camar-default-rtdb` (unset FIREBASE_TOKEN).
+- Sandaran appData sebelum pemindahan: `backup/`.
+
 ## Hosting dan link
 - Firebase Hosting, site `permata-camar`. Folder deploy: `hosting/` (firebase.json di situ HANYA ada hosting).
   HTML dihantar dengan `Cache-Control: no-cache`, jadi kemas kini terus kelihatan.

@@ -28,6 +28,13 @@
           ".validate": "$m.matches(/^[0-9]{4}-[0-9]{2}$/) && newData.isNumber()"
         }
       }
+    },
+    "media": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && (auth.uid === 'ffbMUBVbCPeRvhXi9rERu9zLuQC3' || auth.token.firebase.sign_in_provider === 'password')",
+        ".validate": "!newData.exists() || (newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length < 6000000)"
+      }
     }
   }
 }

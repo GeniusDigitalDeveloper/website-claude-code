@@ -35,6 +35,37 @@
         // Maklumat terkini secara MASA NYATA melalui aliran Firebase (Server-Sent Events):
         // muat turun penuh hanya sekali di permulaan, selepas itu hanya perubahan yang dihantar. Tiada kandungan contoh dipaparkan.
         // Jika aliran gagal, modul Firebase (SDK) mengambil alih (lihat window.attachSdkRealtime).
+        // Gambar yang disimpan berasingan (laluan media/, rujukan "pcm:<id>"): appData kekal kecil dan laju; gambar diambil selepas teks dipaparkan.
+        (function () {
+            var DB = 'https://permata-camar-default-rtdb.asia-southeast1.firebasedatabase.app';
+            var PH = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+            var cache = window.pcMediaCache = window.pcMediaCache || {}, wait = {};
+            function one(h) {
+                if (wait[h]) return wait[h];
+                return wait[h] = fetch(DB + '/media/' + encodeURIComponent(h) + '.json').then(function (r) { return r.json(); })
+                    .then(function (v) { cache[h] = (typeof v === 'string' && v.indexOf('data:image/') === 0) ? v : PH; })
+                    .catch(function () { cache[h] = PH; });
+            }
+            function walk(v, miss) {
+                if (typeof v === 'string') {
+                    if (v.slice(0, 4) !== 'pcm:') return v;
+                    var h = v.slice(4); if (cache[h]) return cache[h]; miss[h] = 1; return PH;
+                }
+                if (Array.isArray(v)) return v.map(function (x) { return walk(x, miss); });
+                if (v && typeof v === 'object') { var o = {}; for (var k in v) o[k] = walk(v[k], miss); return o; }
+                return v;
+            }
+            window.pcResolveMedia = function (tree, onReady) {
+                var miss = {}, out = walk(tree, miss), ks = Object.keys(miss);
+                if (ks.length && onReady) Promise.all(ks.map(one)).then(onReady);
+                return { out: out, pending: ks.length > 0 };
+            };
+            window.pcApply = function (tree) {
+                window.__pcLast = tree;
+                var r = window.pcResolveMedia(tree, function () { window.pcApply(window.__pcLast); });
+                window.applyAppData(r.out);
+            };
+        })();
         (function () {
             var URL = 'https://permata-camar-default-rtdb.asia-southeast1.firebasedatabase.app/appData.json';
             var tree = null, have = false, pending = false, timer = null;
@@ -57,7 +88,7 @@
             }
             function flush() {
                 timer = null;
-                if (typeof window.applyAppData === 'function') window.applyAppData(tree);
+                if (typeof window.applyAppData === 'function') window.pcApply(tree);
                 else pending = true;
             }
             function changed() { have = true; if (timer) clearTimeout(timer); timer = setTimeout(flush, 30); }
@@ -2577,7 +2608,7 @@
             if (sdkAttached) return;
             sdkAttached = true;
             onValue(ref(db, 'appData'), (snapshot) => {
-                if (typeof window.applyAppData === 'function') window.applyAppData(snapshot.val());
+                if (typeof window.applyAppData === 'function') window.pcApply(snapshot.val());
             }, (error) => console.error("Realtime DB sync error:", error));
         };
         if (window.__sseFailed) window.attachSdkRealtime();
