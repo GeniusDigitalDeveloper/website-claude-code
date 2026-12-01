@@ -18,4 +18,13 @@ import type { FirebaseOptions } from "firebase/app";
  *  Selagi `null`, sistem berjalan dalam MOD DEMO (data dalam browser sahaja).
  * ================================================================
  */
-export const firebaseConfig: FirebaseOptions | null = null;
+export const firebaseConfig: FirebaseOptions | null = {
+  apiKey: "AIzaSyCF1lY3_0j0aGMwFnjWNMG3KiNB6mGzKtw",
+  authDomain: "permata-camar.firebaseapp.com",
+  databaseURL: "https://permata-camar-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "permata-camar",
+  storageBucket: "permata-camar.firebasestorage.app",
+  messagingSenderId: "245945487775",
+  appId: "1:245945487775:web:186f54f159a229fa58adaa",
+  measurementId: "G-CXQND4XM16",
+};
