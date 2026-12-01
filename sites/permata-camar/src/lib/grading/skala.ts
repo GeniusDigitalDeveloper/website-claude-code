@@ -118,26 +118,44 @@ export const TP_MENENGAH_DESKRIPTOR: Record<number, { tafsiran: string; penerang
   6: { tafsiran: "Tahu, faham dan boleh buat dengan beradab mithali", penerangan: "Murid menunjukkan penguasaan tinggi secara konsisten serta boleh menjadi contoh." },
 };
 
+/**
+ * Dua bahagian yang ASING:
+ *  - PEPERIKSAAN : markah → peratus → GRED (tiada TP)
+ *  - PBD         : Pentaksiran Bilik Darjah → TAHAP PENGUASAAN (tiada gred)
+ */
+export type Kategori = "PEPERIKSAAN" | "PBD";
+
+export const LABEL_KATEGORI: Record<Kategori, { nama: string; pendek: string; hasil: string }> = {
+  PEPERIKSAAN: { nama: "Peperiksaan", pendek: "Peperiksaan", hasil: "Gred" },
+  PBD: { nama: "Pentaksiran Bilik Darjah (PBD)", pendek: "PBD", hasil: "Tahap Penguasaan (TP)" },
+};
+
 export interface Peraturan {
-  /** Skala gred auto; null = tiada gred (cth. Tahun 1–3) */
+  kategori: Kategori;
+  /** Skala gred auto (Peperiksaan sahaja); null = tiada gred */
   skalaGred: SkalaId | null;
-  /** Skala TP auto; null = TP diisi manual oleh guru */
+  /** Skala TP auto (PBD Sekolah Rendah); null = tiada TP auto */
   skalaTP: SkalaId | null;
-  /** Guru isi TP sendiri (Menengah) */
+  /** Guru pilih TP sendiri (PBD Sekolah Menengah) */
   tpManual: boolean;
+  /** Ada lajur markah (false = PBD Menengah: TP sahaja) */
+  adaMarkah: boolean;
   label: string;
 }
 
-/** Peraturan ikut peringkat & tahun — rujuk analisis PDF. */
-export function peraturan(peringkat: Peringkat, tahun: number): Peraturan {
-  if (peringkat === "RENDAH") {
-    if (tahun < 1 || tahun > 6) throw new Error(`Tahun ${tahun} tidak sah untuk Sekolah Rendah`);
-    if (tahun <= 3) return { skalaGred: null, skalaTP: "TP_RENDAH", tpManual: false, label: `Tahun ${tahun}` };
-    return { skalaGred: "GRED_UASA_RENDAH", skalaTP: "TP_RENDAH", tpManual: false, label: `Tahun ${tahun}` };
+/** Peraturan ikut peringkat, tahun & kategori penilaian — rujuk analisis PDF. */
+export function peraturan(peringkat: Peringkat, tahun: number, kategori: Kategori): Peraturan {
+  const label = peringkat === "RENDAH" ? `Tahun ${tahun}` : `Tingkatan ${tahun}`;
+  if (peringkat === "RENDAH" && (tahun < 1 || tahun > 6)) throw new Error(`Tahun ${tahun} tidak sah untuk Sekolah Rendah`);
+  if (peringkat === "MENENGAH" && (tahun < 1 || tahun > 5)) throw new Error(`Tingkatan ${tahun} tidak sah untuk Sekolah Menengah`);
+  if (kategori === "PEPERIKSAAN") {
+    const skalaGred: SkalaId | null =
+      peringkat === "RENDAH" ? (tahun >= 4 ? "GRED_UASA_RENDAH" : null) : tahun <= 3 ? "GRED_UASA_MR" : "GRED_MA";
+    return { kategori, skalaGred, skalaTP: null, tpManual: false, adaMarkah: true, label };
   }
-  if (tahun < 1 || tahun > 5) throw new Error(`Tingkatan ${tahun} tidak sah untuk Sekolah Menengah`);
-  if (tahun <= 3) return { skalaGred: "GRED_UASA_MR", skalaTP: null, tpManual: true, label: `Tingkatan ${tahun}` };
-  return { skalaGred: "GRED_MA", skalaTP: null, tpManual: true, label: `Tingkatan ${tahun}` };
+  // PBD
+  if (peringkat === "RENDAH") return { kategori, skalaGred: null, skalaTP: "TP_RENDAH", tpManual: false, adaMarkah: true, label };
+  return { kategori, skalaGred: null, skalaTP: null, tpManual: true, adaMarkah: false, label };
 }
 
 export function labelTahun(peringkat: Peringkat, tahun: number) {

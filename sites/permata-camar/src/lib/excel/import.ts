@@ -99,6 +99,7 @@ export interface KonteksImport {
   subjekId: string;
   kertas: KertasDef[];
   tpManual: boolean;
+  kategori?: "PEPERIKSAAN" | "PBD";
   pelajar: Pelajar[];
 }
 
@@ -112,6 +113,7 @@ export function importMarkah(fail: FailDibaca, k: KonteksImport): HasilImportMar
     if (fail.meta.kelasId !== k.kelasId) salah.push("kelas");
     if (fail.meta.subjekId !== k.subjekId) salah.push("subjek");
     if (fail.meta.jenisId !== k.jenisId) salah.push("jenis penilaian");
+    if (fail.meta.kategori && k.kategori && fail.meta.kategori !== k.kategori) salah.push("kategori (Peperiksaan/PBD)");
     if (salah.length) return kosong(`Template ini untuk ${salah.join(", ")} yang lain. Muat turun template yang betul untuk halaman ini.`);
   }
 
@@ -127,7 +129,10 @@ export function importMarkah(fail: FailDibaca, k: KonteksImport): HasilImportMar
 
   // Lajur kertas
   let cKertas: number[] = [];
-  if (fail.meta) {
+  if (k.kertas.length === 0) {
+    // PBD Menengah: TP sahaja
+    if (cTP < 0) return kosong('Tiada lajur "TP" dalam fail. Untuk PBD Sekolah Menengah, fail mesti ada lajur TP (TP1–TP6).');
+  } else if (fail.meta) {
     const nama = (fail.meta.namaKertas ?? "").split("|");
     cKertas = nama.map((n) => H.indexOf(n));
     if (cKertas.some((c) => c < 0)) return kosong("Tajuk lajur kertas telah diubah. Muat turun template baharu.");
@@ -146,7 +151,9 @@ export function importMarkah(fail: FailDibaca, k: KonteksImport): HasilImportMar
   let mula = hr + 1;
   let markahPenuh = k.kertas.map((x) => x.markahPenuh);
   const rowP = g[hr + 1] ?? [];
-  if (rowP.some((c) => teks(c).toUpperCase().includes("PENUH") || teks(c) === L_PENUH)) {
+  if (k.kertas.length === 0) {
+    // tiada markah penuh untuk PBD Menengah
+  } else if (rowP.some((c) => teks(c).toUpperCase().includes("PENUH") || teks(c) === L_PENUH)) {
     const mp = cKertas.map((c) => Number(rowP[c]));
     if (mp.some((n) => !(n > 0))) return kosong("Baris MARKAH PENUH mengandungi nilai tidak sah (mesti nombor > 0).");
     markahPenuh = mp;

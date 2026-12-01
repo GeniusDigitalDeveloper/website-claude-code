@@ -55,7 +55,7 @@ export async function isiDataContoh() {
       kelasId: k.id,
     }));
     murid.forEach((m) => ops.push({ col: "pelajar", id: m.id, data: m }));
-    const p = peraturan(k.peringkat, k.tahun);
+    const pbd = peraturan(k.peringkat, k.tahun, "PBD");
     for (const sid of sub) {
       const s = SUBJEK_DEFAULT.find((x) => x.id === sid)!;
       const data: Markah["data"] = {};
@@ -67,11 +67,20 @@ export async function isiDataContoh() {
             const v = Math.max(0, Math.min(1, kebolehan + (r() - 0.5) * 0.25));
             return Math.round(v * kt.markahPenuh);
           }),
-          tp: p.tpManual ? Math.min(6, Math.max(1, Math.round(kebolehan * 6))) : null,
+          tp: null,
         };
       });
       const id = markahId(k.id, "UASA", sid);
       ops.push({ col: "markah", id, data: { kelasId: k.id, jenisId: "UASA", subjekId: sid, sesi, kertas: s.kertas, data, dikemaskini: new Date().toISOString(), oleh: "Data contoh" } });
+      // PBD Akhir Tahun (asing daripada peperiksaan)
+      const dataPBD: Markah["data"] = {};
+      murid.forEach((m, i) => {
+        const kebolehan = 0.35 + ((i * 7) % 10) / 15;
+        dataPBD[m.id] = pbd.adaMarkah
+          ? { k: s.kertas.map((kt) => Math.round(Math.max(0, Math.min(1, kebolehan + (r() - 0.5) * 0.2)) * kt.markahPenuh)), tp: null }
+          : { k: [], tp: Math.min(6, Math.max(1, Math.round(kebolehan * 6))) };
+      });
+      ops.push({ col: "markah", id: markahId(k.id, "PBD", sid), data: { kelasId: k.id, jenisId: "PBD", subjekId: sid, sesi, kertas: pbd.adaMarkah ? s.kertas : [], data: dataPBD, dikemaskini: new Date().toISOString(), oleh: "Data contoh" } });
     }
   });
   await st.batch(ops);

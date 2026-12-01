@@ -8,7 +8,7 @@ import { Button, Card, Empty, Field, Input, KodBadge, Modal, PageHeader, Select,
 import { SKALA_DEFAULT, TP_MENENGAH_DESKRIPTOR, semakSkala, type Band, type SkalaId } from "@/lib/grading/skala";
 import { getStore } from "@/lib/store";
 import { resetDemo } from "@/lib/store/local";
-import type { JenisPenilaian, Peringkat, Subjek } from "@/lib/types";
+import { kategoriJenis, type JenisPenilaian, type Peringkat, type Subjek } from "@/lib/types";
 
 function TabSekolah() {
   const { tetapan, muatSemula, toast, mod } = useApp();
@@ -80,7 +80,7 @@ function TabJenis() {
     <Card>
       <div className="flex items-center justify-between border-b border-line p-4">
         <p className="text-sm text-muted">Senarai penilaian yang boleh dipilih guru semasa mengisi markah.</p>
-        <Button size="sm" onClick={() => setEdit({ id: "", nama: "", peringkat: "SEMUA", susunan: (jenis.at(-1)?.susunan ?? 0) + 1 })}><Plus className="size-4" aria-hidden /> Tambah</Button>
+        <Button size="sm" onClick={() => setEdit({ id: "", nama: "", peringkat: "SEMUA", susunan: (jenis.at(-1)?.susunan ?? 0) + 1, kategori: "PEPERIKSAAN" })}><Plus className="size-4" aria-hidden /> Tambah</Button>
       </div>
       <ul>
         {jenis.map((j) => (
@@ -88,7 +88,12 @@ function TabJenis() {
             <span className="w-8 font-mono text-xs text-muted">{j.susunan}</span>
             <div className="flex-1">
               <div className="font-medium">{j.nama}</div>
-              <div className="text-xs text-muted">{j.peringkat === "SEMUA" ? "Rendah & Menengah" : j.peringkat === "RENDAH" ? "Sekolah Rendah sahaja" : "Sekolah Menengah sahaja"}</div>
+              <div className="text-xs text-muted">
+                <span className={cx("mr-2 rounded-full px-2 py-0.5 font-semibold", kategoriJenis(j) === "PBD" ? "bg-teal-100 text-teal-900" : "bg-indigo-100 text-indigo-900")}>
+                  {kategoriJenis(j) === "PBD" ? "PBD → TP" : "Peperiksaan → Gred"}
+                </span>
+                {j.peringkat === "SEMUA" ? "Rendah & Menengah" : j.peringkat === "RENDAH" ? "Sekolah Rendah sahaja" : "Sekolah Menengah sahaja"}
+              </div>
             </div>
             <button onClick={() => setEdit(j)} aria-label={`Ubah ${j.nama}`} className="cursor-pointer rounded-lg p-2 text-muted hover:bg-slate-100"><Pencil className="size-4" /></button>
             <button onClick={() => padam(j)} aria-label={`Padam ${j.nama}`} className="cursor-pointer rounded-lg p-2 text-muted hover:bg-red-50 hover:text-red-700"><Trash2 className="size-4" /></button>
@@ -100,6 +105,12 @@ function TabJenis() {
           <form onSubmit={simpan} className="space-y-4">
             <Field label="Nama"><Input required value={edit.nama} onChange={(e) => setEdit({ ...edit, nama: e.target.value })} placeholder="cth. Ujian Bulanan 3" /></Field>
             <div className="grid grid-cols-2 gap-3">
+              <Field label="Bahagian" className="col-span-2">
+                <Select value={kategoriJenis(edit)} onChange={(e) => setEdit({ ...edit, kategori: e.target.value as "PEPERIKSAAN" | "PBD" })}>
+                  <option value="PEPERIKSAAN">Peperiksaan → Gred (markah, peratus, gred)</option>
+                  <option value="PBD">PBD → Tahap Penguasaan (TP)</option>
+                </Select>
+              </Field>
               <Field label="Untuk">
                 <Select value={edit.peringkat} onChange={(e) => setEdit({ ...edit, peringkat: e.target.value as JenisPenilaian["peringkat"] })}>
                   <option value="SEMUA">Rendah & Menengah</option>

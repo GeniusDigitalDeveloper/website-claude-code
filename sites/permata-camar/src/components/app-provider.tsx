@@ -7,7 +7,7 @@ import { JENIS_DEFAULT, SUBJEK_DEFAULT, TETAPAN_DEFAULT } from "@/lib/data/defau
 import type { SkalaMap } from "@/lib/grading/kira";
 import { SKALA_DEFAULT, type SkalaId } from "@/lib/grading/skala";
 import { getStore, type Tulis } from "@/lib/store";
-import type { JenisPenilaian, Kelas, Pengguna, SkalaSimpan, Subjek, Tetapan } from "@/lib/types";
+import { kategoriJenis, type JenisPenilaian, type Kelas, type Pengguna, type SkalaSimpan, type Subjek, type Tetapan } from "@/lib/types";
 
 type Toast = { id: number; teks: string; jenis: "ok" | "ralat" | "info" };
 
@@ -62,10 +62,22 @@ function gabungSkala(simpan: SkalaSimpan[]): SkalaMap {
   return out;
 }
 
+/** Versi 2: Peperiksaan (gred) dan PBD (TP) diasingkan — tambah kategori pada jenis sedia ada. */
+const VERSI_DATA = 2;
+async function pindahData(t: Tetapan) {
+  if ((t.versiData ?? 1) >= VERSI_DATA) return;
+  const st = getStore();
+  const sedia = await st.list<JenisPenilaian>("jenis");
+  const ops: Tulis[] = sedia.map((j) => ({ col: "jenis" as const, id: j.id, data: { ...j, kategori: kategoriJenis(j) } }));
+  for (const d of JENIS_DEFAULT) if (!sedia.some((j) => j.id === d.id)) ops.push({ col: "jenis", id: d.id, data: d });
+  ops.push({ col: "tetapan", id: "app", data: { ...t, versiData: VERSI_DATA } });
+  await st.batch(ops);
+}
+
 async function seedAsas() {
   const st = getStore();
   const ops: Tulis[] = [
-    { col: "tetapan", id: "app", data: TETAPAN_DEFAULT },
+    { col: "tetapan", id: "app", data: { ...TETAPAN_DEFAULT, versiData: 2 } },
     ...JENIS_DEFAULT.map((j) => ({ col: "jenis" as const, id: j.id, data: j })),
     ...SUBJEK_DEFAULT.map((s) => ({ col: "subjek" as const, id: s.id, data: s })),
   ];
@@ -149,6 +161,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (p.peranan === "admin") {
           const t = await getStore().get<Tetapan>("tetapan", "app");
           if (!t) await seedAsas();
+          else await pindahData(t).catch(() => {});
         }
         await muatSemula();
       }

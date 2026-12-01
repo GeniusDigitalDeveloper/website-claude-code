@@ -1,4 +1,4 @@
-import { Band, Peringkat, SKALA_DEFAULT, Skala, SkalaId, TP_MENENGAH_DESKRIPTOR, peraturan } from "./skala";
+import { Band, Kategori, Peringkat, SKALA_DEFAULT, Skala, SkalaId, TP_MENENGAH_DESKRIPTOR, peraturan } from "./skala";
 
 /** Nilai satu kertas: nombor, "TH" (tidak hadir) atau null (belum diisi). */
 export type NilaiKertas = number | "TH" | null;
@@ -72,11 +72,21 @@ export function kiraSubjek(
   input: InputMarkah,
   peringkat: Peringkat,
   tahun: number,
+  kategori: Kategori,
   skala: SkalaMap = SKALA_DEFAULT,
 ): Keputusan {
-  const p = peraturan(peringkat, tahun);
+  const p = peraturan(peringkat, tahun, kategori);
   const amaran: string[] = [];
   const kosong: Keputusan = { status: "KOSONG", amaran, gred: null, gredTafsiran: null, tp: null, tpTafsiran: null, tpSumber: null };
+
+  // Peperiksaan: TP tidak dikira langsung (bahagian asing)
+  if (kategori === "PEPERIKSAAN") input = { ...input, tpGuru: null };
+  // PBD Menengah: TP dipilih guru sahaja, tiada markah
+  if (!p.adaMarkah) {
+    if (input.tpGuru == null) return kosong;
+    if (!tpSah(input.tpGuru)) return { ...kosong, status: "RALAT", ralat: `TP mesti 1 hingga 6 (diberi: ${input.tpGuru})` };
+    return { ...kosong, status: "OK", tp: input.tpGuru, tpTafsiran: tafsiranTP(peringkat, input.tpGuru, skala), tpSumber: "GURU" };
+  }
 
   // TP guru (manual / ganti auto)
   let tpGuru: number | null = null;
@@ -254,4 +264,9 @@ export function parseTP(v: unknown): number | null | { ralat: string } {
   const m = s.match(/^(?:TP)?([1-6])$/);
   if (m) return Number(m[1]);
   return { ralat: `"${String(v)}" bukan TP (1–6)` };
+}
+
+/** Taburan TP yang mudah dibaca, cth "TP5: 2 · TP4: 1". */
+export function teksTaburanTP(kiraan: Record<string, number>): string {
+  return ["TP6", "TP5", "TP4", "TP3", "TP2", "TP1"].filter((t) => kiraan[t]).map((t) => `${t}: ${kiraan[t]}`).join(" · ");
 }

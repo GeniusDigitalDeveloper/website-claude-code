@@ -31,7 +31,7 @@ it.skipIf(!D || !existsSync(`${D}/diisi.xlsx`))("import template kelas yang diis
   expect(r.muridBaru.map((p) => p.nama)).toEqual(["NUR IMAN BINTI HASSAN"]);
   const bm = r.markah.find((m) => m.subjekId === "R-BM")!;
   expect(bm.data["p-ali"].k).toEqual([82, 81]);
-  expect(kiraSubjek({ kertas: bm.data["p-ali"].k, markahPenuh: [100, 100] }, "RENDAH", 5).gred).toBe("A");
+  expect(kiraSubjek({ kertas: bm.data["p-ali"].k, markahPenuh: [100, 100] }, "RENDAH", 5, "PEPERIKSAAN").gred).toBe("A");
   expect(bm.data["baru-1"].k).toEqual(["TH", "TH"]);
   const mt = r.markah.find((m) => m.subjekId === "R-MT")!;
   expect(mt.data["p-siti"].k).toEqual([55]); // tidak diubah, kekal

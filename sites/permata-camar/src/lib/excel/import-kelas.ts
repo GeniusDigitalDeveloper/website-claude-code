@@ -118,13 +118,17 @@ export function importKelas(buku: BukuDibaca, pelajar: Pelajar[]): HasilKelas {
       continue;
     }
     const H = (g[TK.subjekHeader - 1] ?? []).map(teks);
-    const namaK = kertasNama.split("~");
+    const namaK = kertasNama ? kertasNama.split("~") : [];
     const cK = namaK.map((n) => H.indexOf(n));
     if (cK.some((c) => c < 0)) {
       subjek.push({ subjekId, helaian, kertas: [], baris: [], ralat: ["Tajuk lajur kertas telah diubah. Muat turun template baharu."] });
       continue;
     }
     const cTP = H.indexOf(H_TP);
+    if (namaK.length === 0 && cTP < 0) {
+      subjek.push({ subjekId, helaian, kertas: [], baris: [], ralat: ["Lajur TP tiada dalam helaian ini."] });
+      continue;
+    }
     const rp = g[TK.subjekPenuh - 1] ?? [];
     const penuh = cK.map((c) => Number(rp[c]));
     if (penuh.some((n) => !(n > 0))) ralat.push("Baris MARKAH PENUH ada nilai tidak sah (mesti nombor > 0).");

@@ -18,57 +18,66 @@ describe("skala sah (0–100, tiada jurang/pertindihan)", () => {
   }
 });
 
-describe("peraturan peringkat", () => {
-  it("Tahun 1–3: TP sahaja", () => {
-    for (const t of [1, 2, 3]) expect(peraturan("RENDAH", t)).toMatchObject({ skalaGred: null, skalaTP: "TP_RENDAH", tpManual: false });
+describe("peraturan: Peperiksaan (gred) dan PBD (TP) ASING", () => {
+  it("Peperiksaan Tahun 1–3: tiada gred, tiada TP", () => {
+    for (const t of [1, 2, 3]) expect(peraturan("RENDAH", t, "PEPERIKSAAN")).toMatchObject({ skalaGred: null, skalaTP: null, adaMarkah: true });
   });
-  it("Tahun 4–6: gred UASA + TP auto", () => {
-    for (const t of [4, 5, 6]) expect(peraturan("RENDAH", t)).toMatchObject({ skalaGred: "GRED_UASA_RENDAH", skalaTP: "TP_RENDAH" });
+  it("Peperiksaan Tahun 4–6: gred UASA, tiada TP", () => {
+    for (const t of [4, 5, 6]) expect(peraturan("RENDAH", t, "PEPERIKSAAN")).toMatchObject({ skalaGred: "GRED_UASA_RENDAH", skalaTP: null, tpManual: false });
   });
-  it("Tingkatan 1–3: gred UASA + TP manual", () => {
-    for (const t of [1, 2, 3]) expect(peraturan("MENENGAH", t)).toMatchObject({ skalaGred: "GRED_UASA_MR", skalaTP: null, tpManual: true });
+  it("Peperiksaan Tingkatan 1–3: gred UASA; Tingkatan 4–5: gred A+–G; tiada TP", () => {
+    for (const t of [1, 2, 3]) expect(peraturan("MENENGAH", t, "PEPERIKSAAN")).toMatchObject({ skalaGred: "GRED_UASA_MR", skalaTP: null, tpManual: false });
+    for (const t of [4, 5]) expect(peraturan("MENENGAH", t, "PEPERIKSAAN")).toMatchObject({ skalaGred: "GRED_MA", skalaTP: null, tpManual: false });
   });
-  it("Tingkatan 4–5: gred A+–G + TP manual", () => {
-    for (const t of [4, 5]) expect(peraturan("MENENGAH", t)).toMatchObject({ skalaGred: "GRED_MA", skalaTP: null, tpManual: true });
+  it("PBD Rendah (Tahun 1–6): markah → TP, tiada gred", () => {
+    for (const t of [1, 2, 3, 4, 5, 6]) expect(peraturan("RENDAH", t, "PBD")).toMatchObject({ skalaGred: null, skalaTP: "TP_RENDAH", adaMarkah: true });
+  });
+  it("PBD Menengah (Tingkatan 1–5): TP dipilih guru, tiada markah, tiada gred", () => {
+    for (const t of [1, 2, 3, 4, 5]) expect(peraturan("MENENGAH", t, "PBD")).toMatchObject({ skalaGred: null, skalaTP: null, tpManual: true, adaMarkah: false });
   });
   it("tahun tidak sah ditolak", () => {
-    expect(() => peraturan("RENDAH", 7)).toThrow();
-    expect(() => peraturan("MENENGAH", 6)).toThrow();
+    expect(() => peraturan("RENDAH", 7, "PEPERIKSAAN")).toThrow();
+    expect(() => peraturan("MENENGAH", 6, "PBD")).toThrow();
   });
 });
 
 describe("setiap peratus 0–100 sepadan dengan PDF", () => {
   for (let p = 0; p <= 100; p++) {
     it(`${p}%`, () => {
-      const r4 = kiraSubjek(satu(p), "RENDAH", 4);
+      // PEPERIKSAAN → gred sahaja (tiada TP)
+      const r4 = kiraSubjek(satu(p), "RENDAH", 4, "PEPERIKSAAN");
       expect(r4.gred).toBe(rujuk(RUJUKAN.UASA, p));
-      expect(`TP${r4.tp}`).toBe(rujuk(RUJUKAN.TP_RENDAH, p));
-
-      const r1 = kiraSubjek(satu(p), "RENDAH", 1);
+      expect(r4.tp).toBeNull();
+      const r1 = kiraSubjek(satu(p), "RENDAH", 1, "PEPERIKSAAN");
       expect(r1.gred).toBeNull();
-      expect(`TP${r1.tp}`).toBe(rujuk(RUJUKAN.TP_RENDAH, p));
-
-      const t2 = kiraSubjek(satu(p), "MENENGAH", 2);
+      expect(r1.tp).toBeNull();
+      expect(r1.peratus).toBe(p);
+      const t2 = kiraSubjek(satu(p), "MENENGAH", 2, "PEPERIKSAAN");
       expect(t2.gred).toBe(rujuk(RUJUKAN.UASA, p));
       expect(t2.tp).toBeNull();
-
-      const t5 = kiraSubjek(satu(p), "MENENGAH", 5);
+      const t5 = kiraSubjek(satu(p), "MENENGAH", 5, "PEPERIKSAAN");
       expect(t5.gred).toBe(rujuk(RUJUKAN.MA, p));
       expect(t5.tp).toBeNull();
+      // PBD Rendah → TP sahaja (tiada gred)
+      for (const t of [1, 4, 6]) {
+        const b = kiraSubjek(satu(p), "RENDAH", t, "PBD");
+        expect(`TP${b.tp}`).toBe(rujuk(RUJUKAN.TP_RENDAH, p));
+        expect(b.gred).toBeNull();
+      }
     });
   }
 });
 
 describe("contoh dalam PDF", () => {
   it("42/50 = 84% → T4–5: A, UASA: A", () => {
-    const t4 = kiraSubjek(satu(42, 50), "MENENGAH", 4);
+    const t4 = kiraSubjek(satu(42, 50), "MENENGAH", 4, "PEPERIKSAAN");
     expect(t4.peratus).toBe(84);
     expect(t4.gred).toBe("A");
-    expect(kiraSubjek(satu(42, 50), "RENDAH", 5).gred).toBe("A");
-    expect(kiraSubjek(satu(42, 50), "MENENGAH", 1).gred).toBe("A");
+    expect(kiraSubjek(satu(42, 50), "RENDAH", 5, "PEPERIKSAAN").gred).toBe("A");
+    expect(kiraSubjek(satu(42, 50), "MENENGAH", 1, "PEPERIKSAAN").gred).toBe("A");
   });
-  it("36/50 = 72% → TP4", () => {
-    const r = kiraSubjek(satu(36, 50), "RENDAH", 2);
+  it("36/50 = 72% → TP4 (PBD Rendah)", () => {
+    const r = kiraSubjek(satu(36, 50), "RENDAH", 2, "PBD");
     expect(r.peratus).toBe(72);
     expect(r.tp).toBe(4);
     expect(r.tpTafsiran).toBe("Boleh buat dengan beradab");
@@ -77,14 +86,14 @@ describe("contoh dalam PDF", () => {
 
 describe("pembundaran", () => {
   it("49/60 = 81.67% → bundar 82 → A", () => {
-    const r = kiraSubjek(satu(49, 60), "RENDAH", 6);
+    const r = kiraSubjek(satu(49, 60), "RENDAH", 6, "PEPERIKSAAN");
     expect(r.peratus).toBe(81.67);
     expect(r.peratusBulat).toBe(82);
     expect(r.gred).toBe("A");
   });
-  it("81.49% kekal B", () => expect(kiraSubjek(satu(81.49), "RENDAH", 6).gred).toBe("B"));
-  it("ralat titik terapung: 163/200 = 81.5 → 82", () => expect(kiraSubjek(satu(163, 200), "RENDAH", 6).peratusBulat).toBe(82));
-  it("39.5% T4–5 → 40 → E", () => expect(kiraSubjek(satu(79, 200), "MENENGAH", 4).gred).toBe("E"));
+  it("81.49% kekal B", () => expect(kiraSubjek(satu(81.49), "RENDAH", 6, "PEPERIKSAAN").gred).toBe("B"));
+  it("ralat titik terapung: 163/200 = 81.5 → 82", () => expect(kiraSubjek(satu(163, 200), "RENDAH", 6, "PEPERIKSAAN").peratusBulat).toBe(82));
+  it("39.5% T4–5 → 40 → E", () => expect(kiraSubjek(satu(79, 200), "MENENGAH", 4, "PEPERIKSAAN").gred).toBe("E"));
   it("bundar", () => {
     expect(bundar(0.5)).toBe(1);
     expect(bundar(64.49)).toBe(64);
@@ -94,18 +103,18 @@ describe("pembundaran", () => {
 
 describe("berbilang kertas", () => {
   it("jumlah ÷ jumlah penuh", () => {
-    const r = kiraSubjek({ kertas: [30, 45], markahPenuh: [40, 60] }, "MENENGAH", 5);
+    const r = kiraSubjek({ kertas: [30, 45], markahPenuh: [40, 60] }, "MENENGAH", 5, "PEPERIKSAAN");
     expect(r.jumlah).toBe(75);
     expect(r.penuh).toBe(100);
     expect(r.gred).toBe("A-");
   });
   it("kertas belum diisi → BELUM_LENGKAP", () => {
-    const r = kiraSubjek({ kertas: [30, null], markahPenuh: [40, 60] }, "MENENGAH", 5);
+    const r = kiraSubjek({ kertas: [30, null], markahPenuh: [40, 60] }, "MENENGAH", 5, "PEPERIKSAAN");
     expect(r.status).toBe("BELUM_LENGKAP");
     expect(r.gred).toBeNull();
   });
   it("satu kertas TH → dikira 0 dengan amaran", () => {
-    const r = kiraSubjek({ kertas: [40, "TH"], markahPenuh: [40, 60] }, "MENENGAH", 5);
+    const r = kiraSubjek({ kertas: [40, "TH"], markahPenuh: [40, 60] }, "MENENGAH", 5, "PEPERIKSAAN");
     expect(r.status).toBe("OK");
     expect(r.peratus).toBe(40);
     expect(r.gred).toBe("E");
@@ -115,35 +124,38 @@ describe("berbilang kertas", () => {
 
 describe("TH, kosong, ralat", () => {
   it("semua TH → TH, tiada gred", () => {
-    const r = kiraSubjek(satu("TH" as never), "RENDAH", 5);
+    const r = kiraSubjek(satu("TH" as never), "RENDAH", 5, "PEPERIKSAAN");
     expect(r.status).toBe("TH");
     expect(r.gred).toBeNull();
   });
-  it("kosong", () => expect(kiraSubjek({ kertas: [null], markahPenuh: [100] }, "RENDAH", 5).status).toBe("KOSONG"));
-  it("markah melebihi penuh → RALAT", () => expect(kiraSubjek(satu(51, 50), "RENDAH", 5).status).toBe("RALAT"));
-  it("markah negatif → RALAT", () => expect(kiraSubjek(satu(-1), "RENDAH", 5).status).toBe("RALAT"));
-  it("markah penuh 0 → RALAT", () => expect(kiraSubjek(satu(0, 0), "RENDAH", 5).status).toBe("RALAT"));
+  it("kosong", () => expect(kiraSubjek({ kertas: [null], markahPenuh: [100] }, "RENDAH", 5, "PEPERIKSAAN").status).toBe("KOSONG"));
+  it("markah melebihi penuh → RALAT", () => expect(kiraSubjek(satu(51, 50), "RENDAH", 5, "PEPERIKSAAN").status).toBe("RALAT"));
+  it("markah negatif → RALAT", () => expect(kiraSubjek(satu(-1), "RENDAH", 5, "PEPERIKSAAN").status).toBe("RALAT"));
+  it("markah penuh 0 → RALAT", () => expect(kiraSubjek(satu(0, 0), "RENDAH", 5, "PEPERIKSAAN").status).toBe("RALAT"));
 });
 
-describe("TP guru", () => {
-  it("Menengah: TP manual digunakan", () => {
-    const r = kiraSubjek({ ...satu(90), tpGuru: 5 }, "MENENGAH", 2);
-    expect(r.tp).toBe(5);
-    expect(r.tpSumber).toBe("GURU");
+describe("TP guru & pemisahan", () => {
+  it("PBD Menengah: TP dipilih guru, tiada markah & tiada gred", () => {
+    const r = kiraSubjek({ kertas: [], markahPenuh: [], tpGuru: 5 }, "MENENGAH", 2, "PBD");
+    expect(r).toMatchObject({ status: "OK", tp: 5, tpSumber: "GURU", gred: null });
     expect(r.tpTafsiran).toBe("Tahu, faham dan boleh buat dengan beradab terpuji");
+    expect(r.peratus).toBeUndefined();
   });
-  it("Menengah: TP manual walaupun TH", () => {
-    const r = kiraSubjek({ kertas: ["TH"], markahPenuh: [100], tpGuru: 3 }, "MENENGAH", 1);
-    expect(r.status).toBe("TH");
-    expect(r.tp).toBe(3);
+  it("PBD Menengah: tiada TP → KOSONG", () => {
+    expect(kiraSubjek({ kertas: [], markahPenuh: [], tpGuru: null }, "MENENGAH", 4, "PBD").status).toBe("KOSONG");
   });
-  it("Rendah: TP guru ganti TP auto", () => {
-    const r = kiraSubjek({ ...satu(95), tpGuru: 4 }, "RENDAH", 5);
+  it("PBD Rendah: TP guru ganti TP auto, tiada gred", () => {
+    const r = kiraSubjek({ ...satu(95), tpGuru: 4 }, "RENDAH", 5, "PBD");
     expect(r.tp).toBe(4);
     expect(r.tpSumber).toBe("GURU");
+    expect(r.gred).toBeNull();
+  });
+  it("PEPERIKSAAN: TP guru diabaikan sepenuhnya", () => {
+    const r = kiraSubjek({ ...satu(95), tpGuru: 4 }, "MENENGAH", 2, "PEPERIKSAAN");
+    expect(r.tp).toBeNull();
     expect(r.gred).toBe("A");
   });
-  it("TP 7 → RALAT", () => expect(kiraSubjek({ ...satu(50), tpGuru: 7 }, "MENENGAH", 1).status).toBe("RALAT"));
+  it("TP 7 → RALAT", () => expect(kiraSubjek({ kertas: [], markahPenuh: [], tpGuru: 7 }, "MENENGAH", 1, "PBD").status).toBe("RALAT"));
 });
 
 describe("parse input", () => {
@@ -164,7 +176,7 @@ describe("parse input", () => {
 
 describe("ringkasan & kedudukan", () => {
   it("purata hanya subjek OK", () => {
-    const ks = [kiraSubjek(satu(80), "RENDAH", 5), kiraSubjek(satu(60), "RENDAH", 5), kiraSubjek(satu("TH" as never), "RENDAH", 5)];
+    const ks = [kiraSubjek(satu(80), "RENDAH", 5, "PEPERIKSAAN"), kiraSubjek(satu(60), "RENDAH", 5, "PEPERIKSAAN"), kiraSubjek(satu("TH" as never), "RENDAH", 5, "PEPERIKSAAN")];
     const r = ringkasMurid(ks);
     expect(r.bilSubjek).toBe(2);
     expect(r.purata).toBe(70);

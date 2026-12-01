@@ -1,7 +1,7 @@
 import ExcelJS from "exceljs";
-import { SKALA_DEFAULT, peraturan, labelTahun, type SkalaId } from "../grading/skala";
+import { LABEL_KATEGORI, SKALA_DEFAULT, peraturan, labelTahun, type SkalaId } from "../grading/skala";
 import type { SkalaMap } from "../grading/kira";
-import type { JenisPenilaian, Kelas, KertasDef, Markah, Pelajar, Subjek, Tetapan } from "../types";
+import { kategoriJenis, type JenisPenilaian, type Kelas, type KertasDef, type Markah, type Pelajar, type Subjek, type Tetapan } from "../types";
 
 export const PENANDA = "PERMATA_CAMAR_TEMPLATE";
 export const VERSI = "1";
@@ -89,24 +89,27 @@ export interface OpsyenTemplateMarkah {
 /** Template markah untuk satu kelas × subjek × penilaian. Nama murid sudah diisi. */
 export async function janaTemplateMarkah(o: OpsyenTemplateMarkah): Promise<ArrayBuffer> {
   const skala = o.skala ?? SKALA_DEFAULT;
-  const p = peraturan(o.kelas.peringkat, o.kelas.tahun);
+  const kat = kategoriJenis(o.jenis);
+  const p = peraturan(o.kelas.peringkat, o.kelas.tahun, kat);
+  // PBD Menengah: TP sahaja (tiada lajur markah)
+  const kertas = p.adaMarkah ? o.kertas : [];
   const wb = new ExcelJS.Workbook();
   wb.creator = o.tetapan.namaSekolah;
   wb.created = new Date();
   wb.calcProperties.fullCalcOnLoad = true;
 
-  const ws = wb.addWorksheet("Markah", {
+  const ws = wb.addWorksheet(kat === "PBD" ? "TP" : "Markah", {
     pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
   });
 
-  const nK = o.kertas.length;
+  const nK = kertas.length;
   const cBil = 1, cID = 2, cNoId = 3, cNama = 4;
   const cK0 = 5; // kertas pertama
   const cKn = cK0 + nK - 1;
   let c = cKn + 1;
   const cTP = p.tpManual ? c++ : 0;
-  const cJumlah = c++;
-  const cPeratus = c++;
+  const cJumlah = p.adaMarkah ? c++ : 0;
+  const cPeratus = p.adaMarkah ? c++ : 0;
   const cGred = p.skalaGred ? c++ : 0;
   const cTPAuto = p.skalaTP ? c++ : 0;
   const lastCol = c - 1;
@@ -115,11 +118,13 @@ export async function janaTemplateMarkah(o: OpsyenTemplateMarkah): Promise<Array
   const PENUH = 7;
   const MULA = 8;
 
-  tajuk(ws, lastCol, [
-    "BORANG MARKAH",
-    `Kelas: ${o.kelas.nama} (${labelTahun(o.kelas.peringkat, o.kelas.tahun)})   |   Subjek: ${o.subjek.nama}   |   Penilaian: ${o.jenis.nama}   |   Sesi: ${o.kelas.sesi}`,
-    "Cara isi: taip markah dalam kotak KUNING sahaja. Taip TH jika murid tidak hadir. Biarkan kosong jika belum ada markah.",
-    `Jangan ubah lajur ${H_ID} dan ${H_NAMA}. Lajur kelabu dikira automatik untuk semakan; sistem akan mengira semula gred${p.skalaTP || p.tpManual ? " dan TP" : ""} semasa muat naik.`,
+  tajuk(ws, Math.max(lastCol, 5), [
+    kat === "PBD" ? "BORANG TAHAP PENGUASAAN (PBD)" : "BORANG MARKAH PEPERIKSAAN",
+    `Kelas: ${o.kelas.nama} (${labelTahun(o.kelas.peringkat, o.kelas.tahun)})   |   Subjek: ${o.subjek.nama}   |   ${LABEL_KATEGORI[kat].pendek}: ${o.jenis.nama}   |   Sesi: ${o.kelas.sesi}`,
+    p.adaMarkah
+      ? "Cara isi: taip markah dalam kotak KUNING sahaja. Taip TH jika murid tidak hadir. Biarkan kosong jika belum ada markah."
+      : "Cara isi: pilih TP1 hingga TP6 dalam kotak KUNING (berdasarkan bukti pembelajaran / DSKP).",
+    `Jangan ubah lajur ${H_ID} dan ${H_NAMA}.${p.adaMarkah ? ` Lajur kelabu untuk semakan; sistem mengira semula ${kat === "PBD" ? "TP" : "gred"} semasa muat naik.` : ""}`,
   ], o.tetapan);
 
   const header: [number, string][] = [
@@ -127,10 +132,9 @@ export async function janaTemplateMarkah(o: OpsyenTemplateMarkah): Promise<Array
     [cID, H_ID],
     [cNoId, H_NOID],
     [cNama, H_NAMA],
-    ...o.kertas.map((k, i) => [cK0 + i, k.nama] as [number, string]),
-    [cJumlah, "Jumlah"],
-    [cPeratus, "Peratus (%)"],
+    ...kertas.map((k, i) => [cK0 + i, k.nama] as [number, string]),
   ];
+  if (cJumlah) header.push([cJumlah, "Jumlah"], [cPeratus, "Peratus (%)"]);
   if (cTP) header.push([cTP, H_TP]);
   if (cGred) header.push([cGred, "Gred (semakan)"]);
   if (cTPAuto) header.push([cTPAuto, "TP (semakan)"]);
@@ -142,12 +146,13 @@ export async function janaTemplateMarkah(o: OpsyenTemplateMarkah): Promise<Array
 
   // Baris markah penuh
   const rP = ws.getRow(PENUH);
+  const kK0 = colLetter(cK0), kKn = colLetter(Math.max(cKn, cK0));
+  if (p.adaMarkah) {
   ws.mergeCells(PENUH, cBil, PENUH, cNama);
   rP.getCell(cBil).value = L_PENUH;
   rP.getCell(cBil).font = { bold: true, size: 10 };
   rP.getCell(cBil).alignment = { horizontal: "right", indent: 1 };
-  const kK0 = colLetter(cK0), kKn = colLetter(cKn);
-  o.kertas.forEach((k, i) => {
+  kertas.forEach((k, i) => {
     const cell = rP.getCell(cK0 + i);
     cell.value = k.markahPenuh;
     cell.font = { bold: true };
@@ -168,6 +173,7 @@ export async function janaTemplateMarkah(o: OpsyenTemplateMarkah): Promise<Array
   rP.getCell(cJumlah).font = { bold: true };
   rP.getCell(cJumlah).alignment = { horizontal: "center" };
   for (let col = 1; col <= lastCol; col++) rP.getCell(col).border = BORDER;
+  }
 
   // Baris murid
   const pelajar = [...o.pelajar].sort((a, b) => a.nama.localeCompare(b.nama, "ms"));
@@ -187,7 +193,7 @@ export async function janaTemplateMarkah(o: OpsyenTemplateMarkah): Promise<Array
     row.getCell(cBil).alignment = { horizontal: "center" };
     row.getCell(cNoId).numFmt = "@";
 
-    o.kertas.forEach((_, ki) => {
+    kertas.forEach((_, ki) => {
       const col = cK0 + ki;
       const L = colLetter(col);
       const cell = row.getCell(col);
@@ -222,6 +228,7 @@ export async function janaTemplateMarkah(o: OpsyenTemplateMarkah): Promise<Array
       };
     }
 
+    if (p.adaMarkah) {
     const rangeK = `${kK0}${r}:${kKn}${r}`;
     const rangePenuh = `${kK0}$${PENUH}:${kKn}$${PENUH}`;
     const lengkap = `COUNTBLANK(${rangeK})=0`;
@@ -240,6 +247,7 @@ export async function janaTemplateMarkah(o: OpsyenTemplateMarkah): Promise<Array
       cell.alignment = { horizontal: "center" };
       cell.font = { color: { argb: "FF334155" } };
     }
+    }
     for (let col = 1; col <= lastCol; col++) row.getCell(col).border = BORDER;
   });
 
@@ -249,11 +257,12 @@ export async function janaTemplateMarkah(o: OpsyenTemplateMarkah): Promise<Array
   ws.getColumn(cNama).width = 38;
   for (let col = cK0; col <= cKn; col++) ws.getColumn(col).width = 11;
   if (cTP) ws.getColumn(cTP).width = 10;
-  ws.getColumn(cJumlah).width = 9;
-  ws.getColumn(cPeratus).width = 11;
+  if (cJumlah) ws.getColumn(cJumlah).width = 9;
+  if (cPeratus) ws.getColumn(cPeratus).width = 11;
   if (cGred) ws.getColumn(cGred).width = 11;
   if (cTPAuto) ws.getColumn(cTPAuto).width = 11;
   ws.views = [{ state: "frozen", xSplit: cNama, ySplit: PENUH, topLeftCell: colLetter(cK0) + MULA, activeCell: colLetter(cK0) + MULA }];
+  if (!p.adaMarkah) ws.getCell(PENUH, cBil).value = "";
 
   tulisMeta(wb, {
     jenisTemplate: "markah",
@@ -263,8 +272,9 @@ export async function janaTemplateMarkah(o: OpsyenTemplateMarkah): Promise<Array
     sesi: o.kelas.sesi,
     peringkat: o.kelas.peringkat,
     tahun: o.kelas.tahun,
+    kategori: kat,
     bilKertas: nK,
-    namaKertas: o.kertas.map((k) => k.nama).join("|"),
+    namaKertas: kertas.map((k) => k.nama).join("|"),
   });
 
   return (await wb.xlsx.writeBuffer()) as ArrayBuffer;

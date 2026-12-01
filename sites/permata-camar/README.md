@@ -8,15 +8,18 @@ Stack: Next.js (static export) + Tailwind + Firebase (Auth, Firestore, Hosting).
 
 ## Peraturan kiraan (daripada PDF sekolah)
 
-Peratus = (Markah diperoleh ÷ Markah penuh) × 100. Peratus ini **dibundarkan ke nombor bulat (0.5 ke atas naik)**
-sebelum gred/TP ditentukan. Bagi subjek yang ada beberapa kertas: jumlah semua kertas ÷ jumlah markah penuh.
+Sistem mempunyai **dua bahagian yang ASING**, ditentukan oleh *kategori* jenis penilaian:
 
-| Peringkat | Gred | TP |
+| | **Peperiksaan → GRED** (UB, PPT, UASA, PAT, Percubaan SPM) | **PBD → TAHAP PENGUASAAN (TP)** (PBD Pertengahan / Akhir Tahun) |
 |---|---|---|
-| Tahun 1–3 | Tiada | Auto: 0–19 TP1 · 20–39 TP2 · 40–59 TP3 · 60–74 TP4 · 75–89 TP5 · 90–100 TP6 |
-| Tahun 4–6 | UASA: 82–100 A · 66–81 B · 50–65 C · 35–49 D · 20–34 E · 0–19 F | Auto (jadual sama seperti di atas) |
-| Tingkatan 1–3 | UASA: 82–100 A · 66–81 B · 50–65 C · 35–49 D · 20–34 E · 0–19 F | Diisi guru (TP1–TP6) |
-| Tingkatan 4–5 | 90 A+ · 80 A · 70 A- · 65 B+ · 60 B · 55 C+ · 50 C · 45 D · 40 E · 0–39 G | Diisi guru (TP1–TP6) |
+| Tahun 1–3 | Markah → % (tiada jadual gred) | Markah → % → TP: 0–19 TP1 · 20–39 TP2 · 40–59 TP3 · 60–74 TP4 · 75–89 TP5 · 90–100 TP6 |
+| Tahun 4–6 | Markah → % → UASA: 82–100 A · 66–81 B · 50–65 C · 35–49 D · 20–34 E · 0–19 F | Markah → % → TP (jadual sama) |
+| Tingkatan 1–3 | Markah → % → UASA: 82–100 A · 66–81 B · 50–65 C · 35–49 D · 20–34 E · 0–19 F | TP1–TP6 **dipilih guru** (tiada markah) |
+| Tingkatan 4–5 | Markah → % → 90 A+ · 80 A · 70 A- · 65 B+ · 60 B · 55 C+ · 50 C · 45 D · 40 E · 0–39 G | TP1–TP6 **dipilih guru** (tiada markah) |
+
+Peratus = (Markah diperoleh ÷ Markah penuh) × 100, **dibundarkan ke nombor bulat (0.5 ke atas naik)** sebelum gred/TP ditentukan.
+Bagi subjek yang ada beberapa kertas: jumlah semua kertas ÷ jumlah markah penuh. Gred tidak pernah dipaparkan di bahagian PBD,
+dan TP tidak pernah dipaparkan di bahagian Peperiksaan — termasuk borang markah, template Excel, keputusan, slip PDF dan eksport Excel.
 
 - **TH** = tidak hadir. Jika semua kertas TH, subjek itu tidak dikira dan tidak masuk purata. Jika hanya sebahagian kertas TH, kertas itu dikira 0 dan sistem memberi amaran.
 - Admin boleh ubah julat skala di **Tetapan → Skala** (contohnya bila KPM tukar julat bagi sesi baharu).

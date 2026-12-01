@@ -102,13 +102,16 @@ function bina(peringkat: "RENDAH" | "MENENGAH", defs: Def[]): Subjek[] {
 export const SUBJEK_DEFAULT: Subjek[] = [...bina("RENDAH", RENDAH), ...bina("MENENGAH", MENENGAH)];
 
 export const JENIS_DEFAULT: JenisPenilaian[] = [
-  { id: "UB1", nama: "Ujian Bulanan 1", peringkat: "SEMUA", susunan: 1 },
-  { id: "UB2", nama: "Ujian Bulanan 2", peringkat: "SEMUA", susunan: 2 },
-  { id: "PPT", nama: "Peperiksaan Pertengahan Tahun", peringkat: "SEMUA", susunan: 3 },
-  { id: "PBD", nama: "Pentaksiran Bilik Darjah (PBD)", peringkat: "SEMUA", susunan: 4 },
-  { id: "UASA", nama: "Ujian Akhir Sesi Akademik (UASA)", peringkat: "SEMUA", susunan: 5 },
-  { id: "PAT", nama: "Peperiksaan Akhir Tahun", peringkat: "SEMUA", susunan: 6 },
-  { id: "PCSPM", nama: "Percubaan SPM", peringkat: "MENENGAH", susunan: 7 },
+  // Peperiksaan → Gred
+  { id: "UB1", nama: "Ujian Bulanan 1", peringkat: "SEMUA", susunan: 1, kategori: "PEPERIKSAAN" },
+  { id: "UB2", nama: "Ujian Bulanan 2", peringkat: "SEMUA", susunan: 2, kategori: "PEPERIKSAAN" },
+  { id: "PPT", nama: "Peperiksaan Pertengahan Tahun", peringkat: "SEMUA", susunan: 3, kategori: "PEPERIKSAAN" },
+  { id: "UASA", nama: "Ujian Akhir Sesi Akademik (UASA)", peringkat: "SEMUA", susunan: 4, kategori: "PEPERIKSAAN" },
+  { id: "PAT", nama: "Peperiksaan Akhir Tahun", peringkat: "SEMUA", susunan: 5, kategori: "PEPERIKSAAN" },
+  { id: "PCSPM", nama: "Percubaan SPM", peringkat: "MENENGAH", susunan: 6, kategori: "PEPERIKSAAN" },
+  // Pentaksiran Bilik Darjah → Tahap Penguasaan (TP)
+  { id: "PBD1", nama: "PBD Pertengahan Tahun", peringkat: "SEMUA", susunan: 11, kategori: "PBD" },
+  { id: "PBD", nama: "PBD Akhir Tahun", peringkat: "SEMUA", susunan: 12, kategori: "PBD" },
 ];
 
 export const TETAPAN_DEFAULT: Tetapan = {

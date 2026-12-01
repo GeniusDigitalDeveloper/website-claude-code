@@ -17,7 +17,7 @@ it.skipIf(!D)("template Tahun 5 (.xlsx dan .xls)", () => {
     expect(h.baris.every((b) => b.cara === "ID")).toBe(true);
     const a = h.baris.find((b) => b.pelajarId === "r5-p0")!;
     expect(a.kertas).toEqual([82, 81]);
-    expect(kiraSubjek({ kertas: a.kertas, markahPenuh: h.markahPenuh }, "RENDAH", 5).gred).toBe("A");
+    expect(kiraSubjek({ kertas: a.kertas, markahPenuh: h.markahPenuh }, "RENDAH", 5, "PEPERIKSAAN").gred).toBe("A");
     expect(h.baris.find((b) => b.pelajarId === "r5-p1")!.kertas).toEqual(["TH", "TH"]);
     expect(h.baris.find((b) => b.pelajarId === "r5-p3")!.kertas).toEqual([60, null]);
   }
@@ -28,7 +28,7 @@ it.skipIf(!D)("template Tingkatan 2: markah penuh diubah + TP + markah melebihi"
   expect(h.markahPenuh).toEqual([50]);
   const a = h.baris.find((b) => b.pelajarId === "m2-p0")!;
   expect(a.tp).toBe(5);
-  expect(kiraSubjek({ kertas: a.kertas, markahPenuh: h.markahPenuh, tpGuru: a.tp }, "MENENGAH", 2)).toMatchObject({ peratus: 84, gred: "A", tp: 5 });
+  expect(kiraSubjek({ kertas: a.kertas, markahPenuh: h.markahPenuh, tpGuru: a.tp }, "MENENGAH", 2, "PEPERIKSAAN")).toMatchObject({ peratus: 84, gred: "A", tp: null });
   expect(h.baris.find((b) => b.pelajarId === "m2-p2")!.ralat.length).toBe(1); // 81.5 > 50
 });
 

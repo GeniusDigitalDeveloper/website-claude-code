@@ -22,7 +22,7 @@ it.skipIf(!OUT)("jana fail QA", async () => {
     // eksport dengan markah contoh
     const markah: Markah = { id: "x", kelasId: kelas.id, jenisId: "UASA", subjekId: sid, sesi: "2026", kertas: subjek.kertas, dikemaskini: "", oleh: "",
       data: Object.fromEntries(pelajar.map((p, i) => [p.id, { k: subjek.kertas.map((k) => (i === 3 ? "TH" : Math.round(k.markahPenuh * (0.95 - i * 0.2)))), tp: kelas.peringkat === "MENENGAH" ? 4 : null }])) };
-    const kk = binaKeputusanKelas(kelas, [subjek, SUBJEK_DEFAULT.find((s) => s.peringkat === kelas.peringkat && s.kod === "BI")!], pelajar, [markah]);
+    const kk = binaKeputusanKelas(kelas, [subjek, SUBJEK_DEFAULT.find((s) => s.peringkat === kelas.peringkat && s.kod === "BI")!], pelajar, [markah], "PEPERIKSAAN");
     writeFileSync(`${OUT}/keputusan-${kod}.xlsx`, Buffer.from(await eksportKeputusan(TETAPAN_DEFAULT, kelas, JENIS_DEFAULT[4], kk)));
   }
   writeFileSync(`${OUT}/template-murid.xlsx`, Buffer.from(await janaTemplateMurid(TETAPAN_DEFAULT, kes[0][1])));

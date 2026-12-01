@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
-import { teksKiraanGred, type Keputusan, type SkalaMap } from "../grading/kira";
-import { SKALA_DEFAULT, labelTahun, peraturan } from "../grading/skala";
+import { teksKiraanGred, teksTaburanTP, type Keputusan, type SkalaMap } from "../grading/kira";
+import { LABEL_KATEGORI, SKALA_DEFAULT, labelTahun, peraturan } from "../grading/skala";
 import type { KeputusanKelas } from "../keputusan";
 import type { JenisPenilaian, Kelas, Tetapan } from "../types";
 import { colLetter } from "./template";
@@ -49,20 +49,26 @@ export async function eksportKeputusan(
   kk: KeputusanKelas,
   skala: SkalaMap = SKALA_DEFAULT,
 ): Promise<ArrayBuffer> {
-  const p = peraturan(kelas.peringkat, kelas.tahun);
+  const kat = kk.kategori;
+  const p = peraturan(kelas.peringkat, kelas.tahun, kat);
   const adaGred = !!p.skalaGred;
+  const adaMarkah = p.adaMarkah;
+  const pbd = kat === "PBD";
   const wb = new ExcelJS.Workbook();
   wb.creator = tetapan.namaSekolah;
   wb.created = new Date();
-  const info = `Kelas: ${kelas.nama} (${labelTahun(kelas.peringkat, kelas.tahun)})   |   Penilaian: ${jenis.nama}   |   Sesi: ${kelas.sesi}`;
+  const info = `Kelas: ${kelas.nama} (${labelTahun(kelas.peringkat, kelas.tahun)})   |   ${LABEL_KATEGORI[kat].nama}: ${jenis.nama}   |   Sesi: ${kelas.sesi}`;
 
   /* ---- Keputusan ---- */
   const ws = wb.addWorksheet("Keputusan", { pageSetup: { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
-  const per = adaGred ? 3 : 2; // %, Gred?, TP
+  // Peperiksaan: % + Gred (atau % sahaja jika tiada skala gred). PBD: % + TP (Rendah) atau TP sahaja (Menengah).
+  const subKol: string[] = pbd ? (adaMarkah ? ["%", "TP"] : ["TP"]) : adaGred ? ["%", "Gred"] : ["%"];
+  const per = subKol.length;
   const cMula = 4;
   const cRing = cMula + kk.subjek.length * per;
-  const lastCol = cRing + (adaGred ? 3 : 2);
-  tajuk(ws, lastCol, [`${tetapan.namaSekolah} — KEPUTUSAN PEPERIKSAAN`, info, `Dijana: ${new Date().toLocaleString("ms-MY")}`]);
+  const ringH = pbd ? ["Bil. Subjek Dinilai", "Ringkasan TP"] : adaGred ? ["Bil. Subjek", "Purata (%)", "Ringkasan Gred", "Kedudukan"] : ["Bil. Subjek", "Purata (%)", "Kedudukan"];
+  const lastCol = cRing + ringH.length - 1;
+  tajuk(ws, lastCol, [`${tetapan.namaSekolah} — ${pbd ? "LAPORAN TAHAP PENGUASAAN (PBD)" : "KEPUTUSAN PEPERIKSAAN"}`, info, `Dijana: ${new Date().toLocaleString("ms-MY")}`]);
 
   const R1 = 5, R2 = 6;
   for (const [c, t] of [[1, "Bil"], [2, "Nama Murid"], [3, "No. ID"]] as [number, string][]) {
@@ -75,13 +81,11 @@ export async function eksportKeputusan(
     ws.mergeCells(R1, c0, R1, c0 + per - 1);
     ws.getCell(R1, c0).value = s.nama;
     hdr(ws.getCell(R1, c0));
-    const subs = adaGred ? ["%", "Gred", "TP"] : ["%", "TP"];
-    subs.forEach((t, j) => {
+    subKol.forEach((t, j) => {
       ws.getCell(R2, c0 + j).value = t;
       hdr(ws.getCell(R2, c0 + j), SUB);
     });
   });
-  const ringH = adaGred ? ["Bil. Subjek", "Purata (%)", "Ringkasan Gred", "Kedudukan"] : ["Bil. Subjek", "Purata (%)", "Kedudukan"];
   ringH.forEach((t, j) => {
     ws.mergeCells(R1, cRing + j, R2, cRing + j);
     ws.getCell(R1, cRing + j).value = t;
@@ -99,17 +103,26 @@ export async function eksportKeputusan(
     kk.subjek.forEach((s, si) => {
       const k = b.subjek[s.id];
       const c0 = cMula + si * per;
-      const v = nilaiPeratus(k);
-      row.getCell(c0).value = v;
-      if (typeof v === "number") row.getCell(c0).numFmt = "0.00";
-      if (adaGred) row.getCell(c0 + 1).value = k.gred ?? "";
-      row.getCell(c0 + per - 1).value = k.tp ? `TP${k.tp}` : "";
+      subKol.forEach((sk, j) => {
+        const cell = row.getCell(c0 + j);
+        if (sk === "%") {
+          const v = nilaiPeratus(k);
+          cell.value = v;
+          if (typeof v === "number") cell.numFmt = "0.00";
+        } else if (sk === "Gred") cell.value = k.gred ?? (k.status === "TH" ? "TH" : "");
+        else cell.value = k.tp ? `TP${k.tp}` : "";
+      });
     });
-    row.getCell(cRing).value = b.ringkasan.bilSubjek;
-    row.getCell(cRing + 1).value = b.ringkasan.purata ?? "";
-    row.getCell(cRing + 1).numFmt = "0.00";
-    if (adaGred) row.getCell(cRing + 2).value = teksKiraanGred(b.ringkasan.kiraanGred, kk.susunanGred);
-    row.getCell(lastCol).value = b.kedudukan ?? "";
+    if (pbd) {
+      row.getCell(cRing).value = Object.values(b.subjek).filter((x) => x.tp != null).length;
+      row.getCell(cRing + 1).value = teksTaburanTP(b.ringkasan.kiraanTP);
+    } else {
+      row.getCell(cRing).value = b.ringkasan.bilSubjek;
+      row.getCell(cRing + 1).value = b.ringkasan.purata ?? "";
+      row.getCell(cRing + 1).numFmt = "0.00";
+      if (adaGred) row.getCell(cRing + 2).value = teksKiraanGred(b.ringkasan.kiraanGred, kk.susunanGred);
+      row.getCell(lastCol).value = b.kedudukan ?? "";
+    }
     for (let c = 1; c <= lastCol; c++) {
       const cell = row.getCell(c);
       cell.border = BORDER;
@@ -121,15 +134,16 @@ export async function eksportKeputusan(
   ws.getColumn(3).width = 15;
   for (let c = cMula; c < cRing; c++) ws.getColumn(c).width = 7.5;
   for (let c = cRing; c <= lastCol; c++) ws.getColumn(c).width = 12;
-  if (adaGred) ws.getColumn(cRing + 2).width = 18;
+  if (!pbd && adaGred) ws.getColumn(cRing + 2).width = 18;
+  if (pbd) ws.getColumn(cRing + 1).width = 26;
   ws.views = [{ state: "frozen", xSplit: 2, ySplit: R2 }];
 
   /* ---- Analisis ---- */
   const wa = wb.addWorksheet("Analisis", { pageSetup: { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
-  const kolGred = kk.susunanGred;
-  const kolTP = kk.susunanTP;
-  const hA = ["Bil", "Subjek", "Calon", "Ambil", "TH", "Belum Isi", "Purata (%)", "Tertinggi", "Terendah", ...kolGred.map((g) => `Gred ${g}`), ...kolTP];
-  tajuk(wa, hA.length, [`${tetapan.namaSekolah} — ANALISIS SUBJEK`, info]);
+  const kolGred = pbd ? [] : kk.susunanGred;
+  const kolTP = pbd ? kk.susunanTP : [];
+  const hA = ["Bil", "Subjek", "Calon", ...(adaMarkah ? ["Ambil", "TH", "Belum Isi", "Purata (%)", "Tertinggi", "Terendah"] : ["Dinilai"]), ...kolGred.map((g) => `Gred ${g}`), ...kolTP];
+  tajuk(wa, hA.length, [`${tetapan.namaSekolah} — ANALISIS ${pbd ? "TAHAP PENGUASAAN" : "GRED"} SUBJEK`, info]);
   hA.forEach((t, j) => {
     wa.getCell(4, j + 1).value = t;
     hdr(wa.getCell(4, j + 1));
@@ -138,7 +152,8 @@ export async function eksportKeputusan(
   kk.subjek.forEach((s, i) => {
     const a = kk.analisis[s.id];
     const vals: (string | number)[] = [
-      i + 1, s.nama, a.calon, a.ambil, a.th, a.kosong, a.purata ?? "", a.tertinggi ?? "", a.terendah ?? "",
+      i + 1, s.nama, a.calon,
+      ...(adaMarkah ? [a.ambil, a.th, a.kosong, a.purata ?? "", a.tertinggi ?? "", a.terendah ?? ""] : [Object.values(a.tp).reduce((x, y) => x + y, 0)]),
       ...kolGred.map((g) => a.gred[g] ?? 0),
       ...kolTP.map((t) => a.tp[t] ?? 0),
     ];
@@ -148,7 +163,7 @@ export async function eksportKeputusan(
       cell.value = v;
       cell.border = BORDER;
       if (j !== 1) cell.alignment = { horizontal: "center" };
-      if (j >= 6 && j <= 8 && typeof v === "number") cell.numFmt = "0.00";
+      if (adaMarkah && j >= 6 && j <= 8 && typeof v === "number") cell.numFmt = "0.00";
     });
   });
   wa.getColumn(1).width = 5;
@@ -188,6 +203,7 @@ export async function eksportKeputusan(
     r += 2;
   }
   if (p.tpManual) {
+    // PBD Menengah
     wsk.getCell(r, 1).value = "TP diisi oleh guru berdasarkan bukti pembelajaran dan Standard Prestasi DSKP (bukan ditukar terus daripada markah).";
     wsk.getCell(r, 1).font = { italic: true, size: 9 };
   }

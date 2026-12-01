@@ -10,7 +10,7 @@ import { analisisSubjek, kiraSubjek, parseNilai, type Keputusan } from "@/lib/gr
 import { labelTahun, peraturan } from "@/lib/grading/skala";
 import type { BarisImport, HasilImportMarkah } from "@/lib/excel/import";
 import { getStore } from "@/lib/store";
-import { markahId, type EntriMarkah, type KertasDef, type Markah, type Pelajar } from "@/lib/types";
+import { kategoriJenis, markahId, type EntriMarkah, type KertasDef, type Markah, type Pelajar } from "@/lib/types";
 
 type Baris = { k: string[]; tp: number | null };
 
@@ -52,19 +52,23 @@ function MarkahInner() {
   const fileRef = useRef<HTMLInputElement>(null);
   const docId = markahId(kelasId, jenisId, subjekId);
 
+  const kat = kategoriJenis(j);
+  const adaMarkah = k ? peraturan(k.peringkat, k.tahun, kat).adaMarkah : true;
+
   const muat = useCallback(async () => {
     if (!s) return;
     const st = getStore();
     const [p, m] = await Promise.all([st.list<Pelajar>("pelajar", ["kelasId", kelasId]), st.get<Markah>("markah", docId)]);
     setPelajar(p.sort((a, b) => a.nama.localeCompare(b.nama, "ms")));
-    const kt = m?.kertas?.length ? m.kertas : s.kertas;
+    // PBD Menengah: TP sahaja → tiada kertas/markah
+    const kt = !adaMarkah ? [] : m?.kertas?.length ? m.kertas : s.kertas;
     setKertas(kt);
     const d: Record<string, Baris> = {};
     for (const [pid, e] of Object.entries(m?.data ?? {})) d[pid] = { k: kt.map((_, i) => keTeks(e.k?.[i])), tp: e.tp ?? null };
     setData(d);
     setKemaskini(m ? `${new Date(m.dikemaskini).toLocaleString("ms-MY")} oleh ${m.oleh}` : "");
     setKotor(false);
-  }, [kelasId, docId, s]);
+  }, [kelasId, docId, s, adaMarkah]);
 
   useEffect(() => {
     muat().catch((e) => toast(String(e), "ralat"));
@@ -78,17 +82,17 @@ function MarkahInner() {
     return () => window.removeEventListener("beforeunload", f);
   }, [kotor]);
 
-  const p = k ? peraturan(k.peringkat, k.tahun) : null;
+  const p = k ? peraturan(k.peringkat, k.tahun, kat) : null;
 
   const keputusan = useMemo(() => {
     const out: Record<string, Keputusan> = {};
     if (!k || !pelajar) return out;
     for (const m of pelajar) {
       const e = keEntri(data[m.id], kertas.length);
-      out[m.id] = kiraSubjek({ kertas: e.k, markahPenuh: kertas.map((x) => x.markahPenuh), tpGuru: e.tp }, k.peringkat, k.tahun, skala);
+      out[m.id] = kiraSubjek({ kertas: e.k, markahPenuh: kertas.map((x) => x.markahPenuh), tpGuru: e.tp }, k.peringkat, k.tahun, kat, skala);
     }
     return out;
-  }, [data, kertas, pelajar, k, skala]);
+  }, [data, kertas, pelajar, k, skala, kat]);
 
   const analisis = useMemo(() => analisisSubjek(Object.values(keputusan)), [keputusan]);
 
@@ -163,7 +167,7 @@ function MarkahInner() {
   const pilihFail = async (f: File) => {
     try {
       const { bacaFail, importMarkah } = await import("@/lib/excel/import");
-      const h = importMarkah(bacaFail(await f.arrayBuffer()), { kelasId, jenisId, subjekId, kertas, tpManual: p.tpManual, pelajar });
+      const h = importMarkah(bacaFail(await f.arrayBuffer()), { kelasId, jenisId, subjekId, kertas, tpManual: p.tpManual, kategori: kat, pelajar });
       if (h.ralatFail) return toast(h.ralatFail, "ralat");
       setImp(h);
     } catch (e) {
@@ -206,8 +210,9 @@ function MarkahInner() {
     const dikemas = new Set(imp.baris.filter((b) => b.pelajarId && b.ralat.length === 0).map((b) => b.pelajarId));
     return pelajar.filter((m) => !dikemas.has(m.id) && (data[m.id]?.k ?? []).some((v) => v !== "")).map((m) => m.nama);
   })();
+  const pbd = kat === "PBD";
   const tpAuto = (b: Baris | undefined) =>
-    p.tpManual ? null : kiraSubjek({ kertas: keEntri(b, kertas.length).k, markahPenuh: kertas.map((x) => x.markahPenuh) }, k.peringkat, k.tahun, skala).tp;
+    !pbd || p.tpManual ? null : kiraSubjek({ kertas: keEntri(b, kertas.length).k, markahPenuh: kertas.map((x) => x.markahPenuh) }, k.peringkat, k.tahun, kat, skala).tp;
   const susunGred = p.skalaGred ? skala[p.skalaGred].bands.map((b) => b.kod) : [];
   const warna = k.peringkat === "RENDAH" ? "rendah" : "menengah";
 
@@ -217,7 +222,14 @@ function MarkahInner() {
         <ArrowLeft className="size-4" aria-hidden /> {k.nama}
       </Link>
       <PageHeader
-        eyebrow={<PeringkatBadge peringkat={k.peringkat} />}
+        eyebrow={
+          <span className="flex flex-wrap items-center gap-2">
+            <PeringkatBadge peringkat={k.peringkat} />
+            <span className={cx("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold", pbd ? "bg-teal-100 text-teal-900" : "bg-indigo-100 text-indigo-900")}>
+              {pbd ? "PBD → Tahap Penguasaan (TP)" : "Peperiksaan → Gred"}
+            </span>
+          </span>
+        }
         title={s.nama}
         sub={<>{k.nama} · {labelTahun(k.peringkat, k.tahun)} · {j.nama} · Sesi {k.sesi}{kemaskini && <> · <span className="italic">Dikemas kini {kemaskini}</span></>}</>}
         actions={boleh && (
@@ -231,34 +243,47 @@ function MarkahInner() {
 
       {/* Ringkasan */}
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-        {[
-          ["Diisi", `${analisis.ambil + analisis.th}/${analisis.calon}`],
-          ["Purata", analisis.purata != null ? `${analisis.purata.toFixed(2)}%` : "–"],
-          ["Tertinggi", analisis.tertinggi != null ? `${analisis.tertinggi.toFixed(2)}%` : "–"],
-          ["Tidak hadir", String(analisis.th)],
-        ].map(([l, v]) => (
+        {(adaMarkah
+          ? [
+              ["Diisi", `${analisis.ambil + analisis.th}/${analisis.calon}`],
+              ["Purata", analisis.purata != null ? `${analisis.purata.toFixed(2)}%` : "–"],
+              ["Tertinggi", analisis.tertinggi != null ? `${analisis.tertinggi.toFixed(2)}%` : "–"],
+              ["Tidak hadir", String(analisis.th)],
+            ]
+          : [
+              ["TP diisi", `${Object.values(analisis.tp).reduce((a, b) => a + b, 0)}/${analisis.calon}`],
+              ["Belum diisi", String(analisis.calon - Object.values(analisis.tp).reduce((a, b) => a + b, 0))],
+            ]
+        ).map(([l, v]) => (
           <Card key={l} className="p-4">
             <div className="text-xs text-muted">{l}</div>
             <div className="font-mono text-xl font-semibold">{v}</div>
           </Card>
         ))}
       </div>
-      {(susunGred.length > 0 || Object.keys(analisis.tp).length > 0) && (
+      {(susunGred.length > 0 || pbd) && (
         <Card className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 p-4 text-sm">
-          {susunGred.length > 0 && (
+          {!pbd && susunGred.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-muted">Gred:</span>
               {susunGred.map((g) => <span key={g} className="inline-flex items-center gap-1"><KodBadge kod={g} /><span className="font-mono">{analisis.gred[g] ?? 0}</span></span>)}
             </div>
           )}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-muted">TP:</span>
-            {[6, 5, 4, 3, 2, 1].map((t) => <span key={t} className="inline-flex items-center gap-1"><KodBadge kod={`TP${t}`} /><span className="font-mono">{analisis.tp[`TP${t}`] ?? 0}</span></span>)}
-          </div>
+          {pbd && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-muted">TP:</span>
+              {[6, 5, 4, 3, 2, 1].map((t) => <span key={t} className="inline-flex items-center gap-1"><KodBadge kod={`TP${t}`} /><span className="font-mono">{analisis.tp[`TP${t}`] ?? 0}</span></span>)}
+            </div>
+          )}
         </Card>
       )}
 
       {/* Kertas */}
+      {!adaMarkah ? (
+        <Card className="mb-4 p-4 text-sm text-muted">
+          <b className="text-fg">PBD Sekolah Menengah:</b> pilih TP1–TP6 bagi setiap murid berdasarkan bukti pembelajaran dan Standard Prestasi DSKP. Tiada markah dan tiada gred dalam bahagian ini.
+        </Card>
+      ) : (
       <Card className="mb-4 p-4">
         <div className="flex flex-wrap items-end gap-3">
           {kertas.map((x, i) => (
@@ -281,10 +306,11 @@ function MarkahInner() {
           )}
           <p className="w-full text-xs text-muted">
             Peratus = jumlah markah semua kertas ÷ jumlah markah penuh × 100. Taip <b>TH</b> jika tidak hadir. Tekan Enter untuk turun ke murid seterusnya.
-            {p.tpManual ? " TP dipilih oleh guru berdasarkan bukti pembelajaran (DSKP)." : " TP dikira automatik; pilih TP lain jika perlu ganti."}
+            {pbd ? " TP dikira automatik daripada markah (jadual TP Sekolah Rendah); pilih TP lain jika perlu ganti." : p.skalaGred ? " Gred dikira automatik." : " Tiada jadual gred untuk Tahun 1–3; markah dilaporkan dalam peratus."}
           </p>
         </div>
       </Card>
+      )}
 
       {/* Grid markah */}
       {pelajar.length === 0 ? (
@@ -298,9 +324,9 @@ function MarkahInner() {
                   <th className="w-10 px-3 py-2.5 text-left">Bil</th>
                   <th className="sticky left-0 z-10 bg-slate-50 px-3 py-2.5 text-left">Nama</th>
                   {kertas.map((x, i) => <th key={i} className="px-2 py-2.5 text-center">{x.nama}<div className="font-mono normal-case">/{x.markahPenuh}</div></th>)}
-                  <th className="px-2 py-2.5 text-center">%</th>
-                  {p.skalaGred && <th className="px-2 py-2.5 text-center">Gred</th>}
-                  <th className="px-2 py-2.5 text-center">TP</th>
+                  {adaMarkah && <th className="px-2 py-2.5 text-center">%</th>}
+                  {!pbd && p.skalaGred && <th className="px-2 py-2.5 text-center">Gred</th>}
+                  {pbd && <th className="px-2 py-2.5 text-center">TP</th>}
                 </tr>
               </thead>
               <tbody>
@@ -338,9 +364,9 @@ function MarkahInner() {
                           </td>
                         );
                       })}
-                      <td className="px-2 py-1.5 text-center font-mono">{kp.status === "OK" ? kp.peratus!.toFixed(2) : kp.status === "TH" ? <KodBadge kod="TH" /> : "–"}</td>
-                      {p.skalaGred && <td className="px-2 py-1.5 text-center"><KodBadge kod={kp.gred} title={kp.gredTafsiran ?? undefined} /></td>}
-                      <td className="px-2 py-1.5 text-center">
+                      {adaMarkah && <td className="px-2 py-1.5 text-center font-mono">{kp.status === "OK" && kp.peratus != null ? kp.peratus.toFixed(2) : kp.status === "TH" ? <KodBadge kod="TH" /> : "–"}</td>}
+                      {!pbd && p.skalaGred && <td className="px-2 py-1.5 text-center"><KodBadge kod={kp.gred} title={kp.gredTafsiran ?? undefined} /></td>}
+                      {pbd && <td className="px-2 py-1.5 text-center">
                         {boleh ? (
                           <Select
                             value={b?.tp ?? ""}
@@ -354,7 +380,7 @@ function MarkahInner() {
                         ) : (
                           <KodBadge kod={kp.tp ? `TP${kp.tp}` : null} title={kp.tpTafsiran ?? undefined} />
                         )}
-                      </td>
+                      </td>}
                     </tr>
                   );
                 })}
@@ -377,13 +403,13 @@ function MarkahInner() {
         </div>
       )}
 
-      <ImportModal konflik={konflik} penuhLama={kertas.map((x) => x.markahPenuh)} hasil={imp} onClose={() => setImp(null)} onTerap={terapImport} pelajar={pelajar} setHasil={setImp} kertas={kertas} kira={(b) => kiraSubjek({ kertas: b.kertas, markahPenuh: imp?.markahPenuh ?? [], tpGuru: b.tp }, k.peringkat, k.tahun, skala)} adaGred={!!p.skalaGred} sibuk={sibuk} />
+      <ImportModal konflik={konflik} penuhLama={kertas.map((x) => x.markahPenuh)} hasil={imp} onClose={() => setImp(null)} onTerap={terapImport} pelajar={pelajar} setHasil={setImp} kertas={kertas} kira={(b) => kiraSubjek({ kertas: b.kertas, markahPenuh: imp?.markahPenuh ?? [], tpGuru: b.tp }, k.peringkat, k.tahun, kat, skala)} adaGred={!pbd && !!p.skalaGred} adaTP={pbd} sibuk={sibuk} />
     </div>
   );
 }
 
 function ImportModal({
-  konflik, penuhLama, hasil, onClose, onTerap, pelajar, setHasil, kertas, kira, adaGred, sibuk,
+  konflik, penuhLama, hasil, onClose, onTerap, pelajar, setHasil, kertas, kira, adaGred, adaTP, sibuk,
 }: {
   konflik: string[];
   penuhLama: number[];
@@ -395,6 +421,7 @@ function ImportModal({
   kertas: KertasDef[];
   kira: (b: BarisImport) => Keputusan;
   adaGred: boolean;
+  adaTP: boolean;
   sibuk: boolean;
 }) {
   if (!hasil) return null;
@@ -427,9 +454,9 @@ function ImportModal({
                 <th className="px-3 py-2">Baris</th>
                 <th className="px-3 py-2">Nama dalam fail → Murid</th>
                 {kertas.map((x) => <th key={x.nama} className="px-2 py-2 text-center">{x.nama}</th>)}
-                <th className="px-2 py-2 text-center">%</th>
+                {kertas.length > 0 && <th className="px-2 py-2 text-center">%</th>}
                 {adaGred && <th className="px-2 py-2 text-center">Gred</th>}
-                <th className="px-2 py-2 text-center">TP</th>
+                {adaTP && <th className="px-2 py-2 text-center">TP</th>}
               </tr>
             </thead>
             <tbody>
@@ -455,9 +482,9 @@ function ImportModal({
                       {b.ralat.map((r) => <div key={r} className="mt-0.5 text-[11px] text-red-800">{r}</div>)}
                     </td>
                     {b.kertas.map((v, ki) => <td key={ki} className="px-2 py-2 text-center font-mono">{v ?? "–"}</td>)}
-                    <td className="px-2 py-2 text-center font-mono">{kp.status === "OK" ? kp.peratus!.toFixed(2) : kp.status === "TH" ? "TH" : "–"}</td>
+                    {kertas.length > 0 && <td className="px-2 py-2 text-center font-mono">{kp.status === "OK" && kp.peratus != null ? kp.peratus.toFixed(2) : kp.status === "TH" ? "TH" : "–"}</td>}
                     {adaGred && <td className="px-2 py-2 text-center"><KodBadge kod={kp.gred} /></td>}
-                    <td className="px-2 py-2 text-center"><KodBadge kod={kp.tp ? `TP${kp.tp}` : null} /></td>
+                    {adaTP && <td className="px-2 py-2 text-center"><KodBadge kod={kp.tp ? `TP${kp.tp}` : null} /></td>}
                   </tr>
                 );
               })}

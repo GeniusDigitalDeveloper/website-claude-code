@@ -10,7 +10,8 @@ import { Button, Card, Field, Modal, PageHeader, Select, Spinner, cx, muatTurun,
 import type { HasilKelas, RancanganSimpan } from "@/lib/excel/import-kelas";
 import { labelTahun, peraturan } from "@/lib/grading/skala";
 import { getStore, type Tulis } from "@/lib/store";
-import type { Kelas, Markah, Pelajar, Peringkat, Subjek } from "@/lib/types";
+import { kategoriJenis, type Kelas, type Markah, type Pelajar, type Peringkat, type Subjek } from "@/lib/types";
+import { PilihJenis } from "@/components/pilih-jenis";
 
 type Semakan = { hasil: HasilKelas; rancangan: RancanganSimpan; kelas: Kelas; jenisNama: string; sumber: string };
 
@@ -31,7 +32,6 @@ function ExcelInner() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const k = kelas.find((x) => x.id === kelasId);
-  const jenisSesuai = jenis.filter((j) => !k || j.peringkat === "SEMUA" || j.peringkat === k.peringkat);
   const subjekKelas = useMemo(() => (k ? (k.subjekIds.map((id) => subjek.find((s) => s.id === id)).filter(Boolean) as Subjek[]) : []), [k, subjek]);
 
   const muatData = useCallback(async (kid: string) => {
@@ -94,8 +94,10 @@ function ExcelInner() {
         if (!kk || !s) return toast("Kelas atau subjek dalam fail ini tidak dijumpai.", "ralat");
         const { pelajar, markah } = await muatData(kk.id);
         const doc = markah.find((m) => m.id === `${kk.id}__${meta.jenisId}__${s.id}`);
-        const kertas = doc?.kertas?.length ? doc.kertas : s.kertas;
-        const h = I.importMarkah(I.bacaFail(buf), { kelasId: kk.id, jenisId: meta.jenisId, subjekId: s.id, kertas, tpManual: peraturan(kk.peringkat, kk.tahun).tpManual, pelajar });
+        const katM = kategoriJenis(jenis.find((x) => x.id === meta.jenisId));
+        const prM = peraturan(kk.peringkat, kk.tahun, katM);
+        const kertas = !prM.adaMarkah ? [] : doc?.kertas?.length ? doc.kertas : s.kertas;
+        const h = I.importMarkah(I.bacaFail(buf), { kelasId: kk.id, jenisId: meta.jenisId, subjekId: s.id, kertas, tpManual: prM.tpManual, kategori: katM, pelajar });
         if (h.ralatFail) return toast(h.ralatFail, "ralat");
         return sediaSemakan(X.dariMarkah(h, kk.id, meta.jenisId, s.id, kertas.map((x) => x.nama)), kk, `Template subjek ${s.nama}`);
       }
@@ -128,8 +130,10 @@ function ExcelInner() {
       const s = subjek.find((x) => x.id === subjekBebas)!;
       const { pelajar, markah } = await muatData(k.id);
       const doc = markah.find((m) => m.id === `${k.id}__${jenisId}__${s.id}`);
-      const kertas = doc?.kertas?.length ? doc.kertas : s.kertas;
-      const h = I.importMarkah(I.bacaFail(await failBebas.arrayBuffer()), { kelasId: k.id, jenisId, subjekId: s.id, kertas, tpManual: peraturan(k.peringkat, k.tahun).tpManual, pelajar });
+      const katB = kategoriJenis(jenis.find((x) => x.id === jenisId));
+      const prB = peraturan(k.peringkat, k.tahun, katB);
+      const kertas = !prB.adaMarkah ? [] : doc?.kertas?.length ? doc.kertas : s.kertas;
+      const h = I.importMarkah(I.bacaFail(await failBebas.arrayBuffer()), { kelasId: k.id, jenisId, subjekId: s.id, kertas, tpManual: prB.tpManual, kategori: katB, pelajar });
       if (h.ralatFail) return toast(h.ralatFail, "ralat");
       await sediaSemakan(X.dariMarkah(h, k.id, jenisId, s.id, kertas.map((x) => x.nama)), k, `Fail ${failBebas.name}`);
       setFailBebas(null);
@@ -216,7 +220,7 @@ function ExcelInner() {
           <p className="mb-4 text-sm text-muted">Pilih ke mana markah dalam fail ini dimasukkan. Fail mesti ada lajur bertajuk “Nama” dan lajur markah bertajuk “Kertas” atau “Markah”.</p>
           <div className="grid gap-3 md:grid-cols-4">
             <Field label="Kelas"><Select id="bebas-kelas" value={kelasId} onChange={(e) => setKelasId(e.target.value)}><option value="">Pilih…</option>{kelas.map((x) => <option key={x.id} value={x.id}>{x.nama} ({labelTahun(x.peringkat, x.tahun)})</option>)}</Select></Field>
-            <Field label="Penilaian"><Select id="bebas-jenis" value={jenisId} onChange={(e) => setJenisId(e.target.value)}>{jenisSesuai.map((x) => <option key={x.id} value={x.id}>{x.nama}</option>)}</Select></Field>
+            <PilihJenis id="bebas-jenis" peringkat={k?.peringkat} value={jenisId} onChange={setJenisId} />
             <Field label="Subjek"><Select id="bebas-subjek" value={subjekBebas} onChange={(e) => setSubjekBebas(e.target.value)}><option value="">Pilih…</option>{subjekKelas.map((s) => <option key={s.id} value={s.id}>{s.nama}</option>)}</Select></Field>
             <div className="flex items-end gap-2">
               <Button onClick={prosesBebas} loading={sibuk === "bebas"} className="flex-1">Proses</Button>
@@ -259,18 +263,14 @@ function ExcelInner() {
                 ))}
               </Select>
             </Field>
-            <Field label="2. Jenis penilaian">
-              <Select id="turun-jenis" value={jenisId} onChange={(e) => setJenisId(e.target.value)}>
-                {jenisSesuai.map((x) => <option key={x.id} value={x.id}>{x.nama}</option>)}
-              </Select>
-            </Field>
+            <PilihJenis id="turun-jenis" label="2. Penilaian (Peperiksaan → Gred, atau PBD → TP)" peringkat={k?.peringkat} value={jenisId} onChange={setJenisId} />
             <Button onClick={muatTurunTemplate} loading={sibuk === "turun"} disabled={!k} className="h-11">
               <Download className="size-4" aria-hidden /> 3. Muat turun Template Kelas
             </Button>
           </div>
           {k && (
             <p className="mt-3 text-xs text-muted">
-              Satu fail untuk <b>{k.nama}</b>: helaian <b>Murid</b> + {subjekKelas.length} helaian subjek ({subjekKelas.map((s) => s.kod).join(", ")}). Taip nama murid sekali dalam helaian Murid; nama muncul sendiri di semua subjek.
+              Satu fail <b>{kategoriJenis(jenis.find((x) => x.id === jenisId)) === "PBD" ? "PBD (TP sahaja, tiada gred)" : "Peperiksaan (gred sahaja, tiada TP)"}</b> untuk <b>{k.nama}</b>: helaian <b>Murid</b> + {subjekKelas.length} helaian subjek ({subjekKelas.map((s) => s.kod).join(", ")}). Taip nama murid sekali dalam helaian Murid; nama muncul sendiri di semua subjek.
             </p>
           )}
           {bolehUrusKelas && (

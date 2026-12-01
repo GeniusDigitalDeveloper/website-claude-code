@@ -1,7 +1,7 @@
 import ExcelJS from "exceljs";
 import type { SkalaMap } from "../grading/kira";
-import { SKALA_DEFAULT, labelTahun, peraturan } from "../grading/skala";
-import type { JenisPenilaian, Kelas, Markah, Pelajar, Subjek, Tetapan } from "../types";
+import { LABEL_KATEGORI, SKALA_DEFAULT, labelTahun, peraturan } from "../grading/skala";
+import { kategoriJenis, type JenisPenilaian, type Kelas, type Markah, type Pelajar, type Subjek, type Tetapan } from "../types";
 import { BORDER, H_ID, H_NAMA, H_NOID, H_TP, KELABU, KUNING, L_PENUH, colLetter, formulaLookup, gayaHeader, tajuk, tulisMeta } from "./template";
 
 /** Kedudukan tetap dalam Template Kelas (dibaca semula oleh import-kelas.ts). */
@@ -37,27 +37,37 @@ export interface OpsyenTemplateKelas {
 
 export async function janaTemplateKelas(o: OpsyenTemplateKelas): Promise<ArrayBuffer> {
   const skala = o.skala ?? SKALA_DEFAULT;
-  const p = peraturan(o.kelas.peringkat, o.kelas.tahun);
+  const kat = kategoriJenis(o.jenis);
+  const p = peraturan(o.kelas.peringkat, o.kelas.tahun, kat);
+  const pbd = kat === "PBD";
   const wb = new ExcelJS.Workbook();
   wb.creator = o.tetapan.namaSekolah;
   wb.created = new Date();
   wb.calcProperties.fullCalcOnLoad = true;
   const murid = [...o.pelajar].sort((a, b) => a.nama.localeCompare(b.nama, "ms"));
   const N = Math.max(murid.length + (o.barisKosong ?? 40), 50);
-  const info = `Kelas: ${o.kelas.nama} (${labelTahun(o.kelas.peringkat, o.kelas.tahun)})   |   Penilaian: ${o.jenis.nama}   |   Sesi: ${o.kelas.sesi}`;
+  const info = `Kelas: ${o.kelas.nama} (${labelTahun(o.kelas.peringkat, o.kelas.tahun)})   |   ${LABEL_KATEGORI[kat].pendek}: ${o.jenis.nama}   |   Sesi: ${o.kelas.sesi}`;
   const bySub = new Map(o.markah.map((m) => [m.subjekId, m]));
 
   /* ---------- Panduan ---------- */
   const wp = wb.addWorksheet("Panduan");
-  tajuk(wp, 6, ["PANDUAN TEMPLATE KELAS", info], o.tetapan);
+  tajuk(wp, 6, [pbd ? "PANDUAN TEMPLATE KELAS — PBD (TAHAP PENGUASAAN)" : "PANDUAN TEMPLATE KELAS — PEPERIKSAAN (GRED)", info], o.tetapan);
   const langkah = [
     "1. Helaian 'Murid': taip nama murid baharu dalam kotak KUNING (satu murid satu baris). Nama yang sudah ada jangan diubah.",
     "2. Nama murid akan muncul sendiri dalam setiap helaian subjek (BM, BI, MT, ...).",
-    "3. Dalam setiap helaian subjek, taip markah dalam kotak KUNING. Taip TH jika murid tidak hadir. Biarkan kosong jika belum ada markah.",
-    p.tpManual ? "4. Lajur TP: pilih TP1–TP6 daripada senarai (berdasarkan bukti pembelajaran / DSKP)." : "4. TP dan gred dikira automatik oleh sistem.",
-    "5. Simpan fail, kemudian muat naik di sistem: menu Excel → Muat naik fail. Gred dan TP semua subjek dikira serta-merta.",
-    "Lajur kelabu (Jumlah, Peratus, Gred/TP semakan) hanya untuk semakan anda; sistem mengira semula semasa muat naik.",
-  ];
+    p.adaMarkah
+      ? "3. Dalam setiap helaian subjek, taip markah dalam kotak KUNING. Taip TH jika murid tidak hadir. Biarkan kosong jika belum ada markah."
+      : "3. Dalam setiap helaian subjek, pilih TP1–TP6 dalam kotak KUNING (berdasarkan bukti pembelajaran / Standard Prestasi DSKP).",
+    pbd
+      ? p.adaMarkah
+        ? "4. TP dikira automatik daripada markah (jadual TP Sekolah Rendah). Fail ini untuk PBD sahaja — tiada gred."
+        : "4. Fail ini untuk PBD sahaja — tiada markah dan tiada gred."
+      : p.skalaGred
+        ? "4. Gred dikira automatik daripada markah. Fail ini untuk PEPERIKSAAN sahaja — tiada TP."
+        : "4. Markah dilaporkan dalam peratus (tiada jadual gred untuk Tahun 1–3). Fail ini untuk PEPERIKSAAN sahaja — tiada TP.",
+    `5. Simpan fail, kemudian muat naik di sistem: menu Excel → Pilih fail Excel. ${pbd ? "TP" : "Gred"} semua subjek dikira serta-merta.`,
+    p.adaMarkah ? "Lajur kelabu (Jumlah, Peratus, semakan) hanya untuk semakan anda; sistem mengira semula semasa muat naik." : "",
+  ].filter(Boolean);
   langkah.forEach((t, i) => {
     const r = 5 + i;
     wp.mergeCells(r, 1, r, 6);
@@ -100,20 +110,25 @@ export async function janaTemplateKelas(o: OpsyenTemplateKelas): Promise<ArrayBu
   const metaSubjek: Record<string, string> = {};
   o.subjek.forEach((s, si) => {
     const doc = bySub.get(s.id);
-    const kertas = doc?.kertas?.length ? doc.kertas : s.kertas;
+    const kertas = !p.adaMarkah ? [] : doc?.kertas?.length ? doc.kertas : s.kertas;
     const nama = namaHelaian(s, guna);
     const ws = wb.addWorksheet(nama, { pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
     const nK = kertas.length;
     const cBil = 1, cNama = 2, cK0 = 3, cKn = cK0 + nK - 1;
     let c = cKn + 1;
     const cTP = p.tpManual ? c++ : 0;
-    const cJumlah = c++, cPeratus = c++;
+    const cJumlah = p.adaMarkah ? c++ : 0, cPeratus = p.adaMarkah ? c++ : 0;
     const cGred = p.skalaGred ? c++ : 0;
     const cTPAuto = p.skalaTP ? c++ : 0;
     const last = c - 1;
-    tajuk(ws, last, [`${s.nama.toUpperCase()}`, info, "Taip markah dalam kotak KUNING. TH = tidak hadir. Nama murid datang dari helaian 'Murid'."], o.tetapan);
+    tajuk(ws, Math.max(last, 4), [
+      `${s.nama.toUpperCase()} — ${pbd ? "PBD (TP)" : "PEPERIKSAAN (GRED)"}`,
+      info,
+      p.adaMarkah ? "Taip markah dalam kotak KUNING. TH = tidak hadir. Nama murid datang dari helaian 'Murid'." : "Pilih TP1–TP6 dalam kotak KUNING. Nama murid datang dari helaian 'Murid'.",
+    ], o.tetapan);
 
-    const H: [number, string][] = [[cBil, "Bil"], [cNama, H_NAMA], ...kertas.map((k, i) => [cK0 + i, k.nama] as [number, string]), [cJumlah, "Jumlah"], [cPeratus, "Peratus (%)"]];
+    const H: [number, string][] = [[cBil, "Bil"], [cNama, H_NAMA], ...kertas.map((k, i) => [cK0 + i, k.nama] as [number, string])];
+    if (cJumlah) H.push([cJumlah, "Jumlah"], [cPeratus, "Peratus (%)"]);
     if (cTP) H.push([cTP, H_TP]);
     if (cGred) H.push([cGred, "Gred (semakan)"]);
     if (cTPAuto) H.push([cTPAuto, "TP (semakan)"]);
@@ -124,11 +139,12 @@ export async function janaTemplateKelas(o: OpsyenTemplateKelas): Promise<ArrayBu
     ws.getRow(TK.subjekHeader).height = 32;
 
     const rp = ws.getRow(TK.subjekPenuh);
+    const K0 = colLetter(cK0), Kn = colLetter(Math.max(cKn, cK0)), PR = TK.subjekPenuh;
+    if (p.adaMarkah) {
     ws.mergeCells(TK.subjekPenuh, cBil, TK.subjekPenuh, cNama);
     rp.getCell(cBil).value = L_PENUH;
     rp.getCell(cBil).font = { bold: true, size: 10 };
     rp.getCell(cBil).alignment = { horizontal: "right", indent: 1 };
-    const K0 = colLetter(cK0), Kn = colLetter(cKn), PR = TK.subjekPenuh;
     kertas.forEach((k, i) => {
       const cell = rp.getCell(cK0 + i);
       cell.value = k.markahPenuh;
@@ -139,6 +155,7 @@ export async function janaTemplateKelas(o: OpsyenTemplateKelas): Promise<ArrayBu
     });
     rp.getCell(cJumlah).value = { formula: `SUM(${K0}${PR}:${Kn}${PR})` };
     for (let col = 1; col <= last; col++) rp.getCell(col).border = BORDER;
+    }
 
     for (let i = 0; i < N; i++) {
       const r = TK.subjekMula + i;
@@ -171,6 +188,7 @@ export async function janaTemplateKelas(o: OpsyenTemplateKelas): Promise<ArrayBu
         cell.alignment = { horizontal: "center" };
         cell.dataValidation = { type: "list", allowBlank: true, formulae: ['"TP1,TP2,TP3,TP4,TP5,TP6"'], showErrorMessage: true, errorTitle: "TP tidak sah", error: "Pilih TP1 hingga TP6 daripada senarai." };
       }
+      if (p.adaMarkah) {
       const rk = `${K0}${r}:${Kn}${r}`, rpn = `${K0}$${PR}:${Kn}$${PR}`;
       const lengkap = `COUNTBLANK(${rk})=0`, semuaTH = `COUNTIF(${rk},"TH")=${nK}`, raw = `SUM(${rk})/SUM(${rpn})*100`;
       const pc = `${colLetter(cPeratus)}${r}`;
@@ -182,6 +200,7 @@ export async function janaTemplateKelas(o: OpsyenTemplateKelas): Promise<ArrayBu
       for (const col of [cJumlah, cPeratus, cGred, cTPAuto].filter(Boolean)) {
         row.getCell(col).fill = { type: "pattern", pattern: "solid", fgColor: { argb: KELABU } };
         row.getCell(col).alignment = { horizontal: "center" };
+      }
       }
       for (let col = 1; col <= last; col++) row.getCell(col).border = BORDER;
     }
@@ -196,6 +215,7 @@ export async function janaTemplateKelas(o: OpsyenTemplateKelas): Promise<ArrayBu
 
   tulisMeta(wb, {
     jenisTemplate: "kelas",
+    kategori: kat,
     kelasId: o.kelas.id,
     jenisId: o.jenis.id,
     sesi: o.kelas.sesi,

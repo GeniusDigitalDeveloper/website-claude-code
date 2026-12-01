@@ -1,5 +1,5 @@
 import type { NilaiKertas } from "./grading/kira";
-import type { Band, Peringkat, SkalaId } from "./grading/skala";
+import type { Band, Kategori, Peringkat, SkalaId } from "./grading/skala";
 
 export type { Peringkat };
 
@@ -7,6 +7,8 @@ export interface Tetapan {
   namaSekolah: string;
   sesiSemasa: string; // cth "2026"
   alamat?: string;
+  /** Versi struktur data (untuk pindahan sekali sahaja) */
+  versiData?: number;
 }
 
 export interface JenisPenilaian {
@@ -14,6 +16,14 @@ export interface JenisPenilaian {
   nama: string;
   peringkat: Peringkat | "SEMUA";
   susunan: number;
+  /** PEPERIKSAAN → Gred; PBD → Tahap Penguasaan (TP). Asing sepenuhnya. */
+  kategori?: Kategori;
+}
+
+/** Kategori jenis penilaian (data lama tanpa medan kategori: dikesan daripada nama). */
+export function kategoriJenis(j: Pick<JenisPenilaian, "id" | "nama" | "kategori"> | undefined | null): Kategori {
+  if (j?.kategori) return j.kategori;
+  return /\bPBD\b|pentaksiran bilik darjah/i.test(`${j?.id ?? ""} ${j?.nama ?? ""}`) ? "PBD" : "PEPERIKSAAN";
 }
 
 export interface KertasDef {

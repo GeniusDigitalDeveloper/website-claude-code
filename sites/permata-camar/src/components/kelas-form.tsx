@@ -28,7 +28,8 @@ export function KelasForm({ open, onClose, peringkat, kelas, onSaved }: { open: 
   }, [open, kelas, subjek, peringkat, tetapan.sesiSemasa]);
 
   const tersedia = useMemo(() => subjekUntuk(subjek, peringkat, tahun), [subjek, peringkat, tahun]);
-  const p = peraturan(peringkat, tahun);
+  const pe = peraturan(peringkat, tahun, "PEPERIKSAAN");
+  const pb = peraturan(peringkat, tahun, "PBD");
 
   const tukarTahun = (t: number) => {
     setTahun(t);
@@ -78,8 +79,8 @@ export function KelasForm({ open, onClose, peringkat, kelas, onSaved }: { open: 
         </div>
         <div className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-muted">
           <b className="text-fg">{labelTahun(peringkat, tahun)}:</b>{" "}
-          {p.skalaGred ? "Gred dikira automatik" : "Tiada gred (TP sahaja)"} ·{" "}
-          {p.tpManual ? "TP diisi oleh guru (TP1–TP6)" : "TP dikira automatik daripada markah"}
+          <span className="font-medium text-indigo-900">Peperiksaan →</span> {pe.skalaGred ? "gred dikira automatik" : "peratus sahaja (tiada jadual gred)"} ·{" "}
+          <span className="font-medium text-teal-900">PBD →</span> {pb.tpManual ? "TP dipilih guru (TP1–TP6)" : "TP dikira automatik daripada markah"}
         </div>
         <div>
           <div className="mb-2 flex items-center justify-between">

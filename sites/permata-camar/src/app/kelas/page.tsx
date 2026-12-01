@@ -1,17 +1,18 @@
 "use client";
 
-import { ArrowLeft, CheckCircle2, ChevronRight, CircleDashed, ClipboardList, Download, FileSpreadsheet, Pencil, Plus, Printer, Trash2, Upload, Users } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronRight, CircleDashed, ClipboardList, Download, FileSpreadsheet, ListChecks, PenLine, Pencil, Plus, Printer, Trash2, Upload, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "@/components/app-provider";
 import { KelasForm } from "@/components/kelas-form";
-import { Button, Card, Empty, Field, Input, Modal, PageHeader, PeringkatBadge, Select, Spinner, Tabs, cx, muatTurun, namaFail } from "@/components/ui";
+import { Button, Card, Empty, Field, Input, Modal, PageHeader, PeringkatBadge, Spinner, Tabs, cx, muatTurun, namaFail } from "@/components/ui";
 import type { MuridImport } from "@/lib/excel/import";
 import { normalNama } from "@/lib/nama";
-import { labelTahun, peraturan } from "@/lib/grading/skala";
+import { labelTahun, peraturan, type Kategori } from "@/lib/grading/skala";
+import { PilihJenis } from "@/components/pilih-jenis";
 import { getStore, type Tulis } from "@/lib/store";
-import type { Markah, Pelajar } from "@/lib/types";
+import { kategoriJenis, type Markah, type Pelajar } from "@/lib/types";
 
 function TabMurid({ kelasId, pelajar, boleh, muat }: { kelasId: string; pelajar: Pelajar[]; boleh: boolean; muat: () => Promise<void> }) {
   const { toast, tetapan, kelas } = useApp();
@@ -189,21 +190,60 @@ function TabMurid({ kelasId, pelajar, boleh, muat }: { kelasId: string; pelajar:
 }
 
 function TabMarkah({ kelasId, jenisId, setJenisId, markah, bilMurid }: { kelasId: string; jenisId: string; setJenisId: (j: string) => void; markah: Markah[]; bilMurid: number }) {
-  const { kelas, subjek, jenis } = useApp();
+  const { kelas, subjek, jenis, skala } = useApp();
   const k = kelas.find((x) => x.id === kelasId)!;
   const jenisSesuai = jenis.filter((j) => j.peringkat === "SEMUA" || j.peringkat === k.peringkat);
+  const kat: Kategori = kategoriJenis(jenis.find((j) => j.id === jenisId));
+  const pbd = kat === "PBD";
+  const pr = peraturan(k.peringkat, k.tahun, kat);
+  const tukarKategori = (c: Kategori) => {
+    if (c === kat) return;
+    const pertama = jenisSesuai.find((j) => kategoriJenis(j) === c);
+    if (pertama) setJenisId(pertama.id);
+  };
+  const terang = pbd
+    ? pr.adaMarkah
+      ? `Isi markah pentaksiran → TP dikira automatik (${skala.TP_RENDAH.nama}). Tiada gred di bahagian ini.`
+      : "Pilih TP1–TP6 bagi setiap murid (bukti pembelajaran / DSKP). Tiada markah dan tiada gred di bahagian ini."
+    : pr.skalaGred
+      ? `Isi markah peperiksaan → gred dikira automatik (${skala[pr.skalaGred].nama}). Tiada TP di bahagian ini.`
+      : "Isi markah peperiksaan → peratus. Tiada jadual gred untuk Tahun 1–3. Tiada TP di bahagian ini.";
   const subs = k.subjekIds.map((id) => subjek.find((s) => s.id === id)).filter(Boolean) as typeof subjek;
   const bySub = new Map(markah.filter((m) => m.jenisId === jenisId).map((m) => [m.subjekId, m]));
   const q = (sid: string) => `kelas=${encodeURIComponent(kelasId)}&jenis=${encodeURIComponent(jenisId)}&subjek=${encodeURIComponent(sid)}`;
 
   return (
     <div className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-2" role="tablist" aria-label="Bahagian penilaian">
+        {(["PEPERIKSAAN", "PBD"] as const).map((c) => {
+          const aktif = kat === c;
+          return (
+            <button
+              key={c}
+              role="tab"
+              aria-selected={aktif}
+              onClick={() => tukarKategori(c)}
+              className={cx(
+                "flex cursor-pointer items-center gap-3 rounded-2xl border-2 p-4 text-left transition-colors",
+                aktif ? (c === "PBD" ? "border-teal-600 bg-teal-50" : "border-indigo-600 bg-indigo-50") : "border-line bg-white/70 hover:bg-white",
+              )}
+            >
+              <span className={cx("flex size-10 shrink-0 items-center justify-center rounded-xl text-white", c === "PBD" ? "bg-teal-700" : "bg-indigo-700")}>
+                {c === "PBD" ? <ListChecks className="size-5" aria-hidden /> : <PenLine className="size-5" aria-hidden />}
+              </span>
+              <span>
+                <span className="block font-semibold">{c === "PBD" ? "PBD → Tahap Penguasaan (TP)" : "Peperiksaan → Gred"}</span>
+                <span className="block text-xs text-muted">{c === "PBD" ? "Pentaksiran Bilik Darjah" : "Ujian & peperiksaan bertulis"}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
       <Card className="flex flex-col gap-3 p-4 md:flex-row md:items-end md:justify-between">
-        <Field label="Jenis penilaian" className="md:w-80">
-          <Select value={jenisId} onChange={(e) => setJenisId(e.target.value)}>
-            {jenisSesuai.map((j) => <option key={j.id} value={j.id}>{j.nama}</option>)}
-          </Select>
-        </Field>
+        <div className="md:w-96">
+          <PilihJenis id="kelas-jenis" peringkat={k.peringkat} value={jenisId} onChange={setJenisId} />
+          <p className="mt-2 text-xs text-muted">{terang}</p>
+        </div>
         <div className="flex flex-col gap-2 sm:flex-row">
         <Link href={`/excel/?kelas=${encodeURIComponent(kelasId)}&jenis=${encodeURIComponent(jenisId)}`}>
           <Button variant="secondary" className="w-full md:w-auto">
@@ -212,7 +252,7 @@ function TabMarkah({ kelasId, jenisId, setJenisId, markah, bilMurid }: { kelasId
         </Link>
         <Link href={`/keputusan/?kelas=${encodeURIComponent(kelasId)}&jenis=${encodeURIComponent(jenisId)}`}>
           <Button variant={k.peringkat === "RENDAH" ? "rendah" : "menengah"} className="w-full md:w-auto">
-            <Printer className="size-4" aria-hidden /> Keputusan, PDF & Excel
+            <Printer className="size-4" aria-hidden /> {pbd ? "Laporan TP, PDF & Excel" : "Keputusan, PDF & Excel"}
           </Button>
         </Link>
         </div>
@@ -307,7 +347,6 @@ function KelasInner() {
     }
   };
 
-  const p = peraturan(k.peringkat, k.tahun);
   return (
     <div>
       <Link href={k.peringkat === "RENDAH" ? "/rendah/" : "/menengah/"} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-fg">
@@ -316,7 +355,7 @@ function KelasInner() {
       <PageHeader
         eyebrow={<PeringkatBadge peringkat={k.peringkat} />}
         title={k.nama}
-        sub={<>{labelTahun(k.peringkat, k.tahun)} · Sesi {k.sesi}{k.guruKelas ? ` · Guru kelas: ${k.guruKelas}` : ""} · {p.skalaGred ? "Gred auto" : "Tiada gred"} · {p.tpManual ? "TP diisi guru" : "TP auto"}</>}
+        sub={<>{labelTahun(k.peringkat, k.tahun)} · Sesi {k.sesi}{k.guruKelas ? ` · Guru kelas: ${k.guruKelas}` : ""}</>}
         actions={bolehUrusKelas && (
           <>
             <Button variant="secondary" size="sm" onClick={() => setForm(true)}><Pencil className="size-4" aria-hidden /> Ubah kelas</Button>

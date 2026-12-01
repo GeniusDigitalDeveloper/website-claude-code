@@ -3,59 +3,64 @@
 import { ChevronRight, GraduationCap, Plus, School, Users } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { SKALA_DEFAULT, labelTahun, peraturan } from "@/lib/grading/skala";
+import { labelTahun, peraturan } from "@/lib/grading/skala";
 import { getStore } from "@/lib/store";
 import type { Pelajar, Peringkat } from "@/lib/types";
 import { useApp } from "./app-provider";
 import { KelasForm } from "./kelas-form";
 import { Button, Card, Empty, KodBadge, PageHeader, PeringkatBadge, cx } from "./ui";
 
+function Jalur({ bands }: { bands: { kod: string; min: number; max: number }[] }) {
+  return (
+    <span className="inline-flex flex-wrap gap-1.5 align-middle">
+      {[...bands].reverse().map((b) => (
+        <span key={b.kod} className="inline-flex items-center gap-1 text-xs"><KodBadge kod={b.kod} /><span className="text-muted">{b.min}–{b.max}</span></span>
+      ))}
+    </span>
+  );
+}
+
 function RingkasSkala({ peringkat }: { peringkat: Peringkat }) {
   const { skala } = useApp();
-  const tahunan = peringkat === "RENDAH" ? [[1, "Tahun 1–3"], [4, "Tahun 4–6"]] : [[1, "Tingkatan 1–3"], [4, "Tingkatan 4–5"]];
+  const tahunan: [number, string][] = peringkat === "RENDAH" ? [[1, "Tahun 1–3"], [4, "Tahun 4–6"]] : [[1, "Tingkatan 1–3"], [4, "Tingkatan 4–5"]];
+  const pbd = peraturan(peringkat, 1, "PBD");
   return (
-    <Card className="p-5">
-      <h2 className="mb-3 text-sm font-semibold">Peraturan kiraan</h2>
-      <div className="grid gap-4 md:grid-cols-2">
-        {tahunan.map(([t, label]) => {
-          const p = peraturan(peringkat, t as number);
-          const g = p.skalaGred ? skala[p.skalaGred] : null;
-          const tp = p.skalaTP ? skala[p.skalaTP] : null;
-          return (
-            <div key={label} className="rounded-xl border border-line bg-white/70 p-4">
-              <div className="mb-2 font-semibold">{label}</div>
-              <div className="space-y-2 text-sm">
-                <div>
-                  <span className="text-muted">Gred: </span>
-                  {g ? (
-                    <span className="inline-flex flex-wrap gap-1 align-middle">
-                      {[...g.bands].reverse().map((b) => (
-                        <span key={b.kod} className="inline-flex items-center gap-1 text-xs"><KodBadge kod={b.kod} /><span className="text-muted">{b.min}–{b.max}</span></span>
-                      ))}
-                    </span>
-                  ) : (
-                    <span className="font-medium">Tiada gred</span>
-                  )}
-                </div>
-                <div>
-                  <span className="text-muted">TP: </span>
-                  {tp ? (
-                    <span className="inline-flex flex-wrap gap-1 align-middle">
-                      {[...tp.bands].reverse().map((b) => (
-                        <span key={b.kod} className="inline-flex items-center gap-1 text-xs"><KodBadge kod={b.kod} /><span className="text-muted">{b.min}–{b.max}</span></span>
-                      ))}
-                    </span>
-                  ) : (
-                    <span className="font-medium">Diisi oleh guru (TP1–TP6) ikut bukti pembelajaran & DSKP</span>
-                  )}
-                </div>
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Card className="p-5">
+        <div className="mb-3 flex items-center gap-2">
+          <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-900">Peperiksaan → Gred</span>
+          <span className="text-xs text-muted">UB, PPT, UASA, PAT{peringkat === "MENENGAH" ? ", Percubaan SPM" : ""}</span>
+        </div>
+        <div className="space-y-3 text-sm">
+          {tahunan.map(([t, label]) => {
+            const p = peraturan(peringkat, t, "PEPERIKSAAN");
+            return (
+              <div key={label} className="rounded-xl border border-line bg-white/70 p-3">
+                <div className="mb-1.5 font-semibold">{label}</div>
+                {p.skalaGred ? <Jalur bands={skala[p.skalaGred].bands} /> : <span className="text-muted">Tiada jadual gred — markah dilaporkan dalam peratus.</span>}
               </div>
-            </div>
-          );
-        })}
-      </div>
-      <p className="mt-3 text-xs text-muted">Peratus = (Markah diperoleh ÷ Markah penuh) × 100, dibundarkan ke nombor bulat (0.5 ke atas naik) sebelum gred/TP ditentukan. {SKALA_DEFAULT.GRED_UASA_RENDAH.nota}</p>
-    </Card>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-xs text-muted">Tiada TP dalam bahagian peperiksaan.</p>
+      </Card>
+      <Card className="p-5">
+        <div className="mb-3 flex items-center gap-2">
+          <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-semibold text-teal-900">PBD → Tahap Penguasaan (TP)</span>
+          <span className="text-xs text-muted">Pentaksiran Bilik Darjah</span>
+        </div>
+        <div className="rounded-xl border border-line bg-white/70 p-3 text-sm">
+          <div className="mb-1.5 font-semibold">{peringkat === "RENDAH" ? "Tahun 1–6" : "Tingkatan 1–5"}</div>
+          {pbd.skalaTP ? (
+            <Jalur bands={skala[pbd.skalaTP].bands} />
+          ) : (
+            <span>TP1–TP6 <b>dipilih oleh guru</b> berdasarkan bukti pembelajaran &amp; Standard Prestasi DSKP (markah tidak ditukar terus kepada TP).</span>
+          )}
+        </div>
+        <p className="mt-3 text-xs text-muted">Tiada gred dalam bahagian PBD.</p>
+      </Card>
+      <p className="text-xs text-muted lg:col-span-2">Peratus = (Markah diperoleh ÷ Markah penuh) × 100, dibundarkan ke nombor bulat (0.5 ke atas naik) sebelum gred/TP ditentukan.</p>
+    </div>
   );
 }
 
