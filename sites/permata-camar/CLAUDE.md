@@ -9,9 +9,17 @@ Selepas setiap perubahan, besar atau kecil, terbitkan semula buku preview dan be
   dan sekat SDK Firebase serta semua permintaan bukan-GET supaya tiada tulisan ke pangkalan data).
 - Ustaz tidak mahu muat turun fail: lihat dan salin dalam buku preview sahaja.
 
+## WAJIB: auto deploy selepas SETIAP kemas kini (izin tetap ustaz, jangan tanya)
+Selepas setiap perubahan pada index.html/admin.html: uji (Playwright, tiada ralat skrip), salin ke `hosting/public/`,
+terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian hantar buku preview. Jangan tunggu arahan.
+- Jika perubahan menyentuh rules dalam fail (database.rules.json / firestore.rules), deploy rules itu sahaja juga.
+  Firestore rules mesti kekalkan blok ASET.
+- Tidak termasuk: menulis/memadam data dalam pangkalan data, atau mencipta projek/app/auth baharu. Itu tetap perlu izin.
+- Jika deploy gagal (cth log masuk Firebase tamat), beritahu ustaz dan minta log masuk semula.
+
 ## Hosting dan link
 - Firebase Hosting, site `permata-camar`. Folder deploy: `hosting/` (firebase.json di situ HANYA ada hosting).
-  Selepas ubah index.html/admin.html: salin ke `hosting/public/`, deploy `only: hosting` (dengan izin ustaz).
+  HTML dihantar dengan `Cache-Control: no-cache`, jadi kemas kini terus kelihatan.
 - Link: https://permatacamar.org, https://permatacamar.org/admin, https://www.permatacamar.org, https://www.permatacamar.org/admin
   (sementara: https://permata-camar.web.app, /admin). DNS di Namecheap.
 - Site hosting lain (aset-permata-camar, aset-permata-camar-admin, permata-camar-9c426) milik app lain: jangan sentuh.
