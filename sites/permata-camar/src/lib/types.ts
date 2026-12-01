@@ -1,0 +1,84 @@
+import type { NilaiKertas } from "./grading/kira";
+import type { Band, Peringkat, SkalaId } from "./grading/skala";
+
+export type { Peringkat };
+
+export interface Tetapan {
+  namaSekolah: string;
+  sesiSemasa: string; // cth "2026"
+  alamat?: string;
+}
+
+export interface JenisPenilaian {
+  id: string;
+  nama: string;
+  peringkat: Peringkat | "SEMUA";
+  susunan: number;
+}
+
+export interface KertasDef {
+  nama: string;
+  markahPenuh: number;
+}
+
+export interface Subjek {
+  id: string;
+  nama: string;
+  kod: string;
+  peringkat: Peringkat;
+  tahun: number[];
+  kertas: KertasDef[];
+  aktif: boolean;
+}
+
+export interface Kelas {
+  id: string;
+  nama: string;
+  peringkat: Peringkat;
+  tahun: number;
+  sesi: string;
+  subjekIds: string[];
+  guruKelas?: string;
+}
+
+export interface Pelajar {
+  id: string;
+  nama: string;
+  noId: string;
+  kelasId: string;
+}
+
+export interface EntriMarkah {
+  k: NilaiKertas[];
+  tp?: number | null;
+}
+
+/** Satu dokumen = satu kelas × satu jenis penilaian × satu subjek. id = `${kelasId}__${jenisId}__${subjekId}` */
+export interface Markah {
+  id: string;
+  kelasId: string;
+  jenisId: string;
+  subjekId: string;
+  sesi: string;
+  kertas: KertasDef[];
+  data: Record<string, EntriMarkah>;
+  dikemaskini: string;
+  oleh: string;
+}
+
+export type Peranan = "admin" | "guru" | "warden" | "menunggu";
+
+export interface Pengguna {
+  id: string;
+  nama: string;
+  email: string;
+  peranan: Peranan;
+  kelasIds: string[];
+}
+
+export interface SkalaSimpan {
+  id: SkalaId;
+  bands: Band[];
+}
+
+export const markahId = (kelasId: string, jenisId: string, subjekId: string) => `${kelasId}__${jenisId}__${subjekId}`;
