@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buku Panduan Kira Dewan</title>
+<link rel="icon" href="logo-192.png" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: buku panduan rasmi aplikasi — jelas, tersusun, mudah diikut
+   IDEA: buku manual syarikat: kulit dengan logo, bab bernombor, kad pautan yang boleh disalin
+   PICTURE: jalur kulit biru gelap dengan logo PCM dan kad muat turun EXE
+   COLOUR+TYPE: sama dengan aplikasi — ink #10223a, sky #4fb3e8, oren #ff7a1a; Outfit + Inter
+   LAYOUT: kulit penuh lebar, menu bab, kandungan satu lajur 900px */
+:root{color-scheme:light dark;--bg:light-dark(#f5f8fb,#0b1726);--card:light-dark(#fff,#12233a);--ink:light-dark(#10223a,#e8f0f8);
+--mut:light-dark(#4d5d70,#a9b8c9);--line:light-dark(#dbe3ec,#25384f);--sky:#4fb3e8;--org:#ff7a1a;--soft:light-dark(#eaf4fb,#17304b);
+--grn:light-dark(#11734a,#5fd39b);--red:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:28px;margin:0 0 14px}h3{font-size:18px;margin:18px 0 8px}
+.wrap{max-width:900px;margin:0 auto;padding:0 max(4vw,16px)}
+.cover{background:#10223a;color:#fff;padding:36px 0 40px}
+.cover .top{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.cover img{width:120px;height:120px;border-radius:50%;background:#fff;flex:none}
+.cover h1{font-size:clamp(32px,5vw,46px)}.cover p{color:#a9c7e2;margin:6px 0 0}
+.dl{margin-top:26px;background:#1b3556;border-radius:16px;padding:18px;display:grid;gap:10px}
+.dl b{font:600 20px Outfit,system-ui,sans-serif}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--org);border-color:var(--org);color:#1a0a00}
+.btn.sky{background:var(--sky);border-color:var(--sky);color:#06213a}
+.btn svg{width:18px;height:18px}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+nav.toc{position:sticky;top:0;z-index:3;background:var(--card);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:6px}
+nav.toc a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:8px;font-size:14px;font-weight:500}
+nav.toc a:hover{background:var(--soft)}
+section{padding:34px 0;border-bottom:1px solid var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.links{display:grid;gap:12px}
+.link .t{font-weight:600}.link .d{color:var(--mut);font-size:14px}
+.url{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.url code{flex:1 1 260px;background:var(--soft);padding:10px 12px;border-radius:8px;font-size:13px;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;margin-left:6px;vertical-align:2px}
+.ok{background:light-dark(#dff3e8,#173d2b);color:var(--grn)}.wait{background:light-dark(#fff1e0,#3d2a12);color:light-dark(#9a4a00,#ffb366)}
+ol,ul{padding-left:22px}li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);border-bottom:2px solid var(--line);padding:8px}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+.sw{display:inline-block;width:22px;height:22px;border-radius:6px;vertical-align:-5px;margin-right:8px;border:1px solid var(--line)}
+pre{background:var(--soft);padding:14px;border-radius:10px;overflow-x:auto;font-size:14px;margin:0}
+.note{color:var(--mut);font-size:14px}
+.rule{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rule span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sky);color:#06213a;font-weight:700;font-size:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}}
+</style>
+</head>
+<body>
+<header class="cover"><div class="wrap">
+ <div class="top"><img src="logo-192.png" alt="Logo PCM Permata Cahaya Makmur Sdn. Bhd.">
+  <div><h1>Buku Panduan Kira Dewan</h1><p>Sistem kira jualan, kos & untung tempahan Dewan Permata Camar<br>Permata Cahaya Makmur Sdn. Bhd.</p></div></div>
+ <div class="dl"><b>Muat turun aplikasi Windows (EXE)</b>
+  <span style="color:#a9c7e2;font-size:14px">Kira-Dewan-Portable.exe • 75 MB • satu fail, klik dan terus jalan, kemas kini automatik</span>
+  <div class="url"><a class="btn pri" href="https://github.com/GeniusDigitalDeveloper/website-claude-code/raw/claude/practical-hamilton-jv46p1/downloads/Kira-Dewan-Portable.exe">Muat turun EXE</a>
+   <button class="btn" data-copy="https://github.com/GeniusDigitalDeveloper/website-claude-code/raw/claude/practical-hamilton-jv46p1/downloads/Kira-Dewan-Portable.exe">Salin pautan</button></div></div>
+</div></header>
+<nav class="toc" aria-label="Bab"><div class="wrap">
+ <a href="#pautan">1. Pautan</a><a href="#pasang">2. Cara pasang</a><a href="#paparan">3. Peraturan paparan</a><a href="#folder">4. Folder data</a><a href="#kiraan">5. Cara kira</a><a href="#kemaskini">6. Kemas kini</a><a href="#soalan">7. Soalan lazim</a></div></nav>
+<main class="wrap">
+
+<section id="pautan"><h2>1. Pautan</h2><p class="note">Tekan <b>Salin</b> untuk salin pautan, atau <b>Buka</b> untuk buka terus.</p>
+ <div class="links" id="links"></div></section>
+
+<section id="pasang"><h2>2. Cara pasang</h2>
+ <h3>Windows (EXE)</h3><ol>
+  <li>Muat turun <b>Kira-Dewan-Portable.exe</b> (pautan di atas).</li>
+  <li>Klik dua kali. Jika keluar <b>"Windows protected your PC"</b>, tekan <b>More info → Run anyway</b> (EXE belum bertandatangan digital).</li>
+  <li>Folder <b>Documents\Data Dewan Permata Camar</b> dibuat automatik.</li>
+  <li>Tekan <b>Import Excel</b> dan pilih fail tempahan, kemudian tekan <b>Mula guna</b>.</li>
+  <li>Cadangan: klik kanan EXE → <b>Pin to taskbar</b> atau buat shortcut di Desktop.</li></ol>
+ <h3>Android (Chrome)</h3><ol><li>Buka pautan <b>Aplikasi web</b> (perlu GitHub Pages dihidupkan).</li><li>Menu ⋮ → <b>Install app / Tambah ke skrin utama</b>.</li><li>Ikon logo PCM keluar di skrin telefon.</li></ol>
+ <h3>iPhone (Safari)</h3><ol><li>Buka pautan <b>Aplikasi web</b> dalam Safari.</li><li>Butang Share → <b>Add to Home Screen</b>.</li></ol></section>
+
+<section id="paparan"><h2>3. Peraturan paparan</h2><p class="note">Peraturan rupa yang digunakan dalam aplikasi. Ikut peraturan ini bila menambah bahagian baru supaya paparan kekal seragam.</p>
+ <div class="rule"><span>1</span><div><b>Logo PCM</b> dipaparkan di penjuru kiri atas setiap skrin, dalam bulatan putih. Logo yang sama dipakai untuk ikon EXE, ikon aplikasi telefon dan ikon tab pelayar. Jangan ubah warna atau bentuk logo.</div></div>
+ <div class="rule"><span>2</span><div><b>Warna aplikasi kekal</b>: biru gelap, biru langit dan oren (jadual di bawah). Warna logo tidak mengubah warna aplikasi.</div></div>
+ <div class="rule"><span>3</span><div><b>Hijau = untung</b>, <b>merah = rugi atau baki belum bayar</b>. Warna lain tidak digunakan untuk maksud ini.</div></div>
+ <div class="rule"><span>4</span><div><b>Angka wang</b> sentiasa dalam format <b>RM12,345</b> (tanpa sen), dijajar ke kanan dalam jadual, dan tidak dipecah ke baris baru.</div></div>
+ <div class="rule"><span>5</span><div><b>Tarikh</b> dalam format <b>hh/bb/tttt</b>, dengan nama hari (Sabtu, Ahad…) di sebelah.</div></div>
+ <div class="rule"><span>6</span><div><b>Menu</b>: 5 tab (Utama, Tempahan, Kos & Produk, Laporan, Data). Di komputer menu di atas, di telefon menu di bawah skrin.</div></div>
+ <div class="rule"><span>7</span><div><b>Angka utama</b> (untung bersih) paling besar di bahagian atas skrin Utama. Butang utama (<b>Tempahan baru</b>) berwarna oren.</div></div>
+ <div class="rule"><span>8</span><div><b>Ikon</b> ialah garisan SVG, bukan emoji. Setiap butang ikon ada label untuk pembaca skrin.</div></div>
+ <div class="rule"><span>9</span><div><b>Mudah dibaca</b>: kontras teks sekurang-kurangnya 4.5:1, saiz teks borang 16px, butang sekurang-kurangnya 44px tinggi.</div></div>
+ <div class="rule"><span>10</span><div><b>Muat di semua skrin</b>: telefon (375px), tablet (768px) dan komputer (1440px), tanpa skrol ke tepi. Di telefon, jadual dipaparkan sebagai kad.</div></div>
+ <div class="rule"><span>11</span><div><b>Bahasa</b>: semua teks dalam Bahasa Melayu.</div></div>
+ <h3>Warna</h3>
+ <table class="stack"><thead><tr><th>Warna</th><th>Kod</th><th>Digunakan untuk</th></tr></thead><tbody>
+  <tr><td><i class="sw" style="background:#10223a"></i>Biru gelap</td><td>#10223a</td><td>Kepala, menu, teks utama</td></tr>
+  <tr><td><i class="sw" style="background:#4fb3e8"></i>Biru langit</td><td>#4fb3e8</td><td>Tab aktif, bar jualan, butang kedua</td></tr>
+  <tr><td><i class="sw" style="background:#ff7a1a"></i>Oren</td><td>#ff7a1a</td><td>Butang utama</td></tr>
+  <tr><td><i class="sw" style="background:#11734a"></i>Hijau</td><td>#11734a</td><td>Untung</td></tr>
+  <tr><td><i class="sw" style="background:#b3261e"></i>Merah</td><td>#b3261e</td><td>Rugi, baki belum bayar</td></tr></tbody></table>
+ <h3>Huruf</h3><p><b style="font-family:Outfit,system-ui,sans-serif">Outfit</b> untuk tajuk dan angka besar, <b>Inter</b> untuk teks biasa.</p></section>
+
+<section id="folder"><h2>4. Folder data</h2>
+ <pre>Documents\
+  Data Dewan Permata Camar\
+    BACA SAYA.txt
+    Gambar\   ringkasan laporan (PNG)
+    PDF\      laporan jualan, kos & untung
+    Excel\    senarai tempahan & ringkasan
+    Backup\   backup-terkini.json + backup harian (automatik)</pre>
+ <ul><li><b>EXE Windows</b>: folder dibuat automatik, dan semua fail masuk terus.</li>
+  <li><b>Chrome/Edge komputer</b>: pilih lokasi sekali masa setup, kemudian folder dibuat.</li>
+  <li><b>Telefon</b>: gambar boleh disimpan ke <b>Galeri/Photos</b>. PDF/Excel ke <b>Files</b> (iPhone: Save to Files → folder Data Dewan Permata Camar).</li>
+  <li>Nama folder ikut nama dewan dalam aplikasi: <b>Data</b> + nama dewan.</li></ul></section>
+
+<section id="kiraan"><h2>5. Cara kira</h2>
+ <table class="stack"><thead><tr><th>Perkara</th><th>Formula</th></tr></thead><tbody>
+  <tr><td>Jualan</td><td>Harga pakej + add-on − diskaun</td></tr>
+  <tr><td>Kos RM / pax</td><td>Nilai × bilangan tetamu (contoh: katering RM12 × 1,000 pax)</td></tr>
+  <tr><td>Kos RM / majlis</td><td>Nilai sekali setiap majlis (contoh: bridal, DJ / sistem PA, operasi dewan)</td></tr>
+  <tr><td>Kos RM / unit</td><td>Nilai × kuantiti (contoh: homestay RM150 × 2 unit)</td></tr>
+  <tr><td>Kos % harga</td><td>Peratus × jualan (contoh: graduasi 35%)</td></tr>
+  <tr><td>Untung kasar</td><td>Jualan − semua kos majlis</td></tr>
+  <tr><td>Untung bersih</td><td>Untung kasar − kos tetap setahun</td></tr>
+  <tr><td>Baki belum bayar</td><td>Jualan − bayaran diterima (untuk tempahan berstatus Tempah)</td></tr></tbody></table>
+ <p class="note">Semua harga kos boleh diubah dan ditambah di tab <b>Kos & Produk</b>. Produk/pakej baru juga boleh ditambah di situ.</p></section>
+
+<section id="kemaskini"><h2>6. Kemas kini automatik</h2>
+ <ul><li>EXE semak versi terkini di GitHub <b>setiap 30 saat</b> dan setiap kali dibuka.</li>
+  <li>Jika ada versi baru, fail dimuat turun dan aplikasi <b>dimuat semula sendiri</b>. Tiada butang update.</li>
+  <li>Jika borang sedang dibuka, aplikasi tunggu sampai borang ditutup, supaya data tidak hilang.</li>
+  <li>Biasanya versi baru sampai dalam <b>1–5 minit</b> selepas dikemas kini di GitHub (ikut cache GitHub).</li>
+  <li>Tanpa internet: aplikasi tetap jalan dengan versi terakhir.</li>
+  <li>Data tempahan <b>tidak terjejas</b> oleh kemas kini.</li></ul></section>
+
+<section id="soalan"><h2>7. Soalan lazim</h2>
+ <h3>Data saya disimpan di mana?</h3><p>Dalam komputer/telefon itu sahaja. Data tidak dihantar ke internet atau GitHub. Backup automatik ada dalam folder <b>Backup</b>.</p>
+ <h3>Nak guna di komputer lain?</h3><p>Tab <b>Data → Simpan backup</b>, salin fail ke komputer baru, kemudian <b>Data → Buka backup</b>.</p>
+ <h3>Kos sebenar lain daripada andaian?</h3><p>Ubah di tab <b>Kos & Produk</b>. Tempahan baru akan ikut nilai baru. Tempahan lama boleh diubah dengan buka tempahan → <b>Set semula ikut produk</b>.</p>
+ <h3>Windows sekat EXE?</h3><p>Tekan <b>More info → Run anyway</b>. Ini kerana EXE belum ada tandatangan digital (sijil berbayar).</p></section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const LINKS=[
+ {t:'Muat turun EXE Windows',d:'Aplikasi Kira Dewan untuk Windows, satu fail. Kemas kini automatik.',u:'https://github.com/GeniusDigitalDeveloper/website-claude-code/raw/claude/practical-hamilton-jv46p1/downloads/Kira-Dewan-Portable.exe',s:'ok',sl:'Sedia'},
+ {t:'Aplikasi web (telefon & komputer)',d:'Buka di pelayar, atau pasang sebagai aplikasi di telefon.',u:'https://geniusdigitaldeveloper.github.io/website-claude-code/sites/kira-dewan/',s:'wait',sl:'Perlu hidupkan GitHub Pages'},
+ {t:'Buku panduan ini (versi web)',d:'Salinan buku panduan di GitHub Pages.',u:'https://geniusdigitaldeveloper.github.io/website-claude-code/sites/kira-dewan/panduan.html',s:'wait',sl:'Perlu hidupkan GitHub Pages'},
+ {t:'Hidupkan GitHub Pages (sekali sahaja)',d:'Source: Deploy from a branch → branch claude/practical-hamilton-jv46p1, folder / (root) → Save.',u:'https://github.com/GeniusDigitalDeveloper/website-claude-code/settings/pages',s:'',sl:''},
+ {t:'Kod aplikasi di GitHub',d:'Semua kod aplikasi web dan EXE.',u:'https://github.com/GeniusDigitalDeveloper/website-claude-code/tree/claude/practical-hamilton-jv46p1/sites/kira-dewan',s:'ok',sl:'Sedia'},
+];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('links').innerHTML=LINKS.map(l=>`<div class="card link"><div class="t">${esc(l.t)}${l.sl?`<span class="tag ${l.s}">${esc(l.sl)}</span>`:''}</div><div class="d">${esc(l.d)}</div>
+ <div class="url"><code>${esc(l.u)}</code><button class="btn" data-copy="${esc(l.u)}">Salin</button><a class="btn sky" href="${esc(l.u)}" target="_blank" rel="noopener">Buka</a></div></div>`).join('');
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const u=b.dataset.copy;
+ try{await navigator.clipboard.writeText(u);toast('Pautan disalin')}catch(err){const r=document.createRange();const c=b.parentElement.querySelector('code');if(c){r.selectNodeContents(c);const s=getSelection();s.removeAllRanges();s.addRange(r)}toast('Pautan dipilih — tekan Ctrl+C / Salin')}});
+for(const tb of document.querySelectorAll('table.stack')){const hs=[...tb.querySelectorAll('thead th')].map(h=>h.textContent);for(const tr of tb.querySelectorAll('tbody tr'))[...tr.cells].forEach((c,i)=>c.dataset.l=hs[i]||'')}
+}
+</script>
+</body>
+</html>

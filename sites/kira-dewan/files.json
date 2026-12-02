@@ -7,6 +7,7 @@
  "logo-maskable-512.png",
  "logo.svg",
  "manifest.webmanifest",
+ "panduan.html",
  "sw.js",
  "vendor/html2canvas.min.js",
  "vendor/jspdf.plugin.autotable.min.js",

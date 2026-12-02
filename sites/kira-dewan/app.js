@@ -248,6 +248,7 @@ function vData(){return `<main class="wrap grid"><h2>Data & backup</h2>
  <div class="card"><h3>Backup</h3><p class="note" style="margin-top:0">Data disimpan dalam peranti ini sahaja. Buat backup selalu, dan guna fail backup untuk pindah ke telefon/komputer lain.</p>
   <div class="toolbar"><button class="btn" data-act="expJson">${ic('dl')}Simpan backup (.json)</button><button class="btn" data-act="impJson">${ic('up')}Buka backup</button></div></div>
  <div class="card"><h3>Mula semula</h3><p class="note" style="margin-top:0">Padam semua tempahan dan tetapan. Tidak boleh diundur — simpan backup dulu.</p><button class="btn dan" data-act="reset">${ic('trash')}Padam semua data</button></div>
+ <div class="card"><h3>Buku panduan</h3><p class="note" style="margin-top:0">Pautan muat turun EXE, cara pasang, peraturan paparan dan soalan lazim.</p><a class="btn" href="https://geniusdigitaldeveloper.github.io/website-claude-code/sites/kira-dewan/panduan.html" target="_blank" rel="noopener">Buka buku panduan</a></div>
  <p class="note">Ada ${DB.tempahan.length} tempahan dalam sistem.</p></main>`}
 
 // ================= Import / Eksport =================
