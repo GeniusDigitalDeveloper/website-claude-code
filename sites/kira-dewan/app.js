@@ -238,7 +238,7 @@ function vLaporan(){const r=ringkas(YR),ys=tahunList();
 
 // ================= Paparan: Data =================
 function vData(){return `<main class="wrap grid"><h2>Data & backup</h2>
- <div class="card"><h3>Folder ${esc(FOLDER())}</h3>${DESK?`<p style="margin-top:0">Semua fail disimpan terus ke <b>Documents \\ ${esc(FOLDER())}</b> (Gambar, PDF, Excel, Backup). Backup automatik setiap kali tempahan disimpan.</p><button class="btn sm" data-act="bukaFolder">${ic('data')}Buka folder</button>`:canFS&&!isMobile?(DIRSTATE==='sedia'?`<p style="margin-top:0">Folder disambung. PDF, Excel, Gambar dan Backup disimpan terus ke folder <b>${esc(FOLDER())}</b>. Backup dibuat automatik setiap kali tempahan disimpan.</p><button class="btn sm" data-act="buatFolder">Tukar lokasi folder</button>`
+ <div class="card"><h3>Folder ${esc(FOLDER())}</h3>${DESK?`<p style="margin-top:0">Semua fail disimpan terus ke <b>Desktop \\ ${esc(FOLDER())}</b> (Gambar, PDF, Excel, Backup). Backup automatik setiap kali tempahan disimpan.</p><button class="btn sm" data-act="bukaFolder">${ic('data')}Buka folder</button>`:canFS&&!isMobile?(DIRSTATE==='sedia'?`<p style="margin-top:0">Folder disambung. PDF, Excel, Gambar dan Backup disimpan terus ke folder <b>${esc(FOLDER())}</b>. Backup dibuat automatik setiap kali tempahan disimpan.</p><button class="btn sm" data-act="buatFolder">Tukar lokasi folder</button>`
    :DIRSTATE==='perlu'?`<p style="margin-top:0">Pelayar minta kebenaran semula untuk tulis ke folder.</p><button class="btn sky" data-act="sambungFolder">Sambung semula folder</button>`
    :`<p style="margin-top:0">Belum ada folder. Pilih lokasi, dan aplikasi akan buat folder <b>${esc(FOLDER())}</b> (Gambar, PDF, Excel, Backup).</p><button class="btn sky" data-act="buatFolder">Pilih lokasi & buat folder</button>`)
    :`<p style="margin-top:0">Di telefon, setiap fail dibuka dengan menu simpan. ${isIOS?'Gambar: <b>Save Image</b> (masuk Photos). PDF/Excel: <b>Save to Files</b> → folder <b>'+esc(FOLDER())+'</b>.':'Gambar boleh disimpan ke <b>Galeri</b>. PDF/Excel masuk ke <b>Files → Download</b>.'}</p><button class="btn sm" data-act="setupBuka">Lihat panduan setup</button>`}
@@ -300,7 +300,7 @@ function importXls(file){const rd=new FileReader();rd.onload=e=>{try{
 
 
 // ================= Folder "Data <nama dewan>" =================
-const FOLDER=()=>'Data '+(DB.nama||'Dewan');
+const FOLDER=()=>'Data Dewan Camar';
 const SUB={gambar:'Gambar',pdf:'PDF',excel:'Excel',backup:'Backup'};
 const canFS='showDirectoryPicker' in window;
 const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
@@ -314,7 +314,7 @@ async function writeFile(sub,name,blob){let d=DIR;if(sub)d=await DIR.getDirector
 const backupBlob=()=>new Blob([JSON.stringify(DB,null,1)],{type:'application/json'});
 async function setupFolder(){
   if(!canFS)return false;
-  try{const parent=await window.showDirectoryPicker({id:'kiraDewan',mode:'readwrite',startIn:'documents'});
+  try{const parent=await window.showDirectoryPicker({id:'kiraDewan',mode:'readwrite',startIn:'desktop'});
     DIR=await parent.getDirectoryHandle(FOLDER(),{create:true});
     for(const s of Object.values(SUB))await DIR.getDirectoryHandle(s,{create:true});
     await idbSet('dir',DIR);DIRSTATE='sedia';
@@ -380,17 +380,17 @@ async function exportGambar(){if(!window.html2canvas)return toast('Modul gambar 
 
 // ---- Skrin setup pertama ----
 function setupDesk(){return `<div class="dh"><h2>Selamat datang ke Kira Dewan</h2></div><div class="db">
-   <div class="card"><h3>1. Nama dewan</h3><input type="text" id="setNama" value="${esc(DB.nama)}" aria-label="Nama dewan"><p class="note">Folder data: <b>Documents \\ <span id="setFolder">${esc(FOLDER())}</span></b></p></div>
-   <div class="card"><h3>2. Folder data (automatik)</h3><p style="margin-top:0">Folder <b>${esc(FOLDER())}</b> sudah dibuat dalam <b>Documents</b>, dengan sub-folder Gambar, PDF, Excel dan Backup. Semua fail disimpan terus ke situ. Backup dibuat automatik setiap kali tempahan disimpan.</p>
+   <div class="card"><h3>1. Nama dewan</h3><input type="text" id="setNama" value="${esc(DB.nama)}" aria-label="Nama dewan"><p class="note">Folder data: <b>Desktop \\ <span id="setFolder">${esc(FOLDER())}</span></b></p></div>
+   <div class="card"><h3>2. Folder data (automatik)</h3><p style="margin-top:0">Folder <b>${esc(FOLDER())}</b> sudah dibuat di <b>Desktop</b>, dengan sub-folder Gambar, PDF, Excel dan Backup. Semua fail disimpan terus ke situ. Backup dibuat automatik setiap kali tempahan disimpan.</p>
     <button class="btn" data-act="bukaFolder">${ic('data')}Buka folder</button></div>
    <div class="card"><h3>3. Data tempahan (pilihan)</h3><p style="margin-top:0" class="note">Ada fail Excel tempahan? Import sekarang atau kemudian di tab Data.</p><button class="btn" data-act="impXls">${ic('up')}Import Excel</button></div>
   </div><div class="df"><div class="sp"></div><button class="btn pri" data-act="setupSiap">Mula guna</button></div>`}
 function openSetup(){const d=$('#dlg');
   const desk=canFS&&!isMobile;
   d.innerHTML=DESK?setupDesk():`<div class="dh"><h2>Selamat datang ke Kira Dewan</h2></div><div class="db">
-   <div class="card"><h3>1. Nama dewan</h3><input type="text" id="setNama" value="${esc(DB.nama)}" aria-label="Nama dewan"><p class="note">Folder data akan dinamakan <b id="setFolder">${esc(FOLDER())}</b></p></div>
+   <div class="card"><h3>1. Nama dewan</h3><input type="text" id="setNama" value="${esc(DB.nama)}" aria-label="Nama dewan"><p class="note">Folder data: <b id="setFolder">${esc(FOLDER())}</b></p></div>
    <div class="card"><h3>2. Folder data</h3>
-    ${desk?`<p style="margin-top:0">Pilih lokasi (cadangan: <b>Documents</b>). Aplikasi akan terus buat folder ini, dan semua fail selepas ini disimpan ke situ secara automatik:</p>
+    ${desk?`<p style="margin-top:0">Pilih lokasi (cadangan: <b>Desktop</b>). Aplikasi akan terus buat folder ini, dan semua fail selepas ini disimpan ke situ secara automatik:</p>
       <pre style="background:var(--soft);padding:12px;border-radius:10px;margin:0 0 12px">${esc(FOLDER())}/\n  Gambar/   ringkasan (PNG)\n  PDF/      laporan\n  Excel/    tempahan & ringkasan\n  Backup/   salinan data (auto)</pre>
       <button class="btn sky" data-act="buatFolder">${ic('data')}Pilih lokasi & buat folder</button> <span id="folderOk" class="note"></span>`
     :`<p style="margin-top:0">Telefon tidak membenarkan aplikasi web membuat folder sendiri. Jadi setiap fail akan dibuka dengan menu simpan telefon:</p>
