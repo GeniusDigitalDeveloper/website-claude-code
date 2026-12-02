@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Fira_Code, Fira_Sans } from "next/font/google";
+import { Fira_Code, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { AppProvider } from "@/components/app-provider";
 import { AppShell } from "@/components/app-shell";
+import { SahkanProvider } from "@/components/ui";
 import "./globals.css";
 
-const firaSans = Fira_Sans({ variable: "--font-fira-sans", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
-const firaCode = Fira_Code({ variable: "--font-fira-code", subsets: ["latin"], weight: ["500", "600"] });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], weight: ["600", "700", "800"] });
+const mono = Fira_Code({ variable: "--font-mono-ui", subsets: ["latin"], weight: ["500", "600"] });
 
 const URL_UTAMA = "https://akademik.permatacamar.org";
 const TAJUK = "Sistem Pemarkahan Akademik — Permata Camar";
@@ -41,14 +43,16 @@ export const metadata: Metadata = {
   robots: { index: true, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: "#1e293b", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#2563eb", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ms">
-      <body className={`${firaSans.variable} ${firaCode.variable} antialiased`}>
+      <body className={`${inter.variable} ${jakarta.variable} ${mono.variable} antialiased`}>
         <AppProvider>
-          <AppShell>{children}</AppShell>
+          <SahkanProvider>
+            <AppShell>{children}</AppShell>
+          </SahkanProvider>
         </AppProvider>
       </body>
     </html>

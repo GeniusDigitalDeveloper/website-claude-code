@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, FileDown, FileSpreadsheet, FileText, Trophy } from "lucide-react";
+import { FileDown, FileSpreadsheet, FileText, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
@@ -90,14 +90,11 @@ function KeputusanInner() {
 
   return (
     <div>
-      <Link href={`/kelas/?id=${encodeURIComponent(kelasId)}&jenis=${encodeURIComponent(jenisId)}`} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-fg">
-        <ArrowLeft className="size-4" aria-hidden /> {k.nama}
-      </Link>
       <PageHeader
         eyebrow={
           <span className="flex flex-wrap items-center gap-2">
             <PeringkatBadge peringkat={k.peringkat} />
-            <span className={cx("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold", pbd ? "bg-teal-100 text-teal-900" : "bg-indigo-100 text-indigo-900")}>
+            <span className={cx("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold", pbd ? "bg-teal-100 text-teal-900" : "bg-blue-100 text-blue-900")}>
               {pbd ? "PBD → Tahap Penguasaan (TP)" : "Peperiksaan → Gred"}
             </span>
           </span>

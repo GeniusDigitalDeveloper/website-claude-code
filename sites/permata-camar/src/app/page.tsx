@@ -1,55 +1,77 @@
 "use client";
 
-import { ArrowRight, BookOpen, ClipboardList, FileSpreadsheet, GraduationCap, School, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, ClipboardList, ListChecks, PenLine, Sparkles, Users } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useApp } from "@/components/app-provider";
-import { Button, Card, PageHeader } from "@/components/ui";
+import { Button, Card, PageHeader, SPRING } from "@/components/ui";
 import { isiDataContoh } from "@/lib/data/contoh";
-import type { Peringkat } from "@/lib/types";
+import { SEKSYEN, type Seksyen } from "@/lib/seksyen";
+import { getStore } from "@/lib/store";
+import type { Pelajar } from "@/lib/types";
 
-function KadPeringkat({ peringkat }: { peringkat: Peringkat }) {
-  const { kelas, subjek } = useApp();
-  const r = peringkat === "RENDAH";
-  const k = kelas.filter((x) => x.peringkat === peringkat);
-  const s = subjek.filter((x) => x.peringkat === peringkat && x.aktif);
+/** Bekas animasi berperingkat (stagger) gaya iOS. */
+const bekas = { hidden: {}, show: { transition: { staggerChildren: 0.06, delayChildren: 0.04 } } };
+const item = { hidden: { opacity: 0, y: 16, scale: 0.98 }, show: { opacity: 1, y: 0, scale: 1, transition: SPRING } };
+
+function Statistik({ label, nilai, sk }: { label: string; nilai: string | number; sk: Seksyen }) {
+  const Ikon = sk.ikon;
   return (
-    <Link href={r ? "/rendah/" : "/menengah/"} className="group block">
-      <Card className="relative h-full overflow-hidden p-6 transition-transform duration-200 group-hover:-translate-y-0.5">
-        <div className={`absolute -right-10 -top-10 size-40 rounded-full blur-2xl ${r ? "bg-teal-300/40" : "bg-indigo-300/40"}`} aria-hidden />
-        <div className={`relative mb-5 inline-flex size-12 items-center justify-center rounded-2xl text-white ${r ? "bg-rendah" : "bg-menengah"}`}>
-          {r ? <School className="size-6" aria-hidden /> : <GraduationCap className="size-6" aria-hidden />}
-        </div>
-        <h2 className="relative text-xl font-bold">{r ? "Sekolah Rendah" : "Sekolah Menengah"}</h2>
-        <p className="relative mt-1 text-sm text-muted">{r ? "Tahun 1 – 6 · Gred UASA (T4–6) · TP auto" : "Tingkatan 1 – 5 · Gred UASA (T1–3) · Gred A+–G (T4–5) · TP guru"}</p>
-        <div className="relative mt-6 flex gap-6">
-          <div>
-            <div className="font-mono text-2xl font-semibold">{k.length}</div>
-            <div className="text-xs text-muted">Kelas</div>
-          </div>
-          <div>
-            <div className="font-mono text-2xl font-semibold">{s.length}</div>
-            <div className="text-xs text-muted">Subjek</div>
-          </div>
-        </div>
-        <div className={`relative mt-6 inline-flex items-center gap-1.5 text-sm font-semibold ${r ? "text-rendah" : "text-menengah"}`}>
-          Buka <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+    <motion.div variants={item}>
+      <Card className="flex items-center gap-4 p-4">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl" style={{ background: sk.lembut, color: sk.warna }}>
+          <Ikon className="size-5" aria-hidden />
+        </span>
+        <div>
+          <div className="font-[family-name:var(--font-jakarta)] text-2xl font-extrabold leading-none">{nilai}</div>
+          <div className="mt-1 text-xs font-medium text-muted">{label}</div>
         </div>
       </Card>
-    </Link>
+    </motion.div>
+  );
+}
+
+function KadBahagian({ href, sk, tajuk, ket, butiran }: { href: string; sk: Seksyen; tajuk: string; ket: string; butiran: React.ReactNode }) {
+  const Ikon = sk.ikon;
+  return (
+    <motion.div variants={item} whileHover={{ y: -3 }} transition={SPRING}>
+      <Link href={href} className="group block h-full">
+        <Card className="relative h-full overflow-hidden p-6 transition-shadow group-hover:shadow-[var(--shadow-lg)]">
+          <div className="absolute inset-x-0 top-0 h-1.5" style={{ background: sk.warna }} aria-hidden />
+          <div className="mb-4 flex size-12 items-center justify-center rounded-2xl text-white" style={{ background: sk.warna, boxShadow: `0 10px 22px -12px ${sk.warna}` }}>
+            <Ikon className="size-6" aria-hidden />
+          </div>
+          <h2 className="text-lg font-bold">{tajuk}</h2>
+          <p className="mt-1 text-sm text-muted">{ket}</p>
+          <div className="mt-4 text-sm">{butiran}</div>
+          <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold" style={{ color: sk.warna }}>
+            Buka <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+          </div>
+        </Card>
+      </Link>
+    </motion.div>
   );
 }
 
 const LANGKAH = [
   { icon: BookOpen, t: "Cipta kelas & murid", d: "Tambah kelas ikut tahun/tingkatan. Isi nama murid satu-satu atau import Excel." },
-  { icon: ClipboardList, t: "Isi markah", d: "Isi terus dalam sistem atau muat turun template Excel, isi, kemudian muat naik semula." },
-  { icon: Sparkles, t: "Gred & TP dikira automatik", d: "Ikut jadual rasmi sekolah. Cetak slip PDF atau eksport keputusan ke Excel." },
+  { icon: ClipboardList, t: "Isi markah / TP", d: "Isi terus dalam sistem, atau guna Template Kelas Excel (semua subjek sekaligus)." },
+  { icon: Sparkles, t: "Gred & TP dikira automatik", d: "Ikut jadual sekolah. Cetak slip PDF atau eksport keputusan ke Excel." },
 ];
 
 export default function Utama() {
-  const { pengguna, tetapan, mod, isAdmin, kelas, muatSemula, toast } = useApp();
+  const { pengguna, terbuka, tetapan, mod, isAdmin, kelas, kelasSesi, subjek, sesi, muatSemula, toast } = useApp();
   const [sibuk, setSibuk] = useState(false);
+  const [bilMurid, setBilMurid] = useState<number | null>(null);
+
+  useEffect(() => {
+    const ids = new Set(kelasSesi.map((k) => k.id));
+    getStore()
+      .list<Pelajar>("pelajar")
+      .then((p) => setBilMurid(p.filter((x) => ids.has(x.kelasId)).length))
+      .catch(() => setBilMurid(null));
+  }, [kelasSesi]);
 
   const contoh = async () => {
     setSibuk(true);
@@ -64,36 +86,50 @@ export default function Utama() {
     }
   };
 
+  const rendah = kelasSesi.filter((k) => k.peringkat === "RENDAH");
+  const menengah = kelasSesi.filter((k) => k.peringkat === "MENENGAH");
+  const nama = terbuka ? "" : pengguna?.nama.split(" ")[0] ?? "";
+
   return (
     <div>
-      <PageHeader
-        title={`Assalamualaikum, ${pengguna?.nama.split(" ")[0] ?? ""}`}
-        sub={<>{tetapan.namaSekolah} · Sesi akademik {tetapan.sesiSemasa}</>}
-      />
-      <div className="grid gap-4 md:grid-cols-2">
-        {(["RENDAH", "MENENGAH"] as const).map((p, i) => (
-          <motion.div key={p} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08, duration: 0.35 }}>
-            <KadPeringkat peringkat={p} />
-          </motion.div>
-        ))}
-      </div>
+      <PageHeader title={nama ? `Assalamualaikum, ${nama}` : "Assalamualaikum"} sub={<>{tetapan.namaSekolah} · Sesi akademik {sesi}</>} />
 
-      <Link href="/excel/" className="group mt-4 block">
-        <Card className="flex flex-col gap-4 p-5 transition-shadow group-hover:shadow-lg md:flex-row md:items-center">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-800"><FileSpreadsheet className="size-6" aria-hidden /></div>
-          <div className="flex-1">
-            <p className="font-semibold">Isi markah dengan Excel</p>
-            <p className="text-sm text-muted">Muat turun satu template untuk seluruh kelas (semua subjek), isi, kemudian muat naik. Gred &amp; TP dikira automatik.</p>
-          </div>
-          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-800">Buka <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>
-        </Card>
-      </Link>
+      <motion.div variants={bekas} initial="hidden" animate="show" className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Statistik label="Kelas Sekolah Rendah" nilai={rendah.length} sk={SEKSYEN.rendah} />
+        <Statistik label="Kelas Sekolah Menengah" nilai={menengah.length} sk={SEKSYEN.menengah} />
+        <Statistik label={`Murid (sesi ${sesi})`} nilai={bilMurid ?? "–"} sk={{ ...SEKSYEN.pengguna, ikon: Users }} />
+        <Statistik label="Subjek aktif" nilai={subjek.filter((s) => s.aktif).length} sk={SEKSYEN.utama} />
+      </motion.div>
+
+      <motion.div variants={bekas} initial="hidden" animate="show" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <KadBahagian
+          href="/rendah/"
+          sk={SEKSYEN.rendah}
+          tajuk="Sekolah Rendah"
+          ket="Tahun 1 hingga Tahun 6"
+          butiran={<ul className="space-y-1 text-muted"><li><b className="text-fg">Peperiksaan:</b> gred UASA (T4–6)</li><li><b className="text-fg">PBD:</b> markah → TP</li></ul>}
+        />
+        <KadBahagian
+          href="/menengah/"
+          sk={SEKSYEN.menengah}
+          tajuk="Sekolah Menengah"
+          ket="Tingkatan 1 hingga Tingkatan 5"
+          butiran={<ul className="space-y-1 text-muted"><li><b className="text-fg">Peperiksaan:</b> gred UASA / A+–G</li><li><b className="text-fg">PBD:</b> TP dipilih guru</li></ul>}
+        />
+        <KadBahagian
+          href="/excel/"
+          sk={SEKSYEN.excel}
+          tajuk="Excel (muat naik)"
+          ket="Satu template untuk seluruh kelas, semua subjek"
+          butiran={<span className="text-muted">Terima <b className="text-fg">.xlsx, .xls, .csv, .ods</b>. Gred &amp; TP dikira semasa muat naik.</span>}
+        />
+      </motion.div>
 
       {mod === "demo" && isAdmin && kelas.length === 0 && (
         <Card className="mt-4 flex flex-col items-start gap-3 p-5 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="font-semibold">Nak cuba dengan data contoh?</p>
-            <p className="text-sm text-muted">Tambah 4 kelas contoh lengkap dengan murid dan markah untuk lihat cara sistem mengira.</p>
+            <p className="text-sm text-muted">Data contoh hanya untuk mod demo dan bukan data sebenar.</p>
           </div>
           <Button onClick={contoh} loading={sibuk} variant="secondary">
             <Sparkles className="size-4" aria-hidden /> Isi data contoh
@@ -101,18 +137,33 @@ export default function Utama() {
         </Card>
       )}
 
-      <h2 className="mb-3 mt-10 text-sm font-semibold uppercase tracking-wider text-muted">Cara guna</h2>
-      <div className="grid gap-4 md:grid-cols-3">
-        {LANGKAH.map((l, i) => (
-          <Card key={l.t} className="p-5">
-            <div className="mb-3 flex items-center gap-3">
-              <span className="flex size-8 items-center justify-center rounded-lg bg-navy font-mono text-sm font-semibold text-white">{i + 1}</span>
-              <l.icon className="size-5 text-muted" aria-hidden />
+      <div className="mt-8 grid gap-4 lg:grid-cols-2">
+        <Card className="p-5">
+          <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-muted">Dua bahagian penilaian</h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-blue-100 bg-blue-50 p-4">
+              <PenLine className="mb-2 size-5 text-blue-700" aria-hidden />
+              <p className="font-semibold text-blue-950">Peperiksaan → Gred</p>
+              <p className="mt-1 text-xs text-blue-900">UB, PPT, UASA, PAT, Percubaan SPM. Markah, peratus dan gred.</p>
             </div>
-            <p className="font-semibold">{l.t}</p>
-            <p className="mt-1 text-sm text-muted">{l.d}</p>
-          </Card>
-        ))}
+            <div className="rounded-xl border border-teal-100 bg-teal-50 p-4">
+              <ListChecks className="mb-2 size-5 text-teal-700" aria-hidden />
+              <p className="font-semibold text-teal-950">PBD → Tahap Penguasaan</p>
+              <p className="mt-1 text-xs text-teal-900">TP1–TP6. Dipisahkan sepenuhnya daripada gred peperiksaan.</p>
+            </div>
+          </div>
+        </Card>
+        <Card className="p-5">
+          <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-muted">Cara guna</h2>
+          <ol className="space-y-3">
+            {LANGKAH.map((l, i) => (
+              <li key={l.t} className="flex gap-3">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-bold text-white">{i + 1}</span>
+                <div><p className="font-semibold">{l.t}</p><p className="text-sm text-muted">{l.d}</p></div>
+              </li>
+            ))}
+          </ol>
+        </Card>
       </div>
     </div>
   );

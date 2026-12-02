@@ -2,13 +2,14 @@
 
 import { ChevronRight, GraduationCap, Plus, School, Users } from "lucide-react";
 import Link from "next/link";
+import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { labelTahun, peraturan } from "@/lib/grading/skala";
 import { getStore } from "@/lib/store";
 import type { Pelajar, Peringkat } from "@/lib/types";
 import { useApp } from "./app-provider";
 import { KelasForm } from "./kelas-form";
-import { Button, Card, Empty, KodBadge, PageHeader, PeringkatBadge, cx } from "./ui";
+import { Button, Card, Empty, KodBadge, PageHeader, PeringkatBadge, SPRING, cx } from "./ui";
 
 function Jalur({ bands }: { bands: { kod: string; min: number; max: number }[] }) {
   return (
@@ -28,7 +29,7 @@ function RingkasSkala({ peringkat }: { peringkat: Peringkat }) {
     <div className="grid gap-4 lg:grid-cols-2">
       <Card className="p-5">
         <div className="mb-3 flex items-center gap-2">
-          <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-900">Peperiksaan → Gred</span>
+          <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-900">Peperiksaan → Gred</span>
           <span className="text-xs text-muted">UB, PPT, UASA, PAT{peringkat === "MENENGAH" ? ", Percubaan SPM" : ""}</span>
         </div>
         <div className="space-y-3 text-sm">
@@ -65,7 +66,7 @@ function RingkasSkala({ peringkat }: { peringkat: Peringkat }) {
 }
 
 export function PeringkatPage({ peringkat }: { peringkat: Peringkat }) {
-  const { kelas, bolehUrusKelas, pengguna } = useApp();
+  const { kelasSesi: kelas, bolehUrusKelas, pengguna, sesi } = useApp();
   const [bil, setBil] = useState<Record<string, number>>({});
   const [form, setForm] = useState(false);
   const r = peringkat === "RENDAH";
@@ -88,7 +89,7 @@ export function PeringkatPage({ peringkat }: { peringkat: Peringkat }) {
       <PageHeader
         eyebrow={<PeringkatBadge peringkat={peringkat} />}
         title={r ? "Sekolah Rendah" : "Sekolah Menengah"}
-        sub={r ? "Tahun 1 hingga Tahun 6" : "Tingkatan 1 hingga Tingkatan 5"}
+        sub={`${r ? "Tahun 1 hingga Tahun 6" : "Tingkatan 1 hingga Tingkatan 5"} · Sesi ${sesi}`}
         actions={bolehUrusKelas && (
           <Button variant={r ? "rendah" : "menengah"} onClick={() => setForm(true)}>
             <Plus className="size-4" aria-hidden /> Kelas baharu
@@ -108,12 +109,14 @@ export function PeringkatPage({ peringkat }: { peringkat: Peringkat }) {
             <section key={t}>
               <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted">{labelTahun(peringkat, t)}</h2>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {senarai.filter((k) => k.tahun === t).map((k) => {
+                {senarai.filter((k) => k.tahun === t).map((k, ki) => {
                   const milik = pengguna?.kelasIds.includes(k.id);
                   return (
-                    <Link key={k.id} href={`/kelas/?id=${encodeURIComponent(k.id)}`} className="group">
-                      <Card className="flex items-center gap-4 p-4 transition-shadow group-hover:shadow-lg">
-                        <div className={cx("flex size-12 shrink-0 items-center justify-center rounded-xl font-mono text-lg font-semibold", r ? "bg-rendah-soft text-teal-900" : "bg-menengah-soft text-indigo-900")}>
+                    <motion.div key={k.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING, delay: ki * 0.04 }} whileHover={{ y: -2 }}>
+                    <Link href={`/kelas/?id=${encodeURIComponent(k.id)}`} className="group block">
+                      <Card className="relative flex items-center gap-4 overflow-hidden p-4 transition-shadow group-hover:shadow-[var(--shadow-lg)]">
+                        <span className={cx("absolute inset-y-0 left-0 w-1", r ? "bg-rendah" : "bg-menengah")} aria-hidden />
+                        <div className={cx("flex size-12 shrink-0 items-center justify-center rounded-xl font-mono text-lg font-semibold", r ? "bg-rendah-soft text-teal-900" : "bg-menengah-soft text-violet-900")}>
                           {k.tahun}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -128,6 +131,7 @@ export function PeringkatPage({ peringkat }: { peringkat: Peringkat }) {
                         <ChevronRight className="size-5 text-slate-400 transition-transform group-hover:translate-x-0.5" aria-hidden />
                       </Card>
                     </Link>
+                    </motion.div>
                   );
                 })}
               </div>

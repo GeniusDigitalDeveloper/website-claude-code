@@ -1,11 +1,12 @@
 "use client";
 
-import { AlertTriangle, ArrowLeft, Download, FileSpreadsheet, Minus, Plus, Save, Upload } from "lucide-react";
+import { AlertTriangle, Download, FileSpreadsheet, Minus, Plus, Save, Upload } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "@/components/app-provider";
-import { Button, Card, Empty, KodBadge, Modal, PageHeader, PeringkatBadge, Select, Spinner, cx, muatTurun, namaFail } from "@/components/ui";
+import { seksyenUntuk } from "@/lib/seksyen";
+import { Button, Card, Empty, KodBadge, Modal, PageHeader, PeringkatBadge, Select, Spinner, cx, muatTurun, namaFail, useSahkan } from "@/components/ui";
 import { analisisSubjek, kiraSubjek, parseNilai, type Keputusan } from "@/lib/grading/kira";
 import { labelTahun, peraturan } from "@/lib/grading/skala";
 import type { BarisImport, HasilImportMarkah } from "@/lib/excel/import";
@@ -41,6 +42,7 @@ function MarkahInner() {
   const s = subjek.find((x) => x.id === subjekId);
   const j = jenis.find((x) => x.id === jenisId);
   const boleh = bolehUbahKelas(kelasId);
+  const sahkan = useSahkan();
 
   const [pelajar, setPelajar] = useState<Pelajar[] | null>(null);
   const [kertas, setKertas] = useState<KertasDef[]>([]);
@@ -121,10 +123,10 @@ function MarkahInner() {
     setData((d) => Object.fromEntries(Object.entries(d).map(([id, b]) => [id, { ...b, k: [...b.k, ""] }])));
     setKotor(true);
   };
-  const buangKertas = () => {
+  const buangKertas = async () => {
     if (kertas.length <= 1) return;
     const ada = Object.values(data).some((b) => (b.k[kertas.length - 1] ?? "") !== "");
-    if (ada && !confirm(`${kertas[kertas.length - 1].nama} sudah ada markah. Buang juga?`)) return;
+    if (ada && !(await sahkan({ tajuk: `Buang ${kertas[kertas.length - 1].nama}?`, mesej: "Kertas ini sudah ada markah. Markahnya akan dibuang selepas anda tekan Simpan.", ya: "Buang", bahaya: true }))) return;
     setKertas((ks) => ks.slice(0, -1));
     setData((d) => Object.fromEntries(Object.entries(d).map(([id, b]) => [id, { ...b, k: b.k.slice(0, -1) }])));
     setKotor(true);
@@ -218,14 +220,12 @@ function MarkahInner() {
 
   return (
     <div className="pb-20">
-      <Link href={`/kelas/?id=${encodeURIComponent(kelasId)}&jenis=${encodeURIComponent(jenisId)}`} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-fg">
-        <ArrowLeft className="size-4" aria-hidden /> {k.nama}
-      </Link>
       <PageHeader
+        seksyen={seksyenUntuk("/kelas", k.peringkat)}
         eyebrow={
           <span className="flex flex-wrap items-center gap-2">
             <PeringkatBadge peringkat={k.peringkat} />
-            <span className={cx("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold", pbd ? "bg-teal-100 text-teal-900" : "bg-indigo-100 text-indigo-900")}>
+            <span className={cx("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold", pbd ? "bg-teal-100 text-teal-900" : "bg-blue-100 text-blue-900")}>
               {pbd ? "PBD → Tahap Penguasaan (TP)" : "Peperiksaan → Gred"}
             </span>
           </span>

@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowLeft, CheckCircle2, ChevronRight, CircleDashed, ClipboardList, Download, FileSpreadsheet, ListChecks, PenLine, Pencil, Plus, Printer, Trash2, Upload, Users } from "lucide-react";
+import { CheckCircle2, ChevronRight, CircleDashed, ClipboardList, Download, FileSpreadsheet, ListChecks, PenLine, Pencil, Plus, Printer, Trash2, Upload, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "@/components/app-provider";
+import { seksyenUntuk } from "@/lib/seksyen";
 import { KelasForm } from "@/components/kelas-form";
-import { Button, Card, Empty, Field, Input, Modal, PageHeader, PeringkatBadge, Spinner, Tabs, cx, muatTurun, namaFail } from "@/components/ui";
+import { Button, Card, Empty, Field, Input, Modal, PageHeader, PeringkatBadge, Spinner, Tabs, cx, muatTurun, namaFail, useSahkan } from "@/components/ui";
 import type { MuridImport } from "@/lib/excel/import";
 import { normalNama } from "@/lib/nama";
 import { labelTahun, peraturan, type Kategori } from "@/lib/grading/skala";
@@ -16,6 +17,7 @@ import { kategoriJenis, type Markah, type Pelajar } from "@/lib/types";
 
 function TabMurid({ kelasId, pelajar, boleh, muat }: { kelasId: string; pelajar: Pelajar[]; boleh: boolean; muat: () => Promise<void> }) {
   const { toast, tetapan, kelas } = useApp();
+  const sahkan = useSahkan();
   const k = kelas.find((x) => x.id === kelasId)!;
   const [edit, setEdit] = useState<Pelajar | null | "baru">(null);
   const [nama, setNama] = useState("");
@@ -48,7 +50,7 @@ function TabMurid({ kelasId, pelajar, boleh, muat }: { kelasId: string; pelajar:
   };
 
   const padam = async (p: Pelajar) => {
-    if (!confirm(`Padam ${p.nama}? Markah murid ini tidak akan dipaparkan lagi.`)) return;
+    if (!(await sahkan({ tajuk: `Padam ${p.nama}?`, mesej: "Markah murid ini tidak akan dipaparkan lagi.", ya: "Padam murid", bahaya: true }))) return;
     try {
       await getStore().remove("pelajar", p.id);
       await muat();
@@ -225,10 +227,10 @@ function TabMarkah({ kelasId, jenisId, setJenisId, markah, bilMurid }: { kelasId
               onClick={() => tukarKategori(c)}
               className={cx(
                 "flex cursor-pointer items-center gap-3 rounded-2xl border-2 p-4 text-left transition-colors",
-                aktif ? (c === "PBD" ? "border-teal-600 bg-teal-50" : "border-indigo-600 bg-indigo-50") : "border-line bg-white/70 hover:bg-white",
+                aktif ? (c === "PBD" ? "border-teal-600 bg-teal-50" : "border-blue-600 bg-blue-50") : "border-line bg-white/70 hover:bg-white",
               )}
             >
-              <span className={cx("flex size-10 shrink-0 items-center justify-center rounded-xl text-white", c === "PBD" ? "bg-teal-700" : "bg-indigo-700")}>
+              <span className={cx("flex size-10 shrink-0 items-center justify-center rounded-xl text-white", c === "PBD" ? "bg-teal-700" : "bg-blue-600")}>
                 {c === "PBD" ? <ListChecks className="size-5" aria-hidden /> : <PenLine className="size-5" aria-hidden />}
               </span>
               <span>
@@ -294,6 +296,7 @@ function KelasInner() {
   const router = useRouter();
   const id = sp.get("id") ?? "";
   const { kelas, jenis, isAdmin, bolehUrusKelas, bolehUbahKelas, toast, muatSemula } = useApp();
+  const sahkan = useSahkan();
   const k = kelas.find((x) => x.id === id);
   const [tab, setTab] = useState<"markah" | "murid">((sp.get("tab") as "murid") ?? "markah");
   const [pelajar, setPelajar] = useState<Pelajar[] | null>(null);
@@ -331,7 +334,7 @@ function KelasInner() {
 
   const padamKelas = async () => {
     if (!pelajar) return;
-    if (!confirm(`Padam kelas ${k.nama} beserta ${pelajar.length} murid dan semua markahnya? Tindakan ini tidak boleh dibatalkan.`)) return;
+    if (!(await sahkan({ tajuk: `Padam kelas ${k.nama}?`, mesej: `Kelas ini beserta ${pelajar.length} murid dan semua markahnya akan dipadam. Tindakan ini tidak boleh dibatalkan.`, ya: "Padam kelas", bahaya: true }))) return;
     try {
       const ops: Tulis[] = [
         ...pelajar.map((p) => ({ col: "pelajar" as const, id: p.id, data: null })),
@@ -349,10 +352,8 @@ function KelasInner() {
 
   return (
     <div>
-      <Link href={k.peringkat === "RENDAH" ? "/rendah/" : "/menengah/"} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-fg">
-        <ArrowLeft className="size-4" aria-hidden /> {k.peringkat === "RENDAH" ? "Sekolah Rendah" : "Sekolah Menengah"}
-      </Link>
       <PageHeader
+        seksyen={seksyenUntuk("/kelas", k.peringkat)}
         eyebrow={<PeringkatBadge peringkat={k.peringkat} />}
         title={k.nama}
         sub={<>{labelTahun(k.peringkat, k.tahun)} · Sesi {k.sesi}{k.guruKelas ? ` · Guru kelas: ${k.guruKelas}` : ""}</>}

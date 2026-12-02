@@ -1,87 +1,122 @@
 @import "tailwindcss";
 
+/*
+ * Design system — PEMARKAHAN AKADEMIK (Prompt Induk, Bahagian 16)
+ * Tema cerah: latar #F8FAFC, permukaan putih, biru utama, teal sokongan,
+ * amber = perhatian, merah = amaran. Setiap bahagian ada warna identiti sendiri.
+ */
 :root {
-  --bg: #f4f7fb;
+  --bg: #f8fafc;
+  --surface: #ffffff;
   --fg: #0f172a;
-  --muted: #475569;
-  --line: #dbe3ee;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --primary: #2563eb;
+  --primary-strong: #1d4ed8;
+  --secondary: #0f766e;
+  --success: #16a34a;
+  --warning: #f59e0b;
+  --danger: #dc2626;
   --navy: #1e293b;
-  --rendah: #0f766e;      /* teal-700, 5.4:1 atas putih */
+
+  /* Peringkat */
+  --rendah: #0f766e; /* teal-700, 5.4:1 */
   --rendah-soft: #ccfbf1;
-  --menengah: #4338ca;    /* indigo-700, 7.9:1 atas putih */
-  --menengah-soft: #e0e7ff;
+  --menengah: #6d28d9; /* violet-700, 7.1:1 */
+  --menengah-soft: #ede9fe;
+
+  /* Warna setiap bahagian (seksyen) */
+  --s-utama: #2563eb;
+  --s-rendah: #0f766e;
+  --s-menengah: #6d28d9;
+  --s-excel: #15803d;
+  --s-keputusan: #b45309;
+  --s-tetapan: #475569;
+  --s-pengguna: #be123c;
+
+  --radius: 14px;
+  --shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px -6px rgb(15 23 42 / 0.08);
+  --shadow-lg: 0 2px 4px rgb(15 23 42 / 0.05), 0 18px 40px -16px rgb(15 23 42 / 0.18);
 }
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-surface: var(--surface);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-navy: var(--navy);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-secondary: var(--secondary);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
   --color-rendah: var(--rendah);
   --color-rendah-soft: var(--rendah-soft);
   --color-menengah: var(--menengah);
   --color-menengah-soft: var(--menengah-soft);
-  --font-sans: var(--font-fira-sans);
-  --font-mono: var(--font-fira-code);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-jakarta);
+  --font-mono: var(--font-mono-ui);
 }
 
 html { -webkit-text-size-adjust: 100%; }
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--font-fira-sans), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
+h1, h2, h3 { font-family: var(--font-jakarta), var(--font-inter), system-ui, sans-serif; text-wrap: balance; }
 
-/* Latar: gradient lembut + grid halus */
-.app-bg {
-  background:
-    radial-gradient(60rem 30rem at 0% -10%, rgb(20 184 166 / 0.14), transparent 60%),
-    radial-gradient(50rem 30rem at 100% 0%, rgb(99 102 241 / 0.13), transparent 60%),
-    var(--bg);
-}
-.grid-lines {
-  background-image:
-    linear-gradient(rgb(15 23 42 / 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(15 23 42 / 0.035) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
+/* Latar aplikasi: tenang, tanpa gradient berlebihan */
+.app-bg { background: var(--bg); }
+.grid-lines { display: none; }
 
+/* Kad — permukaan putih, sudut sederhana, bayang lembut (nama kelas .glass dikekalkan untuk keserasian) */
 .glass {
-  background: rgb(255 255 255 / 0.78);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  border: 1px solid rgb(255 255 255 / 0.9);
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
-:focus-visible { outline: 2px solid #0ea5e9; outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 input[type="number"] { -moz-appearance: textfield; }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-}
-
-@media print {
-  .no-print { display: none !important; }
-  .app-bg { background: #fff; }
-}
-
 /* Bekas jadual yang boleh scroll mesti jadi containing block untuk elemen absolute (cth. .sr-only) */
 .overflow-x-auto, .overflow-auto { position: relative; }
+
+/* Dialog: helaian dari bawah di telefon (gaya iOS), di tengah pada skrin besar */
+dialog.helaian { max-height: 92dvh; }
+@media (max-width: 639px) {
+  dialog.helaian { margin: auto 0 0 0; width: 100%; max-width: 100%; border-radius: 22px 22px 0 0; }
+}
+dialog::backdrop { background: rgb(15 23 42 / 0.45); backdrop-filter: blur(3px); }
 
 /* Skrin sentuh (iPhone/iPad/Android): elak Safari zoom automatik bila kotak isian ditekan */
 @media (pointer: coarse) {
   input, select, textarea { font-size: 16px !important; }
 }
-/* TV & monitor besar: tulisan lebih besar, kandungan lebih lebar */
-@media (min-width: 1800px) {
-  html { font-size: 17px; }
+/* TV & monitor besar: tulisan lebih besar */
+@media (min-width: 1800px) { html { font-size: 17px; } }
+@media (min-width: 2400px) { html { font-size: 19px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
-@media (min-width: 2400px) {
-  html { font-size: 19px; }
+
+/* Cetak: hanya kandungan */
+@media print {
+  .no-print { display: none !important; }
+  body, .app-bg { background: #fff; }
+  .glass { box-shadow: none; }
+  main { padding: 0 !important; }
 }
+
+@keyframes toast-masuk { from { opacity: 0; transform: translateY(16px) scale(0.96); } to { opacity: 1; transform: none; } }

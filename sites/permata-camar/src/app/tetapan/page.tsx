@@ -4,7 +4,7 @@ import { ClipboardList, Layers, Pencil, Plus, RotateCcw, Ruler, School, Trash2 }
 import { useEffect, useState } from "react";
 import { useApp } from "@/components/app-provider";
 import { ModDaftarCard } from "@/components/mod-daftar";
-import { Button, Card, Empty, Field, Input, KodBadge, Modal, PageHeader, Select, Tabs, cx } from "@/components/ui";
+import { Button, Card, Empty, Field, Input, KodBadge, Modal, PageHeader, Select, Tabs, cx, useSahkan } from "@/components/ui";
 import { SKALA_DEFAULT, TP_MENENGAH_DESKRIPTOR, semakSkala, type Band, type SkalaId } from "@/lib/grading/skala";
 import { getStore } from "@/lib/store";
 import { resetDemo } from "@/lib/store/local";
@@ -12,6 +12,7 @@ import { kategoriJenis, type JenisPenilaian, type Peringkat, type Subjek } from 
 
 function TabSekolah() {
   const { tetapan, muatSemula, toast, mod } = useApp();
+  const sahkan = useSahkan();
   const [nama, setNama] = useState(tetapan.namaSekolah);
   const [sesi, setSesi] = useState(tetapan.sesiSemasa);
   const [alamat, setAlamat] = useState(tetapan.alamat ?? "");
@@ -46,7 +47,7 @@ function TabSekolah() {
             <p className="font-semibold">Set semula data demo</p>
             <p className="text-sm text-muted">Padam semua kelas, murid dan markah dalam browser ini.</p>
           </div>
-          <Button variant="danger" onClick={() => { if (confirm("Padam semua data demo?")) { resetDemo(); location.href = "/"; } }}>
+          <Button variant="danger" onClick={async () => { if (await sahkan({ tajuk: "Set semula data demo?", mesej: "Semua kelas, murid dan markah dalam browser ini akan dipadam.", ya: "Padam semua", bahaya: true })) { resetDemo(); location.href = "/"; } }}>
             <RotateCcw className="size-4" aria-hidden /> Set semula
           </Button>
         </Card>
@@ -57,6 +58,7 @@ function TabSekolah() {
 
 function TabJenis() {
   const { jenis, muatSemula, toast } = useApp();
+  const sahkan = useSahkan();
   const [edit, setEdit] = useState<JenisPenilaian | null>(null);
   const simpan = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,7 +74,7 @@ function TabJenis() {
     }
   };
   const padam = async (j: JenisPenilaian) => {
-    if (!confirm(`Padam "${j.nama}"? Markah yang sudah diisi untuk penilaian ini tidak akan dipaparkan.`)) return;
+    if (!(await sahkan({ tajuk: `Padam "${j.nama}"?`, mesej: "Markah yang sudah diisi untuk penilaian ini tidak akan dipaparkan lagi.", ya: "Padam", bahaya: true }))) return;
     await getStore().remove("jenis", j.id);
     await muatSemula();
   };
@@ -212,6 +214,7 @@ function TabSubjek() {
 
 function EditorSkala({ id }: { id: SkalaId }) {
   const { skala, muatSemula, toast } = useApp();
+  const sahkan = useSahkan();
   const s = skala[id];
   const [bands, setBands] = useState<Band[]>(s.bands);
   const [ubah, setUbah] = useState(false);
@@ -228,7 +231,7 @@ function EditorSkala({ id }: { id: SkalaId }) {
     }
   };
   const asal = async () => {
-    if (!confirm("Kembalikan skala ini kepada jadual asal (PDF)?")) return;
+    if (!(await sahkan({ tajuk: "Kembalikan skala asal?", mesej: "Skala ini akan dikembalikan kepada jadual asal (PDF sekolah).", ya: "Kembalikan" }))) return;
     await getStore().remove("skala", id);
     await muatSemula();
     setUbah(false);

@@ -19,7 +19,7 @@ const idBaru = () => `p-${Date.now().toString(36)}${Math.random().toString(36).s
 
 function ExcelInner() {
   const sp = useSearchParams();
-  const { kelas, jenis, subjek, tetapan, skala, pengguna, bolehUbahKelas, bolehUrusKelas, toast } = useApp();
+  const { kelas, kelasSesi, jenis, subjek, tetapan, skala, pengguna, bolehUbahKelas, bolehUrusKelas, toast } = useApp();
   const [kelasId, setKelasId] = useState(sp.get("kelas") ?? "");
   const [jenisId, setJenisId] = useState(sp.get("jenis") ?? "UASA");
   const [subjekBebas, setSubjekBebas] = useState("");
@@ -169,7 +169,7 @@ function ExcelInner() {
     }
   };
 
-  const ikutPeringkat = (p: Peringkat) => kelas.filter((x) => x.peringkat === p);
+  const ikutPeringkat = (p: Peringkat) => kelasSesi.filter((x) => x.peringkat === p);
 
   return (
     <div>
@@ -232,7 +232,7 @@ function ExcelInner() {
 
       {/* Muat turun template */}
       <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted">Belum ada template? Muat turun dahulu</h2>
-      {kelas.length === 0 ? (
+      {kelasSesi.length === 0 ? (
         <Card className="p-6">
           <div className="flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-between">
             <div className="flex items-start gap-3">

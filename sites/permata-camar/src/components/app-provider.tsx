@@ -30,6 +30,12 @@ interface Ctx {
   subjek: Subjek[];
   kelas: Kelas[];
   modDaftar: boolean;
+  /** Sesi akademik yang dipilih di header (kelas ditapis ikut sesi ini) */
+  sesi: string;
+  setSesi: (s: string) => void;
+  senaraiSesi: string[];
+  /** Kelas bagi sesi yang dipilih */
+  kelasSesi: Kelas[];
   setModDaftar: (buka: boolean) => Promise<void>;
   muatSemula: () => Promise<void>;
   toast: (teks: string, jenis?: Toast["jenis"]) => void;
@@ -126,6 +132,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [subjek, setSubjek] = useState<Subjek[]>([]);
   const [kelas, setKelas] = useState<Kelas[]>([]);
   const [modDaftar, setModDaftarState] = useState(false);
+  const [sesiPilih, setSesiPilih] = useState("");
   const [paparLoginAdmin, setPaparLoginAdmin] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const tid = useRef(0);
@@ -272,6 +279,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [toast],
   );
 
+  const sesi = sesiPilih || tetapan.sesiSemasa;
+  const senaraiSesi = useMemo(
+    () => [...new Set([tetapan.sesiSemasa, ...kelas.map((k) => k.sesi)])].filter(Boolean).sort((a, b) => b.localeCompare(a)),
+    [kelas, tetapan.sesiSemasa],
+  );
+  const kelasSesi = useMemo(() => kelas.filter((k) => k.sesi === sesi), [kelas, sesi]);
+  const setSesi = useCallback((v: string) => {
+    setSesiPilih(v);
+    try { localStorage.setItem("pc:sesi", v); } catch {}
+  }, []);
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem("pc:sesi");
+      if (v) setSesiPilih(v);
+    } catch {}
+  }, []);
+
   const isAdmin = pengguna?.peranan === "admin";
   const terbuka = !!pengguna?.terbuka;
   const bolehUrusKelas = !!pengguna && (pengguna.peranan === "admin" || pengguna.peranan === "staf");
@@ -287,9 +311,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<Ctx>(
     () => ({
       sedia, mod, akses, pengguna, tetapan, skala, jenis, subjek, kelas, modDaftar, setModDaftar, muatSemula, toast,
+      sesi, setSesi, senaraiSesi, kelasSesi,
       bolehUbahKelas, bolehUrusKelas, isAdmin, terbuka, masukGoogle, logMasukAdmin, logKeluar, lupaKata, paparLoginAdmin, setPaparLoginAdmin,
     }),
     [sedia, mod, akses, pengguna, tetapan, skala, jenis, subjek, kelas, modDaftar, setModDaftar, muatSemula, toast,
+      sesi, setSesi, senaraiSesi, kelasSesi,
       bolehUbahKelas, bolehUrusKelas, isAdmin, terbuka, masukGoogle, logMasukAdmin, logKeluar, lupaKata, paparLoginAdmin],
   );
 
@@ -301,8 +327,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           <div
             key={t.id}
             role={t.jenis === "ralat" ? "alert" : "status"}
-            className={`pointer-events-auto max-w-md rounded-xl px-4 py-3 text-sm font-medium shadow-lg ${
-              t.jenis === "ralat" ? "bg-red-700 text-white" : t.jenis === "info" ? "bg-navy text-white" : "bg-emerald-700 text-white"
+            style={{ animation: "toast-masuk 380ms cubic-bezier(.2,.9,.25,1.15)" }}
+            className={`pointer-events-auto max-w-md rounded-2xl px-4 py-3 text-sm font-semibold shadow-xl ${
+              t.jenis === "ralat" ? "bg-red-600 text-white" : t.jenis === "info" ? "bg-slate-900 text-white" : "bg-emerald-600 text-white"
             }`}
           >
             {t.teks}

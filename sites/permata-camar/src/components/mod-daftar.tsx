@@ -3,16 +3,17 @@
 import { LockKeyhole, LockKeyholeOpen } from "lucide-react";
 import { useState } from "react";
 import { useApp } from "./app-provider";
-import { Button, Card, cx } from "./ui";
+import { Button, Card, cx, useSahkan } from "./ui";
 
 /** Butang admin untuk hidup/tutup Mod Daftar. */
 export function ModDaftarCard() {
   const { modDaftar, setModDaftar, mod, toast } = useApp();
+  const sahkan = useSahkan();
   const [sibuk, setSibuk] = useState(false);
   if (mod !== "firebase") return null;
   const tukar = async () => {
     const buka = !modDaftar;
-    if (buka && !confirm("Hidupkan Mod Daftar?\n\nSemua pengguna tanpa akaun akan terkeluar dan mesti daftar dengan Google untuk masuk semula.")) return;
+    if (buka && !(await sahkan({ tajuk: "Hidupkan Mod Daftar?", mesej: "Semua pengguna tanpa akaun akan terkeluar dan mesti daftar dengan Google untuk masuk semula.", ya: "Hidupkan" }))) return;
     setSibuk(true);
     try {
       await setModDaftar(buka);
