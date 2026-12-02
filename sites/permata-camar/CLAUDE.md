@@ -87,6 +87,8 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
   SUDAH ADA (192px, segi empat penuh, sama saiz) daripada fail ustaz. Bank baharu: tambah /bank/<nama>.png (pcBankLogo).
 - Hero: padding atas dikurangkan (#utama > .wrap).
 
+- Nombor akaun bank: Poppins SemiBold (600). Butang 'Sumbangan FPX' hijau berkelip (fpxGlow + fpxRing, 1.8s).
+
 ## SEO / Google
 - index.html: canonical https://permatacamar.org/, JSON-LD (WebSite "Permata Camar" + NGO), og:url. admin.html: noindex.
 - hosting/public: robots.txt (Disallow /admin), sitemap.xml, logo-camar.png, favicon.ico + favicon-48/96/144/192.png (ikon Google: fail sebenar, gandaan 48px; JANGAN guna data URL). Search Console: harta Domain permatacamar.org (TXT di Namecheap).

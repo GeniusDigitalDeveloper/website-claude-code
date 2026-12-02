@@ -505,6 +505,15 @@
 :root .kp-scard-h{display:flex;align-items:center;gap:12px}
 :root .kp-bank.kp-scard{display:flex;align-items:center;gap:12px;background:#fff}
 :root .kp-scard .pc-banklogo{width:48px;height:48px;box-shadow:0 0 0 1px rgba(0,0,0,.1),0 6px 14px -8px rgba(0,0,0,.45)}
+/* Nombor akaun bank: Poppins SemiBold (popup Kewangan & Makanan/Peralatan) */
+:root #bankAccountsList .font-mono,:root .kp-bank .n b{font-family:'Poppins',system-ui,sans-serif!important;font-weight:600;letter-spacing:.04em}
+/* Butang "Sumbangan FPX": berkelip cahaya hijau (tarikan) */
+:root .kp-green{position:relative;animation:fpxGlow 1.8s ease-in-out infinite}
+:root .kp-green::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:2px solid rgba(74,222,128,.9);opacity:0;animation:fpxRing 1.8s ease-out infinite;pointer-events:none}
+@keyframes fpxGlow{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.55),0 10px 22px -12px rgba(22,163,74,.9);filter:brightness(1)}50%{box-shadow:0 0 22px 6px rgba(74,222,128,.75),0 10px 22px -12px rgba(22,163,74,.9);filter:brightness(1.12)}}
+@keyframes fpxRing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.08,1.35)}}
+:root .kp-green:hover{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){:root .kp-green,:root .kp-green::after{animation:none}}
 .kp-map{min-height:420px}
 .kp-map iframe{display:block;width:100%;height:100%;min-height:420px;border:0}
 @media (prefers-reduced-motion:reduce){.kp-reveal,.kp-acc-ch,.kp-grp,.kp-shake,.chip{transition:none!important;animation:none!important}}
@@ -2717,7 +2726,7 @@ window.pcBusy = function () {
 /* ===== Kemas kini automatik (tanpa Shift+F5): semak versi setiap 20 saat dan bila halaman/aplikasi dibuka semula.
    Versi baharu -> muat semula sendiri, kekal di bahagian yang sama. Ditangguh jika pengguna sedang mengisi borang. ===== */
 (function () {
-    var BUILD = '20261202184418';
+    var BUILD = '20261202184532';
     if (BUILD === '__PC_' + 'BUILD__' || location.protocol !== 'https:') return;   // salinan tempatan / ujian
     var pending = false, bar = null;
     function busy() { return typeof window.pcBusy === 'function' ? !!window.pcBusy() : false; }
