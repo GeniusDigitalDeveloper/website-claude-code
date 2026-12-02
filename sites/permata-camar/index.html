@@ -1563,14 +1563,14 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         window.renderBankAccounts = function() {
             const banks = arr(window.appState.bankAccounts);
             const fpxRow = `
-                <button type="button" onclick="openSumbangan('fpx')" class="w-full text-left flex items-center gap-4 rounded-2xl bg-white/[.06] border border-white/10 p-4 hover:border-gold-500/40 transition" aria-label="Maklumat sumbangan FPX">
+                <a href="${esc(window.pcFpxUrl())}" target="_blank" rel="noopener noreferrer" class="w-full text-left flex items-center gap-4 rounded-2xl bg-white/[.06] border border-white/10 p-4 hover:border-gold-500/40 transition" aria-label="Bayar melalui FPX (dibuka dalam tab baharu)">
                     <span class="pc-fpx-badge" aria-hidden="true">FPX</span>
                     <div class="min-w-0 flex-1">
                         <span class="block text-[11px] tracking-[.18em] uppercase text-gold-300 font-semibold truncate">Perbankan Internet</span>
                         <span class="block font-semibold text-lg sm:text-xl tracking-wide text-white truncate">Bayar melalui FPX</span>
                     </div>
-                    <span class="w-11 h-11 rounded-xl bg-white/10 text-gold-300 grid place-items-center shrink-0"><i class="fa-solid fa-arrow-right"></i></span>
-                </button>`;
+                    <span class="w-11 h-11 rounded-xl bg-white/10 text-gold-300 grid place-items-center shrink-0"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>`;
             $('bankAccountsList').innerHTML = fpxRow + banks.map(b => `
                 <div class="flex items-center gap-4 rounded-2xl bg-white/[.06] border border-white/10 p-4 hover:border-gold-500/40 transition">
                     <span class="w-11 h-11 rounded-xl bg-gold-500/15 text-gold-400 grid place-items-center shrink-0"><i class="fa-solid fa-building-columns"></i></span>
