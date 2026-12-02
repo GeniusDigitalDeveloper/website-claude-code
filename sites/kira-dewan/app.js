@@ -1,0 +1,345 @@
+{
+'use strict';
+// ================= Simpanan =================
+const KEY='kiraDewan.v1';
+const uid=()=>Math.random().toString(36).slice(2,10);
+const JENIS_KOS={pax:'RM / pax',majlis:'RM / majlis',unit:'RM / unit',peratus:'% harga'};
+const JENIS_BAYAR=['Deposit','Bayaran ke-2','Bayaran penuh','Bayaran lain'];
+const BULAN=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+const HARI=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+
+function defaults(){
+  const k=(nama,jenis,nilai)=>({id:uid(),nama,jenis,nilai});
+  const kos=[k('Katering','pax',12),k('Bridal (pelamin, andaman, baju)','majlis',2500),k('DJ / Sistem PA','majlis',700),
+    k('Homestay','unit',150),k('Operasi dewan (elektrik, air, pekerja, pembersihan)','majlis',1200),k('Kos operasi (% harga)','peratus',35)];
+  const id=n=>kos.find(x=>x.nama.startsWith(n)).id;
+  const produk=[
+    {id:uid(),nama:'Kahwin Pakej Penuh',harga:20000,kos:[id('Katering'),id('Bridal'),id('DJ'),id('Homestay'),id('Operasi dewan')]},
+    {id:uid(),nama:'Kahwin Dewan Sahaja',harga:6000,kos:[id('Operasi dewan'),id('Homestay')]},
+    {id:uid(),nama:'Graduasi',harga:3000,kos:[id('Kos operasi')]},
+    {id:uid(),nama:'Program / NGO / Jabatan',harga:1500,kos:[id('Kos operasi')]},
+  ];
+  return {v:1,nama:'Dewan Permata Camar',kos,produk,kosTetap:[{id:uid(),nama:'Kos tetap (penyelenggaraan, insurans, bil asas, gaji)',jumlah:2000,kekerapan:'bulan'}],tempahan:[]};
+}
+let DB;
+function load(){try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){DB=null}if(!DB||!DB.kos)DB=defaults()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Tak dapat simpan dalam pelayar ini. Guna Backup.')}}
+load();
+
+// ================= Utiliti =================
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(/,/g,''));return isFinite(n)?n:0};
+const rm=v=>(v<0?'-RM':'RM')+Math.abs(Math.round(v)).toLocaleString('en-MY');
+const pct=v=>isFinite(v)?(v*100).toFixed(1)+'%':'-';
+const fdate=s=>{if(!s)return '';const[y,m,d]=s.split('-');return `${d}/${m}/${y}`};
+const hari=s=>s?HARI[new Date(s+'T00:00').getDay()]:'';
+const today=()=>new Date().toISOString().slice(0,10);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
+const I={
+ home:'<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+ cost:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.1-1.6M12 6v2m0 8v2"/>',
+ rep:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',data:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',dl:'<path d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16"/>',up:'<path d="M12 20V8m0 0 5 5m-5-5-5 5M4 4h16"/>',
+ print:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+
+// ================= Kiraan =================
+function kosBaris(l,t){const v=num(l.nilai),q=num(l.kuantiti)||0;
+  switch(l.jenis){case 'pax':return v*num(t.pax);case 'unit':return v*q;case 'peratus':return v/100*jualan(t);default:return v*(q||1)}}
+function jualan(t){return num(t.harga)+(t.addon||[]).reduce((a,x)=>a+num(x.harga),0)-num(t.diskaun)}
+function kosT(t){return (t.kos||[]).reduce((a,l)=>a+kosBaris(l,t),0)}
+function dibayar(t){return (t.bayaran||[]).reduce((a,b)=>a+num(b.jumlah),0)}
+function kira(t){const j=jualan(t),k=kosT(t),b=dibayar(t);
+  return {jualan:j,kos:k,untung:j-k,margin:j?((j-k)/j):NaN,dibayar:b,baki:t.status==='tempah'?Math.max(j-b,0):0}}
+const prodName=id=>(DB.produk.find(p=>p.id===id)||{}).nama||'Lain-lain';
+const aktif=t=>t.status!=='batal';
+function kosTetapTahun(){return DB.kosTetap.reduce((a,k)=>a+num(k.jumlah)*(k.kekerapan==='bulan'?12:1),0)}
+function tahunList(){const s=new Set(DB.tempahan.map(t=>(t.tarikh||'').slice(0,4)).filter(Boolean));s.add(String(new Date().getFullYear()));return [...s].sort().reverse()}
+function ringkas(yr){
+  const ts=DB.tempahan.filter(t=>aktif(t)&&(t.tarikh||'').startsWith(yr));
+  const r={n:ts.length,jualan:0,kos:0,untung:0,baki:0,dibayar:0,pax:0,bulan:BULAN.map(()=>({n:0,jualan:0,kos:0,untung:0})),produk:{},kosItem:{}};
+  for(const t of ts){const c=kira(t);r.jualan+=c.jualan;r.kos+=c.kos;r.untung+=c.untung;r.baki+=c.baki;r.dibayar+=c.dibayar;r.pax+=num(t.pax);
+    const m=+t.tarikh.slice(5,7)-1,b=r.bulan[m];b.n++;b.jualan+=c.jualan;b.kos+=c.kos;b.untung+=c.untung;
+    const p=r.produk[t.produkId]||(r.produk[t.produkId]={n:0,jualan:0,kos:0,untung:0});p.n++;p.jualan+=c.jualan;p.kos+=c.kos;p.untung+=c.untung;
+    for(const l of t.kos||[]){r.kosItem[l.nama]=(r.kosItem[l.nama]||0)+kosBaris(l,t)}}
+  r.tetap=kosTetapTahun();r.bersih=r.untung-r.tetap;return r}
+
+// ================= Navigasi =================
+const TABS=[['utama','Utama','home'],['tempahan','Tempahan','list'],['kos','Kos & Produk','cost'],['laporan','Laporan','rep'],['data','Data','data']];
+let cur=(location.hash.slice(1)||'utama');if(!TABS.some(t=>t[0]===cur))cur='utama';
+let YR=tahunList().includes(String(new Date().getFullYear()))?String(new Date().getFullYear()):tahunList()[0];
+let FILTER={q:'',status:'',produk:''};
+function nav(){ $('#tabs').innerHTML=TABS.map(([id,l,i])=>`<button data-tab="${id}" ${id===cur?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('');
+  $('#bizName').textContent=DB.nama||'Kira Dewan'}
+function go(t){cur=t;history.replaceState(null,'','#'+t);render()}
+function render(){nav();const v=$('#view');
+  v.innerHTML={utama:vUtama,tempahan:vTempahan,kos:vKos,laporan:vLaporan,data:vData}[cur]();label(v);window.scrollTo(0,0)}
+function label(root){for(const tb of root.querySelectorAll('table.stack')){const hs=[...tb.querySelectorAll('thead th')].map(h=>h.textContent);
+  for(const tr of tb.querySelectorAll('tbody tr,tfoot tr'))[...tr.cells].forEach((c,i)=>c.dataset.l=hs[i]||'')}
+  for(const tr of root.querySelectorAll('tr[data-edit]')){tr.tabIndex=0;tr.setAttribute('role','button')}}
+const yrSel=()=>`<select id="yr" aria-label="Tahun" style="width:auto">${tahunList().map(y=>`<option ${y===YR?'selected':''}>${y}</option>`).join('')}</select>`;
+
+// ================= Paparan: Utama =================
+function vUtama(){const r=ringkas(YR),mx=Math.max(1,...r.bulan.map(b=>b.jualan));
+  const up=DB.tempahan.filter(t=>t.status==='tempah'&&t.tarikh>=today()).sort((a,b)=>a.tarikh.localeCompare(b.tarikh)).slice(0,6);
+  const prod=Object.entries(r.produk).sort((a,b)=>b[1].untung-a[1].untung);
+  const ki=Object.entries(r.kosItem).sort((a,b)=>b[1]-a[1]);
+  return `<section class="hero"><div class="wrap">
+   <div class="toolbar" style="margin:0 0 10px"><span class="lbl">Tahun</span>${yrSel()}<div class="sp"></div><button class="btn pri" data-act="baru">${ic('plus')}Tempahan baru</button></div>
+   <div class="lbl">Untung bersih ${esc(YR)} (selepas semua kos)</div>
+   <div class="big ${r.bersih<0?'neg':''}">${rm(r.bersih)}</div>
+   <div class="row">
+    <div class="mini"><span>Jualan</span><b>${rm(r.jualan)}</b></div>
+    <div class="mini"><span>Kos majlis</span><b>${rm(r.kos)}</b></div>
+    <div class="mini"><span>Untung kasar</span><b class="pos">${rm(r.untung)}</b><span>margin ${pct(r.jualan?r.untung/r.jualan:NaN)}</span></div>
+    <div class="mini"><span>Kos tetap setahun</span><b>${rm(r.tetap)}</b></div>
+    <div class="mini"><span>Majlis</span><b>${r.n}</b></div>
+   </div></div></section>
+  <main class="wrap grid">
+   <div class="kpis">
+    <div class="card kpi"><div class="l">Wang diterima</div><div class="v">${rm(r.dibayar)}</div><div class="s">semua bayaran direkod</div></div>
+    <div class="card kpi"><div class="l">Baki belum dibayar</div><div class="v ${r.baki?'neg':''}">${rm(r.baki)}</div><div class="s">tempahan belum selesai</div></div>
+    <div class="card kpi"><div class="l">Purata jualan / majlis</div><div class="v">${rm(r.n?r.jualan/r.n:0)}</div><div class="s">untung ${rm(r.n?r.untung/r.n:0)} / majlis</div></div>
+    <div class="card kpi"><div class="l">Tetamu (pax)</div><div class="v">${r.pax.toLocaleString('en-MY')}</div><div class="s">jumlah pax ${esc(YR)}</div></div>
+   </div>
+   <div class="two">
+    <div class="card"><h3>Jualan & untung setiap bulan</h3>
+     <div class="legend"><span><i style="background:var(--sky)"></i>Jualan</span><span><i style="background:var(--grn)"></i>Untung kasar</span></div>
+     <div class="bars">${r.bulan.map((b,i)=>`<div class="brow"><span>${BULAN[i]}</span><div class="btrack"><div class="bfill j" style="width:${b.jualan/mx*100}%"></div><div class="bfill u" style="width:${Math.max(0,b.untung)/mx*100}%"></div></div><span class="n" style="text-align:right">${b.jualan?rm(b.jualan):'-'}</span></div>`).join('')}</div></div>
+    <div class="grid" style="align-content:start">
+     <div class="card"><h3>Ikut produk</h3>${prod.length?`<div class="scroll"><table class="stack"><thead><tr><th>Produk</th><th class="n">Bil.</th><th class="n">Jualan</th><th class="n">Untung</th><th class="n">Margin</th></tr></thead><tbody>
+      ${prod.map(([id,p])=>`<tr><td>${esc(prodName(id))}</td><td class="n">${p.n}</td><td class="n">${rm(p.jualan)}</td><td class="n">${rm(p.untung)}</td><td class="n">${pct(p.jualan?p.untung/p.jualan:NaN)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada tempahan tahun ini.</div>'}</div>
+     <div class="card"><h3>Ke mana kos pergi</h3>${ki.length?`<table><tbody>${ki.map(([n,v])=>`<tr><td>${esc(n)}</td><td class="n">${rm(v)}</td><td class="n" style="width:70px">${pct(r.kos?v/r.kos:NaN)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Tiada kos lagi.</div>'}</div>
+    </div>
+   </div>
+   <div class="card"><h3>Majlis akan datang</h3>${up.length?`<div class="scroll"><table class="stack"><thead><tr><th>Tarikh</th><th>Pemohon</th><th>Produk</th><th class="n">Jualan</th><th class="n">Baki</th></tr></thead><tbody>
+    ${up.map(t=>{const c=kira(t);return `<tr class="click" data-edit="${t.id}"><td>${fdate(t.tarikh)} <span class="note">${hari(t.tarikh)}</span></td><td>${esc(t.pemohon)}</td><td>${esc(prodName(t.produkId))}</td><td class="n">${rm(c.jualan)}</td><td class="n ${c.baki?'neg':''}">${rm(c.baki)}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Tiada majlis akan datang berstatus "Tempah".</div>'}</div>
+  </main>`}
+
+// ================= Paparan: Tempahan =================
+function vTempahan(){
+  const q=FILTER.q.toLowerCase();
+  const ts=DB.tempahan.filter(t=>(t.tarikh||'').startsWith(YR)&&(!FILTER.status||t.status===FILTER.status)&&(!FILTER.produk||t.produkId===FILTER.produk)
+     &&(!q||[t.pemohon,t.telefon,t.pengantin,t.catatan].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.tarikh||'').localeCompare(b.tarikh||''));
+  const tot={j:0,k:0,u:0,b:0};
+  const rows=ts.map(t=>{const c=kira(t);if(aktif(t)){tot.j+=c.jualan;tot.k+=c.kos;tot.u+=c.untung;tot.b+=c.baki}
+    return `<tr class="click" data-edit="${t.id}"><td>${fdate(t.tarikh)} <span class="note">${hari(t.tarikh)}</span></td><td><b>${esc(t.pemohon)}</b>${t.pengantin?`<div class="note">${esc(t.pengantin)}</div>`:''}</td><td>${esc(prodName(t.produkId))}</td><td class="n">${num(t.pax)||''}</td>
+    <td class="n">${rm(c.jualan)}</td><td class="n">${rm(c.kos)}</td><td class="n ${c.untung<0?'neg':'pos'}">${rm(c.untung)}</td><td class="n ${c.baki?'neg':''}">${c.baki?rm(c.baki):'-'}</td><td><span class="pill p-${t.status}">${{tempah:'Tempah',selesai:'Selesai',batal:'Batal'}[t.status]}</span></td></tr>`}).join('');
+  return `<main class="wrap"><div class="toolbar"><h2 style="margin:0">Tempahan</h2>${yrSel()}<div class="sp"></div><button class="btn pri" data-act="baru">${ic('plus')}Tempahan baru</button></div>
+  <div class="toolbar"><input type="search" id="q" placeholder="Cari nama, telefon, pengantin…" value="${esc(FILTER.q)}" style="max-width:320px" aria-label="Cari">
+   <select id="fs" style="width:auto" aria-label="Status"><option value="">Semua status</option>${['tempah','selesai','batal'].map(s=>`<option value="${s}" ${FILTER.status===s?'selected':''}>${s[0].toUpperCase()+s.slice(1)}</option>`).join('')}</select>
+   <select id="fp" style="width:auto" aria-label="Produk"><option value="">Semua produk</option>${DB.produk.map(p=>`<option value="${p.id}" ${FILTER.produk===p.id?'selected':''}>${esc(p.nama)}</option>`).join('')}</select></div>
+  <div class="card scroll">${ts.length?`<table class="stack"><thead><tr><th>Tarikh</th><th>Pemohon</th><th>Produk</th><th class="n">Pax</th><th class="n">Jualan</th><th class="n">Kos</th><th class="n">Untung</th><th class="n">Baki</th><th>Status</th></tr></thead>
+  <tbody>${rows}</tbody><tfoot><tr><td>Jumlah</td><td>${ts.length} tempahan</td><td></td><td></td><td class="n">${rm(tot.j)}</td><td class="n">${rm(tot.k)}</td><td class="n">${rm(tot.u)}</td><td class="n">${rm(tot.b)}</td><td></td></tr></tfoot></table>`
+  :`<div class="empty">Tiada tempahan untuk ${esc(YR)}.<br><br><button class="btn pri" data-act="baru">${ic('plus')}Tambah tempahan pertama</button><br><br><span class="note">Atau import fail Excel tempahan di tab Data.</span></div>`}</div>
+  <p class="note">Majlis berstatus Batal tidak dikira dalam jumlah. Klik mana-mana baris untuk lihat & ubah.</p></main>`}
+
+// ================= Borang tempahan =================
+let ED=null;
+function lineFromKos(k,t){return {kosId:k.id,nama:k.nama,jenis:k.jenis,nilai:k.nilai,kuantiti:k.jenis==='unit'?1:(k.jenis==='majlis'?1:'')}}
+function openForm(id){
+  const src=id?DB.tempahan.find(t=>t.id===id):null;
+  if(src)ED=JSON.parse(JSON.stringify(src));
+  else{const p=DB.produk[0]||{kos:[]};ED={id:uid(),tarikh:today(),pemohon:'',telefon:'',produkId:p.id,pengantin:'',tema:'',pax:'',harga:p.harga||'',diskaun:'',status:'tempah',catatan:'',
+    addon:[],bayaran:[],kos:p.kos.map(kid=>DB.kos.find(k=>k.id===kid)).filter(Boolean).map(k=>lineFromKos(k))}}
+  drawForm(!src);$('#dlg').showModal()}
+function drawForm(isNew){const t=ED,c=kira(t);
+  const kosOpts=DB.kos.map(k=>`<option value="${k.id}">${esc(k.nama)}</option>`).join('');
+  $('#dlg').innerHTML=`<form id="frm" method="dialog">
+  <div class="dh"><h2>${isNew?'Tempahan baru':'Ubah tempahan'}</h2><button type="button" class="ib" data-act="tutup" aria-label="Tutup">${ic('x')}</button></div>
+  <div class="db">
+   <div class="sum" id="sum">${sumHtml(c)}</div>
+   <div class="card"><h3>Maklumat majlis</h3><div class="fr">
+    <label class="f"><span>Tarikh majlis</span><input type="date" data-k="tarikh" value="${esc(t.tarikh)}" required></label>
+    <label class="f"><span>Produk / pakej</span><select data-k="produkId" id="selProd">${DB.produk.map(p=>`<option value="${p.id}" ${p.id===t.produkId?'selected':''}>${esc(p.nama)}</option>`).join('')}</select></label>
+    <label class="f"><span>Status</span><select data-k="status">${[['tempah','Tempah (belum selesai)'],['selesai','Selesai'],['batal','Batal']].map(([v,l])=>`<option value="${v}" ${t.status===v?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label class="f"><span>Nama pemohon</span><input type="text" data-k="pemohon" value="${esc(t.pemohon)}" required></label>
+    <label class="f"><span>No. telefon</span><input type="tel" data-k="telefon" value="${esc(t.telefon)}"></label>
+    <label class="f"><span>Nama pengantin / masa majlis</span><input type="text" data-k="pengantin" value="${esc(t.pengantin)}"></label>
+    <label class="f"><span>Tema / warna</span><input type="text" data-k="tema" value="${esc(t.tema)}"></label>
+    <label class="f"><span>Pax (tetamu)</span><input type="number" inputmode="numeric" min="0" data-k="pax" value="${esc(t.pax)}"></label>
+   </div><label class="f" style="margin-top:12px"><span>Catatan</span><textarea data-k="catatan">${esc(t.catatan)}</textarea></label></div>
+
+   <div class="card"><h3>Jualan</h3><div class="fr">
+    <label class="f"><span>Harga pakej (RM)</span><input type="number" inputmode="decimal" min="0" step="0.01" data-k="harga" value="${esc(t.harga)}"></label>
+    <label class="f"><span>Diskaun (RM)</span><input type="number" inputmode="decimal" min="0" step="0.01" data-k="diskaun" value="${esc(t.diskaun)}"></label></div>
+    <p class="note" style="margin:12px 0 6px">Tambahan / add-on yang dicaj (kek, kanopi, kompang, homestay tambahan…)</p>
+    <div class="lines">${t.addon.map((a,i)=>`<div class="line" style="grid-template-columns:minmax(0,3fr) minmax(0,1fr) 40px"><input type="text" data-arr="addon" data-i="${i}" data-f="nama" value="${esc(a.nama)}" placeholder="Nama tambahan" aria-label="Nama tambahan"><input type="number" step="0.01" data-arr="addon" data-i="${i}" data-f="harga" value="${esc(a.harga)}" placeholder="RM" aria-label="Harga tambahan"><button type="button" class="ib" data-del="addon" data-i="${i}" aria-label="Buang tambahan">${ic('trash')}</button></div>`).join('')}</div>
+    <button type="button" class="btn sm" data-add="addon" style="margin-top:8px">${ic('plus')}Tambah add-on</button></div>
+
+   <div class="card"><h3>Kos majlis</h3><p class="note" style="margin-top:0">Diisi automatik ikut produk. Ubah nilai, kuantiti, atau tambah kos lain.</p>
+    <div class="lines"><div class="line lh"><span>Perkara</span><span>Jenis</span><span>Nilai</span><span>Kuantiti</span><span style="text-align:right">Jumlah</span><span></span></div>
+    ${t.kos.map((l,i)=>`<div class="line"><input type="text" data-arr="kos" data-i="${i}" data-f="nama" value="${esc(l.nama)}" aria-label="Nama kos">
+     <select data-arr="kos" data-i="${i}" data-f="jenis" aria-label="Jenis kos">${Object.entries(JENIS_KOS).map(([v,lb])=>`<option value="${v}" ${l.jenis===v?'selected':''}>${lb}</option>`).join('')}</select>
+     <input type="number" step="0.01" data-arr="kos" data-i="${i}" data-f="nilai" value="${esc(l.nilai)}" aria-label="Nilai">
+     <input type="number" step="1" data-arr="kos" data-i="${i}" data-f="kuantiti" value="${esc(l.kuantiti)}" ${l.jenis==='pax'||l.jenis==='peratus'?'disabled placeholder="auto"':''} aria-label="Kuantiti">
+     <span class="amt" data-amt="${i}">${rm(kosBaris(l,t))}</span><button type="button" class="ib" data-del="kos" data-i="${i}" aria-label="Buang kos">${ic('trash')}</button></div>`).join('')}</div>
+    <div class="toolbar" style="margin:10px 0 0"><select id="addKosSel" style="width:auto;max-width:260px" aria-label="Pilih kos">${kosOpts}<option value="">Kos lain (taip sendiri)</option></select><button type="button" class="btn sm" data-add="kos">${ic('plus')}Tambah kos</button>
+    <button type="button" class="btn sm" data-act="ikutProduk">Set semula ikut produk</button></div></div>
+
+   <div class="card"><h3>Bayaran diterima</h3>
+    <div class="lines">${t.bayaran.map((b,i)=>`<div class="line" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr) 40px"><select data-arr="bayaran" data-i="${i}" data-f="jenis" aria-label="Jenis bayaran">${JENIS_BAYAR.map(j=>`<option ${b.jenis===j?'selected':''}>${j}</option>`).join('')}</select>
+     <input type="date" data-arr="bayaran" data-i="${i}" data-f="tarikh" value="${esc(b.tarikh)}" aria-label="Tarikh bayaran"><input type="number" step="0.01" data-arr="bayaran" data-i="${i}" data-f="jumlah" value="${esc(b.jumlah)}" placeholder="RM" aria-label="Jumlah bayaran">
+     <button type="button" class="ib" data-del="bayaran" data-i="${i}" aria-label="Buang bayaran">${ic('trash')}</button></div>`).join('')}</div>
+    <button type="button" class="btn sm" data-add="bayaran" style="margin-top:8px">${ic('plus')}Tambah bayaran</button></div>
+  </div>
+  <div class="df">${isNew?'':`<button type="button" class="btn dan" data-act="padam">${ic('trash')}Padam</button><button type="button" class="btn" data-act="salin">${ic('copy')}Salin</button>`}<div class="sp"></div>
+   <button type="button" class="btn" data-act="tutup">Batal</button><button type="button" class="btn pri" data-act="simpan">Simpan</button></div></form>`}
+function sumHtml(c){return `<div><span>Jualan</span><b>${rm(c.jualan)}</b></div><div><span>Kos</span><b>${rm(c.kos)}</b></div><div><span>Untung</span><b class="${c.untung<0?'neg':'pos'}">${rm(c.untung)}</b></div><div><span>Margin</span><b>${pct(c.margin)}</b></div><div><span>Dibayar</span><b>${rm(c.dibayar)}</b></div><div><span>Baki${ED&&ED.status!=='tempah'?' (selesai)':''}</span><b class="${c.baki>0?'neg':''}">${rm(c.baki)}</b></div>`}
+function liveSum(){const c=kira(ED);$('#sum').innerHTML=sumHtml(c);ED.kos.forEach((l,i)=>{const e=document.querySelector(`[data-amt="${i}"]`);if(e)e.textContent=rm(kosBaris(l,ED))})}
+
+// ================= Paparan: Kos & Produk =================
+function vKos(){
+  return `<main class="wrap grid"><div><h2>Kos & Produk</h2><p class="note" style="margin-top:-6px">Harga kos di sini ialah nilai asal. Ia diisi automatik setiap kali ustaz buat tempahan baru (tempahan lama tidak berubah).</p></div>
+  <div class="card"><h3>Senarai kos</h3><div class="lines"><div class="line lh" style="grid-template-columns:minmax(0,3fr) minmax(0,1.3fr) minmax(0,1fr) 40px"><span>Perkara</span><span>Jenis</span><span>Nilai asal</span><span></span></div>
+   ${DB.kos.map((k,i)=>`<div class="line" style="grid-template-columns:minmax(0,3fr) minmax(0,1.3fr) minmax(0,1fr) 40px"><input type="text" data-set="kos" data-i="${i}" data-f="nama" value="${esc(k.nama)}" aria-label="Nama kos">
+    <select data-set="kos" data-i="${i}" data-f="jenis" aria-label="Jenis">${Object.entries(JENIS_KOS).map(([v,l])=>`<option value="${v}" ${k.jenis===v?'selected':''}>${l}</option>`).join('')}</select>
+    <input type="number" step="0.01" data-set="kos" data-i="${i}" data-f="nilai" value="${esc(k.nilai)}" aria-label="Nilai"><button class="ib" data-sdel="kos" data-i="${i}" aria-label="Buang kos">${ic('trash')}</button></div>`).join('')}</div>
+   <button class="btn sm" data-sadd="kos" style="margin-top:10px">${ic('plus')}Tambah jenis kos</button>
+   <p class="note">Jenis: <b>RM / pax</b> darab bilangan tetamu, <b>RM / majlis</b> sekali setiap majlis, <b>RM / unit</b> darab kuantiti (contoh homestay), <b>% harga</b> peratus daripada jualan.</p></div>
+
+  <div class="card"><h3>Produk / pakej</h3><p class="note" style="margin-top:0">Tanda kos yang termasuk dalam setiap produk. Tambah produk baru untuk jualan lain (contoh: sewa homestay sahaja, katering luar, sewa kanopi).</p>
+   <div class="grid">${DB.produk.map((p,i)=>`<div style="border:1px solid var(--line);border-radius:12px;padding:12px">
+    <div class="fr"><label class="f"><span>Nama produk</span><input type="text" data-set="produk" data-i="${i}" data-f="nama" value="${esc(p.nama)}"></label>
+    <label class="f"><span>Harga asal (RM)</span><input type="number" step="0.01" data-set="produk" data-i="${i}" data-f="harga" value="${esc(p.harga)}"></label></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px">${DB.kos.map(k=>`<label style="display:flex;gap:6px;align-items:center;min-height:36px"><input type="checkbox" data-pk="${i}" value="${k.id}" ${p.kos.includes(k.id)?'checked':''} style="width:20px;height:20px">${esc(k.nama)}</label>`).join('')}</div>
+    <div style="text-align:right"><button class="btn sm dan" data-sdel="produk" data-i="${i}">${ic('trash')}Buang produk</button></div></div>`).join('')}</div>
+   <button class="btn sm" data-sadd="produk" style="margin-top:10px">${ic('plus')}Tambah produk</button></div>
+
+  <div class="card"><h3>Kos tetap (bukan setiap majlis)</h3><p class="note" style="margin-top:0">Contoh: penyelenggaraan, insurans, bil asas, gaji tetap, iklan. Ditolak daripada untung kasar untuk dapat untung bersih.</p>
+   <div class="lines">${DB.kosTetap.map((k,i)=>`<div class="line" style="grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1.2fr) 40px"><input type="text" data-set="kosTetap" data-i="${i}" data-f="nama" value="${esc(k.nama)}" aria-label="Nama kos tetap">
+    <input type="number" step="0.01" data-set="kosTetap" data-i="${i}" data-f="jumlah" value="${esc(k.jumlah)}" aria-label="Jumlah"><select data-set="kosTetap" data-i="${i}" data-f="kekerapan" aria-label="Kekerapan"><option value="bulan" ${k.kekerapan==='bulan'?'selected':''}>sebulan</option><option value="tahun" ${k.kekerapan==='tahun'?'selected':''}>setahun</option></select>
+    <button class="ib" data-sdel="kosTetap" data-i="${i}" aria-label="Buang">${ic('trash')}</button></div>`).join('')}</div>
+   <button class="btn sm" data-sadd="kosTetap" style="margin-top:10px">${ic('plus')}Tambah kos tetap</button>
+   <p><b>Jumlah kos tetap setahun: ${rm(kosTetapTahun())}</b></p></div>
+  <div class="card"><h3>Nama perniagaan</h3><input type="text" data-set="nama" value="${esc(DB.nama)}" aria-label="Nama perniagaan"></div></main>`}
+
+// ================= Paparan: Laporan =================
+function vLaporan(){const r=ringkas(YR),ys=tahunList();
+  const prod=Object.entries(r.produk).sort((a,b)=>b[1].jualan-a[1].jualan);
+  const cmp=ys.slice(0,4).map(y=>[y,ringkas(y)]);
+  return `<main class="wrap grid"><div class="toolbar"><h2 style="margin:0">Laporan</h2>${yrSel()}<div class="sp"></div>
+   <button class="btn" data-act="xlsx">${ic('dl')}Excel</button><button class="btn" data-act="print">${ic('print')}Cetak / PDF</button></div>
+  <div class="card"><h3>Untung rugi ${esc(YR)}</h3><table><tbody>
+   <tr><td>Jualan (harga + add-on − diskaun)</td><td class="n">${rm(r.jualan)}</td></tr>
+   ${Object.entries(r.kosItem).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<tr><td>(−) ${esc(n)}</td><td class="n">${rm(v)}</td></tr>`).join('')}
+   <tr><td><b>Untung kasar</b> <span class="note">margin ${pct(r.jualan?r.untung/r.jualan:NaN)}</span></td><td class="n"><b>${rm(r.untung)}</b></td></tr>
+   ${DB.kosTetap.map(k=>`<tr><td>(−) ${esc(k.nama)}</td><td class="n">${rm(num(k.jumlah)*(k.kekerapan==='bulan'?12:1))}</td></tr>`).join('')}
+   <tr><td><b>Untung bersih</b> <span class="note">margin ${pct(r.jualan?r.bersih/r.jualan:NaN)}</span></td><td class="n"><b class="${r.bersih<0?'neg':'pos'}">${rm(r.bersih)}</b></td></tr></tbody></table></div>
+  <div class="card scroll"><h3>Ikut produk</h3><table class="stack"><thead><tr><th>Produk</th><th class="n">Bil.</th><th class="n">Jualan</th><th class="n">Kos</th><th class="n">Untung</th><th class="n">Margin</th></tr></thead><tbody>
+   ${prod.map(([id,p])=>`<tr><td>${esc(prodName(id))}</td><td class="n">${p.n}</td><td class="n">${rm(p.jualan)}</td><td class="n">${rm(p.kos)}</td><td class="n">${rm(p.untung)}</td><td class="n">${pct(p.jualan?p.untung/p.jualan:NaN)}</td></tr>`).join('')}</tbody>
+   <tfoot><tr><td>Jumlah</td><td class="n">${r.n}</td><td class="n">${rm(r.jualan)}</td><td class="n">${rm(r.kos)}</td><td class="n">${rm(r.untung)}</td><td class="n">${pct(r.jualan?r.untung/r.jualan:NaN)}</td></tr></tfoot></table></div>
+  <div class="card scroll"><h3>Ikut bulan</h3><table class="stack"><thead><tr><th>Bulan</th><th class="n">Majlis</th><th class="n">Jualan</th><th class="n">Kos</th><th class="n">Untung kasar</th></tr></thead><tbody>
+   ${r.bulan.map((b,i)=>`<tr><td>${BULAN[i]}</td><td class="n">${b.n}</td><td class="n">${rm(b.jualan)}</td><td class="n">${rm(b.kos)}</td><td class="n">${rm(b.untung)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card scroll"><h3>Banding tahun</h3><table class="stack"><thead><tr><th>Tahun</th><th class="n">Majlis</th><th class="n">Jualan</th><th class="n">Untung kasar</th><th class="n">Untung bersih</th></tr></thead><tbody>
+   ${cmp.map(([y,x])=>`<tr><td>${esc(y)}</td><td class="n">${x.n}</td><td class="n">${rm(x.jualan)}</td><td class="n">${rm(x.untung)}</td><td class="n">${rm(x.bersih)}</td></tr>`).join('')}</tbody></table></div></main>`}
+
+// ================= Paparan: Data =================
+function vData(){return `<main class="wrap grid"><h2>Data & backup</h2>
+ <div class="card"><h3>Import fail Excel tempahan</h3><p class="note" style="margin-top:0">Pilih fail Excel tempahan dewan (format TEMPAHAN DEWAN: satu sheet setiap tahun, lajur TARIKH, PEMOHON … HARGA PAKEJ, BAYARAN). Kos diisi automatik ikut produk. Tempahan sedia ada pada tarikh & nama yang sama tidak diduplikasi.</p>
+  <button class="btn sky" data-act="impXls">${ic('up')}Import Excel</button></div>
+ <div class="card"><h3>Backup</h3><p class="note" style="margin-top:0">Data disimpan dalam peranti ini sahaja. Buat backup selalu, dan guna fail backup untuk pindah ke telefon/komputer lain.</p>
+  <div class="toolbar"><button class="btn" data-act="expJson">${ic('dl')}Simpan backup (.json)</button><button class="btn" data-act="impJson">${ic('up')}Buka backup</button><button class="btn" data-act="xlsx">${ic('dl')}Eksport Excel</button></div></div>
+ <div class="card"><h3>Mula semula</h3><p class="note" style="margin-top:0">Padam semua tempahan dan tetapan. Tidak boleh diundur — simpan backup dulu.</p><button class="btn dan" data-act="reset">${ic('trash')}Padam semua data</button></div>
+ <p class="note">Ada ${DB.tempahan.length} tempahan dalam sistem.</p></main>`}
+
+// ================= Import / Eksport =================
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function exportXlsx(){if(!window.XLSX)return toast('Modul Excel belum dimuat. Cuba lagi.');
+  const wb=XLSX.utils.book_new();
+  const rows=DB.tempahan.slice().sort((a,b)=>(a.tarikh||'').localeCompare(b.tarikh||'')).map(t=>{const c=kira(t);return {Tarikh:fdate(t.tarikh),Hari:hari(t.tarikh),Pemohon:t.pemohon,Telefon:t.telefon,Produk:prodName(t.produkId),'Pengantin/Masa':t.pengantin,Pax:num(t.pax),'Harga Pakej':num(t.harga),'Add-on':(t.addon||[]).reduce((a,x)=>a+num(x.harga),0),Diskaun:num(t.diskaun),Jualan:c.jualan,
+    ...Object.fromEntries((t.kos||[]).map(l=>['Kos: '+l.nama,Math.round(kosBaris(l,t)*100)/100])),'Jumlah Kos':c.kos,Untung:c.untung,'Margin %':isFinite(c.margin)?+(c.margin*100).toFixed(1):'',Dibayar:c.dibayar,Baki:c.baki,Status:t.status,Catatan:t.catatan}});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Tempahan');
+  const ys=tahunList().sort();const sum=[];
+  for(const y of ys){const r=ringkas(y);sum.push({Tahun:y,Majlis:r.n,Jualan:r.jualan,'Kos Majlis':r.kos,'Untung Kasar':r.untung,'Kos Tetap':r.tetap,'Untung Bersih':r.bersih,'Baki Belum Bayar':r.baki})}
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sum),'Ringkasan');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(DB.kos.map(k=>({Kos:k.nama,Jenis:JENIS_KOS[k.jenis],Nilai:k.nilai}))),'Senarai Kos');
+  const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});download(`kira-dewan-${today()}.xlsx`,new Blob([out],{type:'application/octet-stream'}));toast('Fail Excel dimuat turun')}
+
+function xDate(v,yr){if(v==null||v==='')return '';if(v instanceof Date&&!isNaN(v))return new Date(v.getTime()-v.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  if(typeof v==='number'){const d=XLSX.SSF.parse_date_code(v);return d?`${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`:''}
+  const m=String(v).match(/(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*\.?(\d{4,5})/);if(m){let y=m[3];if(y.length===5)y=y.slice(0,1)+y.slice(2);return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}return ''}
+function xMoney(v){if(v==null)return 0;if(typeof v==='number')return v;const s=String(v);if(s.includes('/'))return 0;return (s.match(/\d[\d,]*(\.\d+)?/g)||[]).reduce((a,n)=>a+parseFloat(n.replace(/,/g,'')),0)}
+function xHas(v){if(v==null)return null;const s=String(v).trim().toLowerCase();if(!s||s==='-')return false;return !/sendiri|luar|shj/.test(s)}
+function xUnits(v){if(v==null||v==='')return 0;if(typeof v==='number')return 1;const s=String(v).toLowerCase().trim();if(s==='-'||s.includes('nikah'))return 0;
+  const m=s.match(/(\d+)\s*(unit|homestay)/)||s.match(/^(\d)$/);return m?+m[1]:1}
+function ensureProduk(nama,base){let p=DB.produk.find(x=>x.nama.toLowerCase()===nama.toLowerCase());if(!p){const d=defaults(),q=d.produk.find(x=>x.nama===base);
+  p={id:uid(),nama,harga:q?q.harga:0,kos:q?q.kos.map(id=>{const kn=d.kos.find(k=>k.id===id).nama;const mine=DB.kos.find(k=>k.nama===kn);return mine&&mine.id}).filter(Boolean):[]};DB.produk.push(p)}return p}
+function importXls(file){const rd=new FileReader();rd.onload=e=>{try{
+  const wb=XLSX.read(e.target.result,{type:'array',cellDates:true});let added=0,skip=0;
+  const pKP=ensureProduk('Kahwin Pakej Penuh','Kahwin Pakej Penuh'),pDS=ensureProduk('Kahwin Dewan Sahaja','Kahwin Dewan Sahaja'),pG=ensureProduk('Graduasi','Graduasi'),pP=ensureProduk('Program / NGO / Jabatan','Program / NGO / Jabatan');
+  for(const name of wb.SheetNames){const ws=wb.Sheets[name];const A=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+    const hdr=(A[2]||[]).map(x=>String(x||'').toUpperCase());if(!hdr[0]||!hdr[0].includes('TARIKH'))continue;
+    const hasDisc=hdr.some(h=>h.includes('DISKAUN'));
+    for(let r=4;r<A.length;r++){const R=A[r];const g=c=>R['ABCDEFGHIJKLMNOPQRSTUVWXY'.indexOf(c)];
+      const pem=g('C');if(!pem||/SUB TOTAL/i.test(String(g('A'))))continue;const tarikh=xDate(g('A'));if(!tarikh)continue;
+      const pemohon=String(pem).trim();
+      if(DB.tempahan.some(t=>t.tarikh===tarikh&&t.pemohon===pemohon)){skip++;continue}
+      const harga=typeof g('P')==='number'?g('P'):0,pax=typeof g('O')==='number'?g('O'):'';
+      const txt=`${g('E')||''} ${pemohon}`.toLowerCase(),pas=String(g('F')||'').includes('&');
+      let prod;if(!/kursus/.test(txt)&&(pas||/kahwin|kawin|khawin|menantu|full pakej/.test(txt)))prod=harga>=12000?pKP:pDS;else if(/gr?a?duasi|gtraduasi/.test(txt))prod=pG;else prod=pP;
+      const full=prod===pKP;const flag=c=>{const h=xHas(g(c));return h===null?full:h};
+      const kos=prod.kos.map(id=>DB.kos.find(k=>k.id===id)).filter(Boolean).map(k=>lineFromKos(k)).filter(l=>{
+        if(/^katering/i.test(l.nama))return flag('I');if(/^bridal/i.test(l.nama))return flag('J');if(/^dj/i.test(l.nama))return flag('K');
+        if(/^homestay/i.test(l.nama)){l.kuantiti=xUnits(g('L'));return l.kuantiti>0}return true});
+      const bay=[];const add=(j,v,d)=>{const m=xMoney(v);if(m)bay.push({jenis:j,jumlah:m,tarikh:xDate(d)})};
+      add('Deposit',g('Q'),g('R'));add('Bayaran ke-2',g('S'),g('U'));add('Bayaran ke-2',g('T'),g('U'));add('Bayaran penuh',g('V'),g('W'));
+      const y=String(g('Y')||'').toLowerCase();let status=/selesai/.test(y)||tarikh<today()?'selesai':'tempah';if(/cancel|batal/.test(y)&&!/deposit/.test(y))status='batal';
+      DB.tempahan.push({id:uid(),tarikh,pemohon,telefon:String(g('D')||''),produkId:prod.id,pengantin:String(g('F')||''),tema:String(g('G')||''),pax,harga,
+        diskaun:hasDisc?xMoney(g('X')):0,status,catatan:[g('E'),g('N')?'Add-on: '+g('N'):''].filter(Boolean).join(' • '),addon:[],bayaran:bay,kos});added++}}
+  save();const ys=tahunList();YR=ys.includes(YR)?YR:ys[0];render();toast(`${added} tempahan diimport${skip?`, ${skip} sudah ada`:''}`)}
+  catch(err){console.error(err);toast('Gagal baca fail Excel: '+err.message)}};rd.readAsArrayBuffer(file)}
+
+// ================= Acara =================
+document.addEventListener('click',e=>{const b=e.target.closest('button,tr[data-edit]');if(!b)return;
+  if(b.dataset.tab)return go(b.dataset.tab);
+  if(b.dataset.edit)return openForm(b.dataset.edit);
+  const a=b.dataset.act;
+  if(b.dataset.add&&ED){const k=b.dataset.add;
+    if(k==='kos'){const id=$('#addKosSel').value,kk=DB.kos.find(x=>x.id===id);ED.kos.push(kk?lineFromKos(kk):{nama:'',jenis:'majlis',nilai:0,kuantiti:1})}
+    else if(k==='addon')ED.addon.push({nama:'',harga:''});else ED.bayaran.push({jenis:ED.bayaran.length?'Bayaran ke-2':'Deposit',tarikh:today(),jumlah:''});
+    return drawForm(!DB.tempahan.some(t=>t.id===ED.id))}
+  if(b.dataset.del&&ED){ED[b.dataset.del].splice(+b.dataset.i,1);return drawForm(!DB.tempahan.some(t=>t.id===ED.id))}
+  if(b.dataset.sadd){const k=b.dataset.sadd;
+    if(k==='kos')DB.kos.push({id:uid(),nama:'Kos baru',jenis:'majlis',nilai:0});
+    if(k==='produk')DB.produk.push({id:uid(),nama:'Produk baru',harga:0,kos:[]});
+    if(k==='kosTetap')DB.kosTetap.push({id:uid(),nama:'Kos tetap baru',jumlah:0,kekerapan:'bulan'});save();return render()}
+  if(b.dataset.sdel){const k=b.dataset.sdel,i=+b.dataset.i;
+    if(k==='produk'&&DB.tempahan.some(t=>t.produkId===DB.produk[i].id))return toast('Produk ini ada tempahan. Tukar produk tempahan itu dulu.');
+    const gone=DB[k].splice(i,1)[0];if(k==='kos')DB.produk.forEach(p=>p.kos=p.kos.filter(x=>x!==gone.id));save();render();return toast('Dibuang')}
+  switch(a){
+   case 'baru':return openForm();
+   case 'tutup':ED=null;return $('#dlg').close();
+   case 'simpan':{if(!ED.pemohon.trim())return toast('Isi nama pemohon');if(!ED.tarikh)return toast('Isi tarikh majlis');
+     const i=DB.tempahan.findIndex(t=>t.id===ED.id);if(i>=0)DB.tempahan[i]=ED;else DB.tempahan.push(ED);
+     const y=ED.tarikh.slice(0,4);save();ED=null;$('#dlg').close();YR=y;render();return toast('Tempahan disimpan')}
+   case 'padam':{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.innerHTML=ic('trash')+'Tekan sekali lagi untuk padam';return}
+     DB.tempahan=DB.tempahan.filter(t=>t.id!==ED.id);save();ED=null;$('#dlg').close();render();return toast('Tempahan dipadam')}
+   case 'salin':{ED=JSON.parse(JSON.stringify(ED));ED.id=uid();ED.bayaran=[];ED.status='tempah';ED.pemohon+=' (salinan)';return drawForm(true)}
+   case 'ikutProduk':{const p=DB.produk.find(x=>x.id===ED.produkId);if(p){ED.kos=p.kos.map(id=>DB.kos.find(k=>k.id===id)).filter(Boolean).map(k=>lineFromKos(k))}return drawForm(!DB.tempahan.some(t=>t.id===ED.id))}
+   case 'xlsx':return exportXlsx();
+   case 'print':return window.print();
+   case 'expJson':return download(`kira-dewan-backup-${today()}.json`,new Blob([JSON.stringify(DB,null,1)],{type:'application/json'}));
+   case 'impJson':return $('#fileJson').click();
+   case 'impXls':return $('#fileXls').click();
+   case 'reset':{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.innerHTML=ic('trash')+'Pasti? Tekan sekali lagi';return}DB=defaults();save();render();return toast('Semua data dipadam')}
+  }});
+document.addEventListener('input',e=>{const el=e.target;
+  if(el.dataset.k&&ED){ED[el.dataset.k]=el.value;if(el.dataset.k==='status'){$('#sum').innerHTML=sumHtml(kira(ED));return}if(el.dataset.k==='produkId'){const p=DB.produk.find(x=>x.id===el.value);if(p){if(!num(ED.harga))ED.harga=p.harga;ED.kos=p.kos.map(id=>DB.kos.find(k=>k.id===id)).filter(Boolean).map(k=>lineFromKos(k))}return drawForm(!DB.tempahan.some(t=>t.id===ED.id))}return liveSum()}
+  if(el.dataset.arr&&ED){ED[el.dataset.arr][+el.dataset.i][el.dataset.f]=el.value;if(el.dataset.f==='jenis'&&el.dataset.arr==='kos')return drawForm(!DB.tempahan.some(t=>t.id===ED.id));return liveSum()}
+  if(el.dataset.set){if(el.dataset.set==='nama'){DB.nama=el.value;nav()}else DB[el.dataset.set][+el.dataset.i][el.dataset.f]=el.value;save()}
+  if(el.dataset.pk){const p=DB.produk[+el.dataset.pk];p.kos=el.checked?[...new Set([...p.kos,el.value])]:p.kos.filter(x=>x!==el.value);save()}
+  if(el.id==='q'){FILTER.q=el.value;const pos=el.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(pos,pos)}});
+document.addEventListener('change',e=>{const el=e.target;
+  if(el.id==='yr'){YR=el.value;render()}if(el.id==='fs'){FILTER.status=el.value;render()}if(el.id==='fp'){FILTER.produk=el.value;render()}
+  if(el.dataset.set&&el.dataset.f==='jenis')render();
+  if(el.id==='fileJson'&&el.files[0]){const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.kos||!d.tempahan)throw new Error('bukan fail backup');DB=d;save();YR=tahunList()[0];render();toast('Backup dibuka')}catch(err){toast('Fail tidak sah: '+err.message)}};rd.readAsText(el.files[0]);el.value=''}
+  if(el.id==='fileXls'&&el.files[0]){if(!window.XLSX){toast('Modul Excel belum dimuat');return}importXls(el.files[0]);el.value=''}});
+$('#dlg').addEventListener('cancel',()=>{ED=null});
+document.addEventListener('keydown',e=>{const tr=e.target.closest&&e.target.closest('tr[data-edit]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openForm(tr.dataset.edit)}});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&h!==cur){cur=h;render()}});
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
