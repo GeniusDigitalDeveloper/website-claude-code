@@ -3,16 +3,17 @@ SITE=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QA=sys.argv[1]; OUT=sys.argv[2]; NOTE=sys.argv[3] if len(sys.argv)>3 else ''
 files=[('index','index.html','Laman awam · satu fail lengkap (HTML + CSS + JS + sambungan Firebase), salin semua sekali gus'),
  ('admin','admin.html','Panel admin · satu fail lengkap (HTML + CSS + JS + sambungan Firebase), salin semua sekali gus'),
+ ('tk','terima-kasih.html','Laman ucapan terima kasih (tersembunyi) · untuk redirect payment gateway'),
  ('rtdb','database.rules.json','Rules Realtime Database · tampal di Firebase Console → Realtime Database → Rules'),
  ('fs','firestore.rules','Rules Firestore · tampal di Firebase Console → Firestore → Rules (ada blok ASET, jangan buang)')]
 def img(n): return 'data:image/jpeg;base64,'+base64.b64encode(open(os.path.join(QA,n),'rb').read()).decode()
 tabs=['<button role="tab" id="t-pv" aria-selected="true" data-p="pv">Pratonton</button>']
 panels=[]
-shots=[x for x in [('index.jpg','Laman awam · desktop 1440px'),('index-m.jpg','Laman awam · telefon 390px'),('lawatan.jpg','Popup Borang Lawatan'),('kalendar.jpg','Kalendar Melayu · waktu Pahang'),('sumbangan-m.jpg','Popup Sumbangan · telefon'),('admin.jpg','Panel admin')] if os.path.exists(os.path.join(QA,x[0]))]
+shots=[x for x in [('index.jpg','Laman awam · desktop 1440px'),('index-m.jpg','Laman awam · telefon 390px'),('lawatan.jpg','Popup Borang Lawatan'),('kalendar.jpg','Kalendar Melayu · waktu Pahang'),('sumbangan-m.jpg','Popup Sumbangan · telefon'),('terima-kasih.jpg','Laman Terima Kasih (tersembunyi)'),('admin.jpg','Panel admin')] if os.path.exists(os.path.join(QA,x[0]))]
 pv='<section class="panel" id="p-pv"><div class="note">'+NOTE+'</div><div class="shots">'+''.join(
  f'<figure class="{ "phone" if "-m" in f else "" }"><img src="{img(f)}" alt="{c}"><figcaption>{c}</figcaption></figure>' for f,c in shots)+'</div></section>'
 panels.append(pv)
-links=[('Laman awam','https://permatacamar.org'),('Panel admin','https://permatacamar.org/admin'),
+links=[('Laman Ucapan Terima Kasih (tersembunyi · untuk payment gateway FPX)','https://permatacamar.org/terima-kasih'),('Laman awam','https://permatacamar.org'),('Panel admin','https://permatacamar.org/admin'),
  ('Laman awam (www)','https://www.permatacamar.org'),('Panel admin (www)','https://www.permatacamar.org/admin'),
  ('Mengenai Kami','https://permatacamar.org/mengenai-kami'),('Bidang Teras','https://permatacamar.org/bidang-teras'),('Alumni','https://permatacamar.org/alumni'),('Berita','https://permatacamar.org/berita'),('Galeri','https://permatacamar.org/galeri'),('Sumbangan Kewangan','https://permatacamar.org/sumbangan/kewangan'),('Sumbangan Makanan / Peralatan (popup)','https://permatacamar.org/sumbangan/peralatan-makanan'),('Borang Lawatan','https://permatacamar.org/khidmat-pelanggan/borang-lawatan'),('Borang Pertanyaan','https://permatacamar.org/khidmat-pelanggan/borang-pertanyaan'),('Hubungi','https://permatacamar.org/khidmat-pelanggan/hubungi'),('Borang Kemasukan','https://permatacamar.org/borang')]
 tabs.append('<button role="tab" id="t-link" aria-selected="false" data-p="link">Link</button>')

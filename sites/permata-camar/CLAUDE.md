@@ -62,6 +62,12 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
 - Alamat (header/Hubungi/footer) -> https://maps.app.goo.gl/4KKB2YzNM3j1bEJg8 (window.pcMapsUrl). Kaligrafi: hosting/public/kaligrafi-camar.png (#800000).
 - Galeri lalai T1; "Semua" di hujung. Skrip: tools/apply_khidmat.py, tools/apply_kalendar.py (sudah dijalankan).
 
+## Laman Terima Kasih (tersembunyi) - 2026-12-02
+- https://permatacamar.org/terima-kasih = fail sendiri terima-kasih.html (BUKAN dalam index.html). Untuk "redirect URL" payment gateway FPX.
+- Tiada pautan dari laman, tiada dalam sitemap, meta noindex + header X-Robots-Tag. Paparkan No. Rujukan jika ada parameter
+  (order_id/billcode/transaction_id/ref...). status_id=3/failed -> mesej "Belum Berjaya"; 2/pending -> "Dalam Proses".
+- Buku preview: link ini PALING ATAS dalam tab Link (arahan ustaz).
+
 ## SEO / Google
 - index.html: canonical https://permatacamar.org/, JSON-LD (WebSite "Permata Camar" + NGO), og:url. admin.html: noindex.
 - hosting/public: robots.txt (Disallow /admin), sitemap.xml, logo-camar.png, favicon.ico + favicon-48/96/144/192.png (ikon Google: fail sebenar, gandaan 48px; JANGAN guna data URL). Search Console: harta Domain permatacamar.org (TXT di Namecheap).
