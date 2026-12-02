@@ -678,6 +678,10 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                             <div class="card-body"><div id="adminBankList" class="space-y-3"></div></div>
                         </div>
                     </div>
+                    <div class="card">
+                        <div class="card-head"><div><h3>Pembayaran FPX</h3><p>Pautan sistem pembayaran FPX untuk butang "Teruskan ke Pembayaran FPX" di laman awam.</p></div></div>
+                        <div class="card-body"><label class="lbl" for="editFpxUrl">Pautan Pembayaran FPX</label><input type="url" id="editFpxUrl" placeholder="https://..." class="inp"><p class="text-xs text-stone-500 mt-2">Kosongkan jika belum ada. Laman awam akan memaparkan Kod QR dan akaun bank sahaja.</p></div>
+                    </div>
                     <div class="flex justify-end"><button onclick="saveBankModule()" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Simpan Bank & QR</button></div>
                 </section>
 
@@ -1220,7 +1224,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 setVal('editSocialTiktok', s.socialTiktok);
                 setVal('editSocialYt', s.socialYt);
 
-                setVal('editQrUrl', s.qrCodeImage); $('prevQr').src = s.qrCodeImage || '';
+                setVal('editQrUrl', s.qrCodeImage); $('prevQr').src = s.qrCodeImage || ''; if ($('editFpxUrl')) setVal('editFpxUrl', s.fpxUrl || '');
             });
 
             [window.renderChecklistItems, window.renderAdminBanners, window.renderAdminAlumni, window.renderAdminVideoAlbum, window.renderAdminNews,
@@ -1597,6 +1601,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         };
         window.saveBankModule = function() {
             window.appState.qrCodeImage = getVal('editQrUrl');
+            window.appState.fpxUrl = getVal('editFpxUrl').trim();
             saveAndNotify('Maklumat bank & QR berjaya disimpan!');
         };
 
@@ -2638,11 +2643,13 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         }
         const fmtStamp = t => { const d = new Date(t); return isNaN(d) ? '-' : d.toLocaleDateString('ms-MY', { day: '2-digit', month: 'short', year: 'numeric' }); };
 
+        const INQ_TYPES = { barangan: ['fa-box-open', 'Sumbangan Barangan'], lawatan: ['fa-calendar-check', 'Borang Lawatan'], pertanyaan: ['fa-comment-dots', 'Borang Pertanyaan'] };
+        window.inqTypeTag = function(item) { const t = INQ_TYPES[item && item.type]; return t ? `<span class="tag-new mt-1"><i class="fa-solid ${t[0]} mr-1"></i>${t[1]}</span>` : ''; };
         window.renderInquiriesTable = function() {
             const tbody = $('inquiriesTableBody');
             if (!tbody) return;
             const q = getVal('inqSearch').trim().toLowerCase();
-            const list = sortedInquiries().filter(i => !q || [i.name, i.email, i.subject, i.phone].join(' ').toLowerCase().includes(q));
+            const list = sortedInquiries().filter(i => !q || [i.name, i.email, i.subject, i.phone, i.type, i.pic, i.purpose].join(' ').toLowerCase().includes(q));
             if (!list.length) {
                 tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-14 text-center text-stone-400">Tiada pertanyaan ditemui.</td></tr>';
                 return;
@@ -2655,7 +2662,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                         <span class="block text-xs text-stone-500 break-all">${esc(item.email || '-')}</span>
                         <span class="block text-xs text-stone-500 font-mono">${esc(item.phone || '-')}</span>
                         <span class="block md:hidden text-xs font-semibold text-maroon-900 mt-1">${esc(item.subject || '-')}</span>
-                        ${item.type === 'barangan' ? '<span class="tag-new mt-1"><i class="fa-solid fa-box-open mr-1"></i>Barangan</span>' : ''}
+                        ${window.inqTypeTag(item)}
                     </td>
                     <td class="px-4 py-4 font-medium text-maroon-900 hidden md:table-cell align-top">${esc(item.subject || '-')}${item.type === 'barangan' ? `<span class="block mt-1"><span class="tag-new"><i class="fa-solid fa-box-open mr-1"></i>Barangan · ${arr(item.items).length} item</span></span>` : ''}</td>
                     <td class="px-6 py-4 align-top">

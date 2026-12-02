@@ -8,7 +8,7 @@ files=[('index','index.html','Laman awam · satu fail lengkap (HTML + CSS + JS +
 def img(n): return 'data:image/jpeg;base64,'+base64.b64encode(open(os.path.join(QA,n),'rb').read()).decode()
 tabs=['<button role="tab" id="t-pv" aria-selected="true" data-p="pv">Pratonton</button>']
 panels=[]
-shots=[('index.jpg','Laman awam · desktop 1440px'),('index-m.jpg','Laman awam · telefon 390px'),('admin.jpg','Panel admin · log masuk')]
+shots=[x for x in [('index.jpg','Laman awam · desktop 1440px'),('index-m.jpg','Laman awam · telefon 390px'),('lawatan.jpg','Popup Borang Lawatan'),('kalendar.jpg','Kalendar Melayu · waktu Pahang'),('sumbangan-m.jpg','Popup Sumbangan · telefon'),('admin.jpg','Panel admin')] if os.path.exists(os.path.join(QA,x[0]))]
 pv='<section class="panel" id="p-pv"><div class="note">'+NOTE+'</div><div class="shots">'+''.join(
  f'<figure class="{ "phone" if "-m" in f else "" }"><img src="{img(f)}" alt="{c}"><figcaption>{c}</figcaption></figure>' for f,c in shots)+'</div></section>'
 panels.append(pv)

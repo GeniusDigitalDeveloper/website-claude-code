@@ -37,7 +37,7 @@
         ]
       },
       {
-        "source": "/@(utama|mengenai-kami|bidang-teras|alumni|berita|galeri|sumbangan|hubungi|borang){,/**}",
+        "source": "/@(utama|mengenai-kami|bidang-teras|alumni|berita|galeri|sumbangan|hubungi|khidmat-pelanggan|borang){,/**}",
         "headers": [
           {
             "key": "Cache-Control",
@@ -55,6 +55,24 @@
           {
             "key": "Access-Control-Allow-Origin",
             "value": "*"
+          }
+        ]
+      },
+      {
+        "source": "/sw-*.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/app/*.webmanifest",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
           }
         ]
       }

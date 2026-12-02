@@ -46,6 +46,15 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
 - Pautan lama #seksyen / #berita-ID ditukar automatik. Kongsi berita (awam & admin) = https://permatacamar.org/berita/<id>.
 - Pemasang: tools/apply_routes.py (sudah dijalankan; rujukan sahaja).
 
+## Khidmat Pelanggan & Sumbangan (2026-12-02)
+- Menu "Khidmat Pelanggan": /khidmat-pelanggan/borang-lawatan, /borang-pertanyaan (popup), /hubungi (seksyen; /hubungi = alias).
+- Popup Sumbangan Makanan / Peralatan: /sumbangan/peralatan-makanan (FPX, QR & bank, borang barangan berbilang pilihan).
+- Borang -> WhatsApp admin (contactWhatsapp) + rekod `inquiries` (type: lawatan|pertanyaan|barangan). Seksyen Hubungi: talian + peta sahaja.
+- FPX: appData.fpxUrl (admin > Akaun Bank & QR > Pembayaran FPX). Kosong = butang disembunyikan.
+- Tarikh Cadangan: kalendar Melayu sendiri, waktu Asia/Kuala_Lumpur (Pahang), Isnin dahulu, tarikh lepas dikunci. Cuti umum TIDAK ditanda.
+- Alamat (header/Hubungi/footer) -> https://maps.app.goo.gl/4KKB2YzNM3j1bEJg8 (window.pcMapsUrl). Kaligrafi: hosting/public/kaligrafi-camar.png (#800000).
+- Galeri lalai T1; "Semua" di hujung. Skrip: tools/apply_khidmat.py, tools/apply_kalendar.py (sudah dijalankan).
+
 ## SEO / Google
 - index.html: canonical https://permatacamar.org/, JSON-LD (WebSite "Permata Camar" + NGO), og:url. admin.html: noindex.
 - hosting/public: robots.txt (Disallow /admin), sitemap.xml, logo-camar.png, favicon.ico + favicon-48/96/144/192.png (ikon Google: fail sebenar, gandaan 48px; JANGAN guna data URL). Search Console: harta Domain permatacamar.org (TXT di Namecheap).
