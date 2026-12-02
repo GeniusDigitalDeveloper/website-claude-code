@@ -1,0 +1,43 @@
+{
+  "name": "kira-dewan",
+  "productName": "Kira Dewan",
+  "version": "1.0.0",
+  "description": "Kira Dewan - jualan, kos & untung tempahan dewan",
+  "main": "main.js",
+  "author": "Dewan Permata Camar",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable nsis --x64"
+  },
+  "build": {
+    "appId": "my.dewanpermatacamar.kiradewan",
+    "productName": "Kira Dewan",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "offline.html",
+      "build/icon.png"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "Kira-Dewan-Portable.exe"
+    },
+    "nsis": {
+      "artifactName": "Kira-Dewan-Setup.exe",
+      "oneClick": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Kira Dewan"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  }
+}

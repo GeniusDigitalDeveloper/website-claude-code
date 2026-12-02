@@ -221,7 +221,7 @@ function vLaporan(){const r=ringkas(YR),ys=tahunList();
   const prod=Object.entries(r.produk).sort((a,b)=>b[1].jualan-a[1].jualan);
   const cmp=ys.slice(0,4).map(y=>[y,ringkas(y)]);
   return `<main class="wrap grid"><div class="toolbar"><h2 style="margin:0">Laporan</h2>${yrSel()}<div class="sp"></div>
-   <button class="btn" data-act="xlsx">${ic('dl')}Excel</button><button class="btn" data-act="print">${ic('print')}Cetak / PDF</button></div>
+   <button class="btn sky" data-act="pdf">${ic('dl')}PDF</button><button class="btn" data-act="xlsx">${ic('dl')}Excel</button><button class="btn" data-act="gambar">${ic('dl')}Gambar</button><button class="btn" data-act="print">${ic('print')}Cetak</button></div>
   <div class="card"><h3>Untung rugi ${esc(YR)}</h3><table><tbody>
    <tr><td>Jualan (harga + add-on − diskaun)</td><td class="n">${rm(r.jualan)}</td></tr>
    ${Object.entries(r.kosItem).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<tr><td>(−) ${esc(n)}</td><td class="n">${rm(v)}</td></tr>`).join('')}
@@ -238,10 +238,15 @@ function vLaporan(){const r=ringkas(YR),ys=tahunList();
 
 // ================= Paparan: Data =================
 function vData(){return `<main class="wrap grid"><h2>Data & backup</h2>
+ <div class="card"><h3>Folder ${esc(FOLDER())}</h3>${DESK?`<p style="margin-top:0">Semua fail disimpan terus ke <b>Documents \\ ${esc(FOLDER())}</b> (Gambar, PDF, Excel, Backup). Backup automatik setiap kali tempahan disimpan.</p><button class="btn sm" data-act="bukaFolder">${ic('data')}Buka folder</button>`:canFS&&!isMobile?(DIRSTATE==='sedia'?`<p style="margin-top:0">Folder disambung. PDF, Excel, Gambar dan Backup disimpan terus ke folder <b>${esc(FOLDER())}</b>. Backup dibuat automatik setiap kali tempahan disimpan.</p><button class="btn sm" data-act="buatFolder">Tukar lokasi folder</button>`
+   :DIRSTATE==='perlu'?`<p style="margin-top:0">Pelayar minta kebenaran semula untuk tulis ke folder.</p><button class="btn sky" data-act="sambungFolder">Sambung semula folder</button>`
+   :`<p style="margin-top:0">Belum ada folder. Pilih lokasi, dan aplikasi akan buat folder <b>${esc(FOLDER())}</b> (Gambar, PDF, Excel, Backup).</p><button class="btn sky" data-act="buatFolder">Pilih lokasi & buat folder</button>`)
+   :`<p style="margin-top:0">Di telefon, setiap fail dibuka dengan menu simpan. ${isIOS?'Gambar: <b>Save Image</b> (masuk Photos). PDF/Excel: <b>Save to Files</b> → folder <b>'+esc(FOLDER())+'</b>.':'Gambar boleh disimpan ke <b>Galeri</b>. PDF/Excel masuk ke <b>Files → Download</b>.'}</p><button class="btn sm" data-act="setupBuka">Lihat panduan setup</button>`}
+  <div class="toolbar" style="margin:12px 0 0"><button class="btn" data-act="pdf">${ic('dl')}PDF</button><button class="btn" data-act="xlsx">${ic('dl')}Excel</button><button class="btn" data-act="gambar">${ic('dl')}Gambar</button></div></div>
  <div class="card"><h3>Import fail Excel tempahan</h3><p class="note" style="margin-top:0">Pilih fail Excel tempahan dewan (format TEMPAHAN DEWAN: satu sheet setiap tahun, lajur TARIKH, PEMOHON … HARGA PAKEJ, BAYARAN). Kos diisi automatik ikut produk. Tempahan sedia ada pada tarikh & nama yang sama tidak diduplikasi.</p>
   <button class="btn sky" data-act="impXls">${ic('up')}Import Excel</button></div>
  <div class="card"><h3>Backup</h3><p class="note" style="margin-top:0">Data disimpan dalam peranti ini sahaja. Buat backup selalu, dan guna fail backup untuk pindah ke telefon/komputer lain.</p>
-  <div class="toolbar"><button class="btn" data-act="expJson">${ic('dl')}Simpan backup (.json)</button><button class="btn" data-act="impJson">${ic('up')}Buka backup</button><button class="btn" data-act="xlsx">${ic('dl')}Eksport Excel</button></div></div>
+  <div class="toolbar"><button class="btn" data-act="expJson">${ic('dl')}Simpan backup (.json)</button><button class="btn" data-act="impJson">${ic('up')}Buka backup</button></div></div>
  <div class="card"><h3>Mula semula</h3><p class="note" style="margin-top:0">Padam semua tempahan dan tetapan. Tidak boleh diundur — simpan backup dulu.</p><button class="btn dan" data-act="reset">${ic('trash')}Padam semua data</button></div>
  <p class="note">Ada ${DB.tempahan.length} tempahan dalam sistem.</p></main>`}
 
@@ -256,7 +261,7 @@ function exportXlsx(){if(!window.XLSX)return toast('Modul Excel belum dimuat. Cu
   for(const y of ys){const r=ringkas(y);sum.push({Tahun:y,Majlis:r.n,Jualan:r.jualan,'Kos Majlis':r.kos,'Untung Kasar':r.untung,'Kos Tetap':r.tetap,'Untung Bersih':r.bersih,'Baki Belum Bayar':r.baki})}
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sum),'Ringkasan');
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(DB.kos.map(k=>({Kos:k.nama,Jenis:JENIS_KOS[k.jenis],Nilai:k.nilai}))),'Senarai Kos');
-  const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});download(`kira-dewan-${today()}.xlsx`,new Blob([out],{type:'application/octet-stream'}));toast('Fail Excel dimuat turun')}
+  const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});return simpan('excel',`Tempahan & Laporan ${today()}.xlsx`,new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}
 
 function xDate(v,yr){if(v==null||v==='')return '';if(v instanceof Date&&!isNaN(v))return new Date(v.getTime()-v.getTimezoneOffset()*6e4).toISOString().slice(0,10);
   if(typeof v==='number'){const d=XLSX.SSF.parse_date_code(v);return d?`${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`:''}
@@ -292,6 +297,110 @@ function importXls(file){const rd=new FileReader();rd.onload=e=>{try{
   save();const ys=tahunList();YR=ys.includes(YR)?YR:ys[0];render();toast(`${added} tempahan diimport${skip?`, ${skip} sudah ada`:''}`)}
   catch(err){console.error(err);toast('Gagal baca fail Excel: '+err.message)}};rd.readAsArrayBuffer(file)}
 
+
+// ================= Folder "Data <nama dewan>" =================
+const FOLDER=()=>'Data '+(DB.nama||'Dewan');
+const SUB={gambar:'Gambar',pdf:'PDF',excel:'Excel',backup:'Backup'};
+const canFS='showDirectoryPicker' in window;
+const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
+const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
+let DIR=null,DIRSTATE='tiada';
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('kiraDewanFS',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbGet(k){try{const d=await idb();return await new Promise(r=>{const q=d.transaction('h').objectStore('h').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
+async function idbSet(k,v){try{const d=await idb();await new Promise(r=>{const t=d.transaction('h','readwrite');t.objectStore('h').put(v,k);t.oncomplete=r;t.onerror=r})}catch(e){}}
+async function dirOK(ask){if(!DIR)return false;try{const o={mode:'readwrite'};let p=await DIR.queryPermission(o);if(p!=='granted'&&ask)p=await DIR.requestPermission(o);DIRSTATE=p==='granted'?'sedia':'perlu';return p==='granted'}catch(e){return false}}
+async function writeFile(sub,name,blob){let d=DIR;if(sub)d=await DIR.getDirectoryHandle(SUB[sub],{create:true});const fh=await d.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(blob);await w.close()}
+const backupBlob=()=>new Blob([JSON.stringify(DB,null,1)],{type:'application/json'});
+async function setupFolder(){
+  if(!canFS)return false;
+  try{const parent=await window.showDirectoryPicker({id:'kiraDewan',mode:'readwrite',startIn:'documents'});
+    DIR=await parent.getDirectoryHandle(FOLDER(),{create:true});
+    for(const s of Object.values(SUB))await DIR.getDirectoryHandle(s,{create:true});
+    await idbSet('dir',DIR);DIRSTATE='sedia';
+    await writeFile('','BACA SAYA.txt',new Blob([`Folder ${FOLDER()}\r\n\r\nDibuat oleh aplikasi Kira Dewan.\r\n- Gambar : ringkasan laporan (PNG)\r\n- PDF    : laporan jualan, kos & untung\r\n- Excel  : senarai tempahan & ringkasan\r\n- Backup : salinan data aplikasi (buka semula melalui tab Data > Buka backup)\r\n`],{type:'text/plain'}));
+    await writeFile('backup','backup-terkini.json',backupBlob());
+    DB.setupDone=true;save();toast(`Folder "${FOLDER()}" siap dibuat`);return true}
+  catch(e){if(e.name!=='AbortError')toast('Tak dapat buat folder: '+e.message);return false}}
+async function autoBackup(){if(DESK){try{await DESK.simpan(FOLDER(),'Backup','backup-terkini.json',await backupBlob().arrayBuffer());await DESK.simpan(FOLDER(),'Backup',`backup-${today()}.json`,await backupBlob().arrayBuffer())}catch(e){}return}if(DIR&&await dirOK(false)){try{await writeFile('backup','backup-terkini.json',backupBlob());await writeFile('backup',`backup-${today()}.json`,backupBlob())}catch(e){}}}
+const DESK=window.kiraDesktop||null;
+async function simpan(sub,name,blob){
+  const full=`${FOLDER()} - ${name}`;
+  if(DESK){try{const p=await DESK.simpan(FOLDER(),SUB[sub],name,await blob.arrayBuffer());return toast('Disimpan: '+p)}catch(e){toast('Gagal simpan: '+e.message);return}}
+  if(DIR&&await dirOK(true)){try{await writeFile(sub,name,blob);return toast(`Disimpan: ${FOLDER()} / ${SUB[sub]} / ${name}`)}catch(e){}}
+  const file=new File([blob],full,{type:blob.type||'application/octet-stream'});
+  if(isMobile&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:full});return toast(sub==='gambar'?'Pilih "Simpan Imej / Save Image" untuk masuk Galeri':'Pilih "Simpan ke Fail / Save to Files"')}
+    catch(e){if(e.name==='AbortError')return}}
+  download(full,blob);toast('Dimuat turun: '+full)}
+(async()=>{if(DESK){try{await DESK.sediakan(FOLDER());DIRSTATE='sedia'}catch(e){}return}DIR=await idbGet('dir');if(DIR){DIRSTATE=(await dirOK(false))?'sedia':'perlu'};if(cur==='data')render()})();
+
+// ---- PDF laporan ----
+async function exportPdf(){if(!window.jspdf)return toast('Modul PDF belum dimuat. Cuba lagi.');
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4'}),r=ringkas(YR),W=doc.internal.pageSize.getWidth();
+  const R=v=>rm(v).replace('−','-');const P=v=>pct(v);
+  doc.setFillColor(16,34,58);doc.rect(0,0,W,96,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(18);
+  doc.text(`${DB.nama||'Dewan'} - Laporan ${YR}`,40,40);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(`Jualan, kos & untung  |  Dicetak ${fdate(today())}`,40,58);
+  doc.setFontSize(11);doc.text(`Untung bersih: ${R(r.bersih)}     Jualan: ${R(r.jualan)}     Majlis: ${r.n}`,40,80);
+  const th={headStyles:{fillColor:[16,34,58],textColor:255},styles:{fontSize:9},columnStyles:{}};
+  const body=[['Jualan (harga + add-on - diskaun)',R(r.jualan)],...Object.entries(r.kosItem).sort((a,b)=>b[1]-a[1]).map(([n,v])=>['(-) '+n,R(v)]),
+    [{content:`Untung kasar (margin ${P(r.jualan?r.untung/r.jualan:NaN)})`,styles:{fontStyle:'bold'}},{content:R(r.untung),styles:{fontStyle:'bold'}}],
+    ...DB.kosTetap.map(k=>['(-) '+k.nama,R(num(k.jumlah)*(k.kekerapan==='bulan'?12:1))]),
+    [{content:`Untung bersih (margin ${P(r.jualan?r.bersih/r.jualan:NaN)})`,styles:{fontStyle:'bold',fillColor:[223,243,232]}},{content:R(r.bersih),styles:{fontStyle:'bold',fillColor:[223,243,232]}}]];
+  doc.autoTable({...th,startY:116,head:[['Untung rugi '+YR,'RM']],body,columnStyles:{1:{halign:'right'}}});
+  const prod=Object.entries(r.produk).sort((a,b)=>b[1].jualan-a[1].jualan);
+  doc.autoTable({...th,startY:doc.lastAutoTable.finalY+18,head:[['Produk','Bil.','Jualan','Kos','Untung','Margin']],
+    body:[...prod.map(([id,p])=>[prodName(id),p.n,R(p.jualan),R(p.kos),R(p.untung),P(p.jualan?p.untung/p.jualan:NaN)]),[{content:'Jumlah',styles:{fontStyle:'bold'}},r.n,R(r.jualan),R(r.kos),R(r.untung),P(r.jualan?r.untung/r.jualan:NaN)]],
+    columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'}}});
+  doc.autoTable({...th,startY:doc.lastAutoTable.finalY+18,head:[['Bulan','Majlis','Jualan','Kos','Untung kasar']],
+    body:r.bulan.map((b,i)=>[BULAN[i],b.n,R(b.jualan),R(b.kos),R(b.untung)]),columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'}}});
+  const ts=DB.tempahan.filter(t=>aktif(t)&&(t.tarikh||'').startsWith(YR)).sort((a,b)=>a.tarikh.localeCompare(b.tarikh));
+  doc.addPage();doc.setTextColor(16,34,58);doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(`Senarai tempahan ${YR}`,40,44);
+  doc.autoTable({...th,startY:58,head:[['Tarikh','Pemohon','Produk','Pax','Jualan','Kos','Untung','Baki']],styles:{fontSize:8},
+    body:ts.map(t=>{const c=kira(t);return [fdate(t.tarikh),t.pemohon,prodName(t.produkId),num(t.pax)||'',R(c.jualan),R(c.kos),R(c.untung),c.baki?R(c.baki):'-']}),
+    columnStyles:{3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right'},7:{halign:'right'}}});
+  await simpan('pdf',`Laporan ${YR}.pdf`,doc.output('blob'))}
+
+// ---- Gambar ringkasan (PNG) ----
+async function exportGambar(){if(!window.html2canvas)return toast('Modul gambar belum dimuat. Cuba lagi.');
+  const r=ringkas(YR),prod=Object.entries(r.produk).sort((a,b)=>b[1].untung-a[1].untung),mx=Math.max(1,...r.bulan.map(b=>b.jualan));
+  const el=document.createElement('div');
+  el.style.cssText='position:fixed;left:-10000px;top:0;width:1080px;padding:56px;background:#10223a;color:#fff;font-family:Inter,system-ui,sans-serif;color-scheme:light';
+  el.innerHTML=`<div style="font:700 34px Outfit,Inter,sans-serif">${esc(DB.nama||'Dewan')}</div><div style="color:#a9c7e2;font-size:20px;margin-bottom:28px">Ringkasan jualan, kos & untung ${esc(YR)}</div>
+   <div style="color:#a9c7e2;font-size:20px">Untung bersih</div><div style="font:700 88px/1 Outfit,Inter,sans-serif;margin:6px 0 28px">${rm(r.bersih)}</div>
+   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px">${[['Jualan',rm(r.jualan)],['Kos majlis',rm(r.kos)],['Untung kasar',rm(r.untung)],['Majlis',r.n]].map(([l,v])=>`<div style="background:#1b3556;border-radius:14px;padding:16px"><div style="color:#a9c7e2;font-size:17px">${l}</div><div style="font:700 30px Outfit,Inter,sans-serif">${v}</div></div>`).join('')}</div>
+   <div style="background:#fff;color:#10223a;border-radius:18px;padding:24px;margin-bottom:20px"><div style="font:700 22px Outfit,Inter,sans-serif;margin-bottom:12px">Jualan setiap bulan</div>
+    ${r.bulan.map((b,i)=>`<div style="display:grid;grid-template-columns:56px 1fr 130px;gap:10px;align-items:center;font-size:17px;margin:5px 0"><span>${BULAN[i]}</span><div style="height:20px;background:#eaf4fb;border-radius:6px"><div style="height:20px;width:${b.jualan/mx*100}%;background:#4fb3e8;border-radius:6px"></div></div><span style="text-align:right">${b.jualan?rm(b.jualan):'-'}</span></div>`).join('')}</div>
+   <div style="background:#fff;color:#10223a;border-radius:18px;padding:24px"><div style="font:700 22px Outfit,Inter,sans-serif;margin-bottom:10px">Ikut produk</div>
+    ${prod.map(([id,p])=>`<div style="display:flex;justify-content:space-between;font-size:18px;padding:8px 0;border-bottom:1px solid #dbe3ec"><span>${esc(prodName(id))} (${p.n})</span><span><b>${rm(p.untung)}</b> untung dari ${rm(p.jualan)}</span></div>`).join('')}</div>
+   <div style="color:#a9c7e2;font-size:15px;margin-top:20px">Dijana ${fdate(today())} • Kira Dewan</div>`;
+  document.body.appendChild(el);
+  try{const cv=await html2canvas(el,{backgroundColor:'#10223a',scale:1});const blob=await new Promise(r=>cv.toBlob(r,'image/png'));await simpan('gambar',`Ringkasan ${YR}.png`,blob)}
+  finally{el.remove()}}
+
+// ---- Skrin setup pertama ----
+function setupDesk(){return `<div class="dh"><h2>Selamat datang ke Kira Dewan</h2></div><div class="db">
+   <div class="card"><h3>1. Nama dewan</h3><input type="text" id="setNama" value="${esc(DB.nama)}" aria-label="Nama dewan"><p class="note">Folder data: <b>Documents \\ <span id="setFolder">${esc(FOLDER())}</span></b></p></div>
+   <div class="card"><h3>2. Folder data (automatik)</h3><p style="margin-top:0">Folder <b>${esc(FOLDER())}</b> sudah dibuat dalam <b>Documents</b>, dengan sub-folder Gambar, PDF, Excel dan Backup. Semua fail disimpan terus ke situ. Backup dibuat automatik setiap kali tempahan disimpan.</p>
+    <button class="btn" data-act="bukaFolder">${ic('data')}Buka folder</button></div>
+   <div class="card"><h3>3. Data tempahan (pilihan)</h3><p style="margin-top:0" class="note">Ada fail Excel tempahan? Import sekarang atau kemudian di tab Data.</p><button class="btn" data-act="impXls">${ic('up')}Import Excel</button></div>
+  </div><div class="df"><div class="sp"></div><button class="btn pri" data-act="setupSiap">Mula guna</button></div>`}
+function openSetup(){const d=$('#dlg');
+  const desk=canFS&&!isMobile;
+  d.innerHTML=DESK?setupDesk():`<div class="dh"><h2>Selamat datang ke Kira Dewan</h2></div><div class="db">
+   <div class="card"><h3>1. Nama dewan</h3><input type="text" id="setNama" value="${esc(DB.nama)}" aria-label="Nama dewan"><p class="note">Folder data akan dinamakan <b id="setFolder">${esc(FOLDER())}</b></p></div>
+   <div class="card"><h3>2. Folder data</h3>
+    ${desk?`<p style="margin-top:0">Pilih lokasi (cadangan: <b>Documents</b>). Aplikasi akan terus buat folder ini, dan semua fail selepas ini disimpan ke situ secara automatik:</p>
+      <pre style="background:var(--soft);padding:12px;border-radius:10px;margin:0 0 12px">${esc(FOLDER())}/\n  Gambar/   ringkasan (PNG)\n  PDF/      laporan\n  Excel/    tempahan & ringkasan\n  Backup/   salinan data (auto)</pre>
+      <button class="btn sky" data-act="buatFolder">${ic('data')}Pilih lokasi & buat folder</button> <span id="folderOk" class="note"></span>`
+    :`<p style="margin-top:0">Telefon tidak membenarkan aplikasi web membuat folder sendiri. Jadi setiap fail akan dibuka dengan menu simpan telefon:</p>
+      <ul style="margin:0;padding-left:20px;line-height:1.7">${isIOS?`<li><b>Gambar</b>: pilih <b>Save Image</b>, dan gambar masuk ke <b>Photos</b></li><li><b>PDF / Excel / Backup</b>: pilih <b>Save to Files</b> → buat folder <b>${esc(FOLDER())}</b> (kali pertama sahaja) → Save</li>`
+        :`<li><b>Gambar</b>: pilih <b>Simpan ke Galeri / Photos</b>, atau ia masuk ke folder Download dan nampak dalam Galeri</li><li><b>PDF / Excel / Backup</b>: disimpan dalam <b>Files → Download</b>, dengan nama bermula "${esc(FOLDER())} - …"</li>`}</ul>
+      <p><button class="btn sky" data-act="backupPertama">${ic('dl')}Simpan backup pertama sekarang</button></p>`}
+   </div>
+   <div class="card"><h3>3. Data tempahan (pilihan)</h3><p style="margin-top:0" class="note">Ada fail Excel tempahan? Import sekarang atau kemudian di tab Data.</p><button class="btn" data-act="impXls">${ic('up')}Import Excel</button></div>
+  </div><div class="df"><div class="sp"></div><button class="btn pri" data-act="setupSiap">Mula guna</button></div>`;
+  d.showModal()}
+
 // ================= Acara =================
 document.addEventListener('click',e=>{const b=e.target.closest('button,tr[data-edit]');if(!b)return;
   if(b.dataset.tab)return go(b.dataset.tab);
@@ -314,14 +423,22 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,tr[data-e
    case 'tutup':ED=null;return $('#dlg').close();
    case 'simpan':{if(!ED.pemohon.trim())return toast('Isi nama pemohon');if(!ED.tarikh)return toast('Isi tarikh majlis');
      const i=DB.tempahan.findIndex(t=>t.id===ED.id);if(i>=0)DB.tempahan[i]=ED;else DB.tempahan.push(ED);
-     const y=ED.tarikh.slice(0,4);save();ED=null;$('#dlg').close();YR=y;render();return toast('Tempahan disimpan')}
+     const y=ED.tarikh.slice(0,4);save();autoBackup();ED=null;$('#dlg').close();YR=y;render();return toast('Tempahan disimpan')}
    case 'padam':{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.innerHTML=ic('trash')+'Tekan sekali lagi untuk padam';return}
      DB.tempahan=DB.tempahan.filter(t=>t.id!==ED.id);save();ED=null;$('#dlg').close();render();return toast('Tempahan dipadam')}
    case 'salin':{ED=JSON.parse(JSON.stringify(ED));ED.id=uid();ED.bayaran=[];ED.status='tempah';ED.pemohon+=' (salinan)';return drawForm(true)}
    case 'ikutProduk':{const p=DB.produk.find(x=>x.id===ED.produkId);if(p){ED.kos=p.kos.map(id=>DB.kos.find(k=>k.id===id)).filter(Boolean).map(k=>lineFromKos(k))}return drawForm(!DB.tempahan.some(t=>t.id===ED.id))}
    case 'xlsx':return exportXlsx();
+   case 'pdf':return exportPdf();
+   case 'gambar':return exportGambar();
    case 'print':return window.print();
-   case 'expJson':return download(`kira-dewan-backup-${today()}.json`,new Blob([JSON.stringify(DB,null,1)],{type:'application/json'}));
+   case 'expJson':return simpan('backup',`backup-${today()}.json`,backupBlob());
+   case 'buatFolder':return setupFolder().then(ok=>{const s=$('#folderOk');if(ok&&s)s.textContent='✓ Folder siap: '+FOLDER();if(cur==='data')render()});
+   case 'sambungFolder':return dirOK(true).then(ok=>{toast(ok?'Folder disambung semula':'Kebenaran tidak diberi');render()});
+   case 'backupPertama':return simpan('backup',`backup-${today()}.json`,backupBlob());
+   case 'bukaFolder':return DESK&&DESK.sediakan(FOLDER()).then(()=>DESK.buka(FOLDER()));
+   case 'setupSiap':{DB.setupDone=true;save();if(DESK)DESK.sediakan(FOLDER());$('#dlg').close();return render()}
+   case 'setupBuka':return openSetup();
    case 'impJson':return $('#fileJson').click();
    case 'impXls':return $('#fileXls').click();
    case 'reset':{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.innerHTML=ic('trash')+'Pasti? Tekan sekali lagi';return}DB=defaults();save();render();return toast('Semua data dipadam')}
@@ -331,6 +448,7 @@ document.addEventListener('input',e=>{const el=e.target;
   if(el.dataset.arr&&ED){ED[el.dataset.arr][+el.dataset.i][el.dataset.f]=el.value;if(el.dataset.f==='jenis'&&el.dataset.arr==='kos')return drawForm(!DB.tempahan.some(t=>t.id===ED.id));return liveSum()}
   if(el.dataset.set){if(el.dataset.set==='nama'){DB.nama=el.value;nav()}else DB[el.dataset.set][+el.dataset.i][el.dataset.f]=el.value;save()}
   if(el.dataset.pk){const p=DB.produk[+el.dataset.pk];p.kos=el.checked?[...new Set([...p.kos,el.value])]:p.kos.filter(x=>x!==el.value);save()}
+  if(el.id==='setNama'){DB.nama=el.value;save();nav();const f=$('#setFolder');if(f)f.textContent=FOLDER();return}
   if(el.id==='q'){FILTER.q=el.value;const pos=el.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(pos,pos)}});
 document.addEventListener('change',e=>{const el=e.target;
   if(el.id==='yr'){YR=el.value;render()}if(el.id==='fs'){FILTER.status=el.value;render()}if(el.id==='fp'){FILTER.produk=el.value;render()}
@@ -341,5 +459,11 @@ $('#dlg').addEventListener('cancel',()=>{ED=null});
 document.addEventListener('keydown',e=>{const tr=e.target.closest&&e.target.closest('tr[data-edit]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openForm(tr.dataset.edit)}});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&h!==cur){cur=h;render()}});
 render();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!DB.setupDone)openSetup();
+// ---- Kemas kini automatik: semak versi setiap 60 saat, muat semula sendiri bila ada versi baru ----
+let VER=null;
+async function semakVersi(){if(location.protocol==='file:')return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;
+  if(VER===null){VER=v;return}if(v!==VER){if($('#dlg').open){toast('Versi baru sedia — dimuat selepas borang ditutup');return}location.reload()}}catch(e){}}
+semakVersi();setInterval(semakVersi,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)semakVersi()});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 }
