@@ -67,6 +67,13 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
 - Tiada pautan dari laman, tiada dalam sitemap, meta noindex + header X-Robots-Tag. JANGAN papar no. rujukan gateway (arahan ustaz).
   Papar No. Pendaftaran ROS tetap: PPM-015-06-271020I4. status_id=3/failed -> "Belum Berjaya"; 2/pending -> "Dalam Proses".
 - Buku preview: link ini PALING ATAS dalam tab Link (arahan ustaz).
+- Reka letak: logo PNG berstrok putih (/logo-camar-strok.png) kiri + Jawi kanan; desktop/laptop/TV muat 1 skrin TANPA skrol
+  (telefon boleh skrol); latar bunga-bunga mekar/terapung/pudar. Gelaran: "Tuan/Puan/Dato'/Datin".
+
+## Logo header & FPX (2026-12-02)
+- Header laman: /logo-camar-strok.png (strok putih, TIADA bingkai bulat, drop-shadow hitam lembut). Tidak lagi ikut appData.logoImage.
+- Seksyen Kewangan: baris "Bayar melalui FPX" di ATAS akaun bank (saiz sama) -> popup /sumbangan/fpx (tajuk Sumbangan Kewangan).
+  Lencana "FPX" teks sementara: ganti dengan logo FPX rasmi bila ustaz beri fail. Pautan FPX: admin > Akaun Bank & QR.
 
 ## SEO / Google
 - index.html: canonical https://permatacamar.org/, JSON-LD (WebSite "Permata Camar" + NGO), og:url. admin.html: noindex.

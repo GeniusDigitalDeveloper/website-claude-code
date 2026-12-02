@@ -18,97 +18,134 @@
         :root { --maroon:#800000; --maroon-d:#4a000a; --maroon-dd:#2d0005; --gold:#d4af37; --gold-d:#b08d24; --gold-l:#ecd9a6; --ivory:#faf6ef; --ease:cubic-bezier(.22,1,.36,1); }
         * { box-sizing:border-box; margin:0; padding:0; }
         html, body { min-height:100%; }
-        body { font-family:'Poppins',system-ui,sans-serif; color:#3a2a2a; background:var(--ivory);
-            background-image:radial-gradient(circle at 15% 10%, rgba(212,175,55,.16), transparent 40%), radial-gradient(circle at 85% 90%, rgba(128,0,0,.10), transparent 45%);
-            display:flex; align-items:center; justify-content:center;
-            padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); }
-        .pattern { position:fixed; inset:0; pointer-events:none; opacity:.5;
-            background-image:radial-gradient(rgba(176,141,36,.18) 1px, transparent 1px); background-size:22px 22px; }
-        .wrap { position:relative; width:100%; max-width:720px; text-align:center; }
-        .logo { width:92px; height:92px; margin:0 auto; border-radius:50%; background:#fff; display:grid; place-items:center;
-            box-shadow:0 0 0 3px var(--gold-l), 0 14px 30px -14px rgba(74,0,10,.45); }
-        .logo img { width:70px; height:70px; object-fit:contain; }
-        .jawi { display:block; width:min(78%,420px); height:auto; margin:18px auto 0; }
-        .banner { position:relative; margin-top:22px; border-radius:28px; overflow:hidden; color:#fff; padding:38px 22px 34px;
-            background:linear-gradient(135deg, var(--maroon-d) 0%, var(--maroon) 55%, #5a0010 100%);
-            box-shadow:0 30px 60px -28px rgba(45,0,5,.65); }
+        body { font-family:'Poppins',system-ui,sans-serif; color:#3a2a2a; background:var(--ivory); overflow-x:hidden;
+            background-image:radial-gradient(circle at 12% 8%, rgba(212,175,55,.18), transparent 42%), radial-gradient(circle at 88% 92%, rgba(128,0,0,.10), transparent 45%);
+            padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); }
+        .pattern { position:fixed; inset:0; pointer-events:none; opacity:.45; background-image:radial-gradient(rgba(176,141,36,.18) 1px, transparent 1px); background-size:22px 22px; }
+        /* ---- Bunga-bunga latar: muncul mekar, terapung naik, pudar ---- */
+        #bunga { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+        .fl { position:absolute; opacity:0; will-change:transform,opacity; animation:bloom var(--d,6s) var(--ease) forwards; }
+        .fl svg { display:block; width:100%; height:100%; animation:spin var(--d,6s) linear forwards; }
+        @keyframes bloom {
+            0%   { opacity:0; transform:translate(0,0) scale(0); }
+            18%  { opacity:var(--o,.85); transform:translate(0,-8px) scale(1.08); }
+            30%  { transform:translate(0,-14px) scale(1); }
+            75%  { opacity:var(--o,.85); }
+            100% { opacity:0; transform:translate(var(--dx,0px),var(--dy,-90px)) scale(.85); }
+        }
+        @keyframes spin { from { transform:rotate(0deg); } to { transform:rotate(var(--r,90deg)); } }
+
+        .wrap { position:relative; z-index:1; width:100%; max-width:1180px; margin:0 auto; display:flex; flex-direction:column; align-items:center; gap:18px; }
+        .brand { display:flex; align-items:center; justify-content:center; gap:clamp(12px,2.4vw,26px); }
+        .brand .logo { width:clamp(76px,20vw,112px); height:auto; filter:drop-shadow(0 6px 12px rgba(74,0,10,.22)); }
+        .brand .jawi { width:clamp(180px,52vw,430px); height:auto; }
+        .grid { width:100%; display:grid; gap:18px; }
+        .banner { position:relative; border-radius:28px; overflow:hidden; color:#fff; padding:34px 22px 30px; text-align:center;
+            background:linear-gradient(135deg, var(--maroon-d) 0%, var(--maroon) 55%, #5a0010 100%); box-shadow:0 30px 60px -28px rgba(45,0,5,.65);
+            display:flex; flex-direction:column; align-items:center; justify-content:center; }
         .banner::before { content:""; position:absolute; inset:10px; border:1px solid rgba(236,217,166,.45); border-radius:20px; pointer-events:none; }
-        .banner::after { content:""; position:absolute; inset:0; pointer-events:none;
-            background:radial-gradient(circle at 50% -20%, rgba(236,217,166,.35), transparent 55%); }
-        .orn { display:flex; align-items:center; justify-content:center; gap:12px; color:var(--gold-l); font-size:.7rem; letter-spacing:.32em; text-transform:uppercase; font-weight:600; }
-        .orn::before, .orn::after { content:""; width:42px; height:1px; background:linear-gradient(90deg, transparent, var(--gold-l)); }
+        .banner::after { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle at 50% -20%, rgba(236,217,166,.35), transparent 55%); }
+        .orn { position:relative; display:flex; align-items:center; justify-content:center; gap:12px; color:var(--gold-l); font-size:.68rem; letter-spacing:.3em; text-transform:uppercase; font-weight:600; }
+        .orn::before, .orn::after { content:""; width:38px; height:1px; background:linear-gradient(90deg, transparent, var(--gold-l)); flex:none; }
         .orn::after { transform:scaleX(-1); }
-        .tk { font-family:'Great Vibes',cursive; font-weight:400; font-size:clamp(3.6rem,13vw,6.2rem); line-height:1.05; margin-top:10px;
-            background:linear-gradient(180deg, #fff6d8 0%, #ecd9a6 45%, #d4af37 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
-            text-shadow:0 2px 24px rgba(212,175,55,.25); }
-        .kepada { font-family:'Lora',serif; font-style:italic; font-size:clamp(1.05rem,3.4vw,1.35rem); color:#fbeacb; margin-top:2px; }
-        .kepada b { font-style:normal; font-weight:700; color:#fff; letter-spacing:.02em; }
-        .jzk { font-family:'Amiri',serif; font-size:clamp(1.6rem,6vw,2.2rem); color:var(--gold-l); margin-top:14px; line-height:1.4; }
-        .jzk-t { font-size:.82rem; color:#f3dcc0; margin-top:2px; font-style:italic; }
-        .card { margin-top:22px; background:#fff; border:1px solid #efe4d2; border-radius:24px; padding:26px 22px; text-align:left;
-            box-shadow:0 20px 40px -30px rgba(74,0,10,.4); }
-        .card h2 { font-family:'Lora',serif; color:var(--maroon-dd); font-size:1.25rem; text-align:center; }
-        .card p { font-size:.95rem; line-height:1.75; color:#4b3b3b; margin-top:12px; }
-        .ayat { margin-top:16px; border-left:3px solid var(--gold); background:#fcf7ec; border-radius:0 14px 14px 0; padding:14px 16px; }
-        .ayat p { margin:0; font-family:'Lora',serif; font-style:italic; font-size:.95rem; color:#5a3a2a; }
-        .ayat span { display:block; margin-top:6px; font-size:.75rem; font-weight:600; color:var(--gold-d); letter-spacing:.06em; }
-        .doa { margin-top:16px; text-align:center; }
-        .doa .ar { font-family:'Amiri',serif; font-size:1.6rem; color:var(--maroon); line-height:1.6; }
-        .doa .ms { font-size:.88rem; color:#6b5550; font-style:italic; margin-top:4px; line-height:1.6; }
-        .ref { margin-top:16px; text-align:center; font-size:.8rem; color:#7a6a68; }
-        .ref b { font-family:ui-monospace,Menlo,monospace; color:#2a1416; letter-spacing:.04em; }
-        .btns { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:22px; }
-        .btn { display:inline-flex; align-items:center; justify-content:center; gap:.55rem; min-height:46px; padding:.8rem 1.4rem; border-radius:999px;
-            font-weight:600; font-size:.9rem; text-decoration:none; transition:transform .35s var(--ease), background .25s, box-shadow .3s; }
+        .tk { position:relative; font-family:'Great Vibes',cursive; font-weight:400; font-size:clamp(3.4rem,12vw,6rem); line-height:1.05; margin-top:8px;
+            background:linear-gradient(180deg, #fff6d8 0%, #ecd9a6 45%, #d4af37 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+        .kepada { position:relative; font-family:'Lora',serif; font-style:italic; font-size:clamp(1.05rem,3.4vw,1.35rem); color:#fbeacb; }
+        .kepada b { font-style:normal; font-weight:700; color:#fff; }
+        .jzk { position:relative; font-family:'Amiri',serif; font-size:clamp(1.55rem,5.6vw,2.15rem); color:var(--gold-l); margin-top:12px; line-height:1.4; }
+        .jzk-t { position:relative; font-size:.8rem; color:#f3dcc0; margin-top:2px; font-style:italic; }
+        .card { background:rgba(255,255,255,.96); border:1px solid #efe4d2; border-radius:24px; padding:24px 22px; box-shadow:0 20px 40px -30px rgba(74,0,10,.4); }
+        .card h2 { font-family:'Lora',serif; color:var(--maroon-dd); font-size:1.2rem; text-align:center; }
+        .card p { font-size:.93rem; line-height:1.7; color:#4b3b3b; margin-top:10px; }
+        .ayat { margin-top:14px; border-left:3px solid var(--gold); background:#fcf7ec; border-radius:0 14px 14px 0; padding:12px 14px; }
+        .ayat p { margin:0; font-family:'Lora',serif; font-style:italic; font-size:.9rem; line-height:1.6; color:#5a3a2a; }
+        .ayat span { display:block; margin-top:5px; font-size:.72rem; font-weight:600; color:var(--gold-d); letter-spacing:.06em; }
+        .doa { margin-top:12px; text-align:center; }
+        .doa .ar { font-family:'Amiri',serif; font-size:1.5rem; color:var(--maroon); line-height:1.6; }
+        .doa .ms { font-size:.84rem; color:#6b5550; font-style:italic; margin-top:2px; line-height:1.6; }
+        .ros { margin-top:12px; text-align:center; font-size:.78rem; color:#7a6a68; }
+        .ros b { font-family:ui-monospace,Menlo,monospace; color:#2a1416; letter-spacing:.04em; }
+        .bottom { display:flex; flex-direction:column; align-items:center; gap:10px; }
+        .btns { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+        .btn { display:inline-flex; align-items:center; justify-content:center; gap:.55rem; min-height:46px; padding:.78rem 1.4rem; border-radius:999px;
+            font-weight:600; font-size:.9rem; text-decoration:none; transition:transform .35s var(--ease), background .25s; }
         .btn:hover { transform:translateY(-2px); }
         .btn:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
         .btn-m { background:var(--maroon); color:#fff; box-shadow:0 12px 24px -14px rgba(128,0,0,.8); } .btn-m:hover { background:var(--maroon-d); }
         .btn-w { background:#128C7E; color:#fff; } .btn-w:hover { background:#075E54; }
-        .foot { margin-top:22px; font-size:.75rem; color:#9a8a87; }
-        /* Gagal / batal (jika gateway menghantar status gagal) */
+        .foot { font-size:.74rem; color:#9a8a87; text-align:center; }
         .gagal .banner { background:linear-gradient(135deg,#3b3b3b,#5a4a4a); }
-        /* Animasi masuk lembut + kilauan emas */
+        /* ---- Desktop / laptop / TV: semua dalam satu skrin (tanpa skrol) ---- */
+        @media (min-width:900px) and (min-height:560px) {
+            body { height:100vh; height:100dvh; overflow:hidden; display:flex; align-items:center; padding-top:2vh; padding-bottom:2vh; }
+            .wrap { height:100%; max-height:980px; justify-content:center; gap:clamp(10px,2.2vh,22px); }
+            .brand .logo { width:clamp(72px,14vh,150px); }
+            .brand .jawi { width:clamp(260px,46vh,520px); }
+            .grid { grid-template-columns:1fr 1.15fr; align-items:stretch; gap:clamp(14px,2vw,24px); flex:0 1 auto; min-height:0; }
+            .banner { padding:clamp(18px,4vh,40px) 26px; }
+            .tk { font-size:clamp(3.4rem,10.5vh,7rem); }
+            .jzk { font-size:clamp(1.4rem,4vh,2.3rem); margin-top:clamp(6px,1.4vh,14px); }
+            .card { padding:clamp(14px,2.6vh,28px) clamp(18px,2vw,28px); display:flex; flex-direction:column; justify-content:center; }
+            .card h2 { font-size:clamp(1rem,2.5vh,1.35rem); }
+            .card p { font-size:clamp(.78rem,1.75vh,1rem); line-height:1.6; margin-top:clamp(6px,1.1vh,12px); }
+            .ayat { margin-top:clamp(8px,1.4vh,16px); padding:clamp(8px,1.3vh,14px) 14px; }
+            .ayat p { font-size:clamp(.76rem,1.65vh,.96rem); }
+            .doa { margin-top:clamp(6px,1.2vh,14px); }
+            .doa .ar { font-size:clamp(1.15rem,3vh,1.7rem); line-height:1.45; }
+            .doa .ms { font-size:clamp(.74rem,1.6vh,.9rem); line-height:1.5; }
+            .ros { margin-top:clamp(6px,1.1vh,12px); font-size:clamp(.7rem,1.5vh,.82rem); }
+            .btn { min-height:clamp(38px,5.4vh,48px); padding:clamp(.5rem,1.2vh,.8rem) 1.4rem; font-size:clamp(.8rem,1.7vh,.92rem); }
+            .bottom { gap:clamp(6px,1vh,10px); }
+        }
+        /* ---- Animasi masuk ---- */
         .rise { opacity:0; transform:translateY(18px); animation:rise .9s var(--ease) forwards; }
-        .d1{animation-delay:.05s}.d2{animation-delay:.18s}.d3{animation-delay:.32s}.d4{animation-delay:.5s}.d5{animation-delay:.68s}
+        .d1{animation-delay:.05s}.d2{animation-delay:.2s}.d3{animation-delay:.35s}.d4{animation-delay:.5s}
         @keyframes rise { to { opacity:1; transform:none; } }
         .spark { position:absolute; width:6px; height:6px; border-radius:50%; background:radial-gradient(circle,#fff6d8,rgba(212,175,55,0)); opacity:0; animation:spark 3.6s ease-in-out infinite; }
         @keyframes spark { 0%,100%{opacity:0;transform:scale(.4)} 50%{opacity:1;transform:scale(1.4)} }
-        @media (prefers-reduced-motion:reduce) { .rise { animation:none; opacity:1; transform:none; } .spark { display:none; } }
+        @media (prefers-reduced-motion:reduce) { .rise { animation:none; opacity:1; transform:none; } .spark, #bunga { display:none; } }
     </style>
 </head>
 <body>
     <div class="pattern" aria-hidden="true"></div>
-    <main class="wrap" id="tk">
-        <div class="logo rise d1"><img src="/favicon-192.png" alt="Logo Kompleks Anak Yatim Permata Camar" width="70" height="70"></div>
-        <img class="jawi rise d2" src="/kaligrafi-camar.png" alt="Kompleks Anak Yatim Permata Camar (tulisan Jawi)" width="1400" height="275">
-
-        <section class="banner rise d3" aria-labelledby="tkTitle">
-            <div class="orn" id="tkOrn">Kompleks Anak Yatim Permata Camar</div>
-            <h1 class="tk" id="tkTitle">Terima Kasih</h1>
-            <p class="kepada" id="tkKepada">kepada <b>para penyumbang</b></p>
-            <p class="jzk" lang="ar" dir="rtl">جَزَاكُمُ اللّٰهُ خَيْرًا كَثِيْرًا</p>
-            <p class="jzk-t">Semoga Allah membalas kalian dengan kebaikan yang banyak</p>
-        </section>
-
-        <section class="card rise d4" id="tkCard">
-            <h2 id="tkH2">Sumbangan Anda Amat Bermakna</h2>
-            <p id="tkP1">Setinggi-tinggi penghargaan dan terima kasih atas sumbangan ikhlas tuan/puan kepada Kompleks Anak Yatim Permata Camar. Sumbangan ini membantu kami menyediakan penempatan yang selesa, kelengkapan harian serta pendidikan terbaik untuk anak-anak yatim di bawah jagaan kami.</p>
-            <div class="ayat">
-                <p>“Perumpamaan (nafkah yang dikeluarkan oleh) orang-orang yang menafkahkan hartanya di jalan Allah adalah serupa dengan sebutir benih yang menumbuhkan tujuh bulir, pada tiap-tiap bulir seratus biji. Allah melipatgandakan (ganjaran) bagi sesiapa yang Dia kehendaki.”</p>
-                <span>Surah Al-Baqarah, ayat 261</span>
-            </div>
-            <div class="doa">
-                <p class="ar" lang="ar" dir="rtl">بَارَكَ اللّٰهُ لَكَ فِي أَهْلِكَ وَمَالِكَ</p>
-                <p class="ms">“Semoga Allah memberkati keluarga dan hartamu.”<br>Semoga Allah SWT menerima amal jariah ini, melipatgandakan pahalanya, melapangkan rezeki, mempermudah segala urusan, dan menjadikannya saham akhirat yang berkekalan buat tuan/puan sekeluarga. Aamiin ya Rabbal ‘alamin.</p>
-            </div>
-            <p class="ref">No. Pendaftaran ROS: <b>PPM-015-06-271020I4</b></p>
-        </section>
-
-        <div class="btns rise d5">
-            <a class="btn btn-m" href="/"><i class="fa-solid fa-house"></i> Kembali ke Laman Utama</a>
-            <a class="btn btn-w" id="tkWa" href="https://wa.me/60179588575" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> Hubungi Admin</a>
+    <div id="bunga" aria-hidden="true"></div>
+    <main class="wrap">
+        <div class="brand rise d1">
+            <img class="logo" src="/logo-camar-strok.png" alt="Logo Kompleks Anak Yatim Permata Camar" width="480" height="480">
+            <img class="jawi" src="/kaligrafi-camar.png" alt="Kompleks Anak Yatim Permata Camar (tulisan Jawi)" width="1400" height="275">
         </div>
-        <p class="foot rise d5">Kompleks Anak Yatim Permata Camar · Kuantan, Pahang Darul Makmur</p>
+
+        <div class="grid">
+            <section class="banner rise d2" aria-labelledby="tkTitle">
+                <div class="orn">Kompleks Anak Yatim Permata Camar</div>
+                <h1 class="tk" id="tkTitle">Terima Kasih</h1>
+                <p class="kepada" id="tkKepada">kepada <b>para penyumbang</b></p>
+                <p class="jzk" lang="ar" dir="rtl">جَزَاكُمُ اللّٰهُ خَيْرًا كَثِيْرًا</p>
+                <p class="jzk-t">Semoga Allah membalas kalian dengan kebaikan yang banyak</p>
+            </section>
+
+            <section class="card rise d3">
+                <h2 id="tkH2">Sumbangan Anda Amat Bermakna</h2>
+                <p id="tkP1">Setinggi-tinggi penghargaan dan terima kasih atas sumbangan ikhlas Tuan/Puan/Dato'/Datin kepada Kompleks Anak Yatim Permata Camar. Sumbangan ini membantu kami menyediakan penempatan yang selesa, kelengkapan harian serta pendidikan terbaik untuk anak-anak yatim di bawah jagaan kami.</p>
+                <div class="ayat">
+                    <p>“Perumpamaan (nafkah yang dikeluarkan oleh) orang-orang yang menafkahkan hartanya di jalan Allah adalah serupa dengan sebutir benih yang menumbuhkan tujuh bulir, pada tiap-tiap bulir seratus biji. Allah melipatgandakan (ganjaran) bagi sesiapa yang Dia kehendaki.”</p>
+                    <span>Surah Al-Baqarah, ayat 261</span>
+                </div>
+                <div class="doa">
+                    <p class="ar" lang="ar" dir="rtl">بَارَكَ اللّٰهُ لَكَ فِي أَهْلِكَ وَمَالِكَ</p>
+                    <p class="ms">“Semoga Allah memberkati keluarga dan hartamu.” Semoga Allah SWT menerima amal jariah ini, melipatgandakan pahalanya, melapangkan rezeki dan menjadikannya saham akhirat yang berkekalan buat Tuan/Puan/Dato'/Datin sekeluarga. Aamiin ya Rabbal ‘alamin.</p>
+                </div>
+                <p class="ros">No. Pendaftaran ROS: <b>PPM-015-06-271020I4</b></p>
+            </section>
+        </div>
+
+        <div class="bottom rise d4">
+            <div class="btns">
+                <a class="btn btn-m" href="/"><i class="fa-solid fa-house"></i> Kembali ke Laman Utama</a>
+                <a class="btn btn-w" id="tkWa" href="https://wa.me/60179588575" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> Hubungi Admin</a>
+            </div>
+            <p class="foot">Kompleks Anak Yatim Permata Camar · Kuantan, Pahang Darul Makmur</p>
+        </div>
     </main>
     <script>
     /* Status daripada payment gateway (jika ada dalam pautan): gagal / dalam proses. Tiada no. rujukan dipaparkan. */
@@ -122,16 +159,39 @@
             $('tkKepada').innerHTML = failed ? 'pembayaran <b>tidak dapat diselesaikan</b>' : 'pembayaran <b>sedang diproses</b>';
             $('tkH2').textContent = failed ? 'Pembayaran Tidak Berjaya' : 'Pembayaran Sedang Diproses';
             $('tkP1').textContent = failed
-                ? 'Maaf, pembayaran anda tidak dapat diselesaikan dan tiada caj dikenakan oleh kami. Sila cuba semula, atau hubungi admin melalui WhatsApp untuk bantuan.'
-                : 'Pembayaran anda sedang diproses oleh bank. Sila semak status dalam aplikasi bank anda, atau hubungi admin melalui WhatsApp untuk pengesahan.';
+                ? 'Maaf, pembayaran Tuan/Puan/Dato\'/Datin tidak dapat diselesaikan dan tiada caj dikenakan oleh kami. Sila cuba semula, atau hubungi admin melalui WhatsApp untuk bantuan.'
+                : 'Pembayaran Tuan/Puan/Dato\'/Datin sedang diproses oleh bank. Sila semak status dalam aplikasi bank, atau hubungi admin melalui WhatsApp untuk pengesahan.';
         }
-        var msg = 'Assalamualaikum Permata Camar, saya telah membuat sumbangan melalui FPX.';
-        $('tkWa').href = 'https://wa.me/60179588575?text=' + encodeURIComponent(msg);
+        $('tkWa').href = 'https://wa.me/60179588575?text=' + encodeURIComponent('Assalamualaikum Permata Camar, saya telah membuat sumbangan melalui FPX.');
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
         // kilauan emas pada banner
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            var b = document.querySelector('.banner');
-            for (var i = 0; i < 18; i++) { var s = document.createElement('span'); s.className = 'spark'; s.style.left = (Math.random() * 100) + '%'; s.style.top = (Math.random() * 100) + '%'; s.style.animationDelay = (Math.random() * 3.6) + 's'; b.appendChild(s); }
+        var b = document.querySelector('.banner');
+        for (var i = 0; i < 16; i++) { var s = document.createElement('span'); s.className = 'spark'; s.style.left = (Math.random() * 100) + '%'; s.style.top = (Math.random() * 100) + '%'; s.style.animationDelay = (Math.random() * 3.6) + 's'; b.appendChild(s); }
+
+        // ---- Bunga-bunga ceria: muncul mekar, terapung naik sambil berpusing, kemudian pudar ----
+        if (failed) return;
+        var box = $('bunga'), live = 0, small = innerWidth < 700, MAX = small ? 16 : 30;
+        var COL = [['#d4af37', '#fff3c4'], ['#e9a3ad', '#fff0f2'], ['#b3263a', '#ffd9a0'], ['#f3d9a4', '#b08d24'], ['#f6c6c6', '#d4af37'], ['#ffffff', '#e9a3ad'], ['#c9a227', '#ffffff']];
+        function flower(kind, c) {
+            var p = '', n = kind === 0 ? 5 : kind === 1 ? 6 : 8, rx = kind === 2 ? 3.2 : 5.6, ry = kind === 2 ? 9 : 8.6;
+            for (var k = 0; k < n; k++) p += '<ellipse cx="20" cy="' + (kind === 2 ? 10 : 11) + '" rx="' + rx + '" ry="' + ry + '" transform="rotate(' + (360 / n * k) + ' 20 20)"/>';
+            return '<svg viewBox="0 0 40 40"><g fill="' + c[0] + '" fill-opacity=".92" stroke="rgba(176,141,36,.35)" stroke-width=".6">' + p + '</g><circle cx="20" cy="20" r="' + (kind === 2 ? 3.6 : 4.6) + '" fill="' + c[1] + '"/></svg>';
         }
+        function leaf(c) { return '<svg viewBox="0 0 40 40"><path d="M20 3C9 12 9 28 20 37C31 28 31 12 20 3Z" fill="' + c + '" fill-opacity=".55"/><path d="M20 6V35" stroke="rgba(255,255,255,.6)" stroke-width="1"/></svg>'; }
+        function spawn(burst) {
+            if (live >= MAX || document.hidden) return;
+            var f = document.createElement('div'), size = 14 + Math.random() * (small ? 22 : 34), d = 4.5 + Math.random() * 3.5, c = COL[(Math.random() * COL.length) | 0];
+            f.className = 'fl';
+            f.innerHTML = Math.random() < .18 ? leaf(Math.random() < .5 ? '#b08d24' : '#c98a92') : flower((Math.random() * 3) | 0, c);
+            var x = Math.random() * 100, y = burst ? 30 + Math.random() * 45 : 8 + Math.random() * 88;
+            f.style.cssText = 'left:' + x + 'vw;top:' + y + 'vh;width:' + size + 'px;height:' + size + 'px;--d:' + d + 's;--o:' + (.55 + Math.random() * .4).toFixed(2) +
+                ';--dx:' + ((Math.random() - .5) * 80).toFixed(0) + 'px;--dy:' + (-60 - Math.random() * 90).toFixed(0) + 'px;--r:' + ((Math.random() - .5) * 240).toFixed(0) + 'deg';
+            box.appendChild(f); live++;
+            setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); live--; }, d * 1000 + 100);
+        }
+        for (var j = 0; j < (small ? 10 : 18); j++) setTimeout(function () { spawn(true); }, 250 + j * 70);
+        setInterval(function () { spawn(false); }, small ? 520 : 300);
     })();
     </script>
 </body>

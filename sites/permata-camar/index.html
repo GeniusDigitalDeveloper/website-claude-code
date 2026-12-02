@@ -411,6 +411,11 @@
 .kp-cal-f{margin-top:10px;font-size:.7rem;color:#8a7a77;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .kp-cal-f i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 @media (max-width:639px){.kp-head{position:relative;padding:20px 18px 14px}.kp-body{padding:18px 18px 28px}.kp-sub{font-size:.84rem}.kp-acc-b{padding:2px 12px 16px}}
+/* Logo header: PNG berstrok putih, tanpa bingkai bulat; bayang hitam lembut supaya strok putih jelas */
+:root .pc-hlogo{width:56px;height:56px;object-fit:contain;flex:none;filter:drop-shadow(0 0 1px rgba(0,0,0,.30)) drop-shadow(0 2px 5px rgba(0,0,0,.16));transition:transform .4s var(--ease)}
+:root a:hover > .pc-hlogo{transform:scale(1.04)}
+@media (max-width:639px){:root .pc-hlogo{width:50px;height:50px}}
+:root .pc-fpx-badge{width:44px;height:44px;border-radius:12px;background:#fff;color:#1b3f8b;display:grid;place-items:center;flex:none;font:800 .82rem/1 Poppins,system-ui,sans-serif;letter-spacing:.04em;box-shadow:inset 0 -3px 0 #e6c862}
 .kp-map{min-height:420px}
 .kp-map iframe{display:block;width:100%;height:100%;min-height:420px;border:0}
 @media (prefers-reduced-motion:reduce){.kp-reveal,.kp-acc-ch,.kp-grp,.kp-shake,.chip{transition:none!important;animation:none!important}}
@@ -481,9 +486,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
     <header id="siteHeader" class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-stone-200/70 transition-shadow">
         <div class="wrap flex items-center justify-between h-[76px] gap-6">
             <a href="/utama" class="flex items-center gap-3 shrink-0 min-w-0">
-                <span class="w-12 h-12 rounded-full ring-2 ring-gold-500/70 ring-offset-2 overflow-hidden bg-maroon-800 shrink-0">
-                    <img id="headerLogo" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" class="w-full h-full object-cover" alt="Logo Permata Camar" onerror="this.src='data:image/gif;base64,R0lGODlhAQABAAAAACw='">
-                </span>
+                <img id="headerLogo" src="/logo-camar-strok.png" width="480" height="480" class="pc-hlogo" alt="Logo Permata Camar">
                 <span class="leading-tight min-w-0">
                     <span id="siteNameTop" class="block text-[10px] tracking-[.25em] font-semibold text-gold-600 uppercase truncate">KOMPLEKS ANAK YATIM</span>
                     <span id="siteNameBottom" class="block font-serif text-lg sm:text-xl font-bold text-maroon-900 tracking-wide truncate">PERMATA CAMAR</span>
@@ -1467,7 +1470,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
 
         window.renderLogoImage = function() {
             const src = window.appState.logoImage || 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
-            $('headerLogo').src = src;
+            // Logo header = logo PNG rasmi berstrok putih (tetap), bukan gambar bulat dari tetapan.
             qsa('.js-logo').forEach(e => e.src = src);
         };
 
@@ -1559,7 +1562,16 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         /* ---------- Bank ---------- */
         window.renderBankAccounts = function() {
             const banks = arr(window.appState.bankAccounts);
-            $('bankAccountsList').innerHTML = banks.map(b => `
+            const fpxRow = `
+                <button type="button" onclick="openSumbangan('fpx')" class="w-full text-left flex items-center gap-4 rounded-2xl bg-white/[.06] border border-white/10 p-4 hover:border-gold-500/40 transition" aria-label="Sumbangan melalui FPX (perbankan internet)">
+                    <span class="pc-fpx-badge" aria-hidden="true">FPX</span>
+                    <div class="min-w-0 flex-1">
+                        <span class="block text-[11px] tracking-[.18em] uppercase text-gold-300 font-semibold truncate">Perbankan Internet</span>
+                        <span class="block font-semibold text-lg sm:text-xl tracking-wide text-white truncate">Bayar melalui FPX</span>
+                    </div>
+                    <span class="w-11 h-11 rounded-xl bg-white/10 text-gold-300 grid place-items-center shrink-0"><i class="fa-solid fa-arrow-right"></i></span>
+                </button>`;
+            $('bankAccountsList').innerHTML = fpxRow + banks.map(b => `
                 <div class="flex items-center gap-4 rounded-2xl bg-white/[.06] border border-white/10 p-4 hover:border-gold-500/40 transition">
                     <span class="w-11 h-11 rounded-xl bg-gold-500/15 text-gold-400 grid place-items-center shrink-0"><i class="fa-solid fa-building-columns"></i></span>
                     <div class="min-w-0 flex-1">
@@ -2595,9 +2607,11 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
     }
     window.openSumbangan = function (part) {
         fillSumbangan();
+        $('sumbanganTitle').textContent = part === 'fpx' || part === 'bank' ? 'Sumbangan Kewangan' : 'Sumbangan Makanan / Peralatan';
         if (window.modalStack && window.modalStack.indexOf('newsReader') >= 0) window.closeModal('newsReader');
         window.openModal('sumbanganModal');
         window.kpAcc(part === 'barang' ? 'barang' : (part || ''), part ? true : false);
+        if (part === 'fpx' && window.pcRoute) window.pcRoute.set('/sumbangan/fpx', true);
     };
     window.kpPrep = function (id) {
         if (id === 'lawatanModal') { window.kpTarikh(); window.kpCal(false); }
@@ -2706,7 +2720,7 @@ window.pcBusy = function () {
     var routing = false, newsWant = null, touched = false;
 
     function norm(p) { try { p = decodeURI(p || '/'); } catch (e) {} p = p.replace(/\/+$/, ''); return p || '/'; }
-    function known(p) { return !!(ALIAS[p] || P2S[p] || P2M[p] || DON[p] || p === '/borang' || /^\/berita\/./.test(p) || /^\/bidang-teras\/t[1-6]$/.test(p)); }
+    function known(p) { return !!(p === '/sumbangan/fpx' || ALIAS[p] || P2S[p] || P2M[p] || DON[p] || p === '/borang' || /^\/berita\/./.test(p) || /^\/bidang-teras\/t[1-6]$/.test(p)); }
     function set(path, replace) {
         if (routing) return; path = norm(path);
         if (norm(location.pathname) === path && !location.hash) return;
@@ -2744,6 +2758,7 @@ window.pcBusy = function () {
         routing = true;
         try {
             if (path === '/borang') return borang();
+            if (path === '/sumbangan/fpx') { if (initial) toSection('kos-operasi', false); else closeAll(); return window.openSumbangan && window.openSumbangan('fpx'); }
             if (P2S[path]) { closeAll(); return toSection(P2S[path], smooth); }
             if (P2M[path]) { var mid = P2M[path], under = mid in UNDER ? UNDER[mid] : 'mengenai';
                 if (initial) { if (under) toSection(under, false); } else closeAll();
@@ -2765,7 +2780,7 @@ window.pcBusy = function () {
     window.closeModal = function (id) {
         _close.apply(this, arguments);
         var p = norm(location.pathname);
-        if (MODAL[id] && p === MODAL[id]) set(before || PARENT[id] || '/mengenai-kami', true);
+        if (MODAL[id] && (p === MODAL[id] || (id === 'sumbanganModal' && /^\/sumbangan\/./.test(p)))) set(before || PARENT[id] || '/mengenai-kami', true);
         else if (id === 'newsReader' && /^\/berita\/./.test(p)) set(before || '/berita', true);
         else if (id === 'terasModal' && /^\/bidang-teras\/./.test(p)) set(before || '/bidang-teras', true);
     };
