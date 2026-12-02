@@ -50,7 +50,7 @@ th{text-align:left;font-size:13px;color:var(--mut);border-bottom:2px solid var(-
 td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
 .sw{display:inline-block;width:22px;height:22px;border-radius:6px;vertical-align:-5px;margin-right:8px;border:1px solid var(--line)}
 pre{background:var(--soft);padding:14px;border-radius:10px;overflow-x:auto;font-size:14px;margin:0}
-.note{color:var(--mut);font-size:14px}
+.note{color:var(--red);font-size:14px}
 .rule{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .rule span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sky);color:#06213a;font-weight:700;font-size:14px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
@@ -122,14 +122,14 @@ pre{background:var(--soft);padding:14px;border-radius:10px;overflow-x:auto;font-
 <section id="kiraan"><h2>5. Cara kira</h2>
  <table class="stack"><thead><tr><th>Perkara</th><th>Formula</th></tr></thead><tbody>
   <tr><td>Jualan</td><td>Harga pakej + add-on − diskaun</td></tr>
-  <tr><td>Kos RM / pax</td><td>Nilai × bilangan tetamu (contoh: katering RM12 × 1,000 pax)</td></tr>
-  <tr><td>Kos RM / majlis</td><td>Nilai sekali setiap majlis (contoh: bridal, DJ / sistem PA, operasi dewan)</td></tr>
-  <tr><td>Kos RM / unit</td><td>Nilai × kuantiti (contoh: homestay RM150 × 2 unit)</td></tr>
-  <tr><td>Kos % harga</td><td>Peratus × jualan (contoh: graduasi 35%)</td></tr>
+  <tr><td>RM seorang (pax)</td><td>Nilai × bilangan tetamu (contoh: katering RM12 × 1,000 pax)</td></tr>
+  <tr><td>RM sekali setiap majlis</td><td>Nilai sekali setiap majlis (contoh: bridal, DJ / sistem PA, operasi dewan)</td></tr>
+  <tr><td>RM seunit</td><td>Nilai × kuantiti (contoh: homestay RM150 × 2 unit)</td></tr>
+  <tr><td>% daripada jualan</td><td>Peratus × jualan (contoh: graduasi 35%)</td></tr>
   <tr><td>Untung kasar</td><td>Jualan − semua kos majlis</td></tr>
   <tr><td>Untung bersih</td><td>Untung kasar − kos tetap setahun</td></tr>
   <tr><td>Baki belum bayar</td><td>Jualan − bayaran diterima (untuk tempahan berstatus Tempah)</td></tr></tbody></table>
- <p class="note">Semua harga kos boleh diubah dan ditambah di tab <b>Kos & Produk</b>. Produk/pakej baru juga boleh ditambah di situ.</p></section>
+ <p class="note">Semua kos bermula kosong dan diisi sendiri di tab <b>Kos & Produk</b>. Kos lain dan pakej baru boleh ditambah di situ.</p></section>
 
 <section id="kemaskini"><h2>6. Kemas kini automatik</h2>
  <ul><li>EXE semak versi terkini di GitHub <b>setiap 30 saat</b> dan setiap kali dibuka.</li>
@@ -142,7 +142,7 @@ pre{background:var(--soft);padding:14px;border-radius:10px;overflow-x:auto;font-
 <section id="soalan"><h2>7. Soalan lazim</h2>
  <h3>Data saya disimpan di mana?</h3><p>Dalam komputer/telefon itu sahaja. Data tidak dihantar ke internet atau GitHub. Backup automatik ada dalam folder <b>Backup</b>.</p>
  <h3>Nak guna di komputer lain?</h3><p>Tab <b>Data → Simpan backup</b>, salin fail ke komputer baru, kemudian <b>Data → Buka backup</b>.</p>
- <h3>Kos sebenar lain daripada andaian?</h3><p>Ubah di tab <b>Kos & Produk</b>. Tempahan baru akan ikut nilai baru. Tempahan lama boleh diubah dengan buka tempahan → <b>Set semula ikut produk</b>.</p>
+ <h3>Di mana isi harga kos?</h3><p>Semua kos bermula kosong. Isi harga kos sebenar di tab <b>Kos & Produk</b>. Tempahan baru akan ikut harga itu. Untuk tempahan lama, buka tempahan → <b>Isi semula kos ikut pakej</b>.</p>
  <h3>Windows sekat EXE?</h3><p>Tekan <b>More info → Run anyway</b>. Ini kerana EXE belum ada tandatangan digital (sijil berbayar).</p></section>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

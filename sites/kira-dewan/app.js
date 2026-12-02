@@ -3,28 +3,35 @@
 // ================= Simpanan =================
 const KEY='kiraDewan.v1';
 const uid=()=>Math.random().toString(36).slice(2,10);
-const JENIS_KOS={pax:'RM / pax',majlis:'RM / majlis',unit:'RM / unit',peratus:'% harga'};
+const JENIS_KOS={pax:'RM seorang (pax)',majlis:'RM sekali setiap majlis',unit:'RM seunit',peratus:'% daripada jualan'};
 const JENIS_BAYAR=['Deposit','Bayaran ke-2','Bayaran penuh','Bayaran lain'];
 const BULAN=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
 const HARI=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
 
 function defaults(){
   const k=(nama,jenis,nilai)=>({id:uid(),nama,jenis,nilai});
-  const kos=[k('Katering','pax',12),k('Bridal (pelamin, andaman, baju)','majlis',2500),k('DJ / Sistem PA','majlis',700),
-    k('Homestay','unit',150),k('Operasi dewan (elektrik, air, pekerja, pembersihan)','majlis',1200),k('Kos operasi (% harga)','peratus',35)];
+  const kos=[k('Katering','pax',''),k('Bridal (pelamin, andaman, baju)','majlis',''),k('DJ / Sistem PA','majlis',''),
+    k('Homestay','unit',''),k('Operasi dewan (elektrik, air, pekerja, pembersihan)','majlis',''),k('Kos operasi (% harga)','peratus','')];
   const id=n=>kos.find(x=>x.nama.startsWith(n)).id;
   const produk=[
-    {id:uid(),nama:'Kahwin Pakej Penuh',harga:20000,kos:[id('Katering'),id('Bridal'),id('DJ'),id('Homestay'),id('Operasi dewan')]},
-    {id:uid(),nama:'Kahwin Dewan Sahaja',harga:6000,kos:[id('Operasi dewan'),id('Homestay')]},
-    {id:uid(),nama:'Graduasi',harga:3000,kos:[id('Kos operasi')]},
-    {id:uid(),nama:'Program / NGO / Jabatan',harga:1500,kos:[id('Kos operasi')]},
+    {id:uid(),nama:'Kahwin Pakej Penuh',harga:'',kos:[id('Katering'),id('Bridal'),id('DJ'),id('Homestay'),id('Operasi dewan')]},
+    {id:uid(),nama:'Kahwin Dewan Sahaja',harga:'',kos:[id('Operasi dewan'),id('Homestay')]},
+    {id:uid(),nama:'Graduasi',harga:'',kos:[id('Kos operasi')]},
+    {id:uid(),nama:'Program / NGO / Jabatan',harga:'',kos:[id('Kos operasi')]},
   ];
-  return {v:1,nama:'Dewan Permata Camar',kos,produk,kosTetap:[{id:uid(),nama:'Kos tetap (penyelenggaraan, insurans, bil asas, gaji)',jumlah:2000,kekerapan:'bulan'}],tempahan:[]};
+  return {v:2,nama:'Dewan Permata Camar',kos,produk,kosTetap:[{id:uid(),nama:'Kos tetap (penyelenggaraan, insurans, bil asas, gaji)',jumlah:'',kekerapan:'bulan'}],tempahan:[]};
 }
 let DB;
-function load(){try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){DB=null}if(!DB||!DB.kos)DB=defaults()}
+function load(){try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){DB=null}if(!DB||!DB.kos)DB=defaults();if((DB.v||1)<2)migrasi2()}
+// Versi 2: kos tidak lagi diisi dengan nilai andaian. Nilai andaian lama yang belum diubah dikosongkan.
+function migrasi2(){const LAMA={'Katering':12,'Bridal (pelamin, andaman, baju)':2500,'DJ / Sistem PA':700,'Homestay':150,'Operasi dewan (elektrik, air, pekerja, pembersihan)':1200,'Kos operasi (% harga)':35};
+  const HP={'Kahwin Pakej Penuh':20000,'Kahwin Dewan Sahaja':6000,'Graduasi':3000,'Program / NGO / Jabatan':1500};
+  for(const k of DB.kos)if(LAMA[k.nama]!==undefined&&num(k.nilai)===LAMA[k.nama])k.nilai='';
+  for(const p of DB.produk)if(HP[p.nama]!==undefined&&num(p.harga)===HP[p.nama])p.harga='';
+  for(const k of DB.kosTetap)if(k.nama.startsWith('Kos tetap (penyelenggaraan')&&num(k.jumlah)===2000)k.jumlah='';
+  for(const t of DB.tempahan)for(const l of t.kos||[])if(LAMA[l.nama]!==undefined&&num(l.nilai)===LAMA[l.nama])l.nilai='';
+  DB.v=2;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Tak dapat simpan dalam pelayar ini. Guna Backup.')}}
-load();
 
 // ================= Utiliti =================
 const $=s=>document.querySelector(s);
@@ -35,6 +42,7 @@ const pct=v=>isFinite(v)?(v*100).toFixed(1)+'%':'-';
 const fdate=s=>{if(!s)return '';const[y,m,d]=s.split('-');return `${d}/${m}/${y}`};
 const hari=s=>s?HARI[new Date(s+'T00:00').getDay()]:'';
 const today=()=>new Date().toISOString().slice(0,10);
+load();
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
 const I={
  home:'<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
@@ -47,7 +55,7 @@ const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 
 // ================= Kiraan =================
 function kosBaris(l,t){const v=num(l.nilai),q=num(l.kuantiti)||0;
-  switch(l.jenis){case 'pax':return v*num(t.pax);case 'unit':return v*q;case 'peratus':return v/100*jualan(t);default:return v*(q||1)}}
+  switch(l.jenis){case 'pax':return v*num(t.pax);case 'unit':return v*q;case 'peratus':return v/100*jualan(t);default:return v}}
 function jualan(t){return num(t.harga)+(t.addon||[]).reduce((a,x)=>a+num(x.harga),0)-num(t.diskaun)}
 function kosT(t){return (t.kos||[]).reduce((a,l)=>a+kosBaris(l,t),0)}
 function dibayar(t){return (t.bayaran||[]).reduce((a,b)=>a+num(b.jumlah),0)}
@@ -98,6 +106,7 @@ function vUtama(){const r=ringkas(YR),mx=Math.max(1,...r.bulan.map(b=>b.jualan))
     <div class="mini"><span>Majlis</span><b>${r.n}</b></div>
    </div></div></section>
   <main class="wrap grid">
+   ${DB.kos.every(k=>!num(k.nilai))?`<div class="card" style="border-color:var(--red)"><p class="note" style="margin:0 0 10px"><b>Harga kos belum diisi.</b> Untung yang dipaparkan belum menolak kos majlis. Isi harga kos di tab Kos &amp; Produk.</p><button class="btn sm" data-tab="kos">Isi harga kos</button></div>`:''}
    <div class="kpis">
     <div class="card kpi"><div class="l">Wang diterima</div><div class="v">${rm(r.dibayar)}</div><div class="s">semua bayaran direkod</div></div>
     <div class="card kpi"><div class="l">Baki belum dibayar</div><div class="v ${r.baki?'neg':''}">${rm(r.baki)}</div><div class="s">tempahan belum selesai</div></div>
@@ -115,7 +124,7 @@ function vUtama(){const r=ringkas(YR),mx=Math.max(1,...r.bulan.map(b=>b.jualan))
     </div>
    </div>
    <div class="card"><h3>Majlis akan datang</h3>${up.length?`<div class="scroll"><table class="stack"><thead><tr><th>Tarikh</th><th>Pemohon</th><th>Produk</th><th class="n">Jualan</th><th class="n">Baki</th></tr></thead><tbody>
-    ${up.map(t=>{const c=kira(t);return `<tr class="click" data-edit="${t.id}"><td>${fdate(t.tarikh)} <span class="note">${hari(t.tarikh)}</span></td><td>${esc(t.pemohon)}</td><td>${esc(prodName(t.produkId))}</td><td class="n">${rm(c.jualan)}</td><td class="n ${c.baki?'neg':''}">${rm(c.baki)}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Tiada majlis akan datang berstatus "Tempah".</div>'}</div>
+    ${up.map(t=>{const c=kira(t);return `<tr class="click" data-edit="${t.id}"><td>${fdate(t.tarikh)} <span class="sub">${hari(t.tarikh)}</span></td><td>${esc(t.pemohon)}</td><td>${esc(prodName(t.produkId))}</td><td class="n">${rm(c.jualan)}</td><td class="n ${c.baki?'neg':''}">${rm(c.baki)}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Tiada majlis akan datang berstatus "Tempah".</div>'}</div>
   </main>`}
 
 // ================= Paparan: Tempahan =================
@@ -125,7 +134,7 @@ function vTempahan(){
      &&(!q||[t.pemohon,t.telefon,t.pengantin,t.catatan].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.tarikh||'').localeCompare(b.tarikh||''));
   const tot={j:0,k:0,u:0,b:0};
   const rows=ts.map(t=>{const c=kira(t);if(aktif(t)){tot.j+=c.jualan;tot.k+=c.kos;tot.u+=c.untung;tot.b+=c.baki}
-    return `<tr class="click" data-edit="${t.id}"><td>${fdate(t.tarikh)} <span class="note">${hari(t.tarikh)}</span></td><td><b>${esc(t.pemohon)}</b>${t.pengantin?`<div class="note">${esc(t.pengantin)}</div>`:''}</td><td>${esc(prodName(t.produkId))}</td><td class="n">${num(t.pax)||''}</td>
+    return `<tr class="click" data-edit="${t.id}"><td>${fdate(t.tarikh)} <span class="sub">${hari(t.tarikh)}</span></td><td><b>${esc(t.pemohon)}</b>${t.pengantin?`<div class="sub">${esc(t.pengantin)}</div>`:''}</td><td>${esc(prodName(t.produkId))}</td><td class="n">${num(t.pax)||''}</td>
     <td class="n">${rm(c.jualan)}</td><td class="n">${rm(c.kos)}</td><td class="n ${c.untung<0?'neg':'pos'}">${rm(c.untung)}</td><td class="n ${c.baki?'neg':''}">${c.baki?rm(c.baki):'-'}</td><td><span class="pill p-${t.status}">${{tempah:'Tempah',selesai:'Selesai',batal:'Batal'}[t.status]}</span></td></tr>`}).join('');
   return `<main class="wrap"><div class="toolbar"><h2 style="margin:0">Tempahan</h2>${yrSel()}<div class="sp"></div><button class="btn pri" data-act="baru">${ic('plus')}Tempahan baru</button></div>
   <div class="toolbar"><input type="search" id="q" placeholder="Cari nama, telefon, pengantin…" value="${esc(FILTER.q)}" style="max-width:320px" aria-label="Cari">
@@ -153,7 +162,7 @@ function drawForm(isNew){const t=ED,c=kira(t);
    <div class="sum" id="sum">${sumHtml(c)}</div>
    <div class="card"><h3>Maklumat majlis</h3><div class="fr">
     <label class="f"><span>Tarikh majlis</span><input type="date" data-k="tarikh" value="${esc(t.tarikh)}" required></label>
-    <label class="f"><span>Produk / pakej</span><select data-k="produkId" id="selProd">${DB.produk.map(p=>`<option value="${p.id}" ${p.id===t.produkId?'selected':''}>${esc(p.nama)}</option>`).join('')}</select></label>
+    <label class="f"><span>Pakej</span><select data-k="produkId" id="selProd">${DB.produk.map(p=>`<option value="${p.id}" ${p.id===t.produkId?'selected':''}>${esc(p.nama)}</option>`).join('')}</select></label>
     <label class="f"><span>Status</span><select data-k="status">${[['tempah','Tempah (belum selesai)'],['selesai','Selesai'],['batal','Batal']].map(([v,l])=>`<option value="${v}" ${t.status===v?'selected':''}>${l}</option>`).join('')}</select></label>
     <label class="f"><span>Nama pemohon</span><input type="text" data-k="pemohon" value="${esc(t.pemohon)}" required></label>
     <label class="f"><span>No. telefon</span><input type="tel" data-k="telefon" value="${esc(t.telefon)}"></label>
@@ -165,19 +174,19 @@ function drawForm(isNew){const t=ED,c=kira(t);
    <div class="card"><h3>Jualan</h3><div class="fr">
     <label class="f"><span>Harga pakej (RM)</span><input type="number" inputmode="decimal" min="0" step="0.01" data-k="harga" value="${esc(t.harga)}"></label>
     <label class="f"><span>Diskaun (RM)</span><input type="number" inputmode="decimal" min="0" step="0.01" data-k="diskaun" value="${esc(t.diskaun)}"></label></div>
-    <p class="note" style="margin:12px 0 6px">Tambahan / add-on yang dicaj (kek, kanopi, kompang, homestay tambahan…)</p>
+    <p class="note" style="margin:12px 0 6px">Caj tambahan kepada pelanggan (kek, kanopi, kompang, homestay tambahan…)</p>
     <div class="lines">${t.addon.map((a,i)=>`<div class="line" style="grid-template-columns:minmax(0,3fr) minmax(0,1fr) 40px"><input type="text" data-arr="addon" data-i="${i}" data-f="nama" value="${esc(a.nama)}" placeholder="Nama tambahan" aria-label="Nama tambahan"><input type="number" step="0.01" data-arr="addon" data-i="${i}" data-f="harga" value="${esc(a.harga)}" placeholder="RM" aria-label="Harga tambahan"><button type="button" class="ib" data-del="addon" data-i="${i}" aria-label="Buang tambahan">${ic('trash')}</button></div>`).join('')}</div>
-    <button type="button" class="btn sm" data-add="addon" style="margin-top:8px">${ic('plus')}Tambah add-on</button></div>
+    <button type="button" class="btn sm" data-add="addon" style="margin-top:8px">${ic('plus')}Tambah caj tambahan</button></div>
 
-   <div class="card"><h3>Kos majlis</h3><p class="note" style="margin-top:0">Diisi automatik ikut produk. Ubah nilai, kuantiti, atau tambah kos lain.</p>
-    <div class="lines"><div class="line lh"><span>Perkara</span><span>Jenis</span><span>Nilai</span><span>Kuantiti</span><span style="text-align:right">Jumlah</span><span></span></div>
+   <div class="card"><h3>Kos majlis</h3><p class="note" style="margin-top:0">Diisi automatik ikut pakej. Harga boleh diubah untuk majlis ini sahaja, atau tambah kos lain.</p>
+    <div class="lines"><div class="line lh"><span>Kos</span><span>Cara kira</span><span>Harga</span><span>Unit</span><span style="text-align:right">Jumlah</span><span></span></div>
     ${t.kos.map((l,i)=>`<div class="line"><input type="text" data-arr="kos" data-i="${i}" data-f="nama" value="${esc(l.nama)}" aria-label="Nama kos">
      <select data-arr="kos" data-i="${i}" data-f="jenis" aria-label="Jenis kos">${Object.entries(JENIS_KOS).map(([v,lb])=>`<option value="${v}" ${l.jenis===v?'selected':''}>${lb}</option>`).join('')}</select>
-     <input type="number" step="0.01" data-arr="kos" data-i="${i}" data-f="nilai" value="${esc(l.nilai)}" aria-label="Nilai">
-     <input type="number" step="1" data-arr="kos" data-i="${i}" data-f="kuantiti" value="${esc(l.kuantiti)}" ${l.jenis==='pax'||l.jenis==='peratus'?'disabled placeholder="auto"':''} aria-label="Kuantiti">
+     <input type="number" step="0.01" min="0" placeholder="0" data-arr="kos" data-i="${i}" data-f="nilai" value="${esc(l.nilai)}" aria-label="Harga">
+     <input type="number" step="1" data-arr="kos" data-i="${i}" data-f="kuantiti" value="${esc(l.kuantiti)}" ${l.jenis!=='unit'?'disabled placeholder="-"':''} aria-label="Bilangan unit">
      <span class="amt" data-amt="${i}">${rm(kosBaris(l,t))}</span><button type="button" class="ib" data-del="kos" data-i="${i}" aria-label="Buang kos">${ic('trash')}</button></div>`).join('')}</div>
     <div class="toolbar" style="margin:10px 0 0"><select id="addKosSel" style="width:auto;max-width:260px" aria-label="Pilih kos">${kosOpts}<option value="">Kos lain (taip sendiri)</option></select><button type="button" class="btn sm" data-add="kos">${ic('plus')}Tambah kos</button>
-    <button type="button" class="btn sm" data-act="ikutProduk">Set semula ikut produk</button></div></div>
+    <button type="button" class="btn sm" data-act="ikutProduk">Isi semula kos ikut pakej</button></div></div>
 
    <div class="card"><h3>Bayaran diterima</h3>
     <div class="lines">${t.bayaran.map((b,i)=>`<div class="line" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr) 40px"><select data-arr="bayaran" data-i="${i}" data-f="jenis" aria-label="Jenis bayaran">${JENIS_BAYAR.map(j=>`<option ${b.jenis===j?'selected':''}>${j}</option>`).join('')}</select>
@@ -192,25 +201,25 @@ function liveSum(){const c=kira(ED);$('#sum').innerHTML=sumHtml(c);ED.kos.forEac
 
 // ================= Paparan: Kos & Produk =================
 function vKos(){
-  return `<main class="wrap grid"><div><h2>Kos & Produk</h2><p class="note" style="margin-top:-6px">Harga kos di sini ialah nilai asal. Ia diisi automatik setiap kali ustaz buat tempahan baru (tempahan lama tidak berubah).</p></div>
-  <div class="card"><h3>Senarai kos</h3><div class="lines"><div class="line lh" style="grid-template-columns:minmax(0,3fr) minmax(0,1.3fr) minmax(0,1fr) 40px"><span>Perkara</span><span>Jenis</span><span>Nilai asal</span><span></span></div>
-   ${DB.kos.map((k,i)=>`<div class="line" style="grid-template-columns:minmax(0,3fr) minmax(0,1.3fr) minmax(0,1fr) 40px"><input type="text" data-set="kos" data-i="${i}" data-f="nama" value="${esc(k.nama)}" aria-label="Nama kos">
+  return `<main class="wrap grid"><div><h2>Kos & Produk</h2><p class="note" style="margin-top:-6px">Isi harga kos sebenar di bawah. Harga ini dimasukkan secara automatik ke dalam setiap tempahan baru. Tempahan lama tidak berubah.</p></div>
+  <div class="card"><h3>Langkah 1: Isi harga kos</h3><div class="lines"><div class="line lh" style="grid-template-columns:minmax(0,3fr) minmax(0,1.3fr) minmax(0,1fr) 40px"><span>Nama kos</span><span>Cara kira</span><span>Harga</span><span></span></div>
+   ${DB.kos.map((k,i)=>`<div class="line" style="grid-template-columns:minmax(0,3fr) minmax(0,1.3fr) minmax(0,1fr) 40px"><input type="text" data-set="kos" data-i="${i}" data-f="nama" value="${esc(k.nama)}" placeholder="Nama kos (contoh: Kanopi)" aria-label="Nama kos">
     <select data-set="kos" data-i="${i}" data-f="jenis" aria-label="Jenis">${Object.entries(JENIS_KOS).map(([v,l])=>`<option value="${v}" ${k.jenis===v?'selected':''}>${l}</option>`).join('')}</select>
-    <input type="number" step="0.01" data-set="kos" data-i="${i}" data-f="nilai" value="${esc(k.nilai)}" aria-label="Nilai"><button class="ib" data-sdel="kos" data-i="${i}" aria-label="Buang kos">${ic('trash')}</button></div>`).join('')}</div>
+    <input type="number" step="0.01" min="0" placeholder="0" data-set="kos" data-i="${i}" data-f="nilai" value="${esc(k.nilai)}" aria-label="Harga"><button class="ib" data-sdel="kos" data-i="${i}" aria-label="Buang kos">${ic('trash')}</button></div>`).join('')}</div>
    <button class="btn sm" data-sadd="kos" style="margin-top:10px">${ic('plus')}Tambah jenis kos</button>
-   <p class="note">Jenis: <b>RM / pax</b> darab bilangan tetamu, <b>RM / majlis</b> sekali setiap majlis, <b>RM / unit</b> darab kuantiti (contoh homestay), <b>% harga</b> peratus daripada jualan.</p></div>
+   <p class="note">Cara kira: <b>RM seorang</b> didarab dengan bilangan tetamu. <b>RM sekali setiap majlis</b> dikira sekali. <b>RM seunit</b> didarab dengan bilangan unit (contoh homestay). <b>% daripada jualan</b> ialah peratus daripada harga jualan.</p></div>
 
-  <div class="card"><h3>Produk / pakej</h3><p class="note" style="margin-top:0">Tanda kos yang termasuk dalam setiap produk. Tambah produk baru untuk jualan lain (contoh: sewa homestay sahaja, katering luar, sewa kanopi).</p>
+  <div class="card"><h3>Langkah 2: Pakej dan kos yang termasuk</h3><p class="note" style="margin-top:0">Tandakan kos yang termasuk dalam setiap pakej. Tambah pakej baru untuk jualan lain (contoh: sewa homestay sahaja, katering luar, sewa kanopi).</p>
    <div class="grid">${DB.produk.map((p,i)=>`<div style="border:1px solid var(--line);border-radius:12px;padding:12px">
-    <div class="fr"><label class="f"><span>Nama produk</span><input type="text" data-set="produk" data-i="${i}" data-f="nama" value="${esc(p.nama)}"></label>
-    <label class="f"><span>Harga asal (RM)</span><input type="number" step="0.01" data-set="produk" data-i="${i}" data-f="harga" value="${esc(p.harga)}"></label></div>
+    <div class="fr"><label class="f"><span>Nama pakej</span><input type="text" data-set="produk" data-i="${i}" data-f="nama" value="${esc(p.nama)}"></label>
+    <label class="f"><span>Harga jualan biasa (RM)</span><input type="number" step="0.01" min="0" placeholder="0" data-set="produk" data-i="${i}" data-f="harga" value="${esc(p.harga)}"></label></div>
     <div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px">${DB.kos.map(k=>`<label style="display:flex;gap:6px;align-items:center;min-height:36px"><input type="checkbox" data-pk="${i}" value="${k.id}" ${p.kos.includes(k.id)?'checked':''} style="width:20px;height:20px">${esc(k.nama)}</label>`).join('')}</div>
-    <div style="text-align:right"><button class="btn sm dan" data-sdel="produk" data-i="${i}">${ic('trash')}Buang produk</button></div></div>`).join('')}</div>
-   <button class="btn sm" data-sadd="produk" style="margin-top:10px">${ic('plus')}Tambah produk</button></div>
+    <div style="text-align:right"><button class="btn sm dan" data-sdel="produk" data-i="${i}">${ic('trash')}Buang pakej</button></div></div>`).join('')}</div>
+   <button class="btn sm" data-sadd="produk" style="margin-top:10px">${ic('plus')}Tambah pakej</button></div>
 
-  <div class="card"><h3>Kos tetap (bukan setiap majlis)</h3><p class="note" style="margin-top:0">Contoh: penyelenggaraan, insurans, bil asas, gaji tetap, iklan. Ditolak daripada untung kasar untuk dapat untung bersih.</p>
-   <div class="lines">${DB.kosTetap.map((k,i)=>`<div class="line" style="grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1.2fr) 40px"><input type="text" data-set="kosTetap" data-i="${i}" data-f="nama" value="${esc(k.nama)}" aria-label="Nama kos tetap">
-    <input type="number" step="0.01" data-set="kosTetap" data-i="${i}" data-f="jumlah" value="${esc(k.jumlah)}" aria-label="Jumlah"><select data-set="kosTetap" data-i="${i}" data-f="kekerapan" aria-label="Kekerapan"><option value="bulan" ${k.kekerapan==='bulan'?'selected':''}>sebulan</option><option value="tahun" ${k.kekerapan==='tahun'?'selected':''}>setahun</option></select>
+  <div class="card"><h3>Langkah 3: Kos tetap (bukan setiap majlis)</h3><p class="note" style="margin-top:0">Contoh: penyelenggaraan, insurans, bil asas, gaji tetap, iklan. Kos ini ditolak daripada untung kasar untuk mendapat untung bersih. Biarkan kosong jika tiada.</p>
+   <div class="lines">${DB.kosTetap.map((k,i)=>`<div class="line" style="grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1.2fr) 40px"><input type="text" data-set="kosTetap" data-i="${i}" data-f="nama" value="${esc(k.nama)}" placeholder="Nama kos tetap (contoh: Bil elektrik)" aria-label="Nama kos tetap">
+    <input type="number" step="0.01" min="0" placeholder="0" data-set="kosTetap" data-i="${i}" data-f="jumlah" value="${esc(k.jumlah)}" aria-label="Jumlah"><select data-set="kosTetap" data-i="${i}" data-f="kekerapan" aria-label="Kekerapan"><option value="bulan" ${k.kekerapan==='bulan'?'selected':''}>sebulan</option><option value="tahun" ${k.kekerapan==='tahun'?'selected':''}>setahun</option></select>
     <button class="ib" data-sdel="kosTetap" data-i="${i}" aria-label="Buang">${ic('trash')}</button></div>`).join('')}</div>
    <button class="btn sm" data-sadd="kosTetap" style="margin-top:10px">${ic('plus')}Tambah kos tetap</button>
    <p><b>Jumlah kos tetap setahun: ${rm(kosTetapTahun())}</b></p></div>
@@ -225,9 +234,9 @@ function vLaporan(){const r=ringkas(YR),ys=tahunList();
   <div class="card"><h3>Untung rugi ${esc(YR)}</h3><table><tbody>
    <tr><td>Jualan (harga + add-on − diskaun)</td><td class="n">${rm(r.jualan)}</td></tr>
    ${Object.entries(r.kosItem).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<tr><td>(−) ${esc(n)}</td><td class="n">${rm(v)}</td></tr>`).join('')}
-   <tr><td><b>Untung kasar</b> <span class="note">margin ${pct(r.jualan?r.untung/r.jualan:NaN)}</span></td><td class="n"><b>${rm(r.untung)}</b></td></tr>
+   <tr><td><b>Untung kasar</b> <span class="sub">margin ${pct(r.jualan?r.untung/r.jualan:NaN)}</span></td><td class="n"><b>${rm(r.untung)}</b></td></tr>
    ${DB.kosTetap.map(k=>`<tr><td>(−) ${esc(k.nama)}</td><td class="n">${rm(num(k.jumlah)*(k.kekerapan==='bulan'?12:1))}</td></tr>`).join('')}
-   <tr><td><b>Untung bersih</b> <span class="note">margin ${pct(r.jualan?r.bersih/r.jualan:NaN)}</span></td><td class="n"><b class="${r.bersih<0?'neg':'pos'}">${rm(r.bersih)}</b></td></tr></tbody></table></div>
+   <tr><td><b>Untung bersih</b> <span class="sub">margin ${pct(r.jualan?r.bersih/r.jualan:NaN)}</span></td><td class="n"><b class="${r.bersih<0?'neg':'pos'}">${rm(r.bersih)}</b></td></tr></tbody></table></div>
   <div class="card scroll"><h3>Ikut produk</h3><table class="stack"><thead><tr><th>Produk</th><th class="n">Bil.</th><th class="n">Jualan</th><th class="n">Kos</th><th class="n">Untung</th><th class="n">Margin</th></tr></thead><tbody>
    ${prod.map(([id,p])=>`<tr><td>${esc(prodName(id))}</td><td class="n">${p.n}</td><td class="n">${rm(p.jualan)}</td><td class="n">${rm(p.kos)}</td><td class="n">${rm(p.untung)}</td><td class="n">${pct(p.jualan?p.untung/p.jualan:NaN)}</td></tr>`).join('')}</tbody>
    <tfoot><tr><td>Jumlah</td><td class="n">${r.n}</td><td class="n">${rm(r.jualan)}</td><td class="n">${rm(r.kos)}</td><td class="n">${rm(r.untung)}</td><td class="n">${pct(r.jualan?r.untung/r.jualan:NaN)}</td></tr></tfoot></table></div>
@@ -413,9 +422,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,tr[data-e
     return drawForm(!DB.tempahan.some(t=>t.id===ED.id))}
   if(b.dataset.del&&ED){ED[b.dataset.del].splice(+b.dataset.i,1);return drawForm(!DB.tempahan.some(t=>t.id===ED.id))}
   if(b.dataset.sadd){const k=b.dataset.sadd;
-    if(k==='kos')DB.kos.push({id:uid(),nama:'Kos baru',jenis:'majlis',nilai:0});
-    if(k==='produk')DB.produk.push({id:uid(),nama:'Produk baru',harga:0,kos:[]});
-    if(k==='kosTetap')DB.kosTetap.push({id:uid(),nama:'Kos tetap baru',jumlah:0,kekerapan:'bulan'});save();return render()}
+    if(k==='kos')DB.kos.push({id:uid(),nama:'',jenis:'majlis',nilai:''});
+    if(k==='produk')DB.produk.push({id:uid(),nama:'Pakej baru',harga:'',kos:[]});
+    if(k==='kosTetap')DB.kosTetap.push({id:uid(),nama:'',jumlah:'',kekerapan:'bulan'});save();return render()}
   if(b.dataset.sdel){const k=b.dataset.sdel,i=+b.dataset.i;
     if(k==='produk'&&DB.tempahan.some(t=>t.produkId===DB.produk[i].id))return toast('Produk ini ada tempahan. Tukar produk tempahan itu dulu.');
     const gone=DB[k].splice(i,1)[0];if(k==='kos')DB.produk.forEach(p=>p.kos=p.kos.filter(x=>x!==gone.id));save();render();return toast('Dibuang')}
