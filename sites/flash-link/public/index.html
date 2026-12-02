@@ -1061,6 +1061,7 @@ button.nxp:focus{outline:none}button.nxp:focus-visible{outline:2px solid #000;ou
 .ps-st{font-style:normal;font-weight:800;color:#86EFAC}.praysw:not(.on) .ps-st{color:#FCA5A5}
 .dnx .praysw{border-color:#000}
 body.pray-off #pray,body.pray-off #nxp,body.pray-off #praypop,body.pray-off section:has(>#pray){display:none!important}
+.dtop .fl-clock .ck-d{margin-left:8px}
 @media(max-width:760px){.fl-banner3 .ps-tx{display:none}.fl-banner3 .praysw{padding:4px}}
 @media(max-width:1179px){.dnx .ps-pre{display:none}.dnx .ps-tx b{font-size:11px}.dnx .praysw{padding:3px 8px 3px 4px}.dnx .ps-ic{width:26px;height:26px}}
 @media(max-width:1699px){.b3-r .b3-note{display:none}}
@@ -2721,13 +2722,11 @@ function dashboard() {
   const url = profileUrl(S.profile.username);
   $("#app").innerHTML = `<header class="dtop"><div class="dtop-in"><button id="hm" aria-label="Design" class="dlogo"><img src="/assets/logo-2x.png" alt="Genius Digital Flash Link" width="110" height="55"></button>
     <div id="dhead-actions" class="dtop-act">${langSwitch()}<a id="gohome" class="btn btn-ghost btn-sm" href="/" data-nav aria-label="Laman utama">${ic("home", "w-4 h-4")}</a><button id="lo" class="btn btn-ghost btn-sm" aria-label="Log keluar">${ic("logout", "w-4 h-4")}</button></div>${clockHtml("ck-head")}</div></header>
-  <div class="nxp-w dnx"><button type="button" class="nxp" id="nxp" aria-label="Waktu solat akan datang. Tekan untuk lihat waktu solat penuh" hidden><span class="nx-n" id="nx-n" translate="no"></span><span class="nx-d" id="nx-d" translate="no"></span></button></div>
   <div class="dsh"><nav class="dnav" aria-label="Menu dashboard">${NAV.map(x => `<button class="dnav-i" data-k="${x.k}" aria-label="${x.n}">${ic(x.i, "w-5 h-5")}<span>${x.n}</span></button>`).join("")}</nav>
     <main id="stage" class="dmain"></main><aside class="dprev" id="dprev"></aside></div>
   <button id="pvb" class="btn btn-red pvfab on">${ic("phone", "w-5 h-5")} Pratonton</button>
   ${siteFooter(false)}`;
   if (!PR.times && !PR.busy) initPray(); applyPray();
-  $("#nxp").onclick = () => { try { sessionStorage.setItem("fl_gopray", "1"); } catch {} nav("/"); };
   tickClock(); $("#lo").onclick = () => { S.view = "profile"; S.inDash = false; FB.signOut(auth); };
   $("#hm").onclick = () => openView("profile");
   $$(".dnav-i").forEach(b => (b.onclick = () => { sfxUnlock().then(ok => ok && SFX.click()); openView(b.dataset.k); }));
@@ -3356,7 +3355,7 @@ document.addEventListener("pointerout", e => { if (SFX.last && !SFX.last.contain
 document.addEventListener("visibilitychange", () => { if (!SFX.ctx || !SFX.scope) return; document.hidden ? SFX.ctx.suspend() : SFX.ctx.resume(); });
 
 /* ---------- Kemas kini automatik: semak versi baharu, butang untuk muat semula ---------- */
-const APP_VERSION = "V-118";
+const APP_VERSION = "V-119";
 const CENTRAL = "https://genius-digital-flashlink-40bc9-5effc.web.app", ZIP_URL = "https://github.com/GeniusDigitalDeveloper/website-claude-code/releases/download/flashlink-latest/Flash-Link-Web.zip";
 const IS_CENTRAL = ["genius-digital-flashlink-40bc9-5effc.web.app", "localhost", "127.0.0.1"].includes(location.hostname);
 async function fetchLatest() { const r = await fetch((IS_CENTRAL ? "" : CENTRAL) + "/version.json?t=" + Date.now(), { cache: "no-store" }); return r.json(); }
@@ -3478,7 +3477,7 @@ const CB_EXTRA = [
   { k: "design saya template pratonton edit simpan terbit diterbitkan disimpan lihat mata pensil", q: "Template dan Design saya", a: "Klik template di galeri untuk melihat pratonton. Tekan Edit template, ubah apa yang perlu, kemudian Siap (simpan): barulah ia masuk Design saya. Kalau anda tutup tanpa simpan, ia tidak wujud. Dalam Design saya, ikon mata untuk lihat, pensil untuk edit, butang status untuk tetapkan Diterbitkan atau Disimpan. Hanya satu design boleh diterbitkan." },
   { k: "slideshow latar waktu solat gambar masjid admin animasi", q: "Slideshow waktu solat", a: "Admin boleh letak sehingga 10 gambar latar waktu solat di tab Imej dan logo, pilih animasi slow-motion, masa, zoom dan kedudukan." },
   { k: "kolaborasi produk kami logo genius digital ekosistem rakan", q: "Kolaborasi", a: "Di bahagian Kolaborasi anda boleh lihat kolaborasi utama dan produk-produk kami. Klik mana-mana logo untuk membuka laman webnya. Senarai produk dikawal oleh admin dan berubah serta-merta tanpa perlu muat semula.", go: "collab" },  { k: "teks font fon saiz warna gradien nama bio butang huruf", q: "Gaya teks", a: "Buka mana-mana design (klik kadnya), skrol ke bahagian Teks. Nama, bio dan teks butang masing-masing boleh ditukar fon, saiz, warna dan gradien.", go: "design" },
-  { k: "jam masa waktu tarikh masihi solat subuh zuhur asar maghrib isyak zon jakim tv", q: "Jam dan waktu solat", a: "Jam di penjuru kanan atas menunjuk waktu Malaysia (12 jam) dan tarikh Masihi. Di laman utama ada Waktu Solat gaya TV pintar ikut zon JAKIM: waktu semasa ditandakan hijau pekat, dengan jam kira detik ke waktu seterusnya. Zon dikesan automatik dan boleh ditukar melalui butang Tukar zon." },
+  { k: "jam masa waktu tarikh masihi solat subuh zuhur asar maghrib isyak zon jakim tv", q: "Jam dan waktu solat", a: "Jam di penjuru kanan atas menunjuk waktu Malaysia (12 jam) dan tarikh Masihi. Di laman utama ada Waktu Solat gaya TV pintar ikut zon JAKIM: waktu semasa ditandakan hijau pekat. Tiada countdown, azan atau pop-up. Zon dikesan automatik dan boleh ditukar melalui butang Tukar zon." },
   { k: "bahasa language english inggeris melayu bm tukar terjemah translate", q: "Bahasa dan terjemahan", a: "Bahasa lalai ialah English. Guna suis EN / BM di bahagian atas halaman untuk tukar ke Bahasa Melayu atau kembali ke English. Pilihan anda diingati." },
   { k: "terbit diterbitkan pratonton sama laman utama sinkron draf", q: "Design diterbitkan dan pratonton", a: "Pratonton telefon dan laptop di dashboard sentiasa menunjukkan design yang diterbitkan, sama seperti di laman utama dan pautan awam anda. Semasa anda membuka tetingkap Edit design, pratonton menunjukkan draf langsung; tekan pangkah untuk batal dan ia kembali ke design diterbitkan." },
   { k: "logo thumbnail gambar kecil butang jenama warna whatsapp tiktok facebook", q: "Logo dan warna butang", a: "Pautan media sosial hanya menunjuk logo jenama dan warna jenama (WhatsApp hijau, Facebook biru, dll). Gambar kecil (thumbnail) hanya untuk produk, pautan affiliate dan laman web; kalau tiada, butang hanya ada teks." },
