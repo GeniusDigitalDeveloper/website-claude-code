@@ -81,9 +81,9 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
 ## Sumbangan = POPUP SAHAJA (2026-12-02)
 - Seksyen #kos-operasi DIBUANG dari laman. /sumbangan & /sumbangan/kewangan -> popup kewanganModal (kiri: Kos Operasi jubin
   berikon + hadis; kanan: Saluran Sumbangan Rasmi = QR besar tanpa kapsyen + FPX (terus ke CHIP) + akaun bank).
-- /sumbangan/peralatan-makanan -> sumbanganModal memanjang (kiri FPX + QR/bank, kanan borang barangan 2 lajur).
+- /sumbangan/peralatan-makanan -> sumbanganModal memanjang: kiri 'Saluran Sumbangan Rasmi' = 3 kotak (FPX + butang hijau, CIMB, Maybank), TIADA QR; kanan borang barangan 2 lajur.
 - Desktop/laptop (>=1024px) TANPA skrol (diuji 1280x720..1920x1080); telefon/iPad boleh skrol.
-- Logo bank: kotak .pc-banklogo berstrok putih; fail /bank/fpx.png (jalur kuning bawah), /bank/cimb.png, /bank/maybank.png
+- Logo bank: kotak .pc-banklogo berstrok putih (FPX = logo penuh ustaz, tiada jalur kuning; CIMB tanpa 'MALAYSIA', di tengah); fail /bank/fpx.png (jalur kuning bawah), /bank/cimb.png, /bank/maybank.png
   SUDAH ADA (192px, segi empat penuh, sama saiz) daripada fail ustaz. Bank baharu: tambah /bank/<nama>.png (pcBankLogo).
 - Hero: padding atas dikurangkan (#utama > .wrap).
 
