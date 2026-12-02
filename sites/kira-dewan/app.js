@@ -116,7 +116,7 @@ function vUtama(){const r=ringkas(YR),mx=Math.max(1,...r.bulan.map(b=>b.jualan))
   const prod=Object.entries(r.produk).sort((a,b)=>b[1].untung-a[1].untung);
   const ki=Object.entries(r.kosItem).sort((a,b)=>b[1]-a[1]);
   return `<section class="hero"><div class="wrap">
-   <div class="toolbar" style="margin:0 0 10px"><span class="lbl">Tahun</span>${yrSel()}<div class="sp"></div><button class="btn pri" data-act="baru">${ic('plus')}Tempahan baru</button></div>
+   <div class="toolbar" style="margin:0 0 10px"><span class="lbl">Tahun</span>${yrSel()}<div class="sp"></div>${VIEW?'':`<button class="btn pri" data-act="baru">${ic('plus')}Tempahan baru</button>`}</div>
    <div class="lbl">Untung bersih ${esc(YR)} (selepas semua kos)</div>
    <div class="big ${r.bersih<0?'neg':''}">${rm(r.bersih)}</div>
    <div class="row">
@@ -158,8 +158,8 @@ function vTempahan(){
     return `<tr class="click" data-edit="${t.id}"><td>${fdate(t.tarikh)} <span class="sub">${hari(t.tarikh)}</span></td><td><b>${esc(t.pemohon)}</b>${t.pengantin?`<div class="sub">${esc(t.pengantin)}</div>`:''}</td><td>${esc(prodName(t.produkId))}</td><td class="n">${num(t.pax)||''}</td>
     <td class="n">${rm(c.jualan)}</td><td class="n">${rm(c.kos)}</td><td class="n ${c.untung<0?'neg':'pos'}">${rm(c.untung)}</td><td class="n ${c.baki?'neg':''}">${c.baki?rm(c.baki):'-'}</td><td><span class="pill p-${t.status}">${{tempah:'Tempah',selesai:'Selesai',batal:'Batal'}[t.status]}</span>${t.dikemaskini?`<div class="sub" style="white-space:nowrap">${masaMY(t.dikemaskini).split(', ')[1]}</div>`:''}</td></tr>`}).join('');
   const tog=`<div class="seg" role="group" aria-label="Paparan"><button class="btn sm ${PAPAR==='senarai'?'on':''}" data-act="papSenarai">${ic('list')}Senarai</button><button class="btn sm ${PAPAR==='kalendar'?'on':''}" data-act="papKalendar">${ic('cal')}Kalendar</button></div>`;
-  if(PAPAR==='kalendar')return `<main class="wrap"><div class="toolbar"><h2 style="margin:0">Tempahan</h2>${tog}<div class="sp"></div><button class="btn pri" data-act="baru">${ic('plus')}Tempahan baru</button></div>${vKalendar()}</main>`;
-  return `<main class="wrap"><div class="toolbar"><h2 style="margin:0">Tempahan</h2>${yrSel()}${tog}<div class="sp"></div><button class="btn pri" data-act="baru">${ic('plus')}Tempahan baru</button></div>
+  if(PAPAR==='kalendar')return `<main class="wrap"><div class="toolbar"><h2 style="margin:0">Tempahan</h2>${tog}<div class="sp"></div>${VIEW?'':`<button class="btn pri" data-act="baru">${ic('plus')}Tempahan baru</button>`}</div>${vKalendar()}</main>`;
+  return `<main class="wrap"><div class="toolbar"><h2 style="margin:0">Tempahan</h2>${yrSel()}${tog}<div class="sp"></div>${VIEW?'':`<button class="btn pri" data-act="baru">${ic('plus')}Tempahan baru</button>`}</div>
   <div class="toolbar"><input type="search" id="q" placeholder="Cari nama, telefon, pengantin…" value="${esc(FILTER.q)}" style="max-width:320px" aria-label="Cari">
    <select id="fs" style="width:auto" aria-label="Status"><option value="">Semua status</option>${['tempah','selesai','batal'].map(s=>`<option value="${s}" ${FILTER.status===s?'selected':''}>${s[0].toUpperCase()+s.slice(1)}</option>`).join('')}</select>
    <select id="fp" style="width:auto" aria-label="Produk"><option value="">Semua produk</option>${DB.produk.map(p=>`<option value="${p.id}" ${FILTER.produk===p.id?'selected':''}>${esc(p.nama)}</option>`).join('')}</select></div>
@@ -336,7 +336,7 @@ function vSimpanan(){const L=(VIEW?DB_ASAL:DB).arkib||[];const sem=ringkasTempah
     <div class="toolbar" style="margin:12px 0 0"><button class="btn sky" data-act="arkBuka" data-id="${s.id}">Buka</button><button class="btn" data-act="arkMuat" data-id="${s.id}">${ic('dl')}Muat turun</button>
      ${VIEW?'':`<button class="btn" data-act="arkPulih" data-id="${s.id}">Jadikan data semasa</button><button class="btn dan" data-act="arkPadam" data-id="${s.id}">${ic('trash')}Buang</button>`}</div></div>`).join('')
    :`<div class="card empty">Belum ada simpanan. Tekan <b>Simpan</b> di bahagian atas untuk menyimpan data semasa dan mula data baru.</div>`}
-  <p class="note">"Buka" memaparkan simpanan dalam mod baca sahaja. "Jadikan data semasa" menggantikan data semasa dengan simpanan itu (data semasa disimpan dahulu secara automatik). Salinan setiap simpanan juga disimpan dalam folder Data Dewan Camar\Backup.</p></main>`}
+  <p class="note">"Buka" memaparkan simpanan dalam mod baca sahaja. "Jadikan data semasa" menggantikan data semasa dengan simpanan itu (data semasa disimpan dahulu secara automatik). Salinan setiap simpanan juga disimpan dalam folder Data Dewan Camar \\ Backup.</p></main>`}
 function bukaArkib(id){const asal=VIEW?DB_ASAL:DB;const s=(asal.arkib||[]).find(x=>x.id===id);if(!s)return;
   DB_ASAL=asal;VIEW=s;DB={...JSON.parse(JSON.stringify(s.data)),arkib:asal.arkib,setupDone:true};
   const ys=tahunList();YR=ys.includes(YR)?YR:(ys.find(y=>DB.tempahan.some(t=>(t.tarikh||'').startsWith(y)))||ys[0]);cur='utama';render();toast('Simpanan dibuka: '+s.nama)}
