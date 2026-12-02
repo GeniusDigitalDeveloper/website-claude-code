@@ -73,7 +73,10 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
 ## Logo header & FPX (2026-12-02)
 - Header laman: /logo-camar-strok.png (strok putih, TIADA bingkai bulat, drop-shadow hitam lembut). Tidak lagi ikut appData.logoImage.
 - Seksyen Kewangan: baris "Bayar melalui FPX" di ATAS akaun bank (saiz sama) -> popup /sumbangan/fpx (tajuk Sumbangan Kewangan).
-  Lencana "FPX" teks sementara: ganti dengan logo FPX rasmi bila ustaz beri fail. Pautan FPX: admin > Akaun Bank & QR.
+  Lencana "FPX" teks sementara: ganti dengan logo FPX rasmi bila ustaz beri fail.
+- Pautan FPX (CHIP): https://pay.chip-in.asia/OM2dMuQArFfQd0ShWr = lalai (window.pcFpxUrl; admin fpxUrl menggantikan jika diisi).
+  HANYA pada butang "Sumbangan FPX" dalam Maklumat FPX (popup), tab baharu, rel="noopener noreferrer". Baris FPX Kewangan membuka popup.
+  JANGAN buat butang "Derma Sekarang" (arahan ustaz). Tiada API key/secret dalam kod.
 
 ## SEO / Google
 - index.html: canonical https://permatacamar.org/, JSON-LD (WebSite "Permata Camar" + NGO), og:url. admin.html: noindex.

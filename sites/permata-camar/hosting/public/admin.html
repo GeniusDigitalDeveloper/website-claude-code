@@ -680,7 +680,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                     </div>
                     <div class="card">
                         <div class="card-head"><div><h3>Pembayaran FPX</h3><p>Pautan sistem pembayaran FPX untuk butang "Teruskan ke Pembayaran FPX" di laman awam.</p></div></div>
-                        <div class="card-body"><label class="lbl" for="editFpxUrl">Pautan Pembayaran FPX</label><input type="url" id="editFpxUrl" placeholder="https://..." class="inp"><p class="text-xs text-stone-500 mt-2">Kosongkan jika belum ada. Laman awam akan memaparkan Kod QR dan akaun bank sahaja.</p></div>
+                        <div class="card-body"><label class="lbl" for="editFpxUrl">Pautan Pembayaran FPX</label><input type="url" id="editFpxUrl" placeholder="https://pay.chip-in.asia/OM2dMuQArFfQd0ShWr" class="inp"><p class="text-xs text-stone-500 mt-2">Pautan pembayaran CHIP (FPX). Jika dikosongkan, laman awam guna pautan lalai ini.</p></div>
                     </div>
                     <div class="flex justify-end"><button onclick="saveBankModule()" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Simpan Bank & QR</button></div>
                 </section>
@@ -1224,7 +1224,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 setVal('editSocialTiktok', s.socialTiktok);
                 setVal('editSocialYt', s.socialYt);
 
-                setVal('editQrUrl', s.qrCodeImage); $('prevQr').src = s.qrCodeImage || ''; if ($('editFpxUrl')) setVal('editFpxUrl', s.fpxUrl || '');
+                setVal('editQrUrl', s.qrCodeImage); $('prevQr').src = s.qrCodeImage || ''; if ($('editFpxUrl')) setVal('editFpxUrl', s.fpxUrl || 'https://pay.chip-in.asia/OM2dMuQArFfQd0ShWr');
             });
 
             [window.renderChecklistItems, window.renderAdminBanners, window.renderAdminAlumni, window.renderAdminVideoAlbum, window.renderAdminNews,
@@ -3017,7 +3017,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
 /* ===== Kemas kini automatik (tanpa Shift+F5): semak versi setiap 20 saat dan bila halaman/aplikasi dibuka semula.
    Versi baharu -> muat semula sendiri, kekal di bahagian yang sama. Ditangguh jika pengguna sedang mengisi borang. ===== */
 (function () {
-    var BUILD = '20261202180448';
+    var BUILD = '20261202181952';
     if (BUILD === '__PC_' + 'BUILD__' || location.protocol !== 'https:') return;   // salinan tempatan / ujian
     var pending = false, bar = null;
     function busy() { return typeof window.pcBusy === 'function' ? !!window.pcBusy() : false; }
