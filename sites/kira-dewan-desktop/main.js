@@ -32,6 +32,8 @@ function pasang(){if(process.platform!=='win32')return;
   }catch(e){}}
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.css':'text/css'};
 
+// Bahasa/kalendar Malaysia: tarikh hh/bb/tttt dan minggu bermula Isnin dalam pemilih tarikh
+app.commandLine.appendSwitch('lang','ms-MY');
 protocol.registerSchemesAsPrivileged([{scheme:'kira',privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true,stream:true}}]);
 if(!app.requestSingleInstanceLock())app.quit();
 let win,LIVE;
@@ -58,6 +60,8 @@ ipcMain.handle('sediakan',()=>sediakan());
 ipcMain.handle('simpan',(e,nama,sub,file,buf)=>{const d=sub&&SUBS.includes(sub)?path.join(sediakan(),sub):sediakan();
   const f=path.join(d,clean(file));fs.writeFileSync(f,Buffer.from(buf));return f});
 ipcMain.handle('buka',()=>shell.openPath(sediakan()));
+// Masa sebenar dari pelayan internet (header Date), supaya jam aplikasi tepat walaupun jam komputer salah
+ipcMain.handle('masa',async()=>{try{const r=await net.fetch(RAW+'version.json?t='+Date.now(),{method:'HEAD',cache:'no-store'});return r.headers.get('date')}catch(e){return null}});
 
 app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.focus()}});
 app.whenReady().then(()=>{

@@ -19,10 +19,10 @@ function defaults(){
     {id:uid(),nama:'Graduasi',harga:'',kos:[id('Kos operasi')]},
     {id:uid(),nama:'Program / NGO / Jabatan',harga:'',kos:[id('Kos operasi')]},
   ];
-  return {v:2,nama:'Dewan Permata Camar',kos,produk,kosTetap:[{id:uid(),nama:'Kos tetap (penyelenggaraan, insurans, bil asas, gaji)',jumlah:'',kekerapan:'bulan'}],tempahan:[]};
+  return {v:2,nama:'Dewan Permata Camar',negeri:'Pahang',kos,produk,kosTetap:[{id:uid(),nama:'Kos tetap (penyelenggaraan, insurans, bil asas, gaji)',jumlah:'',kekerapan:'bulan'}],tempahan:[]};
 }
 let DB;
-function load(){try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){DB=null}if(!DB||!DB.kos)DB=defaults();if((DB.v||1)<2)migrasi2()}
+function load(){try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){DB=null}if(!DB||!DB.kos)DB=defaults();if(!DB.negeri)DB.negeri='Pahang';if((DB.v||1)<2)migrasi2()}
 // Versi 2: kos tidak lagi diisi dengan nilai andaian. Nilai andaian lama yang belum diubah dikosongkan.
 function migrasi2(){const LAMA={'Katering':12,'Bridal (pelamin, andaman, baju)':2500,'DJ / Sistem PA':700,'Homestay':150,'Operasi dewan (elektrik, air, pekerja, pembersihan)':1200,'Kos operasi (% harga)':35};
   const HP={'Kahwin Pakej Penuh':20000,'Kahwin Dewan Sahaja':6000,'Graduasi':3000,'Program / NGO / Jabatan':1500};
@@ -31,7 +31,7 @@ function migrasi2(){const LAMA={'Katering':12,'Bridal (pelamin, andaman, baju)':
   for(const k of DB.kosTetap)if(k.nama.startsWith('Kos tetap (penyelenggaraan')&&num(k.jumlah)===2000)k.jumlah='';
   for(const t of DB.tempahan)for(const l of t.kos||[])if(LAMA[l.nama]!==undefined&&num(l.nilai)===LAMA[l.nama])l.nilai='';
   DB.v=2;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Tak dapat simpan dalam pelayar ini. Guna Backup.')}}
+function save(){DB.dikemaskini=nowMs();try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Tak dapat simpan dalam pelayar ini. Guna Backup.')}}
 
 // ================= Utiliti =================
 const $=s=>document.querySelector(s);
@@ -40,8 +40,26 @@ const num=v=>{const n=parseFloat(String(v??'').replace(/,/g,''));return isFinite
 const rm=v=>(v<0?'-RM':'RM')+Math.abs(Math.round(v)).toLocaleString('en-MY');
 const pct=v=>isFinite(v)?(v*100).toFixed(1)+'%':'-';
 const fdate=s=>{if(!s)return '';const[y,m,d]=s.split('-');return `${d}/${m}/${y}`};
-const hari=s=>s?HARI[new Date(s+'T00:00').getDay()]:'';
-const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+// ===== Waktu Malaysia (Asia/Kuala_Lumpur, GMT+8) =====
+// Semua tarikh & masa ikut waktu Malaysia, tidak kira zon waktu komputer.
+// OFFSET = beza jam peranti dengan jam pelayan internet, supaya masa tepat walaupun jam komputer salah.
+const TZ='Asia/Kuala_Lumpur';let OFFSET=0;
+const nowMs=()=>Date.now()+OFFSET;
+const partsMY=ms=>Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms)).map(p=>[p.type,p.value]));
+const hari=s=>s?HARI[new Date(s+'T00:00:00Z').getUTCDay()]:'';
+const today=()=>{const p=partsMY(nowMs());return `${p.year}-${p.month}-${p.day}`};
+const masaMY=(ms=nowMs())=>{if(!ms)return '';const p=partsMY(ms);const d=`${p.year}-${p.month}-${p.day}`;return `${hari(d)}, ${p.day}/${p.month}/${p.year} • ${p.hour}:${p.minute}:${p.second}`};
+// ===== Negeri: hari bekerja & hujung minggu (zon waktu sama di seluruh Malaysia, GMT+8) =====
+const NEGERI=['Johor','Kedah','Kelantan','Melaka','Negeri Sembilan','Pahang','Perak','Perlis','Pulau Pinang','Sabah','Sarawak','Selangor','Terengganu','WP Kuala Lumpur','WP Labuan','WP Putrajaya'];
+const HUJUNG_JUMAAT=['Kedah','Kelantan','Terengganu']; // hujung minggu Jumaat & Sabtu, minggu kerja bermula Ahad
+const negeri=()=>DB.negeri||'Pahang';
+const hujungMinggu=()=>HUJUNG_JUMAAT.includes(negeri())?[5,6]:[6,0];       // 0=Ahad … 6=Sabtu
+const hariMula=()=>HUJUNG_JUMAAT.includes(negeri())?0:1;                     // Pahang: Isnin
+const isHujung=s=>hujungMinggu().includes(new Date(s+'T00:00:00Z').getUTCDay());
+async function syncMasa(){try{let d=null;
+  if(window.kiraDesktop&&window.kiraDesktop.masa)d=await window.kiraDesktop.masa();
+  else if(/^https?:$/.test(location.protocol)){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});d=r.headers.get('date')}
+  const s=d&&Date.parse(d);if(s){const o=s-Date.now();if(Math.abs(o)>2000)OFFSET=o;else OFFSET=0}}catch(e){}}
 load();
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
 const I={
@@ -50,7 +68,7 @@ const I={
  rep:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',data:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',dl:'<path d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16"/>',up:'<path d="M12 20V8m0 0 5 5m-5-5-5 5M4 4h16"/>',
- print:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>'};
+ cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',print:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>'};
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
 // ================= Kiraan =================
@@ -64,7 +82,7 @@ function kira(t){const j=jualan(t),k=kosT(t),b=dibayar(t);
 const prodName=id=>(DB.produk.find(p=>p.id===id)||{}).nama||'Lain-lain';
 const aktif=t=>t.status!=='batal';
 function kosTetapTahun(){return DB.kosTetap.reduce((a,k)=>a+num(k.jumlah)*(k.kekerapan==='bulan'?12:1),0)}
-function tahunList(){const s=new Set(DB.tempahan.map(t=>(t.tarikh||'').slice(0,4)).filter(Boolean));s.add(String(new Date().getFullYear()));return [...s].sort().reverse()}
+function tahunList(){const s=new Set(DB.tempahan.map(t=>(t.tarikh||'').slice(0,4)).filter(Boolean));s.add(today().slice(0,4));return [...s].sort().reverse()}
 function ringkas(yr){
   const ts=DB.tempahan.filter(t=>aktif(t)&&(t.tarikh||'').startsWith(yr));
   const r={n:ts.length,jualan:0,kos:0,untung:0,baki:0,dibayar:0,pax:0,bulan:BULAN.map(()=>({n:0,jualan:0,kos:0,untung:0})),produk:{},kosItem:{}};
@@ -77,8 +95,9 @@ function ringkas(yr){
 // ================= Navigasi =================
 const TABS=[['utama','Utama','home'],['tempahan','Tempahan','list'],['kos','Kos & Produk','cost'],['laporan','Laporan','rep'],['data','Data','data']];
 let cur=(location.hash.slice(1)||'utama');if(!TABS.some(t=>t[0]===cur))cur='utama';
-let YR=tahunList().includes(String(new Date().getFullYear()))?String(new Date().getFullYear()):tahunList()[0];
+let YR=tahunList().includes(today().slice(0,4))?today().slice(0,4):tahunList()[0];
 let FILTER={q:'',status:'',produk:''};
+let PAPAR='senarai',BLN=null;
 function nav(){ $('#tabs').innerHTML=TABS.map(([id,l,i])=>`<button data-tab="${id}" ${id===cur?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('');
   $('#bizName').textContent=DB.nama||'Kira Dewan'}
 function go(t){cur=t;history.replaceState(null,'','#'+t);render()}
@@ -135,8 +154,10 @@ function vTempahan(){
   const tot={j:0,k:0,u:0,b:0};
   const rows=ts.map(t=>{const c=kira(t);if(aktif(t)){tot.j+=c.jualan;tot.k+=c.kos;tot.u+=c.untung;tot.b+=c.baki}
     return `<tr class="click" data-edit="${t.id}"><td>${fdate(t.tarikh)} <span class="sub">${hari(t.tarikh)}</span></td><td><b>${esc(t.pemohon)}</b>${t.pengantin?`<div class="sub">${esc(t.pengantin)}</div>`:''}</td><td>${esc(prodName(t.produkId))}</td><td class="n">${num(t.pax)||''}</td>
-    <td class="n">${rm(c.jualan)}</td><td class="n">${rm(c.kos)}</td><td class="n ${c.untung<0?'neg':'pos'}">${rm(c.untung)}</td><td class="n ${c.baki?'neg':''}">${c.baki?rm(c.baki):'-'}</td><td><span class="pill p-${t.status}">${{tempah:'Tempah',selesai:'Selesai',batal:'Batal'}[t.status]}</span></td></tr>`}).join('');
-  return `<main class="wrap"><div class="toolbar"><h2 style="margin:0">Tempahan</h2>${yrSel()}<div class="sp"></div><button class="btn pri" data-act="baru">${ic('plus')}Tempahan baru</button></div>
+    <td class="n">${rm(c.jualan)}</td><td class="n">${rm(c.kos)}</td><td class="n ${c.untung<0?'neg':'pos'}">${rm(c.untung)}</td><td class="n ${c.baki?'neg':''}">${c.baki?rm(c.baki):'-'}</td><td><span class="pill p-${t.status}">${{tempah:'Tempah',selesai:'Selesai',batal:'Batal'}[t.status]}</span>${t.dikemaskini?`<div class="sub" style="white-space:nowrap">${masaMY(t.dikemaskini).split(', ')[1]}</div>`:''}</td></tr>`}).join('');
+  const tog=`<div class="seg" role="group" aria-label="Paparan"><button class="btn sm ${PAPAR==='senarai'?'on':''}" data-act="papSenarai">${ic('list')}Senarai</button><button class="btn sm ${PAPAR==='kalendar'?'on':''}" data-act="papKalendar">${ic('cal')}Kalendar</button></div>`;
+  if(PAPAR==='kalendar')return `<main class="wrap"><div class="toolbar"><h2 style="margin:0">Tempahan</h2>${tog}<div class="sp"></div><button class="btn pri" data-act="baru">${ic('plus')}Tempahan baru</button></div>${vKalendar()}</main>`;
+  return `<main class="wrap"><div class="toolbar"><h2 style="margin:0">Tempahan</h2>${yrSel()}${tog}<div class="sp"></div><button class="btn pri" data-act="baru">${ic('plus')}Tempahan baru</button></div>
   <div class="toolbar"><input type="search" id="q" placeholder="Cari nama, telefon, pengantin…" value="${esc(FILTER.q)}" style="max-width:320px" aria-label="Cari">
    <select id="fs" style="width:auto" aria-label="Status"><option value="">Semua status</option>${['tempah','selesai','batal'].map(s=>`<option value="${s}" ${FILTER.status===s?'selected':''}>${s[0].toUpperCase()+s.slice(1)}</option>`).join('')}</select>
    <select id="fp" style="width:auto" aria-label="Produk"><option value="">Semua produk</option>${DB.produk.map(p=>`<option value="${p.id}" ${FILTER.produk===p.id?'selected':''}>${esc(p.nama)}</option>`).join('')}</select></div>
@@ -145,13 +166,30 @@ function vTempahan(){
   :`<div class="empty">Tiada tempahan untuk ${esc(YR)}.<br><br><button class="btn pri" data-act="baru">${ic('plus')}Tambah tempahan pertama</button><br><br><span class="note">Atau import fail Excel tempahan di tab Data.</span></div>`}</div>
   <p class="note">Majlis berstatus Batal tidak dikira dalam jumlah. Klik mana-mana baris untuk lihat & ubah.</p></main>`}
 
+function vKalendar(){
+  if(!BLN)BLN=today().slice(0,7);const [y,m]=BLN.split('-').map(Number);
+  const pad=n=>String(n).padStart(2,'0'),mula=hariMula(),hm=hujungMinggu(),hariIni=today();
+  const first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),dim=new Date(Date.UTC(y,m,0)).getUTCDate();
+  const lead=(first-mula+7)%7,cells=[];
+  for(let i=0;i<lead;i++)cells.push(null);for(let d=1;d<=dim;d++)cells.push(`${y}-${pad(m)}-${pad(d)}`);while(cells.length%7)cells.push(null);
+  const byDay={};for(const t of DB.tempahan)if((t.tarikh||'').startsWith(BLN))(byDay[t.tarikh]=byDay[t.tarikh]||[]).push(t);
+  const ord=[...Array(7)].map((_,i)=>(mula+i)%7);
+  const NAMA=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+  const bulanJ=DB.tempahan.filter(t=>aktif(t)&&(t.tarikh||'').startsWith(BLN)).reduce((s,t)=>{const c=kira(t);s.n++;s.j+=c.jualan;s.u+=c.untung;return s},{n:0,j:0,u:0});
+  return `<div class="toolbar"><button class="btn sm" data-act="blnPrev" aria-label="Bulan sebelum">‹</button><h3 style="margin:0;min-width:170px;text-align:center">${NAMA[m-1]} ${y}</h3><button class="btn sm" data-act="blnNext" aria-label="Bulan seterusnya">›</button><button class="btn sm" data-act="blnIni">Bulan ini</button>
+   <div class="sp"></div><span class="sub">${bulanJ.n} majlis • jualan ${rm(bulanJ.j)} • untung ${rm(bulanJ.u)}</span></div>
+  <div class="cal card"><div class="cal-h">${ord.map(d=>`<div class="${hm.includes(d)?'we':''}">${HARI[d]}</div>`).join('')}</div>
+   <div class="cal-g">${cells.map(s=>s?`<div class="cal-d ${hm.includes(new Date(s+'T00:00:00Z').getUTCDay())?'we':''} ${s===hariIni?'today':''}" data-baru="${s}" title="Klik untuk tempahan baru pada ${fdate(s)}"><span class="cal-n">${+s.slice(8)}</span>
+     ${(byDay[s]||[]).map(t=>`<button class="chip p-${t.status}" data-edit="${t.id}" title="${esc(t.pemohon)}">${esc(t.pemohon)}</button>`).join('')}</div>`:'<div class="cal-d kosong"></div>').join('')}</div></div>
+  <p class="note">Kalendar ${esc(negeri())}: hari berwarna ialah hujung minggu (${hm.map(d=>HARI[d]).join(' & ')}). Klik nama untuk buka tempahan, klik ruang kosong pada tarikh untuk tempahan baru.</p>`}
+
 // ================= Borang tempahan =================
 let ED=null;
 function lineFromKos(k,t){return {kosId:k.id,nama:k.nama,jenis:k.jenis,nilai:k.nilai,kuantiti:k.jenis==='unit'?1:(k.jenis==='majlis'?1:'')}}
-function openForm(id){
+function openForm(id,tarikhAwal){
   const src=id?DB.tempahan.find(t=>t.id===id):null;
   if(src)ED=JSON.parse(JSON.stringify(src));
-  else{const p=DB.produk[0]||{kos:[]};ED={id:uid(),tarikh:today(),pemohon:'',telefon:'',produkId:p.id,pengantin:'',tema:'',pax:'',harga:p.harga||'',diskaun:'',status:'tempah',catatan:'',
+  else{const p=DB.produk[0]||{kos:[]};ED={id:uid(),tarikh:tarikhAwal||today(),pemohon:'',telefon:'',produkId:p.id,pengantin:'',tema:'',pax:'',harga:p.harga||'',diskaun:'',status:'tempah',catatan:'',
     addon:[],bayaran:[],kos:p.kos.map(kid=>DB.kos.find(k=>k.id===kid)).filter(Boolean).map(k=>lineFromKos(k))}}
   drawForm(!src);$('#dlg').showModal()}
 function drawForm(isNew){const t=ED,c=kira(t);
@@ -160,6 +198,7 @@ function drawForm(isNew){const t=ED,c=kira(t);
   <div class="dh"><h2>${isNew?'Tempahan baru':'Ubah tempahan'}</h2><button type="button" class="ib" data-act="tutup" aria-label="Tutup">${ic('x')}</button></div>
   <div class="db">
    <div class="sum" id="sum">${sumHtml(c)}</div>
+   ${t.dibuat?`<p class="sub" style="margin:-6px 0 0">Dibuat: ${masaMY(t.dibuat)} &nbsp;•&nbsp; Kemas kini terakhir: ${masaMY(t.dikemaskini||t.dibuat)} (waktu Malaysia)</p>`:''}
    <div class="card"><h3>Maklumat majlis</h3><div class="fr">
     <label class="f"><span>Tarikh majlis</span><input type="date" data-k="tarikh" value="${esc(t.tarikh)}" required></label>
     <label class="f"><span>Pakej</span><select data-k="produkId" id="selProd">${DB.produk.map(p=>`<option value="${p.id}" ${p.id===t.produkId?'selected':''}>${esc(p.nama)}</option>`).join('')}</select></label>
@@ -183,7 +222,7 @@ function drawForm(isNew){const t=ED,c=kira(t);
     ${t.kos.map((l,i)=>`<div class="line"><input type="text" data-arr="kos" data-i="${i}" data-f="nama" value="${esc(l.nama)}" aria-label="Nama kos">
      <select data-arr="kos" data-i="${i}" data-f="jenis" aria-label="Jenis kos">${Object.entries(JENIS_KOS).map(([v,lb])=>`<option value="${v}" ${l.jenis===v?'selected':''}>${lb}</option>`).join('')}</select>
      <input type="number" step="0.01" min="0" placeholder="0" data-arr="kos" data-i="${i}" data-f="nilai" value="${esc(l.nilai)}" aria-label="Harga">
-     <input type="number" step="1" data-arr="kos" data-i="${i}" data-f="kuantiti" value="${esc(l.kuantiti)}" ${l.jenis!=='unit'?'disabled placeholder="-"':''} aria-label="Bilangan unit">
+     <input type="number" step="1" data-arr="kos" data-i="${i}" data-f="kuantiti" value="${l.jenis==='unit'?esc(l.kuantiti):''}" ${l.jenis!=='unit'?'disabled placeholder="-"':''} aria-label="Bilangan unit">
      <span class="amt" data-amt="${i}">${rm(kosBaris(l,t))}</span><button type="button" class="ib" data-del="kos" data-i="${i}" aria-label="Buang kos">${ic('trash')}</button></div>`).join('')}</div>
     <div class="toolbar" style="margin:10px 0 0"><select id="addKosSel" style="width:auto;max-width:260px" aria-label="Pilih kos">${kosOpts}<option value="">Kos lain (taip sendiri)</option></select><button type="button" class="btn sm" data-add="kos">${ic('plus')}Tambah kos</button>
     <button type="button" class="btn sm" data-act="ikutProduk">Isi semula kos ikut pakej</button></div></div>
@@ -223,7 +262,7 @@ function vKos(){
     <button class="ib" data-sdel="kosTetap" data-i="${i}" aria-label="Buang">${ic('trash')}</button></div>`).join('')}</div>
    <button class="btn sm" data-sadd="kosTetap" style="margin-top:10px">${ic('plus')}Tambah kos tetap</button>
    <p><b>Jumlah kos tetap setahun: ${rm(kosTetapTahun())}</b></p></div>
-  <div class="card"><h3>Nama perniagaan</h3><input type="text" data-set="nama" value="${esc(DB.nama)}" aria-label="Nama perniagaan"></div></main>`}
+  <div class="card"><h3>Nama perniagaan & negeri</h3><div class="fr"><label class="f"><span>Nama perniagaan</span><input type="text" data-set="nama" value="${esc(DB.nama)}" aria-label="Nama perniagaan"></label><label class="f"><span>Negeri</span><select data-set="negeri" aria-label="Negeri">${NEGERI.map(n=>`<option ${n===negeri()?'selected':''}>${n}</option>`).join('')}</select></label></div><p class="note" style="margin:8px 0 0">Tarikh dan masa ikut waktu Malaysia (GMT+8). Kalendar ikut negeri: ${HUJUNG_JUMAAT.includes(negeri())?'minggu bermula Ahad, hujung minggu Jumaat & Sabtu':'minggu bermula Isnin, hujung minggu Sabtu & Ahad'}.</p></div></main>`}
 
 // ================= Paparan: Laporan =================
 function vLaporan(){const r=ringkas(YR),ys=tahunList();
@@ -259,7 +298,7 @@ function vData(){return `<main class="wrap grid"><h2>Data & backup</h2>
   <div class="toolbar"><button class="btn" data-act="expJson">${ic('dl')}Simpan backup (.json)</button><button class="btn" data-act="impJson">${ic('up')}Buka backup</button></div></div>
  <div class="card"><h3>Mula semula</h3><p class="note" style="margin-top:0">Padam semua tempahan dan tetapan. Tidak boleh diundur — simpan backup dulu.</p><button class="btn dan" data-act="reset">${ic('trash')}Padam semua data</button></div>
  <div class="card"><h3>Buku panduan</h3><p class="note" style="margin-top:0">Pautan muat turun EXE, cara pasang, peraturan paparan dan soalan lazim.</p><a class="btn" href="https://geniusdigitaldeveloper.github.io/website-claude-code/sites/kira-dewan/panduan.html" target="_blank" rel="noopener">Buka buku panduan</a></div>
- <p class="note">Ada ${DB.tempahan.length} tempahan dalam sistem.</p></main>`}
+ <p class="sub">Ada ${DB.tempahan.length} tempahan dalam sistem.${DB.dikemaskini?` Data dikemas kini terakhir: ${masaMY(DB.dikemaskini)} (waktu Malaysia).`:''}</p></main>`}
 
 // ================= Import / Eksport =================
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -305,7 +344,7 @@ function importXls(file){const rd=new FileReader();rd.onload=e=>{try{
       const bay=[];const add=(j,v,d)=>{const m=xMoney(v);if(m)bay.push({jenis:j,jumlah:m,tarikh:xDate(d)})};
       add('Deposit',g('Q'),g('R'));add('Bayaran ke-2',g('S'),g('U'));add('Bayaran ke-2',g('T'),g('U'));add('Bayaran penuh',g('V'),g('W'));
       const y=String(g('Y')||'').toLowerCase();let status=/selesai/.test(y)||tarikh<today()?'selesai':'tempah';if(/cancel|batal/.test(y)&&!/deposit/.test(y))status='batal';
-      DB.tempahan.push({id:uid(),tarikh,pemohon,telefon:String(g('D')||''),produkId:prod.id,pengantin:String(g('F')||''),tema:String(g('G')||''),pax,harga,
+      DB.tempahan.push({id:uid(),dibuat:nowMs(),dikemaskini:nowMs(),tarikh,pemohon,telefon:String(g('D')||''),produkId:prod.id,pengantin:String(g('F')||''),tema:String(g('G')||''),pax,harga,
         diskaun:hasDisc?xMoney(g('X')):0,status,catatan:[g('E'),g('N')?'Add-on: '+g('N'):''].filter(Boolean).join(' • '),addon:[],bayaran:bay,kos});added++}}
   save();const ys=tahunList();YR=ys.includes(YR)?YR:ys[0];render();toast(`${added} tempahan diimport${skip?`, ${skip} sudah ada`:''}`)}
   catch(err){console.error(err);toast('Gagal baca fail Excel: '+err.message)}};rd.readAsArrayBuffer(file)}
@@ -352,7 +391,7 @@ async function exportPdf(){if(!window.jspdf)return toast('Modul PDF belum dimuat
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4'}),r=ringkas(YR),W=doc.internal.pageSize.getWidth();
   const R=v=>rm(v).replace('−','-');const P=v=>pct(v);
   doc.setFillColor(16,34,58);doc.rect(0,0,W,96,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(18);
-  doc.text(`${DB.nama||'Dewan'} - Laporan ${YR}`,40,40);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(`Jualan, kos & untung  |  Dicetak ${fdate(today())}`,40,58);
+  doc.text(`${DB.nama||'Dewan'} - Laporan ${YR}`,40,40);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(`Jualan, kos & untung  |  Dicetak ${masaMY()} (waktu Malaysia)`,40,58);
   doc.setFontSize(11);doc.text(`Untung bersih: ${R(r.bersih)}     Jualan: ${R(r.jualan)}     Majlis: ${r.n}`,40,80);
   const th={headStyles:{fillColor:[16,34,58],textColor:255},styles:{fontSize:9},columnStyles:{}};
   const body=[['Jualan (harga + add-on - diskaun)',R(r.jualan)],...Object.entries(r.kosItem).sort((a,b)=>b[1]-a[1]).map(([n,v])=>['(-) '+n,R(v)]),
@@ -385,14 +424,14 @@ async function exportGambar(){if(!window.html2canvas)return toast('Modul gambar 
     ${r.bulan.map((b,i)=>`<div style="display:grid;grid-template-columns:56px 1fr 130px;gap:10px;align-items:center;font-size:17px;margin:5px 0"><span>${BULAN[i]}</span><div style="height:20px;background:#eaf4fb;border-radius:6px"><div style="height:20px;width:${b.jualan/mx*100}%;background:#4fb3e8;border-radius:6px"></div></div><span style="text-align:right">${b.jualan?rm(b.jualan):'-'}</span></div>`).join('')}</div>
    <div style="background:#fff;color:#10223a;border-radius:18px;padding:24px"><div style="font:700 22px Outfit,Inter,sans-serif;margin-bottom:10px">Ikut produk</div>
     ${prod.map(([id,p])=>`<div style="display:flex;justify-content:space-between;font-size:18px;padding:8px 0;border-bottom:1px solid #dbe3ec"><span>${esc(prodName(id))} (${p.n})</span><span><b>${rm(p.untung)}</b> untung dari ${rm(p.jualan)}</span></div>`).join('')}</div>
-   <div style="color:#a9c7e2;font-size:15px;margin-top:20px">Dijana ${fdate(today())} • Kira Dewan</div>`;
+   <div style="color:#a9c7e2;font-size:15px;margin-top:20px">Dijana ${masaMY()} (waktu Malaysia) • Kira Dewan</div>`;
   document.body.appendChild(el);
   try{const cv=await html2canvas(el,{backgroundColor:"#10223a",scale:1});const blob=await new Promise(r=>cv.toBlob(r,'image/png'));await simpan('gambar',`Ringkasan ${YR}.png`,blob)}
   finally{el.remove()}}
 
 // ---- Skrin setup pertama ----
 function setupDesk(){return `<div class="dh"><h2>Selamat datang ke Kira Dewan</h2></div><div class="db">
-   <div class="card"><h3>1. Nama dewan</h3><input type="text" id="setNama" value="${esc(DB.nama)}" aria-label="Nama dewan"><p class="note">Folder data: <b>Desktop \\ <span id="setFolder">${esc(FOLDER())}</span></b></p></div>
+   <div class="card"><h3>1. Nama dewan</h3><input type="text" id="setNama" value="${esc(DB.nama)}" aria-label="Nama dewan"><p class="note">Folder data: <b>Desktop \\ <span id="setFolder">${esc(FOLDER())}</span></b></p><div style="margin-top:12px"><label class="f"><span>Negeri</span><select data-set="negeri" aria-label="Negeri">${NEGERI.map(n=>`<option ${n===negeri()?'selected':''}>${n}</option>`).join('')}</select></label><p class="note" style="margin:8px 0 0">Tarikh dan masa ikut waktu Malaysia (GMT+8). Kalendar ikut negeri: ${HUJUNG_JUMAAT.includes(negeri())?'minggu bermula Ahad, hujung minggu Jumaat & Sabtu':'minggu bermula Isnin, hujung minggu Sabtu & Ahad'}.</p></div></div>
    <div class="card"><h3>2. Folder data (automatik)</h3><p style="margin-top:0">Folder <b>${esc(FOLDER())}</b> sudah dibuat di <b>Desktop</b>, dengan sub-folder Gambar, PDF, Excel dan Backup. Semua fail disimpan terus ke situ. Backup dibuat automatik setiap kali tempahan disimpan.</p>
     <button class="btn" data-act="bukaFolder">${ic('data')}Buka folder</button></div>
    <div class="card"><h3>3. Data tempahan (pilihan)</h3><p style="margin-top:0" class="note">Ada fail Excel tempahan? Import sekarang atau kemudian di tab Data.</p><button class="btn" data-act="impXls">${ic('up')}Import Excel</button></div>
@@ -400,7 +439,7 @@ function setupDesk(){return `<div class="dh"><h2>Selamat datang ke Kira Dewan</h
 function openSetup(){const d=$('#dlg');
   const desk=canFS&&!isMobile;
   d.innerHTML=DESK?setupDesk():`<div class="dh"><h2>Selamat datang ke Kira Dewan</h2></div><div class="db">
-   <div class="card"><h3>1. Nama dewan</h3><input type="text" id="setNama" value="${esc(DB.nama)}" aria-label="Nama dewan"><p class="note">Folder data: <b id="setFolder">${esc(FOLDER())}</b></p></div>
+   <div class="card"><h3>1. Nama dewan</h3><input type="text" id="setNama" value="${esc(DB.nama)}" aria-label="Nama dewan"><p class="note">Folder data: <b id="setFolder">${esc(FOLDER())}</b></p><div style="margin-top:12px"><label class="f"><span>Negeri</span><select data-set="negeri" aria-label="Negeri">${NEGERI.map(n=>`<option ${n===negeri()?'selected':''}>${n}</option>`).join('')}</select></label><p class="note" style="margin:8px 0 0">Tarikh dan masa ikut waktu Malaysia (GMT+8). Kalendar ikut negeri: ${HUJUNG_JUMAAT.includes(negeri())?'minggu bermula Ahad, hujung minggu Jumaat & Sabtu':'minggu bermula Isnin, hujung minggu Sabtu & Ahad'}.</p></div></div>
    <div class="card"><h3>2. Folder data</h3>
     ${desk?`<p style="margin-top:0">Pilih lokasi (cadangan: <b>Desktop</b>). Aplikasi akan terus buat folder ini, dan semua fail selepas ini disimpan ke situ secara automatik:</p>
       <pre style="background:var(--soft);padding:12px;border-radius:10px;margin:0 0 12px">${esc(FOLDER())}/\n  Gambar/   ringkasan (PNG)\n  PDF/      laporan\n  Excel/    tempahan & ringkasan\n  Backup/   salinan data (auto)</pre>
@@ -415,7 +454,8 @@ function openSetup(){const d=$('#dlg');
   d.showModal()}
 
 // ================= Acara =================
-document.addEventListener('click',e=>{const b=e.target.closest('button,tr[data-edit]');if(!b)return;
+document.addEventListener('click',e=>{const cd=e.target.closest('.cal-d[data-baru]');if(cd&&!e.target.closest('[data-edit]'))return openForm(null,cd.dataset.baru);
+  const b=e.target.closest('button,tr[data-edit]');if(!b)return;
   if(b.dataset.tab)return go(b.dataset.tab);
   if(b.dataset.edit)return openForm(b.dataset.edit);
   const a=b.dataset.act;
@@ -433,13 +473,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,tr[data-e
     const gone=DB[k].splice(i,1)[0];if(k==='kos')DB.produk.forEach(p=>p.kos=p.kos.filter(x=>x!==gone.id));save();render();return toast('Dibuang')}
   switch(a){
    case 'baru':return openForm();
+   case 'papSenarai':PAPAR='senarai';return render();
+   case 'papKalendar':PAPAR='kalendar';return render();
+   case 'blnPrev':case 'blnNext':{const [y,m]=BLN.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+(a==='blnNext'?1:-1),1));BLN=`${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}`;return render()}
+   case 'blnIni':BLN=today().slice(0,7);return render();
    case 'tutup':ED=null;return $('#dlg').close();
    case 'simpan':{if(!ED.pemohon.trim())return toast('Isi nama pemohon');if(!ED.tarikh)return toast('Isi tarikh majlis');
+     ED.dikemaskini=nowMs();if(!ED.dibuat)ED.dibuat=ED.dikemaskini;
      const i=DB.tempahan.findIndex(t=>t.id===ED.id);if(i>=0)DB.tempahan[i]=ED;else DB.tempahan.push(ED);
      const y=ED.tarikh.slice(0,4);save();autoBackup();ED=null;$('#dlg').close();YR=y;render();return toast('Tempahan disimpan')}
    case 'padam':{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.innerHTML=ic('trash')+'Tekan sekali lagi untuk padam';return}
      DB.tempahan=DB.tempahan.filter(t=>t.id!==ED.id);save();ED=null;$('#dlg').close();render();return toast('Tempahan dipadam')}
-   case 'salin':{ED=JSON.parse(JSON.stringify(ED));ED.id=uid();ED.bayaran=[];ED.status='tempah';ED.pemohon+=' (salinan)';return drawForm(true)}
+   case 'salin':{ED=JSON.parse(JSON.stringify(ED));ED.id=uid();ED.bayaran=[];ED.status='tempah';ED.dibuat=null;ED.dikemaskini=null;ED.pemohon+=' (salinan)';return drawForm(true)}
    case 'ikutProduk':{const p=DB.produk.find(x=>x.id===ED.produkId);if(p){ED.kos=p.kos.map(id=>DB.kos.find(k=>k.id===id)).filter(Boolean).map(k=>lineFromKos(k))}return drawForm(!DB.tempahan.some(t=>t.id===ED.id))}
    case 'xlsx':return exportXlsx();
    case 'pdf':return exportPdf();
@@ -460,7 +505,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,tr[data-e
 document.addEventListener('input',e=>{const el=e.target;
   if(el.dataset.k&&ED){ED[el.dataset.k]=el.value;if(el.dataset.k==='status'){$('#sum').innerHTML=sumHtml(kira(ED));return}if(el.dataset.k==='produkId'){const p=DB.produk.find(x=>x.id===el.value);if(p){if(!num(ED.harga))ED.harga=p.harga;ED.kos=p.kos.map(id=>DB.kos.find(k=>k.id===id)).filter(Boolean).map(k=>lineFromKos(k))}return drawForm(!DB.tempahan.some(t=>t.id===ED.id))}return liveSum()}
   if(el.dataset.arr&&ED){ED[el.dataset.arr][+el.dataset.i][el.dataset.f]=el.value;if(el.dataset.f==='jenis'&&el.dataset.arr==='kos')return drawForm(!DB.tempahan.some(t=>t.id===ED.id));return liveSum()}
-  if(el.dataset.set){if(el.dataset.set==='nama'){DB.nama=el.value;nav()}else DB[el.dataset.set][+el.dataset.i][el.dataset.f]=el.value;save()}
+  if(el.dataset.set){if(el.dataset.set==='negeri'){DB.negeri=el.value;save();jam();if(!$('#dlg').open)render();return}if(el.dataset.set==='nama'){DB.nama=el.value;nav()}else DB[el.dataset.set][+el.dataset.i][el.dataset.f]=el.value;save()}
   if(el.dataset.pk){const p=DB.produk[+el.dataset.pk];p.kos=el.checked?[...new Set([...p.kos,el.value])]:p.kos.filter(x=>x!==el.value);save()}
   if(el.id==='setNama'){DB.nama=el.value;save();nav();const f=$('#setFolder');if(f)f.textContent=FOLDER();return}
   if(el.id==='q'){FILTER.q=el.value;const pos=el.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(pos,pos)}});
@@ -473,6 +518,10 @@ $('#dlg').addEventListener('cancel',()=>{ED=null});
 document.addEventListener('keydown',e=>{const tr=e.target.closest&&e.target.closest('tr[data-edit]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openForm(tr.dataset.edit)}});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&h!==cur){cur=h;render()}});
 render();
+// Jam masa nyata waktu Malaysia di kepala aplikasi
+const jam=()=>{const e=$('#jam');if(e)e.textContent=`${negeri()} • ${masaMY()}`};
+jam();setInterval(jam,1000);
+syncMasa().then(()=>{jam();render()});setInterval(syncMasa,10*60*1000);
 if(!DB.setupDone)openSetup();
 // ---- Kemas kini automatik: semak versi setiap 60 saat, muat semula sendiri bila ada versi baru ----
 let VER=null;
