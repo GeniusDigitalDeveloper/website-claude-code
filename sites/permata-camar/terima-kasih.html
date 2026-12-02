@@ -101,7 +101,7 @@
                 <p class="ar" lang="ar" dir="rtl">بَارَكَ اللّٰهُ لَكَ فِي أَهْلِكَ وَمَالِكَ</p>
                 <p class="ms">“Semoga Allah memberkati keluarga dan hartamu.”<br>Semoga Allah SWT menerima amal jariah ini, melipatgandakan pahalanya, melapangkan rezeki, mempermudah segala urusan, dan menjadikannya saham akhirat yang berkekalan buat tuan/puan sekeluarga. Aamiin ya Rabbal ‘alamin.</p>
             </div>
-            <p class="ref" id="tkRef" hidden>No. Rujukan: <b id="tkRefNo"></b></p>
+            <p class="ref">No. Pendaftaran ROS: <b>PPM-015-06-271020I4</b></p>
         </section>
 
         <div class="btns rise d5">
@@ -111,13 +111,10 @@
         <p class="foot rise d5">Kompleks Anak Yatim Permata Camar · Kuantan, Pahang Darul Makmur</p>
     </main>
     <script>
-    /* Maklumat daripada payment gateway (jika ada dalam pautan): no. rujukan & status.
-       Contoh: ?status_id=1&billcode=ABC&order_id=123 (ToyyibPay) atau ?status=success&ref=... */
+    /* Status daripada payment gateway (jika ada dalam pautan): gagal / dalam proses. Tiada no. rujukan dipaparkan. */
     (function () {
         var q = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); };
-        var ref = q.get('order_id') || q.get('billcode') || q.get('transaction_id') || q.get('ref') || q.get('reference') || q.get('refno') || q.get('invoice') || '';
         var st = String(q.get('status_id') || q.get('status') || q.get('payment_status') || '').toLowerCase();
-        if (ref) { $('tkRefNo').textContent = ref.slice(0, 60); $('tkRef').hidden = false; }
         var failed = /^(3|fail|failed|failure|cancel|cancelled|canceled|unsuccessful|error)$/.test(st), pending = /^(2|pending)$/.test(st);
         if (failed || pending) {
             document.body.classList.add('gagal');
@@ -128,7 +125,7 @@
                 ? 'Maaf, pembayaran anda tidak dapat diselesaikan dan tiada caj dikenakan oleh kami. Sila cuba semula, atau hubungi admin melalui WhatsApp untuk bantuan.'
                 : 'Pembayaran anda sedang diproses oleh bank. Sila semak status dalam aplikasi bank anda, atau hubungi admin melalui WhatsApp untuk pengesahan.';
         }
-        var msg = 'Assalamualaikum Permata Camar, saya telah membuat sumbangan melalui FPX.' + (ref ? ' No. rujukan: ' + ref + '.' : '');
+        var msg = 'Assalamualaikum Permata Camar, saya telah membuat sumbangan melalui FPX.';
         $('tkWa').href = 'https://wa.me/60179588575?text=' + encodeURIComponent(msg);
         // kilauan emas pada banner
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {

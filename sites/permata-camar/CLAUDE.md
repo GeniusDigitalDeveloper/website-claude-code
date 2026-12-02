@@ -64,8 +64,8 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
 
 ## Laman Terima Kasih (tersembunyi) - 2026-12-02
 - https://permatacamar.org/terima-kasih = fail sendiri terima-kasih.html (BUKAN dalam index.html). Untuk "redirect URL" payment gateway FPX.
-- Tiada pautan dari laman, tiada dalam sitemap, meta noindex + header X-Robots-Tag. Paparkan No. Rujukan jika ada parameter
-  (order_id/billcode/transaction_id/ref...). status_id=3/failed -> mesej "Belum Berjaya"; 2/pending -> "Dalam Proses".
+- Tiada pautan dari laman, tiada dalam sitemap, meta noindex + header X-Robots-Tag. JANGAN papar no. rujukan gateway (arahan ustaz).
+  Papar No. Pendaftaran ROS tetap: PPM-015-06-271020I4. status_id=3/failed -> "Belum Berjaya"; 2/pending -> "Dalam Proses".
 - Buku preview: link ini PALING ATAS dalam tab Link (arahan ustaz).
 
 ## SEO / Google
