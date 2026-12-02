@@ -365,7 +365,7 @@ async function exportGambar(){if(!window.html2canvas)return toast('Modul gambar 
   const r=ringkas(YR),prod=Object.entries(r.produk).sort((a,b)=>b[1].untung-a[1].untung),mx=Math.max(1,...r.bulan.map(b=>b.jualan));
   const el=document.createElement('div');
   el.style.cssText='position:fixed;left:-10000px;top:0;width:1080px;padding:56px;background:#10223a;color:#fff;font-family:Inter,system-ui,sans-serif;color-scheme:light';
-  el.innerHTML=`<div style="font:700 34px Outfit,Inter,sans-serif">${esc(DB.nama||'Dewan')}</div><div style="color:#a9c7e2;font-size:20px;margin-bottom:28px">Ringkasan jualan, kos & untung ${esc(YR)}</div>
+  el.innerHTML=`<img src="logo-192.png" style="width:96px;height:96px;float:right"><div style="font:700 34px Outfit,Inter,sans-serif">${esc(DB.nama||'Dewan')}</div><div style="color:#a9c7e2;font-size:20px;margin-bottom:28px">Ringkasan jualan, kos & untung ${esc(YR)}</div>
    <div style="color:#a9c7e2;font-size:20px">Untung bersih</div><div style="font:700 88px/1 Outfit,Inter,sans-serif;margin:6px 0 28px">${rm(r.bersih)}</div>
    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px">${[['Jualan',rm(r.jualan)],['Kos majlis',rm(r.kos)],['Untung kasar',rm(r.untung)],['Majlis',r.n]].map(([l,v])=>`<div style="background:#1b3556;border-radius:14px;padding:16px"><div style="color:#a9c7e2;font-size:17px">${l}</div><div style="font:700 30px Outfit,Inter,sans-serif">${v}</div></div>`).join('')}</div>
    <div style="background:#fff;color:#10223a;border-radius:18px;padding:24px;margin-bottom:20px"><div style="font:700 22px Outfit,Inter,sans-serif;margin-bottom:12px">Jualan setiap bulan</div>
@@ -374,7 +374,7 @@ async function exportGambar(){if(!window.html2canvas)return toast('Modul gambar 
     ${prod.map(([id,p])=>`<div style="display:flex;justify-content:space-between;font-size:18px;padding:8px 0;border-bottom:1px solid #dbe3ec"><span>${esc(prodName(id))} (${p.n})</span><span><b>${rm(p.untung)}</b> untung dari ${rm(p.jualan)}</span></div>`).join('')}</div>
    <div style="color:#a9c7e2;font-size:15px;margin-top:20px">Dijana ${fdate(today())} • Kira Dewan</div>`;
   document.body.appendChild(el);
-  try{const cv=await html2canvas(el,{backgroundColor:'#10223a',scale:1});const blob=await new Promise(r=>cv.toBlob(r,'image/png'));await simpan('gambar',`Ringkasan ${YR}.png`,blob)}
+  try{const cv=await html2canvas(el,{backgroundColor:"#10223a",scale:1});const blob=await new Promise(r=>cv.toBlob(r,'image/png'));await simpan('gambar',`Ringkasan ${YR}.png`,blob)}
   finally{el.remove()}}
 
 // ---- Skrin setup pertama ----
@@ -463,7 +463,11 @@ if(!DB.setupDone)openSetup();
 // ---- Kemas kini automatik: semak versi setiap 60 saat, muat semula sendiri bila ada versi baru ----
 let VER=null;
 async function semakVersi(){if(location.protocol==='file:')return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;
-  if(VER===null){VER=v;return}if(v!==VER){if($('#dlg').open){toast('Versi baru sedia — dimuat selepas borang ditutup');return}location.reload()}}catch(e){}}
+  if(VER===null){VER=v;return}if(v!==VER)muatSemula()}catch(e){}}
+let PENDING=false;
+function muatSemula(){if($('#dlg').open){if(!PENDING)toast('Versi baru sedia — dimuat selepas borang ditutup');PENDING=true;return}location.reload()}
+window.__kiraReload=muatSemula;
+$('#dlg').addEventListener('close',()=>{if(PENDING)setTimeout(()=>location.reload(),300)});
 semakVersi();setInterval(semakVersi,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)semakVersi()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 }

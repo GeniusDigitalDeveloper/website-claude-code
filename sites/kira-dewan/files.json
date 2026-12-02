@@ -1,0 +1,15 @@
+[
+ "app.js",
+ "index.html",
+ "logo-192.png",
+ "logo-256.png",
+ "logo-512.png",
+ "logo-maskable-512.png",
+ "logo.svg",
+ "manifest.webmanifest",
+ "sw.js",
+ "vendor/html2canvas.min.js",
+ "vendor/jspdf.plugin.autotable.min.js",
+ "vendor/jspdf.umd.min.js",
+ "vendor/xlsx.full.min.js"
+]

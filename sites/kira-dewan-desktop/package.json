@@ -7,7 +7,7 @@
   "author": "Dewan Permata Camar",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win portable nsis --x64"
+    "dist": "node prepare.js && electron-builder --win portable --x64"
   },
   "build": {
     "appId": "my.dewanpermatacamar.kiradewan",
@@ -19,8 +19,8 @@
     "files": [
       "main.js",
       "preload.js",
-      "offline.html",
-      "build/icon.png"
+      "build/icon.png",
+      "app/**/*"
     ],
     "win": {
       "icon": "build/icon.ico",
@@ -34,10 +34,12 @@
       "oneClick": true,
       "createDesktopShortcut": true,
       "shortcutName": "Kira Dewan"
-    }
+    },
+    "afterPack": "./afterPack.js"
   },
   "devDependencies": {
     "electron": "^33.4.11",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "resedit": "^2.0.3"
   }
 }

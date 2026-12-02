@@ -1,6 +1,6 @@
 // Simpan fail aplikasi supaya boleh guna tanpa internet
-const C='kira-dewan-v3';
-const FILES=['./','./index.html','./app.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./vendor/xlsx.full.min.js','./vendor/jspdf.umd.min.js','./vendor/jspdf.plugin.autotable.min.js','./vendor/html2canvas.min.js'];
+const C='kira-dewan-v4';
+const FILES=['./','./index.html','./app.js','./manifest.webmanifest','./logo-192.png','./logo-512.png','./logo-maskable-512.png','./vendor/xlsx.full.min.js','./vendor/jspdf.umd.min.js','./vendor/jspdf.plugin.autotable.min.js','./vendor/html2canvas.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
