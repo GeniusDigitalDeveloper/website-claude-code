@@ -2639,6 +2639,56 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
 })();
 </script>
 <script>
+/* Laman awam "sibuk" = pelawat sedang mengisi borang (jangan muat semula sehingga selesai). */
+window.pcBusy = function () {
+    var a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+    var open = window.modalStack || [];
+    if (['lawatanModal', 'pertanyaanModal', 'sumbanganModal'].some(function (m) { return open.indexOf(m) >= 0; })) return true;
+    return [].some.call(document.querySelectorAll('.kp-i'), function (el) { return el.tagName !== 'SELECT' && String(el.value || '').trim(); });
+};
+</script>
+<style>
+#pcUpd{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));transform:translate(-50%,-140%);z-index:2147483500;display:flex;align-items:center;gap:12px;
+  background:#2d0005;color:#fff;border-radius:999px;padding:8px 8px 8px 16px;box-shadow:0 16px 40px rgba(0,0,0,.3);font:600 13px/1.2 Poppins,system-ui,sans-serif;
+  transition:transform .5s cubic-bezier(.32,.72,0,1);max-width:calc(100% - 24px)}
+#pcUpd.on{transform:translate(-50%,0)}
+#pcUpd button{border:0;border-radius:999px;background:#d4af37;color:#2d0005;font:700 12px Poppins,system-ui,sans-serif;padding:8px 14px;cursor:pointer;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){#pcUpd{transition:none}}
+</style>
+<script>
+/* ===== Kemas kini automatik (tanpa Shift+F5): semak versi setiap 20 saat dan bila halaman/aplikasi dibuka semula.
+   Versi baharu -> muat semula sendiri, kekal di bahagian yang sama. Ditangguh jika pengguna sedang mengisi borang. ===== */
+(function () {
+    var BUILD = '__PC_BUILD__';
+    if (BUILD === '__PC_' + 'BUILD__' || location.protocol !== 'https:') return;   // salinan tempatan / ujian
+    var pending = false, bar = null;
+    function busy() { return typeof window.pcBusy === 'function' ? !!window.pcBusy() : false; }
+    function showBar() {
+        if (bar) return;
+        bar = document.createElement('div'); bar.id = 'pcUpd'; bar.setAttribute('role', 'status');
+        bar.innerHTML = '<span>Versi baharu sistem tersedia</span><button type="button">Kemas kini sekarang</button>';
+        bar.querySelector('button').onclick = function () { reloadNow(); };
+        document.body.appendChild(bar); requestAnimationFrame(function () { bar.classList.add('on'); });
+    }
+    function reloadNow() {
+        try { sessionStorage.setItem('pcRestore', JSON.stringify({ p: location.pathname, y: Math.round(scrollY), t: Date.now() })); } catch (e) {}
+        location.reload();
+    }
+    function tryReload() { if (!pending) return; if (busy()) showBar(); else reloadNow(); }
+    function check() {
+        if (pending) return tryReload();
+        fetch('/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) { if (d && d.v && d.v !== BUILD) { pending = true; tryReload(); } }).catch(function () {});
+    }
+    window.pcCheckUpdate = check;
+    setInterval(check, 20000);
+    setTimeout(check, 5000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+    addEventListener('focus', check); addEventListener('online', check); addEventListener('pageshow', function (e) { if (e.persisted) check(); });
+})();
+</script>
+<script>
 /* ===== Laluan bersih (tanpa #): permatacamar.org/berita, /sumbangan/kewangan, /mengenai-kami/sejarah-penubuhan ...
    Firebase Hosting menghantar semua laluan ke index.html; skrip ini memaparkan bahagian/popup yang betul. ===== */
 (function () {
@@ -2737,7 +2787,14 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
     ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { addEventListener(ev, function () { touched = true; }, { passive: true, once: true }); });
 
     function start() {
-        var p = norm(location.pathname), h = (location.hash || '').slice(1);
+        var p = norm(location.pathname), h = (location.hash || '').slice(1), rs = null;
+        try { rs = JSON.parse(sessionStorage.getItem('pcRestore') || 'null'); sessionStorage.removeItem('pcRestore'); } catch (e) {}
+        if (rs && norm(rs.p) === p && Date.now() - rs.t < 60000) {   // selepas kemas kini automatik: kekal di kedudukan yang sama
+            if (P2M[p] || /^\/berita\/./.test(p) || /^\/bidang-teras\/t/.test(p)) run(p, false, true);
+            touched = true;
+            [0, 400, 1200, 2500].forEach(function (ms) { setTimeout(function () { window.scrollTo(0, rs.y); }, ms); });
+            return;
+        }
         if (h) {   // pautan lama dengan # -> laluan baharu
             var lg = /^berita-/.test(h) ? '/berita/' + h.slice(7) : h === 'sumbangan-barangan' ? '/sumbangan/peralatan-makanan'
                    : h === 'sumbangan-kewangan' ? '/sumbangan/kewangan' : SEC[h] || null;

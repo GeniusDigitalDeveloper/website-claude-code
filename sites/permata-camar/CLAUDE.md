@@ -19,6 +19,13 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
 - Jika deploy MCP gagal 403 (MCP guna ADC, bukan akaun ustaz): `cd hosting && env -u FIREBASE_TOKEN firebase deploy --only hosting --project permata-camar`.
   Jika log masuk tamat, beritahu ustaz dan minta log masuk semula.
 
+## Deploy = SENTIASA guna tools/deploy.sh (kemas kini automatik)
+- `bash tools/deploy.sh` menyalin index/admin ke hosting/public dengan nombor versi baharu (__PC_BUILD__ -> masa UTC)
+  dan menulis hosting/public/version.json. Halaman & aplikasi yang sedang dibuka menyemak version.json setiap 20 s
+  (dan bila dibuka semula) lalu muat semula sendiri, kekal di laluan/kedudukan sama. Ditangguh jika sedang mengisi borang
+  (awam) atau ada suntingan belum disimpan (admin) -> bar "Versi baharu sistem tersedia".
+- JANGAN salin index.html/admin.html terus ke hosting/public (versi akan jadi __PC_BUILD__ dan semakan dimatikan).
+
 ## Gambar: jangan biar appData membesar (kelajuan)
 - Gambar disimpan sebagai fail di Firebase Hosting `hosting/public/m/` (link https://permata-camar.web.app/m/<sha>.jpg, cache 1 tahun).
   appData kini ~42 KB (dulu 13.9 MB). Folder `hosting/public/m/` WAJIB kekal dalam git: deploy hosting menggantikan seluruh site.
