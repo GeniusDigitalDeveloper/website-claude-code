@@ -3,29 +3,61 @@ import autoTable from "jspdf-autotable";
 import { teksKiraanGred, teksTaburanTP, type Keputusan, type SkalaMap } from "./grading/kira";
 import { LABEL_KATEGORI, SKALA_DEFAULT, labelTahun, peraturan } from "./grading/skala";
 import type { BarisKeputusan, KeputusanKelas } from "./keputusan";
-import type { JenisPenilaian, Kelas, Tetapan } from "./types";
+import type { JenisPenilaian, Kelas, LogoSlip, Tetapan } from "./types";
 
 const NAVY: [number, number, number] = [30, 41, 59];
 const TEAL: [number, number, number] = [13, 148, 136];
 const INDIGO: [number, number, number] = [55, 48, 163];
 const MUTED: [number, number, number] = [100, 116, 139];
+/** Warna slip murid (Peperiksaan & PBD) */
+const MAROON: [number, number, number] = [128, 0, 0];
+const EMAS: [number, number, number] = [202, 160, 60];
+
+type RGB = [number, number, number];
+
+/** Lukis logo (dimuat naik guru) dalam kotak putih bulat di kiri kepala. Pulangkan x permulaan teks. */
+function lukisLogo(doc: jsPDF, logo: LogoSlip | null | undefined): number {
+  if (!logo?.data) return 14;
+  try {
+    const kotak = 19, x0 = 11, y0 = 2.5, pad = 1.2;
+    doc.setFillColor(255, 255, 255);
+    doc.roundedRect(x0, y0, kotak, kotak, 3, 3, "F");
+    const ruang = kotak - pad * 2;
+    const nisbah = logo.w > 0 && logo.h > 0 ? logo.w / logo.h : 1;
+    const w = nisbah >= 1 ? ruang : ruang * nisbah;
+    const h = nisbah >= 1 ? ruang / nisbah : ruang;
+    const fmt = logo.data.startsWith("data:image/png") ? "PNG" : "JPEG";
+    doc.addImage(logo.data, fmt, x0 + (kotak - w) / 2, y0 + (kotak - h) / 2, w, h, "logo-slip", "FAST");
+    return x0 + kotak + 4;
+  } catch {
+    return 14;
+  }
+}
 
 type DocAT = jsPDF & { lastAutoTable: { finalY: number } };
 const akhirY = (doc: jsPDF) => (doc as DocAT).lastAutoTable.finalY;
 
-function kepala(doc: jsPDF, tetapan: Tetapan, tajuk: string, sub: string, aksen: [number, number, number]) {
+function kepala(
+  doc: jsPDF,
+  tetapan: Tetapan,
+  tajuk: string,
+  sub: string,
+  aksen: RGB,
+  opt: { latar?: RGB; logo?: LogoSlip | null } = {},
+) {
   const w = doc.internal.pageSize.getWidth();
-  doc.setFillColor(...NAVY);
+  doc.setFillColor(...(opt.latar ?? NAVY));
   doc.rect(0, 0, w, 24, "F");
   doc.setFillColor(...aksen);
   doc.rect(0, 24, w, 1.2, "F");
+  const x = lukisLogo(doc, opt.logo);
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(15);
-  doc.text(tetapan.namaSekolah.toUpperCase(), 14, 11);
+  doc.text(tetapan.namaSekolah.toUpperCase(), x, 11, { maxWidth: w - x - 10 });
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
-  doc.text(tajuk, 14, 18);
+  doc.text(tajuk, x, 18, { maxWidth: w - x - 10 });
   doc.setTextColor(...MUTED);
   doc.setFontSize(9);
   doc.text(sub, 14, 32);
@@ -79,6 +111,7 @@ export function pdfSlip(
   kk: KeputusanKelas,
   murid: BarisKeputusan[],
   skala: SkalaMap = SKALA_DEFAULT,
+  logo?: LogoSlip | null,
 ): jsPDF {
   const pbd = kk.kategori === "PBD";
   const p = peraturan(kelas.peringkat, kelas.tahun, kk.kategori);
@@ -88,7 +121,7 @@ export function pdfSlip(
 
   murid.forEach((b, idx) => {
     if (idx > 0) doc.addPage();
-    kepala(doc, tetapan, tajuk, `Sesi ${kelas.sesi}`, pbd ? TEAL : INDIGO);
+    kepala(doc, tetapan, tajuk, `Sesi ${kelas.sesi}`, EMAS, { latar: MAROON, logo });
     autoTable(doc, {
       startY: 36,
       theme: "plain",
@@ -131,7 +164,7 @@ export function pdfSlip(
       head,
       body,
       theme: "grid",
-      headStyles: { fillColor: NAVY, textColor: 255, fontStyle: "bold", halign: "center" },
+      headStyles: { fillColor: MAROON, textColor: 255, fontStyle: "bold", halign: "center" },
       styles: { fontSize: 9, cellPadding: 1.8, lineColor: [203, 213, 225], lineWidth: 0.2 },
       columnStyles: colStyles,
     });
@@ -172,14 +205,14 @@ export function pdfSlip(
 }
 
 /** Laporan kelas (landskap): jadual keputusan + analisis. Peperiksaan → gred; PBD → TP. */
-export function pdfLaporanKelas(tetapan: Tetapan, kelas: Kelas, jenis: JenisPenilaian, kk: KeputusanKelas): jsPDF {
+export function pdfLaporanKelas(tetapan: Tetapan, kelas: Kelas, jenis: JenisPenilaian, kk: KeputusanKelas, logo?: LogoSlip | null): jsPDF {
   const pbd = kk.kategori === "PBD";
   const p = peraturan(kelas.peringkat, kelas.tahun, kk.kategori);
   const adaGred = !!p.skalaGred;
   const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "landscape" });
   const sub = `Kelas ${kelas.nama} (${labelTahun(kelas.peringkat, kelas.tahun)})  ·  ${LABEL_KATEGORI[kk.kategori].pendek}: ${jenis.nama}  ·  Sesi ${kelas.sesi}`;
   const aksen = pbd ? TEAL : INDIGO;
-  kepala(doc, tetapan, pbd ? "LAPORAN TAHAP PENGUASAAN KELAS (PBD)" : "LAPORAN KEPUTUSAN PEPERIKSAAN KELAS", sub, aksen);
+  kepala(doc, tetapan, pbd ? "LAPORAN TAHAP PENGUASAAN KELAS (PBD)" : "LAPORAN KEPUTUSAN PEPERIKSAAN KELAS", sub, aksen, { logo });
 
   // lajur setiap subjek
   const subKol = pbd ? (p.adaMarkah ? ["%", "TP"] : ["TP"]) : adaGred ? ["%", "G"] : ["%"];
@@ -218,7 +251,7 @@ export function pdfLaporanKelas(tetapan: Tetapan, kelas: Kelas, jenis: JenisPeni
   });
 
   doc.addPage();
-  kepala(doc, tetapan, pbd ? "ANALISIS TAHAP PENGUASAAN" : "ANALISIS GRED", sub, aksen);
+  kepala(doc, tetapan, pbd ? "ANALISIS TAHAP PENGUASAAN" : "ANALISIS GRED", sub, aksen, { logo });
   const kol = pbd ? kk.susunanTP : kk.susunanGred;
   const headA = pbd
     ? [["Subjek", "Calon", "Dinilai", ...(p.adaMarkah ? ["Purata %"] : []), ...kol]]

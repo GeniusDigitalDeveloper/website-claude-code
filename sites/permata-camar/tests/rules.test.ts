@@ -53,6 +53,17 @@ describe.skipIf(!HOST)("firestore.rules akademik", () => {
     await tolak(deleteDoc(doc(anon, "akademik_kelas", "k1")));
   });
 
+  it("MOD TERBUKA: guru boleh muat naik logo slip (gambar kecil sahaja)", async () => {
+    const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+    await setDoc(doc(anon, "akademik_logo", "slip"), { id: "slip", data: png, w: 1, h: 1, dikemaskini: 1 });
+    expect((await getDoc(doc(anon, "akademik_logo", "slip"))).exists()).toBe(true);
+    await tolak(setDoc(doc(anon, "akademik_logo", "lain"), { id: "lain", data: png, w: 1, h: 1 }));
+    await tolak(setDoc(doc(anon, "akademik_logo", "slip"), { id: "slip", data: "<script>", w: 1, h: 1 }));
+    await tolak(setDoc(doc(anon, "akademik_logo", "slip"), { id: "slip", data: "data:image/png;base64," + "A".repeat(400_000), w: 1, h: 1 }));
+    await tolak(setDoc(doc(anon, "akademik_logo", "slip"), { id: "slip", data: png, w: 1, h: 1, extra: true }));
+    await tolak(getDoc(doc(tanpaLog, "akademik_logo", "slip")));
+  });
+
   it("MOD TERBUKA: tidak boleh daftar profil sendiri", async () => {
     await tolak(setDoc(doc(google, "akademik_pengguna", "u-google"), { nama: "G", email: "g@x", peranan: "staf", kelasIds: [] }));
   });

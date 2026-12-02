@@ -11,6 +11,15 @@ export interface Tetapan {
   versiData?: number;
 }
 
+/** Logo sekolah untuk slip PDF — dimuat naik oleh guru/admin (akademik_logo/slip). */
+export interface LogoSlip {
+  /** data URL PNG/JPEG (dikecilkan, maks ~320px) */
+  data: string;
+  w: number;
+  h: number;
+  dikemaskini?: number;
+}
+
 export interface JenisPenilaian {
   id: string;
   nama: string;

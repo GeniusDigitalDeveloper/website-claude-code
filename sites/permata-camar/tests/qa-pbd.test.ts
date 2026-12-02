@@ -9,6 +9,7 @@ import { SUBJEK_DEFAULT, JENIS_DEFAULT, TETAPAN_DEFAULT } from "@/lib/data/defau
 import type { Kelas, Pelajar } from "@/lib/types";
 
 const D = process.env.QA_OUT;
+const LOGO = { data: "data:image/png;base64," + readFileSync("public/brand/logo-128.png").toString("base64"), w: 128, h: 128 };
 const jenis = (id: string) => JENIS_DEFAULT.find((j) => j.id === id)!;
 const KES: [string, Kelas, string][] = [
   ["exam-t4", { id: "k-t4", nama: "4 Sains", peringkat: "MENENGAH", tahun: 4, sesi: "2026", subjekIds: ["M-BM", "M-FIZ"] }, "UASA"],
@@ -33,7 +34,7 @@ it.skipIf(!D || !existsSync(`${D}/isi-exam-t4.xlsx`))("import & kira — asing G
     hasil[n] = binaKeputusanKelas(k, subj(k), murid(k.id), r.markah, kat);
     // Fail Excel & PDF dijana tanpa ralat
     writeFileSync(`${D}/keputusan-${n}.xlsx`, Buffer.from(await eksportKeputusan(TETAPAN_DEFAULT, k, jenis(j), hasil[n])));
-    writeFileSync(`${D}/slip-${n}.pdf`, Buffer.from(pdfSlip(TETAPAN_DEFAULT, k, jenis(j), hasil[n], hasil[n].baris).output("arraybuffer")));
+    writeFileSync(`${D}/slip-${n}.pdf`, Buffer.from(pdfSlip(TETAPAN_DEFAULT, k, jenis(j), hasil[n], hasil[n].baris, undefined, LOGO).output("arraybuffer")));
   }
   const ali = (n: string, sid: string) => hasil[n].baris.find((b) => b.pelajar.nama === "ALI BIN ABU")!.subjek[sid];
   // Peperiksaan T4: gred sahaja

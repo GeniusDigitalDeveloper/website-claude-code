@@ -9,6 +9,7 @@ import { Button, Card, Empty, KodBadge, PageHeader, PeringkatBadge, Spinner, Tab
 import { teksKiraanGred, teksTaburanTP } from "@/lib/grading/kira";
 import { labelTahun, peraturan } from "@/lib/grading/skala";
 import { PilihJenis } from "@/components/pilih-jenis";
+import { LogoSlipKawalan, useLogoSlip } from "@/components/logo-slip";
 import { binaKeputusanKelas, type BarisKeputusan } from "@/lib/keputusan";
 import { getStore } from "@/lib/store";
 import { kategoriJenis, type Markah, type Pelajar, type Subjek } from "@/lib/types";
@@ -24,6 +25,7 @@ function KeputusanInner() {
   const [susun, setSusun] = useState<"nama" | "kedudukan">("nama");
   const [tab, setTab] = useState<"murid" | "analisis">("murid");
   const [sibuk, setSibuk] = useState("");
+  const [logo, setLogo] = useLogoSlip();
 
   useEffect(() => {
     if (!kelasId) return;
@@ -76,11 +78,11 @@ function KeputusanInner() {
   });
   const laporan = () => jalan("laporan", async () => {
     const { pdfLaporanKelas } = await import("@/lib/pdf");
-    pdfLaporanKelas(tetapan, k, j!, kk).save(fname("Laporan") + ".pdf");
+    pdfLaporanKelas(tetapan, k, j!, kk, logo).save(fname("Laporan") + ".pdf");
   });
   const slip = (murid: BarisKeputusan[], nama: string) => jalan(nama, async () => {
     const { pdfSlip } = await import("@/lib/pdf");
-    pdfSlip(tetapan, k, j!, kk, murid, skala).save(namaFail("Slip", murid.length === 1 ? murid[0].pelajar.nama : k.nama, j?.id ?? "", k.sesi) + ".pdf");
+    pdfSlip(tetapan, k, j!, kk, murid, skala, logo).save(namaFail("Slip", murid.length === 1 ? murid[0].pelajar.nama : k.nama, j?.id ?? "", k.sesi) + ".pdf");
   });
 
   const purataKelas = (() => {
@@ -111,16 +113,19 @@ function KeputusanInner() {
       />
 
       <div className="mb-4 grid gap-3 md:grid-cols-[minmax(0,20rem)_1fr]">
-        <Card className="p-4">
+        <Card className="space-y-4 p-4">
           <PilihJenis id="keputusan-jenis" peringkat={k.peringkat} value={jenisId} onChange={setJenisId} />
+          <div className="border-t border-line/70 pt-4">
+            <LogoSlipKawalan logo={logo} setLogo={setLogo} />
+          </div>
         </Card>
         {pbd ? (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 self-start">
             <Card className="p-4"><div className="text-xs text-muted">Murid dinilai</div><div className="font-mono text-xl font-semibold">{kk.baris.filter((b) => dinilai(b) > 0).length}/{kk.baris.length}</div></Card>
             <Card className="p-4"><div className="text-xs text-muted">Taburan TP kelas</div><div className="font-mono text-sm font-semibold">{taburanKelas}</div></Card>
           </div>
         ) : (
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-3 self-start">
           <Card className="p-4"><div className="text-xs text-muted">Purata kelas</div><div className="font-mono text-xl font-semibold">{purataKelas}{purataKelas !== "–" && "%"}</div></Card>
           <Card className="p-4"><div className="text-xs text-muted">Murid ada keputusan</div><div className="font-mono text-xl font-semibold">{kk.baris.filter((b) => b.ringkasan.bilSubjek > 0).length}/{kk.baris.length}</div></Card>
           <Card className="p-4">

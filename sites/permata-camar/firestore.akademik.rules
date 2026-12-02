@@ -42,6 +42,17 @@ service cloud.firestore {
       );
       allow update, delete: if akAdmin();
     }
+    // Logo sekolah pada slip PDF: guru/staf boleh muat naik (gambar kecil sahaja)
+    match /akademik_logo/{id} {
+      allow read: if akStaf();
+      allow create, update: if akStaf() && id == 'slip'
+        && request.resource.data.keys().hasOnly(['id', 'data', 'w', 'h', 'dikemaskini'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 400000
+        && request.resource.data.data.matches('^data:image/(png|jpeg);base64,[A-Za-z0-9+/=]+$')
+        && request.resource.data.w is number && request.resource.data.h is number;
+      allow delete: if akStaf();
+    }
     match /akademik_tetapan/{id} { allow read: if akStaf(); allow write: if akAdmin(); }
     match /akademik_skala/{id}   { allow read: if akStaf(); allow write: if akAdmin(); }
     match /akademik_jenis/{id}   { allow read: if akStaf(); allow write: if akAdmin(); }

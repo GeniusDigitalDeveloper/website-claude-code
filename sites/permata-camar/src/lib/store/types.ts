@@ -1,4 +1,4 @@
-export type Koleksi = "tetapan" | "skala" | "jenis" | "subjek" | "kelas" | "pelajar" | "markah" | "pengguna" | "meta";
+export type Koleksi = "tetapan" | "skala" | "jenis" | "subjek" | "kelas" | "pelajar" | "markah" | "pengguna" | "meta" | "logo";
 
 export interface Tulis {
   col: Koleksi;
