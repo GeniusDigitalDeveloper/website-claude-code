@@ -78,6 +78,15 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
   (1) Kewangan: baris "Bayar melalui FPX" = TERUS ke link (tab baharu). (2) Popup Peralatan/Makanan > Maklumat FPX > butang "Sumbangan FPX" HIJAU (#16a34a, tab baharu). rel="noopener noreferrer".
   JANGAN buat butang "Derma Sekarang" (arahan ustaz). Tiada API key/secret dalam kod.
 
+## Sumbangan = POPUP SAHAJA (2026-12-02)
+- Seksyen #kos-operasi DIBUANG dari laman. /sumbangan & /sumbangan/kewangan -> popup kewanganModal (kiri: Kos Operasi jubin
+  berikon + hadis; kanan: Saluran Sumbangan Rasmi = QR besar tanpa kapsyen + FPX (terus ke CHIP) + akaun bank).
+- /sumbangan/peralatan-makanan -> sumbanganModal memanjang (kiri FPX + QR/bank, kanan borang barangan 2 lajur).
+- Desktop/laptop (>=1024px) TANPA skrol (diuji 1280x720..1920x1080); telefon/iPad boleh skrol.
+- Logo bank: kotak .pc-banklogo berstrok putih; fail /bank/fpx.png (jalur kuning bawah), /bank/cimb.png, /bank/maybank.png
+  (BELUM ADA - menunggu ustaz muat naik sebagai lampiran fail; sementara guna lencana FPX / ikon bank).
+- Hero: padding atas dikurangkan (#utama > .wrap).
+
 ## SEO / Google
 - index.html: canonical https://permatacamar.org/, JSON-LD (WebSite "Permata Camar" + NGO), og:url. admin.html: noindex.
 - hosting/public: robots.txt (Disallow /admin), sitemap.xml, logo-camar.png, favicon.ico + favicon-48/96/144/192.png (ikon Google: fail sebenar, gandaan 48px; JANGAN guna data URL). Search Console: harta Domain permatacamar.org (TXT di Namecheap).
