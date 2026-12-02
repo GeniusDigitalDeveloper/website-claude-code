@@ -35,7 +35,7 @@
   .tkbox { position:absolute; right:60px; top:246px; width:340px; text-align:center; transform:rotate(-2deg); }
   .tk2 { font-family:'Great Vibes',cursive; font-size:54px; line-height:1; color:#800000; }
   .ar2 { font-family:'Amiri',serif; font-weight:700; font-size:27px; color:#111; margin-top:2px; }
-  .fpx { position:absolute; right:60px; top:346px; width:340px; background:#fff; border-radius:28px; padding:14px 16px 12px; text-align:center;
+  .fpx { position:absolute; right:60px; top:252px; width:340px; background:#fff; border-radius:28px; padding:14px 16px 12px; text-align:center;
     box-shadow:0 30px 50px -28px rgba(74,0,10,.55); border:2px solid #fff; outline:1px solid #ecdcc0; transform:rotate(3deg); transform-origin:50% 40%; }
   .fpx .fpxlogo { width:140px; height:auto; display:block; margin:0 auto; }
   .fpx .qr { width:300px; height:300px; display:block; margin:8px auto 0; image-rendering:auto; }
@@ -50,9 +50,12 @@
   .step .u { white-space:nowrap; font-size:13.5px; font-weight:600; color:#800000; }
   .step .g { color:#15803d; font-weight:700; }
   /* bawah: pita maroon + pautan (di tengah) */
-  .band { position:absolute; left:0; right:0; bottom:0; height:196px; background:linear-gradient(135deg,#4a000a 0%,#800000 60%,#5a0010 100%); overflow:hidden; }
+  .band { position:absolute; left:0; right:0; bottom:0; height:208px; background:linear-gradient(135deg,#4a000a 0%,#800000 60%,#5a0010 100%); overflow:hidden; }
   .band::before { content:""; position:absolute; inset:0; background:radial-gradient(circle at 85% -40%, rgba(236,217,166,.35), transparent 55%), radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px); background-size:auto, 20px 20px; }
-  .band .in { position:relative; height:100%; padding:0 48px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; }
+  .band .in { position:relative; height:100%; padding:0 56px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; }
+  .band .row1 { width:100%; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:18px; }
+  .band .tk3 { justify-self:start; font-family:'Great Vibes',cursive; font-size:50px; line-height:1; background:linear-gradient(180deg,#fff6d8,#ecd9a6 45%,#d4af37); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .band .ar3 { justify-self:end; font-family:'Amiri',serif; font-weight:700; font-size:32px; line-height:1.9; padding:0 4px; background:linear-gradient(180deg,#fff6d8,#ecd9a6 45%,#d4af37); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .band small { color:#ecd9a6; font-size:17px; font-weight:600; letter-spacing:.24em; text-transform:uppercase; }
   .band .url { display:inline-flex; align-items:center; gap:12px; background:#fff; color:#800000; font-weight:600; font-size:29px; padding:13px 28px; border-radius:20px; box-shadow:0 0 0 5px rgba(236,217,166,.35); white-space:nowrap; }
   .band .url i { font-size:25px; color:#111; }
@@ -82,10 +85,6 @@
     </div>
   </div>
 
-  <div class="tkbox">
-    <div class="tk2">Terima Kasih</div>
-    <div class="ar2">جَزَاكُمُ اللّٰهُ خَيْرًا</div>
-  </div>
   <div class="fpx">
     <img class="fpxlogo" src="fpx-crop.png" alt="FPX Online Banking Payments">
     <img class="qr" src="qr-fpx.png" alt="Kod QR sumbangan FPX">
@@ -94,7 +93,11 @@
 
   <div class="band">
     <div class="in">
-      <small>Salurkan sumbangan anda di:</small>
+      <div class="row1">
+        <div class="tk3">Terima Kasih</div>
+        <small>Salurkan sumbangan anda di:</small>
+        <div class="ar3">جَزَاكُمُ اللّٰهُ خَيْرًا</div>
+      </div>
       <span class="url"><i class="fa-solid fa-link"></i>https://permatacamar.org/sumbangan/kewangan</span>
     </div>
   </div>
