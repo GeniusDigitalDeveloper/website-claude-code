@@ -1,5 +1,7 @@
 [
  "app.js",
+ "desktop/core.js",
+ "desktop/preload.js",
  "index.html",
  "logo-192.png",
  "logo-256.png",

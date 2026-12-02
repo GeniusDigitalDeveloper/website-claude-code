@@ -286,6 +286,9 @@ function vLaporan(){const r=ringkas(YR),ys=tahunList();
 
 // ================= Paparan: Data =================
 function vData(){return `<main class="wrap grid"><h2>Data & backup</h2>
+ <div class="card" id="kadVersi"><h3>Versi & kemas kini</h3>${versiHtml()}
+  <div class="toolbar" style="margin:10px 0 0"><button class="btn sky" data-act="semakKini">Semak kemas kini sekarang</button></div>
+  <p class="note">Kemas kini dibuat automatik: aplikasi menyemak versi terkini setiap 30 saat dan setiap kali dibuka. F5 atau Ctrl+R juga menyemak dan memuat semula. Tiada muat turun semula diperlukan.</p></div>
  <div class="card"><h3>Folder ${esc(FOLDER())}</h3>${DESK?`<p style="margin-top:0">Semua fail disimpan terus ke <b>Desktop \\ ${esc(FOLDER())}</b> (Gambar, PDF, Excel, Backup). Backup automatik setiap kali tempahan disimpan.</p><button class="btn sm" data-act="bukaFolder">${ic('data')}Buka folder</button>`:canFS&&!isMobile?(DIRSTATE==='sedia'?`<p style="margin-top:0">Folder disambung. PDF, Excel, Gambar dan Backup disimpan terus ke folder <b>${esc(FOLDER())}</b>. Backup dibuat automatik setiap kali tempahan disimpan.</p><button class="btn sm" data-act="buatFolder">Tukar lokasi folder</button>`
    :DIRSTATE==='perlu'?`<p style="margin-top:0">Pelayar minta kebenaran semula untuk tulis ke folder.</p><button class="btn sky" data-act="sambungFolder">Sambung semula folder</button>`
    :`<p style="margin-top:0">Belum ada folder. Pilih lokasi, dan aplikasi akan buat folder <b>${esc(FOLDER())}</b> (Gambar, PDF, Excel, Backup).</p><button class="btn sky" data-act="buatFolder">Pilih lokasi & buat folder</button>`)
@@ -299,6 +302,23 @@ function vData(){return `<main class="wrap grid"><h2>Data & backup</h2>
  <div class="card"><h3>Mula semula</h3><p class="note" style="margin-top:0">Padam semua tempahan dan tetapan. Tidak boleh diundur — simpan backup dulu.</p><button class="btn dan" data-act="reset">${ic('trash')}Padam semua data</button></div>
  <div class="card"><h3>Buku panduan</h3><p class="note" style="margin-top:0">Pautan muat turun EXE, cara pasang, peraturan paparan dan soalan lazim.</p><a class="btn" href="https://geniusdigitaldeveloper.github.io/website-claude-code/sites/kira-dewan/panduan.html" target="_blank" rel="noopener">Buka buku panduan</a></div>
  <p class="sub">Ada ${DB.tempahan.length} tempahan dalam sistem.${DB.dikemaskini?` Data dikemas kini terakhir: ${masaMY(DB.dikemaskini)} (waktu Malaysia).`:''}</p></main>`}
+
+// ================= Versi & kemas kini =================
+let VSTAT=null,VLOKAL='';
+function versiHtml(){const s=VSTAT||{};const kead={terkini:'Terkini',menyemak:'Sedang menyemak…','memuat turun':'Sedang memuat turun versi baru…','dikemas kini':'Baru dikemas kini',gagal:'Gagal menyemak',belum:'Belum disemak'}[s.keadaan]||'-';
+  return `<table><tbody><tr><td>Versi aplikasi</td><td class="n"><b>${esc(VLOKAL||'-')}</b></td></tr>${DESK?`<tr><td>Versi EXE</td><td class="n">${esc(s.exe||'-')}</td></tr>`:''}
+   <tr><td>Status</td><td class="n ${s.keadaan==='gagal'?'neg':s.keadaan==='terkini'?'pos':''}">${kead}</td></tr>
+   <tr><td>Semakan terakhir</td><td class="n">${s.semakan?esc(masaMY(s.semakan)):'-'}</td></tr>
+   ${s.ralat?`<tr><td>Sebab gagal</td><td class="n neg">${esc(s.ralat)}</td></tr>`:''}</tbody></table>`}
+async function muatVersi(){try{VLOKAL=(await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v}catch(e){}
+  if(DESK&&DESK.statusKemaskini){try{VSTAT=await DESK.statusKemaskini()}catch(e){}}
+  const k=$('#kadVersi table');if(k)k.outerHTML=versiHtml();
+  // beritahu bila aplikasi baru dikemas kini
+  try{const lama=localStorage.getItem('kiraDewan.versi');if(VLOKAL&&lama&&lama!==VLOKAL)toast('Aplikasi dikemas kini ke versi '+VLOKAL);if(VLOKAL)localStorage.setItem('kiraDewan.versi',VLOKAL)}catch(e){}}
+async function semakKini(){toast('Menyemak versi terkini…');
+  if(DESK&&DESK.kemaskini){try{VSTAT=await DESK.kemaskini()}catch(e){}await muatVersi();
+    toast(VSTAT&&VSTAT.keadaan==='gagal'?'Gagal menyemak: '+(VSTAT.ralat||'tiada internet'):VSTAT&&VSTAT.keadaan==='dikemas kini'?'Versi baru dipasang. Memuat semula…':'Aplikasi sudah versi terkini');return}
+  try{const v=(await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;if(v!==VLOKAL){location.reload();return}toast('Aplikasi sudah versi terkini')}catch(e){toast('Gagal menyemak: tiada internet')}}
 
 // ================= Import / Eksport =================
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -472,6 +492,7 @@ document.addEventListener('click',e=>{const cd=e.target.closest('.cal-d[data-bar
     if(k==='produk'&&DB.tempahan.some(t=>t.produkId===DB.produk[i].id))return toast('Produk ini ada tempahan. Tukar produk tempahan itu dulu.');
     const gone=DB[k].splice(i,1)[0];if(k==='kos')DB.produk.forEach(p=>p.kos=p.kos.filter(x=>x!==gone.id));save();render();return toast('Dibuang')}
   switch(a){
+   case 'semakKini':return semakKini();
    case 'baru':return openForm();
    case 'papSenarai':PAPAR='senarai';return render();
    case 'papKalendar':PAPAR='kalendar';return render();
@@ -521,7 +542,7 @@ render();
 // Jam masa nyata waktu Malaysia di kepala aplikasi
 const jam=()=>{const e=$('#jam');if(e)e.textContent=`${negeri()} • ${masaMY()}`};
 jam();setInterval(jam,1000);
-syncMasa().then(()=>{jam();render()});setInterval(syncMasa,10*60*1000);
+syncMasa().then(()=>{jam();render()});muatVersi();setInterval(muatVersi,15000);setInterval(syncMasa,10*60*1000);
 if(!DB.setupDone)openSetup();
 // ---- Kemas kini automatik: semak versi setiap 60 saat, muat semula sendiri bila ada versi baru ----
 let VER=null;
