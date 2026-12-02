@@ -21,7 +21,7 @@ function defaults(){
   ];
   return {v:2,nama:'Dewan Permata Camar',negeri:'Pahang',kos,produk,kosTetap:[{id:uid(),nama:'Kos tetap (penyelenggaraan, insurans, bil asas, gaji)',jumlah:'',kekerapan:'bulan'}],tempahan:[]};
 }
-let DB;
+let DB,VIEW=null,DB_ASAL=null; // VIEW: simpanan yang sedang dibuka (baca sahaja)
 function load(){try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){DB=null}if(!DB||!DB.kos)DB=defaults();if(!DB.negeri)DB.negeri='Pahang';if((DB.v||1)<2)migrasi2()}
 // Versi 2: kos tidak lagi diisi dengan nilai andaian. Nilai andaian lama yang belum diubah dikosongkan.
 function migrasi2(){const LAMA={'Katering':12,'Bridal (pelamin, andaman, baju)':2500,'DJ / Sistem PA':700,'Homestay':150,'Operasi dewan (elektrik, air, pekerja, pembersihan)':1200,'Kos operasi (% harga)':35};
@@ -31,7 +31,7 @@ function migrasi2(){const LAMA={'Katering':12,'Bridal (pelamin, andaman, baju)':
   for(const k of DB.kosTetap)if(k.nama.startsWith('Kos tetap (penyelenggaraan')&&num(k.jumlah)===2000)k.jumlah='';
   for(const t of DB.tempahan)for(const l of t.kos||[])if(LAMA[l.nama]!==undefined&&num(l.nilai)===LAMA[l.nama])l.nilai='';
   DB.v=2;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
-function save(){DB.dikemaskini=nowMs();try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Tak dapat simpan dalam pelayar ini. Guna Backup.')}}
+function save(){if(VIEW)return;DB.dikemaskini=nowMs();try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('Tak dapat simpan dalam pelayar ini. Guna Backup.')}}
 
 // ================= Utiliti =================
 const $=s=>document.querySelector(s);
@@ -68,7 +68,7 @@ const I={
  rep:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',data:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',dl:'<path d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16"/>',up:'<path d="M12 20V8m0 0 5 5m-5-5-5 5M4 4h16"/>',
- cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',print:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>'};
+ save:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>',arkib:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',print:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>'};
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
 // ================= Kiraan =================
@@ -93,16 +93,18 @@ function ringkas(yr){
   r.tetap=kosTetapTahun();r.bersih=r.untung-r.tetap;return r}
 
 // ================= Navigasi =================
-const TABS=[['utama','Utama','home'],['tempahan','Tempahan','list'],['kos','Kos & Produk','cost'],['laporan','Laporan','rep'],['data','Data','data']];
+const TABS=[['utama','Utama','home'],['tempahan','Tempahan','list'],['kos','Kos & Produk','cost'],['laporan','Laporan','rep'],['simpanan','Simpanan','arkib'],['data','Data','data']];
 let cur=(location.hash.slice(1)||'utama');if(!TABS.some(t=>t[0]===cur))cur='utama';
 let YR=tahunList().includes(today().slice(0,4))?today().slice(0,4):tahunList()[0];
 let FILTER={q:'',status:'',produk:''};
 let PAPAR='senarai',BLN=null;
-function nav(){ $('#tabs').innerHTML=TABS.map(([id,l,i])=>`<button data-tab="${id}" ${id===cur?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('');
+function nav(){ const s=$('#btnSimpan');if(s)s.classList.toggle('hide',!!VIEW);
+  $('#tabs').innerHTML=TABS.map(([id,l,i])=>`<button data-tab="${id}" ${id===cur?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('');
   $('#bizName').textContent=DB.nama||'Kira Dewan'}
 function go(t){cur=t;history.replaceState(null,'','#'+t);render()}
 function render(){nav();const v=$('#view');
-  v.innerHTML={utama:vUtama,tempahan:vTempahan,kos:vKos,laporan:vLaporan,data:vData}[cur]();label(v);window.scrollTo(0,0)}
+  const bar=VIEW?`<div class="viewbar"><div class="wrap"><span>${ic('arkib')} Anda sedang melihat simpanan <b>${esc(VIEW.nama)}</b> (disimpan ${esc(masaMY(VIEW.dibuat))}). Data ini <b>baca sahaja</b>.</span><button class="btn sm" data-act="arkTutup">Kembali ke data semasa</button></div></div>`:'';
+  v.innerHTML=bar+{utama:vUtama,tempahan:vTempahan,kos:vKos,laporan:vLaporan,simpanan:vSimpanan,data:vData}[cur]();label(v);window.scrollTo(0,0)}
 function label(root){for(const tb of root.querySelectorAll('table.stack')){const hs=[...tb.querySelectorAll('thead th')].map(h=>h.textContent);
   for(const tr of tb.querySelectorAll('tbody tr,tfoot tr'))[...tr.cells].forEach((c,i)=>c.dataset.l=hs[i]||'')}
   for(const tr of root.querySelectorAll('tr[data-edit]')){tr.tabIndex=0;tr.setAttribute('role','button')}}
@@ -233,8 +235,8 @@ function drawForm(isNew){const t=ED,c=kira(t);
      <button type="button" class="ib" data-del="bayaran" data-i="${i}" aria-label="Buang bayaran">${ic('trash')}</button></div>`).join('')}</div>
     <button type="button" class="btn sm" data-add="bayaran" style="margin-top:8px">${ic('plus')}Tambah bayaran</button></div>
   </div>
-  <div class="df">${isNew?'':`<button type="button" class="btn dan" data-act="padam">${ic('trash')}Padam</button><button type="button" class="btn" data-act="salin">${ic('copy')}Salin</button>`}<div class="sp"></div>
-   <button type="button" class="btn" data-act="tutup">Batal</button><button type="button" class="btn pri" data-act="simpan">Simpan</button></div></form>`}
+  <div class="df">${VIEW?`<span class="note">Paparan simpanan: baca sahaja.</span><div class="sp"></div><button type="button" class="btn" data-act="tutup">Tutup</button></div></form>`:''}${VIEW?'':`${isNew?'':`<button type="button" class="btn dan" data-act="padam">${ic('trash')}Padam</button><button type="button" class="btn" data-act="salin">${ic('copy')}Salin</button>`}<div class="sp"></div>
+   <button type="button" class="btn" data-act="tutup">Batal</button><button type="button" class="btn pri" data-act="simpan">Simpan</button></div></form>`}`}
 function sumHtml(c){return `<div><span>Jualan</span><b>${rm(c.jualan)}</b></div><div><span>Kos</span><b>${rm(c.kos)}</b></div><div><span>Untung</span><b class="${c.untung<0?'neg':'pos'}">${rm(c.untung)}</b></div><div><span>Margin</span><b>${pct(c.margin)}</b></div><div><span>Dibayar</span><b>${rm(c.dibayar)}</b></div><div><span>Baki${ED&&ED.status!=='tempah'?' (selesai)':''}</span><b class="${c.baki>0?'neg':''}">${rm(c.baki)}</b></div>`}
 function liveSum(){const c=kira(ED);$('#sum').innerHTML=sumHtml(c);ED.kos.forEach((l,i)=>{const e=document.querySelector(`[data-amt="${i}"]`);if(e)e.textContent=rm(kosBaris(l,ED))})}
 
@@ -302,6 +304,43 @@ function vData(){return `<main class="wrap grid"><h2>Data & backup</h2>
  <div class="card"><h3>Mula semula</h3><p class="note" style="margin-top:0">Padam semua tempahan dan tetapan. Tidak boleh diundur — simpan backup dulu.</p><button class="btn dan" data-act="reset">${ic('trash')}Padam semua data</button></div>
  <div class="card"><h3>Buku panduan</h3><p class="note" style="margin-top:0">Pautan muat turun EXE, cara pasang, peraturan paparan dan soalan lazim.</p><a class="btn" href="https://geniusdigitaldeveloper.github.io/website-claude-code/sites/kira-dewan/panduan.html" target="_blank" rel="noopener">Buka buku panduan</a></div>
  <p class="sub">Ada ${DB.tempahan.length} tempahan dalam sistem.${DB.dikemaskini?` Data dikemas kini terakhir: ${masaMY(DB.dikemaskini)} (waktu Malaysia).`:''}</p></main>`}
+
+// ================= Simpanan (arkib data) =================
+// Butang Simpan utama: data tempahan semasa disimpan sebagai satu simpanan, kemudian data semasa dikosongkan.
+// Harga kos, pakej, kos tetap, nama & negeri kekal. Simpanan boleh dibuka semula (baca sahaja), dipulihkan, dimuat turun atau dibuang.
+function ringkasTempahan(ts){const r={n:0,jualan:0,kos:0,untung:0,tahun:''};const ys=new Set();
+  for(const t of ts||[]){if(t.status==='batal')continue;const c=kira(t);r.n++;r.jualan+=c.jualan;r.kos+=c.kos;r.untung+=c.untung;if(t.tarikh)ys.add(t.tarikh.slice(0,4))}
+  const y=[...ys].sort();r.tahun=y.length?(y.length>1?`${y[0]}–${y[y.length-1]}`:y[0]):'';return r}
+function snapshot(){const {arkib,...rest}=DB;return JSON.parse(JSON.stringify(rest))}
+function openSimpanUtama(){if(VIEW)return toast('Kembali ke data semasa dahulu');
+  const r=ringkasTempahan(DB.tempahan);if(!DB.tempahan.length)return toast('Tiada data tempahan untuk disimpan');
+  const nama=`Data ${r.tahun||today().slice(0,4)}`;
+  $('#dlg').innerHTML=`<div class="dh"><h2>Simpan data</h2><button type="button" class="ib" data-act="tutupDlg" aria-label="Tutup">${ic('x')}</button></div><div class="db">
+   <div class="sum"><div><span>Tempahan</span><b>${r.n}</b></div><div><span>Jualan</span><b>${rm(r.jualan)}</b></div><div><span>Kos</span><b>${rm(r.kos)}</b></div><div><span>Untung kasar</span><b class="pos">${rm(r.untung)}</b></div></div>
+   <label class="f"><span>Nama simpanan</span><input type="text" id="arkNama" value="${esc(nama)}"></label>
+   <p class="sub" style="margin:0">Disimpan pada ${esc(masaMY())} (waktu Malaysia)</p>
+   <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="arkKosong" checked style="width:22px;height:22px"> Kosongkan data semasa selepas simpan (mula data baru)</label>
+   <p class="note" style="margin:0">Semua ${DB.tempahan.length} tempahan akan disimpan dalam tab Simpanan. Jika ditanda, data semasa menjadi kosong (RM0). Harga kos dan pakej tidak berubah. Simpanan boleh dibuka semula bila-bila masa.</p></div>
+   <div class="df"><div class="sp"></div><button class="btn" data-act="tutupDlg">Batal</button><button class="btn pri" data-act="simpanSah">${ic('save')}Simpan</button></div>`;
+  $('#dlg').showModal()}
+async function simpanArkib(nama,kosongkan){
+  const arc={id:uid(),nama:nama||'Simpanan',dibuat:nowMs(),ringkas:ringkasTempahan(DB.tempahan),data:snapshot()};
+  DB.arkib=[arc,...(DB.arkib||[])];if(kosongkan)DB.tempahan=[];save();
+  try{const blob=new Blob([JSON.stringify(arc)],{type:'application/json'});if(DESK)await DESK.simpan(FOLDER(),'Backup',`Simpanan - ${arc.nama} - ${today()}.json`,await blob.arrayBuffer())}catch(e){}
+  return arc}
+function vSimpanan(){const L=(VIEW?DB_ASAL:DB).arkib||[];const sem=ringkasTempahan((VIEW?DB_ASAL:DB).tempahan);
+  return `<main class="wrap grid"><div class="toolbar"><h2 style="margin:0">Simpanan</h2><div class="sp"></div>${VIEW?'':`<button class="btn pri" data-act="simpanUtama">${ic('save')}Simpan data semasa</button>`}</div>
+  <div class="card"><h3>Data semasa</h3><p style="margin:0">${sem.n} tempahan${sem.tahun?` (${esc(sem.tahun)})`:''} • jualan ${rm(sem.jualan)} • untung kasar ${rm(sem.untung)}</p></div>
+  ${L.length?L.map(s=>`<div class="card ark ${VIEW&&VIEW.id===s.id?'on':''}"><div class="ark-t"><div><h3 style="margin:0 0 4px">${esc(s.nama)}</h3><div class="sub">Disimpan ${esc(masaMY(s.dibuat))}</div></div>
+     <div class="ark-n"><span>${s.ringkas.n} tempahan</span><span>Jualan <b>${rm(s.ringkas.jualan)}</b></span><span>Untung <b class="pos">${rm(s.ringkas.untung)}</b></span></div></div>
+    <div class="toolbar" style="margin:12px 0 0"><button class="btn sky" data-act="arkBuka" data-id="${s.id}">Buka</button><button class="btn" data-act="arkMuat" data-id="${s.id}">${ic('dl')}Muat turun</button>
+     ${VIEW?'':`<button class="btn" data-act="arkPulih" data-id="${s.id}">Jadikan data semasa</button><button class="btn dan" data-act="arkPadam" data-id="${s.id}">${ic('trash')}Buang</button>`}</div></div>`).join('')
+   :`<div class="card empty">Belum ada simpanan. Tekan <b>Simpan</b> di bahagian atas untuk menyimpan data semasa dan mula data baru.</div>`}
+  <p class="note">"Buka" memaparkan simpanan dalam mod baca sahaja. "Jadikan data semasa" menggantikan data semasa dengan simpanan itu (data semasa disimpan dahulu secara automatik). Salinan setiap simpanan juga disimpan dalam folder Data Dewan Camar\Backup.</p></main>`}
+function bukaArkib(id){const asal=VIEW?DB_ASAL:DB;const s=(asal.arkib||[]).find(x=>x.id===id);if(!s)return;
+  DB_ASAL=asal;VIEW=s;DB={...JSON.parse(JSON.stringify(s.data)),arkib:asal.arkib,setupDone:true};
+  const ys=tahunList();YR=ys.includes(YR)?YR:(ys.find(y=>DB.tempahan.some(t=>(t.tarikh||'').startsWith(y)))||ys[0]);cur='utama';render();toast('Simpanan dibuka: '+s.nama)}
+function tutupArkib(){if(!VIEW)return;DB=DB_ASAL;DB_ASAL=null;VIEW=null;const ys=tahunList();YR=ys.includes(today().slice(0,4))?today().slice(0,4):ys[0];render();toast('Kembali ke data semasa')}
 
 // ================= Versi & kemas kini =================
 let VSTAT=null,VLOKAL='';
@@ -474,7 +513,7 @@ function openSetup(){const d=$('#dlg');
   d.showModal()}
 
 // ================= Acara =================
-document.addEventListener('click',e=>{const cd=e.target.closest('.cal-d[data-baru]');if(cd&&!e.target.closest('[data-edit]'))return openForm(null,cd.dataset.baru);
+document.addEventListener('click',e=>{const cd=e.target.closest('.cal-d[data-baru]');if(cd&&!e.target.closest('[data-edit]')){if(VIEW)return toast('Simpanan ini baca sahaja');return openForm(null,cd.dataset.baru)}
   const b=e.target.closest('button,tr[data-edit]');if(!b)return;
   if(b.dataset.tab)return go(b.dataset.tab);
   if(b.dataset.edit)return openForm(b.dataset.edit);
@@ -493,7 +532,20 @@ document.addEventListener('click',e=>{const cd=e.target.closest('.cal-d[data-bar
     const gone=DB[k].splice(i,1)[0];if(k==='kos')DB.produk.forEach(p=>p.kos=p.kos.filter(x=>x!==gone.id));save();render();return toast('Dibuang')}
   switch(a){
    case 'semakKini':return semakKini();
-   case 'baru':return openForm();
+   case 'simpanUtama':return openSimpanUtama();
+   case 'tutupDlg':return $('#dlg').close();
+   case 'simpanSah':{const nm=($('#arkNama').value||'').trim()||'Simpanan';const k=$('#arkKosong').checked;$('#dlg').close();
+     simpanArkib(nm,k).then(()=>{cur='simpanan';render();toast(k?`Disimpan sebagai "${nm}". Data semasa kini kosong.`:`Disimpan sebagai "${nm}".`)});return}
+   case 'arkBuka':return bukaArkib(b.dataset.id);
+   case 'arkTutup':return tutupArkib();
+   case 'arkMuat':{const s=((VIEW?DB_ASAL:DB).arkib||[]).find(x=>x.id===b.dataset.id);if(s)simpan('backup',`Simpanan - ${s.nama}.json`,new Blob([JSON.stringify(s,null,1)],{type:'application/json'}));return}
+   case 'arkPulih':{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Pasti? Tekan sekali lagi';return}
+     const s=(DB.arkib||[]).find(x=>x.id===b.dataset.id);if(!s)return;
+     (DB.tempahan.length?simpanArkib('Auto-simpan sebelum pulih',false):Promise.resolve()).then(()=>{DB.tempahan=JSON.parse(JSON.stringify(s.data.tempahan||[]));save();cur='utama';
+       const ys=tahunList();YR=ys.find(y=>DB.tempahan.some(t=>(t.tarikh||'').startsWith(y)))||ys[0];render();toast(`"${s.nama}" kini data semasa`)});return}
+   case 'arkPadam':{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.innerHTML=ic('trash')+'Pasti? Tekan sekali lagi';return}
+     DB.arkib=(DB.arkib||[]).filter(x=>x.id!==b.dataset.id);save();render();return toast('Simpanan dibuang')}
+   case 'baru':if(VIEW)return toast('Simpanan ini baca sahaja. Kembali ke data semasa untuk tambah tempahan.');return openForm();
    case 'papSenarai':PAPAR='senarai';return render();
    case 'papKalendar':PAPAR='kalendar';return render();
    case 'blnPrev':case 'blnNext':{const [y,m]=BLN.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+(a==='blnNext'?1:-1),1));BLN=`${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}`;return render()}
@@ -519,7 +571,7 @@ document.addEventListener('click',e=>{const cd=e.target.closest('.cal-d[data-bar
    case 'setupSiap':{DB.setupDone=true;save();if(DESK)DESK.sediakan(FOLDER());$('#dlg').close();return render()}
    case 'setupBuka':return openSetup();
    case 'impJson':return $('#fileJson').click();
-   case 'impXls':GANTI=false;return $('#fileXls').click();
+   case 'impXls':if(VIEW)return toast('Kembali ke data semasa dahulu');GANTI=false;return $('#fileXls').click();
    case 'gantiXls':{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.innerHTML=ic('up')+'Pasti? Tekan sekali lagi dan pilih fail';return}GANTI=true;return $('#fileXls').click()}
    case 'reset':{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.innerHTML=ic('trash')+'Pasti? Tekan sekali lagi';return}DB=defaults();save();render();return toast('Semua data dipadam')}
   }});

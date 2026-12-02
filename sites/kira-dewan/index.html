@@ -140,6 +140,12 @@ dialog::backdrop{background:rgba(5,15,30,.55)}
 .chip{border:0;border-radius:6px;padding:3px 6px;font-size:12px;font-weight:600;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
 .chip.p-tempah{background:light-dark(#d9ecfa,#173352);color:light-dark(#0b4a75,#9fd3f5)}.chip.p-selesai{background:light-dark(#dff3e8,#173d2b);color:var(--grn)}.chip.p-batal{background:light-dark(#eee,#2a2f36);color:var(--mut);text-decoration:line-through}
 @media(max-width:640px){.cal-d{min-height:64px;padding:3px}.chip{font-size:10px;padding:2px 3px}.cal-h div{font-size:11px;padding:6px 2px}}
+.viewbar{background:var(--org);color:#1a0a00;position:sticky;top:0;z-index:4}.viewbar .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:10px}
+.viewbar svg{width:18px;height:18px;vertical-align:-3px}
+.ark.on{border-color:var(--org);box-shadow:0 0 0 2px var(--org)}
+.ark-t{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}.ark-n{display:flex;gap:18px;flex-wrap:wrap;font-size:15px}
+#btnSimpan{order:0}
+@media(max-width:640px){#btnSimpan{min-height:40px;padding:6px 12px}}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:90vw}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -155,6 +161,7 @@ dialog::backdrop{background:rgba(5,15,30,.55)}
   <div class="brand"><img src="logo-192.png" alt="Logo PCM">
    <div><span id="bizName">Kira Dewan</span><small id="jam" aria-live="off">Jualan • Kos • Untung</small></div></div>
   <div class="sp"></div>
+  <button class="btn pri" id="btnSimpan" data-act="simpanUtama" title="Simpan data semasa ke Simpanan dan mula data baru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>Simpan</button>
   <nav class="tabs" id="tabs" aria-label="Menu utama"></nav>
  </div>
 </header>
