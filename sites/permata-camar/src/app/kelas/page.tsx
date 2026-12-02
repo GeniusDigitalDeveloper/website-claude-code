@@ -205,11 +205,11 @@ function TabMarkah({ kelasId, jenisId, setJenisId, markah, bilMurid }: { kelasId
   };
   const terang = pbd
     ? pr.adaMarkah
-      ? `Isi markah pentaksiran → TP dikira automatik (${skala.TP_RENDAH.nama}). Tiada gred di bahagian ini.`
+      ? `Isi markah pentaksiran PBD (berasingan daripada markah peperiksaan) → TP dikira automatik (${skala.TP_RENDAH.nama}). Tiada gred di bahagian ini.`
       : "Pilih TP1–TP6 bagi setiap murid (bukti pembelajaran / DSKP). Tiada markah dan tiada gred di bahagian ini."
     : pr.skalaGred
       ? `Isi markah peperiksaan → gred dikira automatik (${skala[pr.skalaGred].nama}). Tiada TP di bahagian ini.`
-      : "Isi markah peperiksaan → peratus. Tiada jadual gred untuk Tahun 1–3. Tiada TP di bahagian ini.";
+      : "Isi markah peperiksaan → peratus → gred. Tiada TP di bahagian ini.";
   const subs = k.subjekIds.map((id) => subjek.find((s) => s.id === id)).filter(Boolean) as typeof subjek;
   const bySub = new Map(markah.filter((m) => m.jenisId === jenisId).map((m) => [m.subjekId, m]));
   const q = (sid: string) => `kelas=${encodeURIComponent(kelasId)}&jenis=${encodeURIComponent(jenisId)}&subjek=${encodeURIComponent(sid)}`;

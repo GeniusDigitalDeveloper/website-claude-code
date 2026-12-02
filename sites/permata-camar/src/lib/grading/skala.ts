@@ -52,10 +52,10 @@ export const SKALA_DEFAULT: Record<SkalaId, Skala> = {
   },
   GRED_UASA_RENDAH: {
     id: "GRED_UASA_RENDAH",
-    nama: "Gred UASA Sekolah Rendah (Tahun 4–6)",
+    nama: "Gred Peperiksaan Sekolah Rendah (Tahun 1–6)",
     jenis: "GRED",
     peringkat: "RENDAH",
-    tahun: [4, 5, 6],
+    tahun: [1, 2, 3, 4, 5, 6],
     sumber: "Jadual Gred UASA Sekolah Rendah dan Menengah — Bahagian 1",
     nota: "Julat gred rujukan UASA sesi 2024/2025.",
     bands: [
@@ -150,7 +150,7 @@ export function peraturan(peringkat: Peringkat, tahun: number, kategori: Kategor
   if (peringkat === "MENENGAH" && (tahun < 1 || tahun > 5)) throw new Error(`Tingkatan ${tahun} tidak sah untuk Sekolah Menengah`);
   if (kategori === "PEPERIKSAAN") {
     const skalaGred: SkalaId | null =
-      peringkat === "RENDAH" ? (tahun >= 4 ? "GRED_UASA_RENDAH" : null) : tahun <= 3 ? "GRED_UASA_MR" : "GRED_MA";
+      peringkat === "RENDAH" ? "GRED_UASA_RENDAH" : tahun <= 3 ? "GRED_UASA_MR" : "GRED_MA";
     return { kategori, skalaGred, skalaTP: null, tpManual: false, adaMarkah: true, label };
   }
   // PBD

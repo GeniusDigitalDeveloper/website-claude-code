@@ -19,8 +19,8 @@ describe("skala sah (0–100, tiada jurang/pertindihan)", () => {
 });
 
 describe("peraturan: Peperiksaan (gred) dan PBD (TP) ASING", () => {
-  it("Peperiksaan Tahun 1–3: tiada gred, tiada TP", () => {
-    for (const t of [1, 2, 3]) expect(peraturan("RENDAH", t, "PEPERIKSAAN")).toMatchObject({ skalaGred: null, skalaTP: null, adaMarkah: true });
+  it("Peperiksaan Tahun 1–3: peratus peperiksaan → gred A–F (jadual Sekolah Rendah), tiada TP", () => {
+    for (const t of [1, 2, 3]) expect(peraturan("RENDAH", t, "PEPERIKSAAN")).toMatchObject({ skalaGred: "GRED_UASA_RENDAH", skalaTP: null, tpManual: false, adaMarkah: true });
   });
   it("Peperiksaan Tahun 4–6: gred UASA, tiada TP", () => {
     for (const t of [4, 5, 6]) expect(peraturan("RENDAH", t, "PEPERIKSAAN")).toMatchObject({ skalaGred: "GRED_UASA_RENDAH", skalaTP: null, tpManual: false });
@@ -48,10 +48,13 @@ describe("setiap peratus 0–100 sepadan dengan PDF", () => {
       const r4 = kiraSubjek(satu(p), "RENDAH", 4, "PEPERIKSAAN");
       expect(r4.gred).toBe(rujuk(RUJUKAN.UASA, p));
       expect(r4.tp).toBeNull();
-      const r1 = kiraSubjek(satu(p), "RENDAH", 1, "PEPERIKSAAN");
-      expect(r1.gred).toBeNull();
-      expect(r1.tp).toBeNull();
-      expect(r1.peratus).toBe(p);
+      // Tahun 1–3 juga: peratus peperiksaan → gred A–F (jadual Sekolah Rendah)
+      for (const t of [1, 2, 3]) {
+        const r1 = kiraSubjek(satu(p), "RENDAH", t, "PEPERIKSAAN");
+        expect(r1.gred).toBe(rujuk(RUJUKAN.UASA, p));
+        expect(r1.tp).toBeNull();
+        expect(r1.peratus).toBe(p);
+      }
       const t2 = kiraSubjek(satu(p), "MENENGAH", 2, "PEPERIKSAAN");
       expect(t2.gred).toBe(rujuk(RUJUKAN.UASA, p));
       expect(t2.tp).toBeNull();

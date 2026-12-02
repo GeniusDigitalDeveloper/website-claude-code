@@ -306,7 +306,7 @@ function MarkahInner() {
           )}
           <p className="w-full text-xs text-muted">
             Peratus = jumlah markah semua kertas ÷ jumlah markah penuh × 100. Taip <b>TH</b> jika tidak hadir. Tekan Enter untuk turun ke murid seterusnya.
-            {pbd ? " TP dikira automatik daripada markah (jadual TP Sekolah Rendah); pilih TP lain jika perlu ganti." : p.skalaGred ? " Gred dikira automatik." : " Tiada jadual gred untuk Tahun 1–3; markah dilaporkan dalam peratus."}
+            {pbd ? " Markah PBD ini berasingan daripada markah peperiksaan; TP dikira automatik (jadual TP Sekolah Rendah). Pilih TP lain jika perlu ganti." : p.skalaGred ? " Peratus peperiksaan → gred dikira automatik. Tiada TP di bahagian ini." : " Markah dilaporkan dalam peratus."}
           </p>
         </div>
       </Card>

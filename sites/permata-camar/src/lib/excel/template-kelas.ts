@@ -60,10 +60,10 @@ export async function janaTemplateKelas(o: OpsyenTemplateKelas): Promise<ArrayBu
       : "3. Dalam setiap helaian subjek, pilih TP1–TP6 dalam kotak KUNING (berdasarkan bukti pembelajaran / Standard Prestasi DSKP).",
     pbd
       ? p.adaMarkah
-        ? "4. TP dikira automatik daripada markah (jadual TP Sekolah Rendah). Fail ini untuk PBD sahaja — tiada gred."
+        ? "4. Markah PBD (berasingan daripada markah peperiksaan) → TP dikira automatik (jadual TP Sekolah Rendah). Fail ini untuk PBD sahaja — tiada gred."
         : "4. Fail ini untuk PBD sahaja — tiada markah dan tiada gred."
       : p.skalaGred
-        ? "4. Gred dikira automatik daripada markah. Fail ini untuk PEPERIKSAAN sahaja — tiada TP."
+        ? "4. Peratus peperiksaan → gred dikira automatik. Fail ini untuk PEPERIKSAAN sahaja — tiada TP."
         : "4. Markah dilaporkan dalam peratus (tiada jadual gred untuk Tahun 1–3). Fail ini untuk PEPERIKSAAN sahaja — tiada TP.",
     `5. Simpan fail, kemudian muat naik di sistem: menu Excel → Pilih fail Excel. ${pbd ? "TP" : "Gred"} semua subjek dikira serta-merta.`,
     p.adaMarkah ? "Lajur kelabu (Jumlah, Peratus, semakan) hanya untuk semakan anda; sistem mengira semula semasa muat naik." : "",

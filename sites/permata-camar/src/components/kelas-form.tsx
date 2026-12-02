@@ -79,8 +79,8 @@ export function KelasForm({ open, onClose, peringkat, kelas, onSaved }: { open: 
         </div>
         <div className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-muted">
           <b className="text-fg">{labelTahun(peringkat, tahun)}:</b>{" "}
-          <span className="font-medium text-indigo-900">Peperiksaan →</span> {pe.skalaGred ? "gred dikira automatik" : "peratus sahaja (tiada jadual gred)"} ·{" "}
-          <span className="font-medium text-teal-900">PBD →</span> {pb.tpManual ? "TP dipilih guru (TP1–TP6)" : "TP dikira automatik daripada markah"}
+          <span className="font-medium text-indigo-900">Peperiksaan →</span> {pe.skalaGred ? "peratus peperiksaan → gred dikira automatik" : "peratus peperiksaan sahaja"} ·{" "}
+          <span className="font-medium text-teal-900">PBD →</span> {pb.tpManual ? "TP dipilih guru (TP1–TP6)" : "markah PBD sendiri (bukan markah peperiksaan) → TP"}
         </div>
         <div>
           <div className="mb-2 flex items-center justify-between">
