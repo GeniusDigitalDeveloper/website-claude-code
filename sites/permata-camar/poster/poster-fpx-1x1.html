@@ -18,11 +18,11 @@
   .frame::after { content:""; position:absolute; inset:8px; border:1px solid rgba(176,141,36,.25); border-radius:28px; }
   .wrap { position:absolute; inset:0; padding:58px 64px 0; display:flex; flex-direction:column; }
   /* atas: logo kiri, Jawi kanan */
-  .brand { display:flex; align-items:center; gap:26px; }
-  .brand .logo { width:118px; height:118px; filter:drop-shadow(0 6px 12px rgba(74,0,10,.25)); }
-  .brand .txt { display:flex; flex-direction:column; gap:8px; }
+  .brand { position:relative; display:flex; justify-content:center; align-items:center; }
+  .brand .logo { position:absolute; left:0; top:50%; transform:translateY(-50%); width:112px; height:auto; }
+  .brand .txt { display:flex; flex-direction:column; align-items:center; gap:8px; }
   .brand .jawi { width:520px; height:auto; }
-  .brand .rumi { font-size:15px; font-weight:700; letter-spacing:.34em; color:#b08d24; text-transform:uppercase; padding-left:6px; }
+  .brand .rumi { font-size:15px; font-weight:700; letter-spacing:.34em; color:#b08d24; text-transform:uppercase; padding-left:.34em; }
   /* tajuk */
   .badge { margin-top:34px; align-self:flex-start; display:inline-flex; align-items:center; gap:10px; background:#16a34a; color:#fff; font-weight:700; font-size:20px;
     padding:10px 22px; border-radius:999px; box-shadow:0 0 0 6px rgba(74,222,128,.22), 0 14px 26px -12px rgba(22,163,74,.9); letter-spacing:.06em; }
