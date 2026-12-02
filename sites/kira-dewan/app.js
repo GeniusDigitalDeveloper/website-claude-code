@@ -41,7 +41,7 @@ const rm=v=>(v<0?'-RM':'RM')+Math.abs(Math.round(v)).toLocaleString('en-MY');
 const pct=v=>isFinite(v)?(v*100).toFixed(1)+'%':'-';
 const fdate=s=>{if(!s)return '';const[y,m,d]=s.split('-');return `${d}/${m}/${y}`};
 const hari=s=>s?HARI[new Date(s+'T00:00').getDay()]:'';
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 load();
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
 const I={
@@ -253,7 +253,8 @@ function vData(){return `<main class="wrap grid"><h2>Data & backup</h2>
    :`<p style="margin-top:0">Di telefon, setiap fail dibuka dengan menu simpan. ${isIOS?'Gambar: <b>Save Image</b> (masuk Photos). PDF/Excel: <b>Save to Files</b> → folder <b>'+esc(FOLDER())+'</b>.':'Gambar boleh disimpan ke <b>Galeri</b>. PDF/Excel masuk ke <b>Files → Download</b>.'}</p><button class="btn sm" data-act="setupBuka">Lihat panduan setup</button>`}
   <div class="toolbar" style="margin:12px 0 0"><button class="btn" data-act="pdf">${ic('dl')}PDF</button><button class="btn" data-act="xlsx">${ic('dl')}Excel</button><button class="btn" data-act="gambar">${ic('dl')}Gambar</button></div></div>
  <div class="card"><h3>Import fail Excel tempahan</h3><p class="note" style="margin-top:0">Pilih fail Excel tempahan dewan (format TEMPAHAN DEWAN: satu sheet setiap tahun, lajur TARIKH, PEMOHON … HARGA PAKEJ, BAYARAN). Kos diisi automatik ikut produk. Tempahan sedia ada pada tarikh & nama yang sama tidak diduplikasi.</p>
-  <button class="btn sky" data-act="impXls">${ic('up')}Import Excel</button></div>
+  <div class="toolbar" style="margin:0"><button class="btn sky" data-act="impXls">${ic('up')}Import Excel</button><button class="btn" data-act="gantiXls">${ic('up')}Ganti semua tempahan dengan fail Excel</button></div>
+  <p class="note">"Ganti semua tempahan" memadam semua tempahan dalam sistem dan memasukkan semula dari fail Excel. Harga kos dan pakej tidak berubah. Guna butang ini jika tarikh tempahan yang diimport sebelum ini lari sehari.</p></div>
  <div class="card"><h3>Backup</h3><p class="note" style="margin-top:0">Data disimpan dalam peranti ini sahaja. Buat backup selalu, dan guna fail backup untuk pindah ke telefon/komputer lain.</p>
   <div class="toolbar"><button class="btn" data-act="expJson">${ic('dl')}Simpan backup (.json)</button><button class="btn" data-act="impJson">${ic('up')}Buka backup</button></div></div>
  <div class="card"><h3>Mula semula</h3><p class="note" style="margin-top:0">Padam semua tempahan dan tetapan. Tidak boleh diundur — simpan backup dulu.</p><button class="btn dan" data-act="reset">${ic('trash')}Padam semua data</button></div>
@@ -282,8 +283,10 @@ function xUnits(v){if(v==null||v==='')return 0;if(typeof v==='number')return 1;c
   const m=s.match(/(\d+)\s*(unit|homestay)/)||s.match(/^(\d)$/);return m?+m[1]:1}
 function ensureProduk(nama,base){let p=DB.produk.find(x=>x.nama.toLowerCase()===nama.toLowerCase());if(!p){const d=defaults(),q=d.produk.find(x=>x.nama===base);
   p={id:uid(),nama,harga:q?q.harga:0,kos:q?q.kos.map(id=>{const kn=d.kos.find(k=>k.id===id).nama;const mine=DB.kos.find(k=>k.nama===kn);return mine&&mine.id}).filter(Boolean):[]};DB.produk.push(p)}return p}
+let GANTI=false;
 function importXls(file){const rd=new FileReader();rd.onload=e=>{try{
-  const wb=XLSX.read(e.target.result,{type:'array',cellDates:true});let added=0,skip=0;
+  // Tarikh dibaca sebagai nombor siri Excel (bukan objek Date) supaya tidak lari sehari ikut zon waktu
+  const wb=XLSX.read(e.target.result,{type:'array',cellDates:false});let added=0,skip=0;if(GANTI){DB.tempahan=[];GANTI=false}
   const pKP=ensureProduk('Kahwin Pakej Penuh','Kahwin Pakej Penuh'),pDS=ensureProduk('Kahwin Dewan Sahaja','Kahwin Dewan Sahaja'),pG=ensureProduk('Graduasi','Graduasi'),pP=ensureProduk('Program / NGO / Jabatan','Program / NGO / Jabatan');
   for(const name of wb.SheetNames){const ws=wb.Sheets[name];const A=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
     const hdr=(A[2]||[]).map(x=>String(x||'').toUpperCase());if(!hdr[0]||!hdr[0].includes('TARIKH'))continue;
@@ -450,7 +453,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,tr[data-e
    case 'setupSiap':{DB.setupDone=true;save();if(DESK)DESK.sediakan(FOLDER());$('#dlg').close();return render()}
    case 'setupBuka':return openSetup();
    case 'impJson':return $('#fileJson').click();
-   case 'impXls':return $('#fileXls').click();
+   case 'impXls':GANTI=false;return $('#fileXls').click();
+   case 'gantiXls':{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.innerHTML=ic('up')+'Pasti? Tekan sekali lagi dan pilih fail';return}GANTI=true;return $('#fileXls').click()}
    case 'reset':{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.innerHTML=ic('trash')+'Pasti? Tekan sekali lagi';return}DB=defaults();save();render();return toast('Semua data dipadam')}
   }});
 document.addEventListener('input',e=>{const el=e.target;

@@ -30,10 +30,11 @@ h2{font-size:22px;margin-bottom:12px}h3{font-size:17px;margin-bottom:8px}
 button,input,select,textarea{font:inherit;color:inherit}
 .wrap{width:100%;margin:0 auto;padding:0 clamp(14px,2.5vw,64px)}
 /* Skrin besar (laptop/PC/TV): penuh skrin dan semua saiz membesar ikut lebar skrin */
-@media(min-width:1500px){html{zoom:1.1}}
-@media(min-width:1800px){html{zoom:1.25}}
-@media(min-width:2300px){html{zoom:1.55}}
-@media(min-width:3000px){html{zoom:2}}
+html{--z:1}
+@media(min-width:1500px){html{zoom:1.1;--z:1.1}}
+@media(min-width:1800px){html{zoom:1.25;--z:1.25}}
+@media(min-width:2300px){html{zoom:1.55;--z:1.55}}
+@media(min-width:3000px){html{zoom:2;--z:2}}
 @media(min-width:1200px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
 header.top{background:var(--band);color:#fff}
 .bar{display:flex;align-items:center;gap:12px;padding-block:12px;flex-wrap:wrap}
@@ -96,12 +97,15 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
 /* drawer form */
-dialog{border:0;border-radius:16px;padding:0;width:min(1100px,96vw);max-height:94vh;background:var(--bg);color:var(--ink)}
+/* Borang sentiasa muat dalam skrin: ada jarak dari tepi, kepala (butang tutup) & kaki (Simpan) sentiasa nampak, tengah sahaja yang skrol */
+dialog{border:0;border-radius:16px;padding:0;width:min(1100px,calc(92vw / var(--z)));max-height:calc(88vh / var(--z));background:var(--bg);color:var(--ink);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog[open]{display:flex;flex-direction:column}
+dialog>form{display:flex;flex-direction:column;min-height:0;flex:1}
 dialog::backdrop{background:rgba(5,15,30,.55)}
-.dh{position:sticky;top:0;background:var(--band);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;z-index:2}
-.dh h2{margin:0;font-size:20px;flex:1}.dh .ib{color:#fff}
-.db{padding:16px 18px;display:grid;gap:16px}
-.df{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dh{flex:none;background:var(--band);color:#fff;padding:12px 14px 12px 20px;display:flex;align-items:center;gap:10px}
+.dh h2{margin:0;font-size:20px;flex:1}.dh .ib{color:#fff;width:44px;height:44px;background:rgba(255,255,255,.14);border-radius:10px}.dh .ib:hover{background:rgba(255,255,255,.28);color:#fff}.dh .ib svg{width:22px;height:22px}
+.db{padding:16px 20px;display:grid;gap:16px;overflow-y:auto;min-height:0;flex:1}
+.df{flex:none;background:var(--card);border-top:1px solid var(--line);padding:12px 18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .df .sp{flex:1}
 .lines{display:grid;gap:8px}
 .line{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr) 40px;gap:6px;align-items:center}
