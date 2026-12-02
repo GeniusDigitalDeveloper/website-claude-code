@@ -36,7 +36,7 @@ html{--z:1}
 @media(min-width:2300px){html{zoom:1.55;--z:1.55}}
 @media(min-width:3000px){html{zoom:2;--z:2}}
 @media(min-width:1200px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
-header.top{background:var(--band);color:#fff}
+header.top{background:var(--band);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 12px rgba(0,0,0,.18)}
 .bar{display:flex;align-items:center;gap:12px;padding-block:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-family:Outfit,system-ui,sans-serif;font-weight:700;font-size:20px}
 .brand small{display:block;font:500 13px Inter,system-ui,sans-serif;color:#a9c7e2;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -47,6 +47,10 @@ nav.tabs button{background:none;border:0;color:#cfe3f3;padding:10px 14px;border-
 nav.tabs button[aria-current=page]{background:var(--sky);color:#06213a;font-weight:600}
 nav.tabs svg{width:18px;height:18px}
 main{padding:20px 0 100px}
+main.wrap{padding-top:24px;padding-bottom:100px}
+.hero+main.wrap{padding-top:24px}
+main.wrap.kal{padding-bottom:12px}
+.cal-nota{margin:10px 0 0}
 .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:500}
 .btn.pri{background:var(--org);border-color:var(--org);color:#1a0a00;font-weight:600}
 .btn.sky{background:var(--sky);border-color:var(--sky);color:#06213a;font-weight:600}
@@ -101,7 +105,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--line)}
 dialog{border:0;border-radius:16px;padding:0;width:min(1100px,calc(92vw / var(--z)));max-height:calc(88vh / var(--z));background:var(--bg);color:var(--ink);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 dialog[open]{display:flex;flex-direction:column}
 dialog>form{display:flex;flex-direction:column;min-height:0;flex:1}
-dialog::backdrop{background:rgba(5,15,30,.55)}
+dialog::backdrop{background:rgba(5,15,30,.5);backdrop-filter:blur(3px)}
 .dh{flex:none;background:var(--band);color:#fff;padding:12px 14px 12px 20px;display:flex;align-items:center;gap:10px}
 .dh h2{margin:0;font-size:20px;flex:1}.dh .ib{color:#fff;width:44px;height:44px;background:rgba(255,255,255,.14);border-radius:10px}.dh .ib:hover{background:rgba(255,255,255,.28);color:#fff}.dh .ib svg{width:22px;height:22px}
 .db{padding:16px 20px;display:grid;gap:16px;overflow-y:auto;min-height:0;flex:1}
@@ -131,21 +135,41 @@ dialog::backdrop{background:rgba(5,15,30,.55)}
 .cal-h,.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .cal-h div{padding:10px 8px;font-weight:600;font-size:14px;color:var(--mut);border-bottom:1px solid var(--line);text-align:center}
 .cal-h .we{color:var(--red)}
-.cal-d{min-height:112px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.cal-g{height:calc(100vh - 300px)}
+.cal-d{min-height:0;overflow:hidden;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:4px;cursor:pointer}
 .cal-d:nth-child(7n){border-right:0}.cal-d:hover{background:var(--soft)}
 .cal-d.we{background:light-dark(#fff4f3,#2a1a22)}.cal-d.we .cal-n{color:var(--red)}
 .cal-d.kosong{background:light-dark(#f8fafc,#0f1d30);cursor:default}
 .cal-d.today{box-shadow:inset 0 0 0 3px var(--org)}
 .cal-n{font-weight:700;font-size:15px}
-.chip{border:0;border-radius:6px;padding:3px 6px;font-size:12px;font-weight:600;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.chip.lagi{background:var(--soft);color:var(--mut)}
+.cal-d.ada{cursor:pointer}
+.hari-t{padding:14px}
+.chip{display:block;border:0;border-radius:6px;padding:3px 6px;font-size:12px;font-weight:600;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
 .chip.p-tempah{background:light-dark(#d9ecfa,#173352);color:light-dark(#0b4a75,#9fd3f5)}.chip.p-selesai{background:light-dark(#dff3e8,#173d2b);color:var(--grn)}.chip.p-batal{background:light-dark(#eee,#2a2f36);color:var(--mut);text-decoration:line-through}
 @media(max-width:640px){.cal-d{min-height:64px;padding:3px}.chip{font-size:10px;padding:2px 3px}.cal-h div{font-size:11px;padding:6px 2px}}
-.viewbar{background:var(--org);color:#1a0a00;position:sticky;top:0;z-index:4}.viewbar .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:10px}
+.viewbar{background:var(--org);color:#1a0a00}.viewbar .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:10px}
 .viewbar svg{width:18px;height:18px;vertical-align:-3px}
 .ark.on{border-color:var(--org);box-shadow:0 0 0 2px var(--org)}
 .ark-t{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}.ark-n{display:flex;gap:18px;flex-wrap:wrap;font-size:15px}
 #btnSimpan{order:0}
 @media(max-width:640px){#btnSimpan{min-height:40px;padding:6px 12px}}
+/* ===== Animasi lancar (gaya iOS): pop-up fade + skala, halaman fade, butang ditekan ===== */
+:root{--ease:cubic-bezier(.32,.72,0,1)}
+dialog[open]{animation:dlgMasuk .38s var(--ease) both}
+dialog[open]::backdrop{animation:latarMasuk .3s ease both}
+dialog.tutup{animation:dlgKeluar .24s ease-in both}
+dialog.tutup::backdrop{animation:latarKeluar .24s ease-in both}
+@keyframes dlgMasuk{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes dlgKeluar{from{opacity:1;transform:none}to{opacity:0;transform:translateY(8px) scale(.96)}}
+@keyframes latarMasuk{from{opacity:0}to{opacity:1}}
+@keyframes latarKeluar{from{opacity:1}to{opacity:0}}
+#view.masuk>*{animation:halMasuk .32s var(--ease) both}
+@keyframes halMasuk{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.btn,.ib,nav.tabs button,.chip,.cal-d{transition:transform .16s var(--ease),background-color .2s,box-shadow .2s,color .2s}
+.btn:active,.ib:active,nav.tabs button:active{transform:scale(.96)}
+.cal-d:active{transform:scale(.985)}
+@media(prefers-reduced-motion:reduce){dialog[open],dialog.tutup,dialog[open]::backdrop,dialog.tutup::backdrop,#view.masuk>*{animation:none}.btn,.ib,nav.tabs button,.chip,.cal-d{transition:none}}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:90vw}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}

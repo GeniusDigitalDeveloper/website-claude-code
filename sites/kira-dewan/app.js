@@ -19,10 +19,21 @@ function defaults(){
     {id:uid(),nama:'Graduasi',harga:'',kos:[id('Kos operasi')]},
     {id:uid(),nama:'Program / NGO / Jabatan',harga:'',kos:[id('Kos operasi')]},
   ];
-  return {v:2,nama:'Dewan Permata Camar',negeri:'Pahang',kos,produk,kosTetap:[{id:uid(),nama:'Kos tetap (penyelenggaraan, insurans, bil asas, gaji)',jumlah:'',kekerapan:'bulan'}],tempahan:[]};
+  return {v:3,nama:'Dewan Permata Camar',negeri:'Pahang',kos,produk,kosTetap:[{id:uid(),nama:'Kos tetap (penyelenggaraan, insurans, bil asas, gaji)',jumlah:'',kekerapan:'bulan'}],tempahan:[]};
 }
 let DB,VIEW=null,DB_ASAL=null; // VIEW: simpanan yang sedang dibuka (baca sahaja)
-function load(){try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){DB=null}if(!DB||!DB.kos)DB=defaults();if(!DB.negeri)DB.negeri='Pahang';if((DB.v||1)<2)migrasi2()}
+function load(){try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){DB=null}if(!DB||!DB.kos)DB=defaults();if(!DB.negeri)DB.negeri='Pahang';if((DB.v||1)<2)migrasi2();if(DB.v<3)migrasi3()}
+// Versi 3: import Excel versi lama (sebelum 02/12/2026) menyimpan tarikh lari sehari ke belakang di waktu Malaysia.
+// Dikesan secara automatik: jika kebanyakan majlis jatuh pada Jumaat/Sabtu tetapi tambah sehari menjadikannya Sabtu/Ahad,
+// tarikh tempahan (dan tarikh bayaran) yang belum direkod masa "dibuat" diganjak +1 hari. Berlaku sekali sahaja.
+function migrasi3(){const tambah=s=>{if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s))return s;const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)};
+  const hujung=s=>{const g=new Date(s+'T00:00:00Z').getUTCDay();return g===6||g===0};
+  const cek=ts=>{const L=ts.filter(t=>!t.dibuat&&t.tarikh);if(L.length<5)return null;const now=L.filter(t=>hujung(t.tarikh)).length,lepas=L.filter(t=>hujung(tambah(t.tarikh))).length;
+    return lepas>=L.length*0.6&&lepas>now*1.5?L:null};
+  const betul=L=>{for(const t of L){t.tarikh=tambah(t.tarikh);for(const p of t.bayaran||[])p.tarikh=tambah(p.tarikh)}};
+  const L=cek(DB.tempahan);if(L){betul(L);DB._tarikhDibetulkan=L.length}
+  for(const s of DB.arkib||[]){const X=cek(s.data.tempahan||[]);if(X)betul(X)}
+  DB.v=3;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 // Versi 2: kos tidak lagi diisi dengan nilai andaian. Nilai andaian lama yang belum diubah dikosongkan.
 function migrasi2(){const LAMA={'Katering':12,'Bridal (pelamin, andaman, baju)':2500,'DJ / Sistem PA':700,'Homestay':150,'Operasi dewan (elektrik, air, pekerja, pembersihan)':1200,'Kos operasi (% harga)':35};
   const HP={'Kahwin Pakej Penuh':20000,'Kahwin Dewan Sahaja':6000,'Graduasi':3000,'Program / NGO / Jabatan':1500};
@@ -104,7 +115,8 @@ function nav(){ const s=$('#btnSimpan');if(s)s.classList.toggle('hide',!!VIEW);
 function go(t){cur=t;history.replaceState(null,'','#'+t);render()}
 function render(){nav();const v=$('#view');
   const bar=VIEW?`<div class="viewbar"><div class="wrap"><span>${ic('arkib')} Anda sedang melihat simpanan <b>${esc(VIEW.nama)}</b> (disimpan ${esc(masaMY(VIEW.dibuat))}). Data ini <b>baca sahaja</b>.</span><button class="btn sm" data-act="arkTutup">Kembali ke data semasa</button></div></div>`:'';
-  v.innerHTML=bar+{utama:vUtama,tempahan:vTempahan,kos:vKos,laporan:vLaporan,simpanan:vSimpanan,data:vData}[cur]();label(v);window.scrollTo(0,0)}
+  v.classList.remove('masuk');void v.offsetWidth;v.classList.add('masuk');
+  v.innerHTML=bar+{utama:vUtama,tempahan:vTempahan,kos:vKos,laporan:vLaporan,simpanan:vSimpanan,data:vData}[cur]();label(v);window.scrollTo(0,0);if(cur==='tempahan'&&PAPAR==='kalendar')requestAnimationFrame(muatKalendar)}
 function label(root){for(const tb of root.querySelectorAll('table.stack')){const hs=[...tb.querySelectorAll('thead th')].map(h=>h.textContent);
   for(const tr of tb.querySelectorAll('tbody tr,tfoot tr'))[...tr.cells].forEach((c,i)=>c.dataset.l=hs[i]||'')}
   for(const tr of root.querySelectorAll('tr[data-edit]')){tr.tabIndex=0;tr.setAttribute('role','button')}}
@@ -158,7 +170,7 @@ function vTempahan(){
     return `<tr class="click" data-edit="${t.id}"><td>${fdate(t.tarikh)} <span class="sub">${hari(t.tarikh)}</span></td><td><b>${esc(t.pemohon)}</b>${t.pengantin?`<div class="sub">${esc(t.pengantin)}</div>`:''}</td><td>${esc(prodName(t.produkId))}</td><td class="n">${num(t.pax)||''}</td>
     <td class="n">${rm(c.jualan)}</td><td class="n">${rm(c.kos)}</td><td class="n ${c.untung<0?'neg':'pos'}">${rm(c.untung)}</td><td class="n ${c.baki?'neg':''}">${c.baki?rm(c.baki):'-'}</td><td><span class="pill p-${t.status}">${{tempah:'Tempah',selesai:'Selesai',batal:'Batal'}[t.status]}</span>${t.dikemaskini?`<div class="sub" style="white-space:nowrap">${masaMY(t.dikemaskini).split(', ')[1]}</div>`:''}</td></tr>`}).join('');
   const tog=`<div class="seg" role="group" aria-label="Paparan"><button class="btn sm ${PAPAR==='senarai'?'on':''}" data-act="papSenarai">${ic('list')}Senarai</button><button class="btn sm ${PAPAR==='kalendar'?'on':''}" data-act="papKalendar">${ic('cal')}Kalendar</button></div>`;
-  if(PAPAR==='kalendar')return `<main class="wrap"><div class="toolbar"><h2 style="margin:0">Tempahan</h2>${tog}<div class="sp"></div>${VIEW?'':`<button class="btn pri" data-act="baru">${ic('plus')}Tempahan baru</button>`}</div>${vKalendar()}</main>`;
+  if(PAPAR==='kalendar')return `<main class="wrap kal"><div class="toolbar"><h2 style="margin:0">Tempahan</h2>${tog}<div class="sp"></div>${VIEW?'':`<button class="btn pri" data-act="baru">${ic('plus')}Tempahan baru</button>`}</div>${vKalendar()}</main>`;
   return `<main class="wrap"><div class="toolbar"><h2 style="margin:0">Tempahan</h2>${yrSel()}${tog}<div class="sp"></div>${VIEW?'':`<button class="btn pri" data-act="baru">${ic('plus')}Tempahan baru</button>`}</div>
   <div class="toolbar"><input type="search" id="q" placeholder="Cari nama, telefon, pengantin…" value="${esc(FILTER.q)}" style="max-width:320px" aria-label="Cari">
    <select id="fs" style="width:auto" aria-label="Status"><option value="">Semua status</option>${['tempah','selesai','batal'].map(s=>`<option value="${s}" ${FILTER.status===s?'selected':''}>${s[0].toUpperCase()+s.slice(1)}</option>`).join('')}</select>
@@ -181,9 +193,29 @@ function vKalendar(){
   return `<div class="toolbar"><button class="btn sm" data-act="blnPrev" aria-label="Bulan sebelum">‹</button><h3 style="margin:0;min-width:170px;text-align:center">${NAMA[m-1]} ${y}</h3><button class="btn sm" data-act="blnNext" aria-label="Bulan seterusnya">›</button><button class="btn sm" data-act="blnIni">Bulan ini</button>
    <div class="sp"></div><span class="sub">${bulanJ.n} majlis • jualan ${rm(bulanJ.j)} • untung ${rm(bulanJ.u)}</span></div>
   <div class="cal card"><div class="cal-h">${ord.map(d=>`<div class="${hm.includes(d)?'we':''}">${HARI[d]}</div>`).join('')}</div>
-   <div class="cal-g">${cells.map(s=>s?`<div class="cal-d ${hm.includes(new Date(s+'T00:00:00Z').getUTCDay())?'we':''} ${s===hariIni?'today':''}" data-baru="${s}" title="Klik untuk tempahan baru pada ${fdate(s)}"><span class="cal-n">${+s.slice(8)}</span>
-     ${(byDay[s]||[]).map(t=>`<button class="chip p-${t.status}" data-edit="${t.id}" title="${esc(t.pemohon)}">${esc(t.pemohon)}</button>`).join('')}</div>`:'<div class="cal-d kosong"></div>').join('')}</div></div>
-  <p class="note">Kalendar ${esc(negeri())}: hari berwarna ialah hujung minggu (${hm.map(d=>HARI[d]).join(' & ')}). Klik nama untuk buka tempahan, klik ruang kosong pada tarikh untuk tempahan baru.</p>`}
+   <div class="cal-g" style="grid-template-rows:repeat(${cells.length/7},minmax(0,1fr))">${cells.map(s=>{if(!s)return '<div class="cal-d kosong"></div>';const L=byDay[s]||[];
+     return `<div class="cal-d ${hm.includes(new Date(s+'T00:00:00Z').getUTCDay())?'we':''} ${s===hariIni?'today':''} ${L.length?'ada':''}" data-hari="${s}" role="button" tabindex="0" aria-label="${fdate(s)} ${hari(s)}, ${L.length} tempahan"><span class="cal-n">${+s.slice(8)}</span>
+     ${L.slice(0,2).map(t=>`<span class="chip p-${t.status}">${esc(t.pemohon)}</span>`).join('')}${L.length>2?`<span class="chip lagi">+${L.length-2} lagi</span>`:''}</div>`}).join('')}</div></div>
+  <p class="note cal-nota">${esc(negeri())}: hujung minggu ${hm.map(d=>HARI[d]).join(' & ')}. Klik tarikh untuk maklumat hari itu.</p>`}
+function infoHari(s){const L=DB.tempahan.filter(t=>t.tarikh===s).sort((a,b)=>(a.pemohon||'').localeCompare(b.pemohon||''));
+  const we=isHujung(s),tot=L.filter(aktif).reduce((x,t)=>{const c=kira(t);x.j+=c.jualan;x.u+=c.untung;x.b+=c.baki;return x},{j:0,u:0,b:0});
+  $('#dlg').innerHTML=`<div class="dh"><h2>${hari(s)}, ${fdate(s)}</h2><button type="button" class="ib" data-act="tutupDlg" aria-label="Tutup">${ic('x')}</button></div><div class="db">
+   <p class="sub" style="margin:0">${we?'Hujung minggu':'Hari bekerja'} (${esc(negeri())})${s===today()?' • Hari ini':''} • ${L.length?`${L.length} tempahan`:'Tiada tempahan'}</p>
+   ${L.length?`<div class="sum"><div><span>Jualan</span><b>${rm(tot.j)}</b></div><div><span>Untung</span><b class="pos">${rm(tot.u)}</b></div><div><span>Baki belum bayar</span><b class="${tot.b?'neg':''}">${rm(tot.b)}</b></div></div>
+   ${L.map(t=>{const c=kira(t);return `<div class="card hari-t"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><b style="font-size:17px">${esc(t.pemohon)}</b> <span class="pill p-${t.status}">${{tempah:'Tempah',selesai:'Selesai',batal:'Batal'}[t.status]}</span>
+      ${t.pengantin?`<div class="sub">${esc(t.pengantin)}</div>`:''}</div>${VIEW?'':`<button class="btn sm sky" data-edit="${t.id}">Buka tempahan</button>`}</div>
+     <table style="margin-top:8px"><tbody><tr><td>Pakej</td><td class="n">${esc(prodName(t.produkId))}</td></tr>${num(t.pax)?`<tr><td>Tetamu</td><td class="n">${num(t.pax)} pax</td></tr>`:''}${t.telefon?`<tr><td>Telefon</td><td class="n">${esc(t.telefon)}</td></tr>`:''}
+      <tr><td>Jualan</td><td class="n">${rm(c.jualan)}</td></tr><tr><td>Kos</td><td class="n">${rm(c.kos)}</td></tr><tr><td>Untung</td><td class="n pos">${rm(c.untung)}</td></tr><tr><td>Dibayar</td><td class="n">${rm(c.dibayar)}</td></tr>${c.baki?`<tr><td>Baki</td><td class="n neg">${rm(c.baki)}</td></tr>`:''}</tbody></table></div>`}).join('')}`
+   :`<div class="empty">Tiada tempahan pada tarikh ini.</div>`}</div>
+   <div class="df"><div class="sp"></div><button class="btn" data-act="tutupDlg">Tutup</button>${VIEW?'':`<button class="btn pri" data-act="baruPada" data-tarikh="${s}">${ic('plus')}Tempahan baru pada tarikh ini</button>`}</div>`;
+  bukaDlg()}
+// Kalendar memenuhi satu skrin tanpa skrol
+function muatKalendar(){const g=document.querySelector('.cal-g');if(!g)return;const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
+  const el=document.documentElement;let h=Math.max(260,(innerHeight-g.getBoundingClientRect().top)/z-60);g.style.height=h+'px';
+  // laras sehingga kalendar muat tepat dalam satu skrin (tiada skrol)
+  for(let i=0;i<6;i++){const lebih=el.scrollHeight-innerHeight;if(Math.abs(lebih)<=2)break;
+    const baru=Math.max(260,h-lebih/z);if(baru===h)break;h=baru;g.style.height=h+'px'}}
+addEventListener('resize',()=>{if(cur==='tempahan'&&PAPAR==='kalendar')muatKalendar()});
 
 // ================= Borang tempahan =================
 let ED=null;
@@ -193,7 +225,7 @@ function openForm(id,tarikhAwal){
   if(src)ED=JSON.parse(JSON.stringify(src));
   else{const p=DB.produk[0]||{kos:[]};ED={id:uid(),tarikh:tarikhAwal||today(),pemohon:'',telefon:'',produkId:p.id,pengantin:'',tema:'',pax:'',harga:p.harga||'',diskaun:'',status:'tempah',catatan:'',
     addon:[],bayaran:[],kos:p.kos.map(kid=>DB.kos.find(k=>k.id===kid)).filter(Boolean).map(k=>lineFromKos(k))}}
-  drawForm(!src);$('#dlg').showModal()}
+  drawForm(!src);bukaDlg()}
 function drawForm(isNew){const t=ED,c=kira(t);
   const kosOpts=DB.kos.map(k=>`<option value="${k.id}">${esc(k.nama)}</option>`).join('');
   $('#dlg').innerHTML=`<form id="frm" method="dialog">
@@ -322,7 +354,7 @@ function openSimpanUtama(){if(VIEW)return toast('Kembali ke data semasa dahulu')
    <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="arkKosong" checked style="width:22px;height:22px"> Kosongkan data semasa selepas simpan (mula data baru)</label>
    <p class="note" style="margin:0">Semua ${DB.tempahan.length} tempahan akan disimpan dalam tab Simpanan. Jika ditanda, data semasa menjadi kosong (RM0). Harga kos dan pakej tidak berubah. Simpanan boleh dibuka semula bila-bila masa.</p></div>
    <div class="df"><div class="sp"></div><button class="btn" data-act="tutupDlg">Batal</button><button class="btn pri" data-act="simpanSah">${ic('save')}Simpan</button></div>`;
-  $('#dlg').showModal()}
+  bukaDlg()}
 async function simpanArkib(nama,kosongkan){
   const arc={id:uid(),nama:nama||'Simpanan',dibuat:nowMs(),ringkas:ringkasTempahan(DB.tempahan),data:snapshot()};
   DB.arkib=[arc,...(DB.arkib||[])];if(kosongkan)DB.tempahan=[];save();
@@ -512,8 +544,14 @@ function openSetup(){const d=$('#dlg');
   </div><div class="df"><div class="sp"></div><button class="btn pri" data-act="setupSiap">Mula guna</button></div>`;
   d.showModal()}
 
+// ================= Pop-up dengan animasi (fade + skala, gaya iOS) =================
+function bukaDlg(){const d=$('#dlg');d.classList.remove('tutup');if(!d.open)d.showModal()}
+function tutupDlg(){const d=$('#dlg');if(!d.open)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.close();return}
+  d.classList.add('tutup');const done=()=>{d.classList.remove('tutup');if(d.open)d.close()};d.addEventListener('animationend',done,{once:true});setTimeout(done,400)}
+
 // ================= Acara =================
-document.addEventListener('click',e=>{const cd=e.target.closest('.cal-d[data-baru]');if(cd&&!e.target.closest('[data-edit]')){if(VIEW)return toast('Simpanan ini baca sahaja');return openForm(null,cd.dataset.baru)}
+document.addEventListener('click',e=>{const cd=e.target.closest('.cal-d[data-hari]');if(cd)return infoHari(cd.dataset.hari);
   const b=e.target.closest('button,tr[data-edit]');if(!b)return;
   if(b.dataset.tab)return go(b.dataset.tab);
   if(b.dataset.edit)return openForm(b.dataset.edit);
@@ -533,8 +571,9 @@ document.addEventListener('click',e=>{const cd=e.target.closest('.cal-d[data-bar
   switch(a){
    case 'semakKini':return semakKini();
    case 'simpanUtama':return openSimpanUtama();
-   case 'tutupDlg':return $('#dlg').close();
-   case 'simpanSah':{const nm=($('#arkNama').value||'').trim()||'Simpanan';const k=$('#arkKosong').checked;$('#dlg').close();
+   case 'baruPada':{const s=b.dataset.tarikh;const d=$('#dlg');d.classList.remove('tutup');d.close();return openForm(null,s)}
+   case 'tutupDlg':return tutupDlg();
+   case 'simpanSah':{const nm=($('#arkNama').value||'').trim()||'Simpanan';const k=$('#arkKosong').checked;tutupDlg();
      simpanArkib(nm,k).then(()=>{cur='simpanan';render();toast(k?`Disimpan sebagai "${nm}". Data semasa kini kosong.`:`Disimpan sebagai "${nm}".`)});return}
    case 'arkBuka':return bukaArkib(b.dataset.id);
    case 'arkTutup':return tutupArkib();
@@ -550,13 +589,13 @@ document.addEventListener('click',e=>{const cd=e.target.closest('.cal-d[data-bar
    case 'papKalendar':PAPAR='kalendar';return render();
    case 'blnPrev':case 'blnNext':{const [y,m]=BLN.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+(a==='blnNext'?1:-1),1));BLN=`${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}`;return render()}
    case 'blnIni':BLN=today().slice(0,7);return render();
-   case 'tutup':ED=null;return $('#dlg').close();
+   case 'tutup':ED=null;return tutupDlg();
    case 'simpan':{if(!ED.pemohon.trim())return toast('Isi nama pemohon');if(!ED.tarikh)return toast('Isi tarikh majlis');
      ED.dikemaskini=nowMs();if(!ED.dibuat)ED.dibuat=ED.dikemaskini;
      const i=DB.tempahan.findIndex(t=>t.id===ED.id);if(i>=0)DB.tempahan[i]=ED;else DB.tempahan.push(ED);
-     const y=ED.tarikh.slice(0,4);save();autoBackup();ED=null;$('#dlg').close();YR=y;render();return toast('Tempahan disimpan')}
+     const y=ED.tarikh.slice(0,4);save();autoBackup();ED=null;tutupDlg();YR=y;render();return toast('Tempahan disimpan')}
    case 'padam':{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.innerHTML=ic('trash')+'Tekan sekali lagi untuk padam';return}
-     DB.tempahan=DB.tempahan.filter(t=>t.id!==ED.id);save();ED=null;$('#dlg').close();render();return toast('Tempahan dipadam')}
+     DB.tempahan=DB.tempahan.filter(t=>t.id!==ED.id);save();ED=null;tutupDlg();render();return toast('Tempahan dipadam')}
    case 'salin':{ED=JSON.parse(JSON.stringify(ED));ED.id=uid();ED.bayaran=[];ED.status='tempah';ED.dibuat=null;ED.dikemaskini=null;ED.pemohon+=' (salinan)';return drawForm(true)}
    case 'ikutProduk':{const p=DB.produk.find(x=>x.id===ED.produkId);if(p){ED.kos=p.kos.map(id=>DB.kos.find(k=>k.id===id)).filter(Boolean).map(k=>lineFromKos(k))}return drawForm(!DB.tempahan.some(t=>t.id===ED.id))}
    case 'xlsx':return exportXlsx();
@@ -568,7 +607,7 @@ document.addEventListener('click',e=>{const cd=e.target.closest('.cal-d[data-bar
    case 'sambungFolder':return dirOK(true).then(ok=>{toast(ok?'Folder disambung semula':'Kebenaran tidak diberi');render()});
    case 'backupPertama':return simpan('backup',`backup-${today()}.json`,backupBlob());
    case 'bukaFolder':return DESK&&DESK.sediakan(FOLDER()).then(()=>DESK.buka(FOLDER()));
-   case 'setupSiap':{DB.setupDone=true;save();if(DESK)DESK.sediakan(FOLDER());$('#dlg').close();return render()}
+   case 'setupSiap':{DB.setupDone=true;save();if(DESK)DESK.sediakan(FOLDER());tutupDlg();return render()}
    case 'setupBuka':return openSetup();
    case 'impJson':return $('#fileJson').click();
    case 'impXls':if(VIEW)return toast('Kembali ke data semasa dahulu');GANTI=false;return $('#fileXls').click();
@@ -587,8 +626,9 @@ document.addEventListener('change',e=>{const el=e.target;
   if(el.dataset.set&&el.dataset.f==='jenis')render();
   if(el.id==='fileJson'&&el.files[0]){const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.kos||!d.tempahan)throw new Error('bukan fail backup');DB=d;save();YR=tahunList()[0];render();toast('Backup dibuka')}catch(err){toast('Fail tidak sah: '+err.message)}};rd.readAsText(el.files[0]);el.value=''}
   if(el.id==='fileXls'&&el.files[0]){if(!window.XLSX){toast('Modul Excel belum dimuat');return}importXls(el.files[0]);el.value=''}});
-$('#dlg').addEventListener('cancel',()=>{ED=null});
-document.addEventListener('keydown',e=>{const tr=e.target.closest&&e.target.closest('tr[data-edit]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openForm(tr.dataset.edit)}});
+$('#dlg').addEventListener('cancel',e=>{e.preventDefault();ED=null;tutupDlg()});
+document.addEventListener('keydown',e=>{const cdk=e.target.closest&&e.target.closest('.cal-d[data-hari]');if(cdk&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return infoHari(cdk.dataset.hari)}
+  const tr=e.target.closest&&e.target.closest('tr[data-edit]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openForm(tr.dataset.edit)}});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&h!==cur){cur=h;render()}});
 render();
 // Jam masa nyata waktu Malaysia di kepala aplikasi
@@ -596,6 +636,7 @@ const jam=()=>{const e=$('#jam');if(e)e.textContent=`${negeri()} • ${masaMY()}
 jam();setInterval(jam,1000);
 syncMasa().then(()=>{jam();render()});muatVersi();setInterval(muatVersi,15000);setInterval(syncMasa,10*60*1000);
 if(!DB.setupDone)openSetup();
+if(DB._tarikhDibetulkan){const n=DB._tarikhDibetulkan;delete DB._tarikhDibetulkan;save();setTimeout(()=>toast(`Tarikh ${n} tempahan dibetulkan ikut fail Excel (sebelum ini lari sehari)`),800)}
 // ---- Kemas kini automatik: semak versi setiap 60 saat, muat semula sendiri bila ada versi baru ----
 let VER=null;
 async function semakVersi(){if(location.protocol==='file:')return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;
