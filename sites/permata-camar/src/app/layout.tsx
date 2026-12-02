@@ -22,9 +22,12 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
-      { url: "/favicon.ico?v=petak", sizes: "16x16 32x32 48x48 64x64" },
-      { url: "/favicon-96.png?v=petak", sizes: "96x96", type: "image/png" },
-      { url: "/favicon-192.png?v=petak", sizes: "192x192", type: "image/png" },
+      { url: "/favicon.ico?v=petak2", sizes: "16x16 32x32 48x48 64x64" },
+      { url: "/favicon-16.png?v=petak2", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32.png?v=petak2", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-48.png?v=petak2", sizes: "48x48", type: "image/png" },
+      { url: "/favicon-96.png?v=petak2", sizes: "96x96", type: "image/png" },
+      { url: "/favicon-192.png?v=petak2", sizes: "192x192", type: "image/png" },
     ],
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
   },
