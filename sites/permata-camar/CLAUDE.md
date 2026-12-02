@@ -84,7 +84,7 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
 - /sumbangan/peralatan-makanan -> sumbanganModal memanjang (kiri FPX + QR/bank, kanan borang barangan 2 lajur).
 - Desktop/laptop (>=1024px) TANPA skrol (diuji 1280x720..1920x1080); telefon/iPad boleh skrol.
 - Logo bank: kotak .pc-banklogo berstrok putih; fail /bank/fpx.png (jalur kuning bawah), /bank/cimb.png, /bank/maybank.png
-  (BELUM ADA - menunggu ustaz muat naik sebagai lampiran fail; sementara guna lencana FPX / ikon bank).
+  SUDAH ADA (192px, segi empat penuh, sama saiz) daripada fail ustaz. Bank baharu: tambah /bank/<nama>.png (pcBankLogo).
 - Hero: padding atas dikurangkan (#utama > .wrap).
 
 ## SEO / Google
