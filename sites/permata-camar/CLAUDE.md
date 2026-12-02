@@ -75,7 +75,7 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
 - Seksyen Kewangan: baris "Bayar melalui FPX" di ATAS akaun bank (saiz sama) -> popup /sumbangan/fpx (tajuk Sumbangan Kewangan).
   Lencana "FPX" teks sementara: ganti dengan logo FPX rasmi bila ustaz beri fail.
 - Pautan FPX (CHIP): https://pay.chip-in.asia/OM2dMuQArFfQd0ShWr = lalai (window.pcFpxUrl; admin fpxUrl menggantikan jika diisi).
-  (1) Kewangan: baris "Bayar melalui FPX" = TERUS ke link (tab baharu). (2) Popup Peralatan/Makanan > Maklumat FPX > butang "Sumbangan FPX" (tab baharu). rel="noopener noreferrer".
+  (1) Kewangan: baris "Bayar melalui FPX" = TERUS ke link (tab baharu). (2) Popup Peralatan/Makanan > Maklumat FPX > butang "Sumbangan FPX" HIJAU (#16a34a, tab baharu). rel="noopener noreferrer".
   JANGAN buat butang "Derma Sekarang" (arahan ustaz). Tiada API key/secret dalam kod.
 
 ## SEO / Google
