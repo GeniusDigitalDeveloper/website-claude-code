@@ -45,3 +45,6 @@ next-env.d.ts
 *-debug.log
 firestore.gabung.rules
 firebase.*-deploy.json
+
+# sandaran rules semasa deploy
+/.deploy/

@@ -107,7 +107,7 @@ export default function Utama() {
           sk={SEKSYEN.rendah}
           tajuk="Sekolah Rendah"
           ket="Tahun 1 hingga Tahun 6"
-          butiran={<ul className="space-y-1 text-muted"><li><b className="text-fg">Peperiksaan:</b> gred UASA (T4–6)</li><li><b className="text-fg">PBD:</b> markah → TP</li></ul>}
+          butiran={<ul className="space-y-1 text-muted"><li><b className="text-fg">Peperiksaan:</b> peratus → gred A–F (Tahun 1–6)</li><li><b className="text-fg">PBD:</b> markah PBD → TP (asing)</li></ul>}
         />
         <KadBahagian
           href="/menengah/"
