@@ -34,7 +34,7 @@ function Kepala({ sub }: { sub: string }) {
   return (
     <div className="mb-6 flex flex-col items-center text-center">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/icon.svg" alt="" className="mb-3 size-16" />
+      <img src="/brand/logo.png" alt="Logo Pemarkahan Akademik" className="mb-3 size-24 object-contain" />
       <h1 className="text-2xl font-bold tracking-tight">Sistem Pemarkahan Akademik</h1>
       <p className="text-sm text-muted">{sub}</p>
     </div>

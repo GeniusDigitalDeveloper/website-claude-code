@@ -24,7 +24,7 @@ function Logo({ kecil }: { kecil?: boolean }) {
   return (
     <Link href="/" className="flex min-w-0 items-center gap-3" aria-label="Utama — Pemarkahan Akademik">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/icon.svg" alt="" className="size-10 shrink-0" />
+      <img src="/brand/logo-128.png" alt="" className="size-10 shrink-0 object-contain" />
       {!kecil && (
         <div className="min-w-0 leading-tight">
           <div className="truncate font-[family-name:var(--font-jakarta)] text-[15px] font-extrabold tracking-tight text-fg">Pemarkahan Akademik</div>
