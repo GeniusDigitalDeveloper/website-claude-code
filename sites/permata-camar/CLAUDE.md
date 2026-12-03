@@ -93,6 +93,12 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
 - poster/Poster-FPX-PermataCamar-1x1.png (2160x2160) dari poster/poster-fpx-1x1.html; banner 1920x1080 (render 3840x2160) dari poster/poster-fpx-1920x1080.html. QR (qr-fpx.png) = https://pay.chip-in.asia/OM2dMuQArFfQd0ShWr (disahkan jsQR).
 - Ikon aplikasi AWAM: /app/awam-logo-192.png & 512 (logo PNG berstrok putih, LUTSINAR, tiada kotak putih). Admin tidak diubah.
 
+## Salinan untuk subdomain interactivelink (2026-12-03)
+- index-interactivelink.html = DIJANA daripada index.html oleh tools/build_interactivelink.py (deploy.sh menjalankannya).
+  JANGAN sunting tangan. index.html kekal untuk permatacamar.org (ustaz: jangan ubah kod terkini dalam buku preview).
+- Beza: window.PC_EMBED=true (penghala tidak ubah URL), gambar/fail -> https://permatacamar.org/..., Borang & kongsi berita -> permatacamar.org.
+- Tab buku preview: index-interactivelink.html (selepas index.html).
+
 ## SEO / Google
 - index.html: canonical https://permatacamar.org/, JSON-LD (WebSite "Permata Camar" + NGO), og:url. admin.html: noindex.
 - hosting/public: robots.txt (Disallow /admin), sitemap.xml, logo-camar.png, favicon.ico + favicon-48/96/144/192.png (ikon Google: fail sebenar, gandaan 48px; JANGAN guna data URL). Search Console: harta Domain permatacamar.org (TXT di Namecheap).

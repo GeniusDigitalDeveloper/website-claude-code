@@ -2,6 +2,7 @@ import html, base64, os, sys
 SITE=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 QA=sys.argv[1]; OUT=sys.argv[2]; NOTE=sys.argv[3] if len(sys.argv)>3 else ''
 files=[('index','index.html','Laman awam · satu fail lengkap (HTML + CSS + JS + sambungan Firebase), salin semua sekali gus'),
+ ('il','index-interactivelink.html','Laman awam KHAS subdomain interactivelink · salinan berasingan (index.html kekal untuk permatacamar.org)'),
  ('admin','admin.html','Panel admin · satu fail lengkap (HTML + CSS + JS + sambungan Firebase), salin semua sekali gus'),
  ('tk','terima-kasih.html','Laman ucapan terima kasih (tersembunyi) · untuk redirect payment gateway'),
  ('rtdb','database.rules.json','Rules Realtime Database · tampal di Firebase Console → Realtime Database → Rules'),
