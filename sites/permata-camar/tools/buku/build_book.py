@@ -10,7 +10,7 @@ files=[('index','index.html','Laman awam · satu fail lengkap (HTML + CSS + JS +
 def img(n): return 'data:image/jpeg;base64,'+base64.b64encode(open(os.path.join(QA,n),'rb').read()).decode()
 tabs=['<button role="tab" id="t-pv" aria-selected="true" data-p="pv">Pratonton</button>']
 panels=[]
-shots=[x for x in [('poster-fpx.jpg','Poster FPX · 1:1 (1080×1080)'),('poster-fpx-1920.jpg','Banner FPX · 1920×1080'),('index.jpg','Laman awam · desktop'),('index-m.jpg','Laman awam · telefon'),('kewangan.jpg','Popup Sumbangan Kewangan'),('sumbangan.jpg','Popup Sumbangan Makanan / Peralatan'),('lawatan.jpg','Popup Borang Lawatan'),('kalendar.jpg','Kalendar Melayu · waktu Pahang'),('terima-kasih.jpg','Laman Terima Kasih (tersembunyi)'),('admin.jpg','Panel admin')] if os.path.exists(os.path.join(QA,x[0]))]
+shots=[x for x in [('poster-jumaat.jpg','Poster Salam Jumaat · 1:1 (QR laman web + DuitNow)'),('poster-jumaat-1920.jpg','Poster Salam Jumaat · 1920×1080'),('poster-fpx.jpg','Poster FPX · 1:1 (1080×1080)'),('poster-fpx-1920.jpg','Banner FPX · 1920×1080'),('index.jpg','Laman awam · desktop'),('index-m.jpg','Laman awam · telefon'),('kewangan.jpg','Popup Sumbangan Kewangan'),('sumbangan.jpg','Popup Sumbangan Makanan / Peralatan'),('lawatan.jpg','Popup Borang Lawatan'),('kalendar.jpg','Kalendar Melayu · waktu Pahang'),('terima-kasih.jpg','Laman Terima Kasih (tersembunyi)'),('admin.jpg','Panel admin')] if os.path.exists(os.path.join(QA,x[0]))]
 pv='<section class="panel" id="p-pv"><div class="note">'+NOTE+'</div><div class="shots">'+''.join(
  f'<figure class="{ "phone" if "-m" in f else "" }"><img src="{img(f)}" alt="{c}"><figcaption>{c}</figcaption></figure>' for f,c in shots)+'</div></section>'
 panels.append(pv)
