@@ -22,14 +22,14 @@
   .brand .jawi { width:440px; height:auto; }
   .brand .rumi { font-size:13px; font-weight:700; letter-spacing:.34em; color:#b08d24; text-transform:uppercase; padding-left:.34em; }
   /* tajuk */
-  .ar-head { margin-top:16px; font-family:'Amiri',serif; font-weight:700; font-size:40px; line-height:1.5; color:#b08d24; }
-  .title { font-family:'Great Vibes',cursive; font-size:96px; line-height:.95; color:#800000; margin-top:-6px; }
+  .ar-head { margin-top:8px; font-family:'Amiri',serif; font-weight:700; font-size:40px; line-height:1.5; color:#b08d24; }
+  .title { font-family:'Great Vibes',cursive; font-size:90px; line-height:.95; color:#800000; margin-top:-6px; }
   .orn { margin-top:8px; display:flex; align-items:center; gap:14px; color:#b08d24; font-size:13px; font-weight:700; letter-spacing:.3em; text-transform:uppercase; }
   .orn::before, .orn::after { content:""; width:60px; height:1px; background:linear-gradient(90deg, transparent, #b08d24); }
   .orn::after { transform:scaleX(-1); }
   /* hadis */
-  .hadis { margin-top:16px; width:100%; background:#fff; border:1px solid #efe2cc; border-radius:24px; padding:16px 26px 14px; box-shadow:0 18px 30px -26px rgba(74,0,10,.6); position:relative; }
-  .hadis .ar { font-family:'Amiri',serif; font-weight:700; font-size:30px; color:#4a000a; line-height:1.7; }
+  .hadis { margin-top:12px; width:100%; background:#fff; border:1px solid #efe2cc; border-radius:24px; padding:16px 26px 14px; box-shadow:0 18px 30px -26px rgba(74,0,10,.6); position:relative; }
+  .hadis .ar { font-family:'Amiri',serif; font-weight:700; font-size:28px; color:#4a000a; line-height:1.6; }
   .hadis .ms { font-family:'Lora',serif; font-style:italic; font-size:20px; color:#4b3434; line-height:1.4; }
   .hadis .src { margin-top:4px; font-size:13px; font-weight:600; color:#b08d24; letter-spacing:.05em; }
   /* amalan */
@@ -37,12 +37,12 @@
   .amalan span { display:inline-flex; align-items:center; gap:8px; padding:8px 16px; border-radius:999px; background:linear-gradient(135deg,#800000,#4a000a); color:#fff; font-size:15px; font-weight:600; box-shadow:inset 0 -3px 0 rgba(212,175,55,.75); }
   .amalan i { color:#e6c862; }
   /* QR */
-  .qrs { margin-top:18px; display:flex; gap:22px; justify-content:center; align-items:stretch; }
+  .qrs { margin-top:14px; display:flex; gap:22px; justify-content:center; align-items:stretch; }
   .qcard { background:#fff; border-radius:24px; padding:12px 14px 10px; box-shadow:0 24px 40px -26px rgba(74,0,10,.6); border:2px solid #fff; outline:1px solid #ecdcc0; display:flex; flex-direction:column; align-items:center; }
   .qcard .lbl { font-size:13px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#b08d24; }
-  .qcard .web { width:240px; height:240px; display:block; margin-top:6px; }
+  .qcard .web { width:230px; height:230px; display:block; margin-top:6px; }
   .qcard .url { margin-top:6px; font-size:15px; font-weight:600; color:#800000; }
-  .qcard .dn { height:292px; width:auto; display:block; margin-top:4px; border-radius:14px; }
+  .qcard .dn { height:280px; width:auto; display:block; margin-top:4px; border-radius:14px; }
   .qcard .note { margin-top:4px; font-size:12.5px; color:#6b5550; }
   .sedekah { position:absolute; left:64px; right:64px; text-align:center; }
   /* bawah */
@@ -56,6 +56,8 @@
   .band .url { display:flex; flex-direction:column; align-items:flex-start; gap:2px; background:#fff; color:#800000; font-weight:600; font-size:19px; line-height:1.3; padding:10px 22px; border-radius:18px; box-shadow:0 0 0 5px rgba(236,217,166,.35); white-space:nowrap; }
   .band .url span { display:inline-flex; align-items:center; gap:10px; }
   .band .url i { font-size:17px; color:#111; }
+  .hadis .fa { font-family:'Poppins',sans-serif; margin-bottom:6px; font-size:13px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:#b08d24; }
+  .hadis .ms { font-size:17px !important; }
 </style>
 </head>
 <body>
@@ -72,9 +74,10 @@
     <div class="orn">Penghulu segala hari</div>
 
     <div class="hadis">
-      <div class="ar" lang="ar" dir="rtl">خَيْرُ يَوْمٍ طَلَعَتْ عَلَيْهِ الشَّمْسُ يَوْمُ الْجُمُعَةِ</div>
-      <div class="ms">“Sebaik-baik hari yang matahari terbit padanya ialah hari Jumaat.”</div>
-      <div class="src">Hadis riwayat Muslim</div>
+      <div class="fa">Firman Allah S.W.T</div>
+      <div class="ar" lang="ar" dir="rtl">وَيَسْأَلُونَكَ عَنِ الْيَتَامَى قُلْ إِصْلاَحٌ لَّهُمْ خَيْرٌ</div>
+      <div class="ms">“Dan mereka bertanyakan kepada mu (wahai Muhammad) terhadap anak&#8209;anak yatim. Katakanlah bahawa berbuat islah (kebaikan) kepada mereka itu (anak&#8209;anak yatim) adalah merupakan suatu kebaikan.”</div>
+      <div class="src">Surah Al-Baqarah, ayat 220</div>
     </div>
 
     <div class="amalan">
