@@ -515,6 +515,13 @@
 @keyframes fpxRing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.08,1.35)}}
 :root .kp-green:hover{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){:root .kp-green,:root .kp-green::after{animation:none}}
+/* FPX dimatikan oleh admin (dalam proses kelulusan): kotak/butang kekal kelihatan tetapi tidak boleh ditekan */
+:root .kp-green.kp-off{animation:none;background:#f5f5f4;color:#57534e;border:1.5px dashed #a8a29e;box-shadow:none;filter:none;cursor:not-allowed;flex-direction:column;gap:2px;line-height:1.2}
+:root .kp-green.kp-off:hover{background:#f5f5f4;color:#57534e}
+:root .kp-green.kp-off::after{display:none}
+:root .kp-off-s{display:block;font-size:.72rem;font-weight:500;color:#78716c}
+:root .pc-fpx-off{cursor:not-allowed}
+:root .pc-fpx-off .pc-banklogo{opacity:.7}
 /* Lencana No. Pendaftaran ROS (hero) */
 .pc-ros{display:inline-flex;align-items:center;gap:10px;margin:2px auto 0;padding:7px 16px 7px 7px;border-radius:999px;background:rgba(255,255,255,.82);border:1px solid #ead9b2;box-shadow:0 10px 24px -18px rgba(74,0,10,.55);font-size:13px;color:#5a3a2a;flex-wrap:wrap;justify-content:center;max-width:100%}
 .pc-ros-ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#800000,#4a000a);color:#e6c862;font-size:13px;flex:none}
@@ -1609,7 +1616,15 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         /* ---------- Bank ---------- */
         window.renderBankAccounts = function() {
             const banks = arr(window.appState.bankAccounts);
-            const fpxRow = `
+            const fpxRow = !window.pcFpxOn() ? `
+                <div class="pc-fpx-off w-full text-left flex items-center gap-4 rounded-2xl bg-white/[.06] border border-white/10 p-4" aria-disabled="true" title="Sumbangan FPX dalam proses kelulusan">
+                    ${window.pcBankLogo('fpx')}
+                    <div class="min-w-0 flex-1">
+                        <span class="block text-[11px] tracking-[.18em] uppercase text-gold-300 font-semibold truncate">Dalam proses kelulusan</span>
+                        <span class="block font-semibold text-lg sm:text-xl tracking-wide text-white truncate">Bayar melalui FPX</span>
+                    </div>
+                    <span class="w-11 h-11 rounded-xl bg-white/10 text-gold-300 grid place-items-center shrink-0"><i class="fa-solid fa-lock"></i></span>
+                </div>` : `
                 <a href="${esc(window.pcFpxUrl())}" target="_blank" rel="noopener noreferrer" class="w-full text-left flex items-center gap-4 rounded-2xl bg-white/[.06] border border-white/10 p-4 hover:border-gold-500/40 transition" aria-label="Bayar melalui FPX (dibuka dalam tab baharu)">
                     ${window.pcBankLogo('fpx')}
                     <div class="min-w-0 flex-1">
@@ -1892,6 +1907,8 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             return `<span class="pc-banklogo${key === 'fpx' ? ' fpx' : ''}" aria-hidden="true">${window.pcBankLogoOk[key] === false ? fb : `<img src="https://permatacamar.org/bank/${key}.png" alt="" onerror="window.pcBankLogoOk['${key}']=false;this.outerHTML=${JSON.stringify(fb).replace(/"/g, '&quot;')}">`}</span>`;
         };
         window.pcBankLogoOk = window.pcBankLogoOk || {};
+        // Suis admin (Akaun Bank & QR > Pembayaran FPX). Lalai: TUTUP selagi admin belum mengaktifkannya.
+        window.pcFpxOn = function() { return (window.appState || {}).fpxEnabled === true; };
         window.pcFpxUrl = function() { const u = String((window.appState || {}).fpxUrl || '').trim(); return /^https?:\/\//i.test(u) ? u : 'https://pay.chip-in.asia/OM2dMuQArFfQd0ShWr'; };
         window.pcMapsUrl = function() { const u = (window.appState || {}).googleMapsUrl || ''; return /^https?:\/\//i.test(u) && !/ApQmDpPC9U7h6mxi6/.test(u) ? u : 'https://maps.app.goo.gl/4KKB2YzNM3j1bEJg8'; };
         window.renderContact = function() {
@@ -2650,7 +2667,10 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
     };
     function fillSumbangan() {
         var s = S(), fpx = window.pcFpxUrl ? window.pcFpxUrl() : String(s.fpxUrl || '').trim(), okFpx = /^https?:\/\//i.test(fpx);
-        $('kpFpxBtn').hidden = !okFpx; if (okFpx) $('kpFpxBtn').href = fpx; $('kpFpxNone').hidden = okFpx;
+        var on = !window.pcFpxOn || window.pcFpxOn(), fb = $('kpFpxBtn');
+        $('kpFpxNone').hidden = okFpx; fb.hidden = !okFpx;
+        if (okFpx && on) { fb.href = fpx; fb.classList.remove('kp-off'); fb.removeAttribute('aria-disabled'); fb.removeAttribute('tabindex'); fb.removeAttribute('title'); fb.innerHTML = '<i class="fa-solid fa-hand-holding-heart"></i> Sumbangan FPX'; }
+        else if (okFpx) { fb.removeAttribute('href'); fb.classList.add('kp-off'); fb.setAttribute('aria-disabled', 'true'); fb.setAttribute('tabindex', '-1'); fb.title = 'Sumbangan FPX dalam proses kelulusan'; fb.innerHTML = '<span><i class="fa-solid fa-lock"></i> Sumbangan FPX</span><span class="kp-off-s">Dalam proses kelulusan</span>'; }
         var fl = $('kpFpxLogo'); if (fl && window.pcBankLogo && !fl.firstChild) fl.innerHTML = window.pcBankLogo('fpx');
         $('kpBanks').innerHTML = list(s.bankAccounts).map(function (b) {
             return '<div class="kp-bank kp-scard">' + (window.pcBankLogo ? window.pcBankLogo(b.name) : '') + '<div class="n"><span>' + esc(b.name) + '</span><b>' + esc(b.number) + '</b></div>' +

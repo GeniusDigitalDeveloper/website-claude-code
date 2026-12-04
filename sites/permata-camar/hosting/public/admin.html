@@ -176,6 +176,17 @@
             #printableInquiryModal { position:absolute; left:0; top:0; width:100%; background:#fff; }
             .no-print { display:none !important; }
         }
+        /* Suis ON/OFF FPX */
+        .fpx-sw { display:flex; align-items:center; gap:14px; padding:14px 16px; border-radius:14px; border:1px solid #e7e5e4; background:#fafaf9; margin-bottom:16px; }
+        .fpx-sw .t { flex:1; min-width:0; }
+        .fpx-sw .t b { display:block; font-size:.95rem; color:#1c1917; }
+        .fpx-sw .t span { display:block; font-size:.78rem; color:#57534e; margin-top:2px; }
+        .fpx-sw .st { font-size:.72rem; font-weight:700; letter-spacing:.06em; padding:4px 10px; border-radius:999px; white-space:nowrap; }
+        .fpx-sw.on .st { background:#dcfce7; color:#166534; } .fpx-sw.off .st { background:#fee2e2; color:#991b1b; }
+        .fpx-tg { position:relative; width:58px; height:32px; border-radius:999px; background:#d6d3d1; border:0; cursor:pointer; flex:none; transition:background .2s; }
+        .fpx-tg::after { content:""; position:absolute; top:4px; left:4px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.25); transition:transform .2s; }
+        .fpx-sw.on .fpx-tg { background:#16a34a; } .fpx-sw.on .fpx-tg::after { transform:translateX(26px); }
+        .fpx-tg:focus-visible { outline:3px solid #f59e0b; outline-offset:2px; }
     </style>
 <style id="pcI-css">
 :root .pcI-btn{display:none;align-items:center;justify-content:center;gap:.5rem;font-weight:600;font-size:13px;line-height:1;padding:.72rem 1.15rem;border-radius:999px;border:1.5px solid #7a1018;color:#7a1018;background:#fff;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
@@ -679,8 +690,8 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                         </div>
                     </div>
                     <div class="card">
-                        <div class="card-head"><div><h3>Pembayaran FPX</h3><p>Pautan sistem pembayaran FPX untuk butang "Teruskan ke Pembayaran FPX" di laman awam.</p></div></div>
-                        <div class="card-body"><label class="lbl" for="editFpxUrl">Pautan Pembayaran FPX</label><input type="url" id="editFpxUrl" placeholder="https://pay.chip-in.asia/OM2dMuQArFfQd0ShWr" class="inp"><p class="text-xs text-stone-500 mt-2">Pautan pembayaran CHIP (FPX). Jika dikosongkan, laman awam guna pautan lalai ini.</p></div>
+                        <div class="card-head"><div><h3>Pembayaran FPX</h3><p>Pautan sistem pembayaran FPX untuk butang "Sumbangan FPX" dan baris "Bayar melalui FPX" di laman awam.</p></div></div>
+                        <div class="card-body"><div id="fpxSwitch" class="fpx-sw off"><div class="t"><b>Akses FPX untuk pengguna</b><span id="fpxSwitchTxt">TUTUP: butang FPX dipaparkan tetapi tidak boleh ditekan ("Dalam proses kelulusan").</span></div><span class="st" id="fpxSwitchSt">OFF</span><button type="button" class="fpx-tg" id="fpxToggle" role="switch" aria-checked="false" aria-label="Hidupkan atau matikan akses FPX untuk pengguna" onclick="toggleFpxAccess()"></button></div><label class="lbl" for="editFpxUrl">Pautan Pembayaran FPX</label><input type="url" id="editFpxUrl" placeholder="https://pay.chip-in.asia/OM2dMuQArFfQd0ShWr" class="inp"><p class="text-xs text-stone-500 mt-2">Pautan pembayaran CHIP (FPX). Jika dikosongkan, laman awam guna pautan lalai ini.</p></div>
                     </div>
                     <div class="flex justify-end"><button onclick="saveBankModule()" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Simpan Bank & QR</button></div>
                 </section>
@@ -1224,7 +1235,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 setVal('editSocialTiktok', s.socialTiktok);
                 setVal('editSocialYt', s.socialYt);
 
-                setVal('editQrUrl', s.qrCodeImage); $('prevQr').src = s.qrCodeImage || ''; if ($('editFpxUrl')) setVal('editFpxUrl', s.fpxUrl || 'https://pay.chip-in.asia/OM2dMuQArFfQd0ShWr');
+                setVal('editQrUrl', s.qrCodeImage); $('prevQr').src = s.qrCodeImage || ''; if ($('editFpxUrl')) setVal('editFpxUrl', s.fpxUrl || 'https://pay.chip-in.asia/OM2dMuQArFfQd0ShWr'); if (window.renderFpxSwitch) window.renderFpxSwitch();
             });
 
             [window.renderChecklistItems, window.renderAdminBanners, window.renderAdminAlumni, window.renderAdminVideoAlbum, window.renderAdminNews,
@@ -1598,6 +1609,20 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             window.appState.bankAccounts.splice(idx, 1);
             window.renderAdminBanks();
             saveAndNotify('Akaun bank telah dipadam.');
+        };
+        window.renderFpxSwitch = function() {
+            const on = (window.appState || {}).fpxEnabled === true, w = $('fpxSwitch'); if (!w) return;
+            w.classList.toggle('on', on); w.classList.toggle('off', !on);
+            $('fpxToggle').setAttribute('aria-checked', on ? 'true' : 'false');
+            $('fpxSwitchSt').textContent = on ? 'ON' : 'OFF';
+            $('fpxSwitchTxt').textContent = on ? 'BUKA: pengguna boleh klik butang FPX dan terus ke pautan pembayaran.' : 'TUTUP: butang FPX dipaparkan tetapi tidak boleh ditekan ("Dalam proses kelulusan").';
+        };
+        window.toggleFpxAccess = function() {
+            const on = (window.appState || {}).fpxEnabled !== true;
+            if (!confirm(on ? 'Aktifkan FPX? Pengguna akan boleh klik butang FPX dan terus ke pautan pembayaran.' : 'Matikan FPX? Butang FPX akan dipaparkan tetapi tidak boleh ditekan.')) return;
+            window.appState.fpxEnabled = on; window.renderFpxSwitch();
+            const msg = on ? 'FPX diaktifkan: pengguna kini boleh klik butang FPX.' : 'FPX dimatikan: butang FPX dipaparkan tetapi tidak boleh ditekan.';
+            if (window.fastSaveKey) window.fastSaveKey('fpxEnabled', on, msg); else saveAndNotify(msg);
         };
         window.saveBankModule = function() {
             window.appState.qrCodeImage = getVal('editQrUrl');
@@ -3017,7 +3042,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
 /* ===== Kemas kini automatik (tanpa Shift+F5): semak versi setiap 20 saat dan bila halaman/aplikasi dibuka semula.
    Versi baharu -> muat semula sendiri, kekal di bahagian yang sama. Ditangguh jika pengguna sedang mengisi borang. ===== */
 (function () {
-    var BUILD = '20261204010905';
+    var BUILD = '20261204031816';
     if (BUILD === '__PC_' + 'BUILD__' || location.protocol !== 'https:') return;   // salinan tempatan / ujian
     var pending = false, bar = null;
     function busy() { return typeof window.pcBusy === 'function' ? !!window.pcBusy() : false; }
