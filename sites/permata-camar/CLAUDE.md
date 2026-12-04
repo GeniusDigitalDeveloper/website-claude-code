@@ -65,7 +65,7 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
 ## Laman Terima Kasih (tersembunyi) - 2026-12-02
 - https://permatacamar.org/terima-kasih = fail sendiri terima-kasih.html (BUKAN dalam index.html). Untuk "redirect URL" payment gateway FPX.
 - Tiada pautan dari laman, tiada dalam sitemap, meta noindex + header X-Robots-Tag. JANGAN papar no. rujukan gateway (arahan ustaz).
-  Papar No. Pendaftaran ROS tetap: PPM-015-06-271020I4. status_id=3/failed -> "Belum Berjaya"; 2/pending -> "Dalam Proses".
+  Papar No. Pendaftaran ROS tetap: PPM-015-06-27102014 (dibetulkan 2026-12-04; dulu tersalah '271020I4'). status_id=3/failed -> "Belum Berjaya"; 2/pending -> "Dalam Proses".
 - Buku preview: link ini PALING ATAS dalam tab Link (arahan ustaz).
 - Reka letak: logo PNG berstrok putih (/logo-camar-strok.png) kiri + Jawi kanan; desktop/laptop/TV muat 1 skrin TANPA skrol
   (telefon boleh skrol); latar bunga-bunga mekar/terapung/pudar. Gelaran: "Tuan/Puan/Dato'/Datin".
@@ -98,6 +98,9 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
   JANGAN sunting tangan. index.html kekal untuk permatacamar.org (ustaz: jangan ubah kod terkini dalam buku preview).
 - Beza: window.PC_EMBED=true (penghala tidak ubah URL), gambar/fail -> https://permatacamar.org/..., Borang & kongsi berita -> permatacamar.org.
 - Tab buku preview: index-interactivelink.html (selepas index.html).
+
+## No. Pendaftaran ROS: PPM-015-06-27102014
+- Laman utama: lencana di hero (bawah moto) + footer + JSON-LD NGO.identifier. Juga di /terima-kasih. (Untuk pendaftaran payment gateway.)
 
 ## SEO / Google
 - index.html: canonical https://permatacamar.org/, JSON-LD (WebSite "Permata Camar" + NGO), og:url. admin.html: noindex.
