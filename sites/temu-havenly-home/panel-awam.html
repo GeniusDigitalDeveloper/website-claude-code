@@ -14,20 +14,23 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="TEMU HAVENLY HOME | HOMESTAY KG CEMPAKA KUANTAN">
   <meta property="og:description" content="Nikmati penginapan selesa di Kuantan dengan pengalaman tempahan moden, kalendar dinamik dan perkhidmatan terbaik.">
-  <meta id="ogImageTag" property="og:image" content="https://arleta.site/interactivelink/5719/750936997.jpg">
-  <meta id="ogImageSecureTag" property="og:image:secure_url" content="https://arleta.site/interactivelink/5719/750936997.jpg">
+  <meta id="ogImageTag" property="og:image" content="https://temuhomestay.com/og-image.jpg">
+  <meta id="ogImageSecureTag" property="og:image:secure_url" content="https://temuhomestay.com/og-image.jpg">
   <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="1080">
+  <meta property="og:image:alt" content="Kolam renang dan bangunan Temu Havenly Home waktu senja">
+  <meta property="og:url" content="https://temuhomestay.com/">
+  <meta property="og:site_name" content="TEMU HAVENLY HOME">
 
   <!-- Twitter / X Card Preview -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="TEMU HAVENLY HOME | HOMESTAY KG CEMPAKA KUANTAN">
   <meta name="twitter:description" content="Nikmati penginapan selesa di Kuantan dengan pengalaman tempahan moden, kalendar dinamik dan perkhidmatan terbaik.">
-  <meta id="twitterImageTag" name="twitter:image" content="https://arleta.site/interactivelink/5719/750936997.jpg">
+  <meta id="twitterImageTag" name="twitter:image" content="https://temuhomestay.com/og-image.jpg">
 
   <!-- Generic Link Preview Thumbnail & Dynamic Favicon -->
-  <link id="linkSrcTag" rel="image_src" href="https://arleta.site/interactivelink/5719/750936997.jpg">
+  <link id="linkSrcTag" rel="image_src" href="https://temuhomestay.com/og-image.jpg">
   <!-- Favicon (logo sebenar TEMU, dihos di domain sendiri supaya Google papar dalam carian) -->
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png">
@@ -1411,18 +1414,7 @@
       const logoImg = document.getElementById('publicHeaderLogoImg');
       if (logoImg) logoImg.src = logoUrl;
 
-      const fav = document.getElementById('dynamicFavicon');
-      if (fav) fav.href = logoUrl;
-
-      const ogImg = document.getElementById('ogImageTag');
-      const ogSec = document.getElementById('ogImageSecureTag');
-      const twImg = document.getElementById('twitterImageTag');
-      const linkSrc = document.getElementById('linkSrcTag');
-
-      if (ogImg) ogImg.setAttribute('content', logoUrl);
-      if (ogSec) ogSec.setAttribute('content', logoUrl);
-      if (twImg) twImg.setAttribute('content', logoUrl);
-      if (linkSrc) linkSrc.setAttribute('href', logoUrl);
+      // Favicon & thumbnail share link kekal statik (ikon logo laman web & og-image.jpg)
     }
 
     // Navigasi Pantas Tanpa Sebarang Delay
