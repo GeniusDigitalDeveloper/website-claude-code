@@ -2,6 +2,7 @@
 
 ## WAJIB: hantar buku preview selepas SETIAP kemas kini
 Selepas setiap perubahan, besar atau kecil, terbitkan semula buku preview dan beri link kepada ustaz. Jangan tunggu ustaz minta.
+**SETIAP balasan kepada ustaz mesti ada link buku preview**, tidak kira soalan apa (termasuk copywriting, soalan biasa, tiada perubahan kod). Terbitkan semula buku (Artifact, fail sama) dan beri link di hujung balasan. Ustaz dah tegur kerana terlepas.
 - Artifact sedia ada: https://claude.ai/artifact/KRdLpENQYuRtSBpAWfXVVn. Kemas kini artifact yang sama (`url`), jangan buat link baharu.
 - Tab mengikut susunan: Pratonton, Link, index.html, admin.html, database.rules.json, firestore.rules. Tiada tab lain.
 - Bina: `python3 -I tools/buku/build_book.py tools/buku <output.html> "<nota HTML: apa berubah + had>"`
