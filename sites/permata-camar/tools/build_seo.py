@@ -12,7 +12,7 @@ Hasil (dalam hosting/public/):
 Kandungan pratapis diletak di dalam bekas yang sama (#newsList, #sequentialGalleryFeed) yang akan
 ditulis semula oleh JavaScript sebaik data masa nyata tiba, jadi pengunjung melihat laman yang sama seperti biasa.
 Guna: python3 -I tools/build_seo.py <appData.json>   (dijalankan oleh tools/deploy.sh)"""
-import os, re, sys, json, html, datetime, glob
+import os, re, sys, json, html, datetime, glob, base64, hashlib, urllib.request
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUB = os.path.join(root, 'hosting', 'public')
@@ -20,7 +20,11 @@ SITE = 'https://permatacamar.org'
 ORG = 'Kompleks Anak Yatim Permata Camar'
 BULAN = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis']
 
-data = json.load(open(sys.argv[1], encoding='utf-8')) or {}
+data = json.load(open(sys.argv[-1], encoding='utf-8')) or {}
+# Cap jari kandungan berita/galeri: automasi (GitHub Actions) deploy semula hanya bila ia berubah.
+SIG = hashlib.sha256(json.dumps({k: data.get(k) for k in ('newsCards', 'terasGalleries', 'terasTitles')}, sort_keys=True, ensure_ascii=False).encode('utf-8')).hexdigest()
+if '--sig' in sys.argv:
+    print(SIG); sys.exit(0)
 base = open(os.path.join(PUB, 'index.html'), encoding='utf-8').read()
 if 'id="pcSeoNews"' in base:
     sys.exit('index.html sudah diproses: salin semula daripada sumber dahulu (tools/deploy.sh).')
@@ -37,9 +41,40 @@ def text(s):
     s = re.sub(r'<[^>]+>', '', s)
     return re.sub(r'\s+', ' ', html.unescape(s)).strip()
 
+DB = 'https://permata-camar-default-rtdb.asia-southeast1.firebasedatabase.app'
+_media = {}
+
+def media_file(ref):
+    """Gambar yang admin simpan dalam pangkalan data (pcm:<id> atau data:) -> fail awam /m/<sha>.<ext>.
+    Baca sahaja (GET); tiada tulisan ke pangkalan data."""
+    if ref in _media: return _media[ref]
+    out = ''
+    try:
+        d = ref
+        if ref.startswith('pcm:'):
+            mid = ref[4:]
+            if re.match(r'^[\w-]+$', mid):
+                with urllib.request.urlopen(DB + '/media/' + mid + '.json', timeout=60) as r:
+                    d = json.loads(r.read().decode('utf-8')) or ''
+        m = re.match(r'^data:image/(jpeg|jpg|png|webp);base64,(.+)$', str(d), re.S)
+        if m:
+            raw = base64.b64decode(m.group(2))
+            ext = {'jpeg': 'jpg'}.get(m.group(1), m.group(1))
+            name = hashlib.sha256(raw).hexdigest()[:20] + '.' + ext
+            fp = os.path.join(PUB, 'm', name)
+            if not os.path.exists(fp):
+                os.makedirs(os.path.dirname(fp), exist_ok=True)
+                open(fp, 'wb').write(raw)
+            out = SITE + '/m/' + name
+    except Exception as e:
+        print('Amaran: gambar %s tidak dapat dimuat (%s)' % (ref[:40], e), file=sys.stderr)
+    _media[ref] = out
+    return out
+
 def img(u):
     u = str(u or '').strip()
-    if not re.match(r'^https?://', u): return ''          # rujukan pcm:/data: tidak boleh jadi pautan awam
+    if u.startswith('pcm:') or u.startswith('data:'): return media_file(u)
+    if not re.match(r'^https?://', u): return ''
     return re.sub(r'^https://permata-camar\.web\.app/', SITE + '/', u)
 
 def fdate(d):
@@ -193,3 +228,4 @@ rows = [u(SITE + '/', today, 'weekly', '1.0'), u(SITE + '/berita', latest, 'dail
 rows += [u(SITE + '/berita/' + n['id'], n['date'], 'monthly', '0.8') for n in news]
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s\n</urlset>\n' % '\n'.join(rows))
 print('SEO: %d berita, %d gambar galeri, sitemap %d alamat' % (len(news), len(gallery), len(rows)))
+write('seo-sig.txt', SIG + '\n')

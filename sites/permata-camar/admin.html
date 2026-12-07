@@ -1907,6 +1907,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             if (!d) return;
             $('nfTitle').style.fontFamily = fontStack(d.titleFont);
             $('nfTitle').style.textAlign = d.titleAlign;
+            $('nfTitle').style.fontSize = d.titleSize ? d.titleSize + 'pt' : '';
             $('nfBody').style.fontFamily = fontStack(d.bodyFont);
             $('nfBody').style.textAlign = d.bodyAlign;
             if (typeof syncAlign === 'function') syncAlign();
@@ -1923,6 +1924,8 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             const im = $('nfHeaderImg'); if (!im) return;
             if (k === 'w') { im.parentElement.style.width = d.headerW + '%'; $('hdrWv').textContent = d.headerW + '%'; } else im.style.objectPosition = '50% ' + d.headerPos + '%';
         };
+        window.setTitleSize = function(v) { const n = Math.round(Number(v) * 2) / 2; if (!(n >= 12 && n <= 60)) return; window.newsDraft.titleSize = n; newsDirty = true; applyDraftTypography(); };
+        window.titleSizeNow = function() { const d = window.newsDraft; return (d && d.titleSize) || Math.round(parseFloat(getComputedStyle($('nfTitle')).fontSize) * 0.75 * 2) / 2; };
         window.setNewsAlign = function(kind, v) { window.newsDraft[kind + 'Align'] = v; newsDirty = true; applyDraftTypography(); };
 
         /* ---------- Teks kaya (tebal / condong / garis bawah) ----------
@@ -2061,7 +2064,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         function withSel(fn, needText) {
             if (!lastRange) { window.showNotification('Pilih teks dalam berita terlebih dahulu.', 'warn'); return false; }
             const sel = window.getSelection();
-            bodyEl().focus();
+            bodyEl().focus({ preventScroll: true });   // jangan lompat ke bahagian teks berita
             sel.removeAllRanges(); sel.addRange(lastRange);
             if (needText && sel.isCollapsed) { window.showNotification('Pilih (blok) teks yang hendak diformatkan dahulu.', 'warn'); return false; }
             fn(sel);
@@ -2096,8 +2099,14 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             if (!hasSel) { window.setNewsFont('body', v); return; }   // tiada teks dipilih: tukar fon seluruh teks berita
             applyInline('face', v);
         };
-        window.rbSizeSet = v => { const n = Number(v); if (n >= 6 && n <= 96) applyInline('size', n); };
+        window.rbSizeSet = v => { const n = Number(v); if (lastTarget === 'title') { window.setTitleSize(n); setSizeSelect(window.titleSizeNow()); return; } if (n >= 6 && n <= 96) applyInline('size', n); };
         window.rbStep = dir => {
+            if (lastTarget === 'title') {
+                const c = window.titleSizeNow(), T = [12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 44, 48, 54, 60];
+                window.setTitleSize(dir > 0 ? (T.find(v => v > c) || 60) : ([...T].reverse().find(v => v < c) || 12));
+                setSizeSelect(window.titleSizeNow());
+                return;
+            }
             const cur = Number($('fmtSize').value) || 12.5;
             const n = dir > 0 ? (SIZE_LIST.find(v => v > cur) || 72) : ([...SIZE_LIST].reverse().find(v => v < cur) || 8);
             applyInline('size', n);
@@ -2145,7 +2154,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             if (lastTarget === 'title') a = (window.newsDraft && window.newsDraft.titleAlign) || 'left';
             else { const p = selParas()[0]; if (p) a = getComputedStyle(p).textAlign; if (a === 'start') a = 'left'; }
             qsa('#nfRibbon [data-al]').forEach(b => b.classList.toggle('on', b.dataset.al === a));
-            if (lastTarget === 'title' && window.newsDraft) $('fmtFont').value = window.newsDraft.titleFont || '';
+            if (lastTarget === 'title' && window.newsDraft) { $('fmtFont').value = window.newsDraft.titleFont || ''; setSizeSelect(window.titleSizeNow()); }
         }
         document.addEventListener('selectionchange', () => { const sel = getSelection(); if (sel.rangeCount && inEditor(sel.anchorNode)) { lastTarget = 'body'; setTimeout(syncAlign, 0); } });
         window.rbAlign = a => {
@@ -2393,6 +2402,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 titleFont: FONT_STACKS[src && src.titleFont] ? src.titleFont : defFont,
                 bodyFont: FONT_STACKS[src && src.bodyFont] ? src.bodyFont : defFont,
                 titleAlign: ALIGNS.includes(src && src.titleAlign) ? src.titleAlign : 'left',
+                titleSize: (Number(src && src.titleSize) >= 12 && Number(src && src.titleSize) <= 60) ? Number(src.titleSize) : 0,
                 bodyAlign: ALIGNS.includes(src && src.bodyAlign) ? src.bodyAlign : 'justify'
             });
             if (n) {
@@ -2640,7 +2650,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 headerAspect: d.headerAspect || '', headerW: d.headerW || 100, headerPos: d.headerPos ?? 50,
                 photos: photosOut,
                 headerId: d.headerId ?? null,
-                titleFont: d.titleFont, bodyFont: d.bodyFont, titleAlign: d.titleAlign, bodyAlign: d.bodyAlign,
+                titleFont: d.titleFont, bodyFont: d.bodyFont, titleAlign: d.titleAlign, bodyAlign: d.bodyAlign, titleSize: d.titleSize || 0,
                 // Elak simpan gambar base64 dua kali; pautan biasa disimpan untuk keserasian.
                 image: headerUrl.startsWith('data:') ? '' : headerUrl
             };

@@ -120,3 +120,10 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
 - Jangan deploy rules atau tulis data tanpa izin khusus ustaz. Firestore rules ada blok ASET (app lain): jangan buang.
 
 Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
+
+## Halaman berita untuk Google & thumbnail kongsi (2026-12-07)
+- deploy.sh menjalankan tools/build_seo.py: halaman statik /berita/<id> (og:image = gambar HEADER berita), /berita, /galeri, sitemap, seo-sig.txt.
+  Gambar pcm: (dalam pangkalan data) ditukar jadi fail /m/<sha>.jpg semasa deploy (baca sahaja).
+- Berita yang belum dijana -> /berita-baru.html (tiada og:image). Automasi: .github/workflows/permata-camar-berita.yml (setiap 10 min,
+  deploy bila seo-sig berubah). Perlu rahsia FIREBASE_SERVICE_ACCOUNT + fail workflow di branch lalai (perlu izin ustaz).
+- Admin: saiz tajuk berita (A↑/A↓/pilih saiz bila tajuk dipilih) = newsCards.titleSize (pt); toolbar tidak lagi skrol ke teks berita.

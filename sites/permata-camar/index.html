@@ -2091,7 +2091,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 <article class="lg:col-span-8 min-w-0" data-date="${d ? d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) : ''}">
                     <nav class="text-xs text-stone-400 flex items-center gap-2 no-print"><span>Utama</span><i class="fa-solid fa-chevron-right text-[8px]"></i><span>Berita</span><i class="fa-solid fa-chevron-right text-[8px]"></i><span class="text-stone-600">${d ? d.getFullYear() : 'Arkib'}</span></nav>
                     <span class="inline-block mt-6 text-[11px] font-semibold tracking-[.2em] uppercase text-gold-700 border-b-2 border-gold-500 pb-1">${esc(n.tag || 'Berita')}</span>
-                    <h1 class="font-bold text-maroon-950 text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.2] tracking-tight mt-4" style="font-family:${tf};text-align:${ta}">${esc(cleanTitle(n.title))}</h1>
+                    <h1 class="font-bold text-maroon-950 text-3xl sm:text-4xl lg:text-[2.6rem] leading-[1.2] tracking-tight mt-4" style="font-family:${tf};text-align:${ta}${(Number(n.titleSize) >= 12 && Number(n.titleSize) <= 60) ? ';font-size:min(' + Number(n.titleSize) + 'pt,9vw)' : ''}">${esc(cleanTitle(n.title))}</h1>
                     <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-stone-500 mt-6 pb-6 border-b border-stone-200">
                         <span><i class="fa-regular fa-calendar text-gold-600 mr-2"></i>${fmtLong(d)}</span>
                         <span><i class="fa-solid fa-building-columns text-gold-600 mr-2"></i>${esc(s.siteNameTop || '')} ${esc(s.siteNameBottom || '')}</span>
