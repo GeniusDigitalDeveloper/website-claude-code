@@ -1,12 +1,15 @@
 # Permata Camar: bila admin tambah/ubah berita atau galeri, jana semula halaman berita
 # (thumbnail kongsi = gambar header berita) dan deploy Firebase Hosting secara automatik.
-# Perlu rahsia repo: FIREBASE_SERVICE_ACCOUNT (kunci JSON akaun servis projek permata-camar).
+# Log masuk ke Google tanpa kunci rahsia: Workload Identity (pool "github", akaun github-deploy, role Firebase Hosting Admin).
 name: permata-camar-berita
 
 on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+  push:
+    branches: [ccr-0e48f698-6e8bal]
+    paths: [".github/workflows/permata-camar-berita.yml"]
 
 concurrency:
   group: permata-camar-hosting
@@ -14,6 +17,7 @@ concurrency:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   semak-dan-deploy:
@@ -33,22 +37,23 @@ jobs:
           baru=$(python3 -I "$SITE_DIR/tools/build_seo.py" --sig "$RUNNER_TEMP/appData.json")
           lama=$(curl -s --max-time 30 "https://permatacamar.org/seo-sig.txt?t=$(date +%s)" | tr -d '[:space:]' || true)
           echo "baru=$baru lama=$lama"
-          if [ "$baru" != "$lama" ]; then echo "ubah=1" >> "$GITHUB_OUTPUT"; fi
+          if [ "$baru" != "$lama" ] || [ "${{ github.event_name }}" != "schedule" ]; then echo "ubah=1" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Log masuk Google (Workload Identity)
+        if: steps.semak.outputs.ubah == '1'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/245945487775/locations/global/workloadIdentityPools/github/providers/website-claude-code
+          service_account: github-deploy@permata-camar.iam.gserviceaccount.com
 
       - name: Pasang alat
         if: steps.semak.outputs.ubah == '1'
         run: |
           pip install --quiet pillow
-          npm install --global --silent firebase-tools@13
+          npm install --global --silent firebase-tools@15
 
       - name: Deploy hosting
         if: steps.semak.outputs.ubah == '1'
-        env:
-          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
-          if [ -z "$SA" ]; then echo "::warning::Rahsia FIREBASE_SERVICE_ACCOUNT belum ditetapkan; deploy dilangkau"; exit 0; fi
-          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           export FIREBASE_BIN="$(command -v firebase)"
           bash "$SITE_DIR/tools/deploy.sh"
-          rm -f "$RUNNER_TEMP/sa.json"
