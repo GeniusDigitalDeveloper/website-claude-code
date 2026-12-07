@@ -125,5 +125,6 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 - deploy.sh menjalankan tools/build_seo.py: halaman statik /berita/<id> (og:image = gambar HEADER berita), /berita, /galeri, sitemap, seo-sig.txt.
   Gambar pcm: (dalam pangkalan data) ditukar jadi fail /m/<sha>.jpg semasa deploy (baca sahaja).
 - Berita yang belum dijana -> /berita-baru.html (tiada og:image). Automasi: .github/workflows/permata-camar-berita.yml (setiap 10 min,
-  deploy bila seo-sig berubah). Perlu rahsia FIREBASE_SERVICE_ACCOUNT + fail workflow di branch lalai (perlu izin ustaz).
+  deploy bila seo-sig berubah). Fail workflow SUDAH di branch lalai (PR #3, merged 2026-12-07). Masih perlu kelayakan deploy:
+  rahsia FIREBASE_SERVICE_ACCOUNT, atau Workload Identity (tetapan GCP disekat pengelas; perlu izin khusus ustaz).
 - Admin: saiz tajuk berita (A↑/A↓/pilih saiz bila tajuk dipilih) = newsCards.titleSize (pt); toolbar tidak lagi skrol ke teks berita.
