@@ -1693,6 +1693,11 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             const sum = String(n.body || n.desc || '').replace(/\s+/g, ' ').trim();
             const text = title + (sum ? '\n\n' + sum.slice(0, 160) + (sum.length > 160 ? '…' : '') : '') + '\n\n' + url;
             const img = newsHeader(n);
+            // Thumbnail kongsi dijana automatik selepas berita disimpan (±10-30 minit). Beri amaran jika belum siap.
+            try {
+                const pg = await fetch(url + '?semak=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
+                if (!/property="og:image"/.test(pg) && !confirm('Gambar thumbnail untuk link berita ini sedang disediakan secara automatik (biasanya 10-30 minit selepas berita disimpan).\n\nJika dikongsi sekarang, link mungkin keluar tanpa gambar.\n\nTekan OK untuk kongsi juga, atau Batal untuk kongsi kemudian.')) return;
+            } catch (e) {}
             try {
                 if (navigator.share) {
                     let files = [];

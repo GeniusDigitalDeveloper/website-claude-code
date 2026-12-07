@@ -1693,6 +1693,11 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             const sum = String(n.body || n.desc || '').replace(/\s+/g, ' ').trim();
             const text = title + (sum ? '\n\n' + sum.slice(0, 160) + (sum.length > 160 ? '…' : '') : '') + '\n\n' + url;
             const img = newsHeader(n);
+            // Thumbnail kongsi dijana automatik selepas berita disimpan (±10-30 minit). Beri amaran jika belum siap.
+            try {
+                const pg = await fetch(url + '?semak=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
+                if (!/property="og:image"/.test(pg) && !confirm('Gambar thumbnail untuk link berita ini sedang disediakan secara automatik (biasanya 10-30 minit selepas berita disimpan).\n\nJika dikongsi sekarang, link mungkin keluar tanpa gambar.\n\nTekan OK untuk kongsi juga, atau Batal untuk kongsi kemudian.')) return;
+            } catch (e) {}
             try {
                 if (navigator.share) {
                     let files = [];
@@ -3052,7 +3057,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
 /* ===== Kemas kini automatik (tanpa Shift+F5): semak versi setiap 20 saat dan bila halaman/aplikasi dibuka semula.
    Versi baharu -> muat semula sendiri, kekal di bahagian yang sama. Ditangguh jika pengguna sedang mengisi borang. ===== */
 (function () {
-    var BUILD = '20261207024847';
+    var BUILD = '20261207025306';
     if (BUILD === '__PC_' + 'BUILD__' || location.protocol !== 'https:') return;   // salinan tempatan / ujian
     var pending = false, bar = null;
     function busy() { return typeof window.pcBusy === 'function' ? !!window.pcBusy() : false; }

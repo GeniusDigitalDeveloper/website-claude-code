@@ -210,6 +210,8 @@ write('spa.html', spa)
 #     Arahan ustaz: link berita JANGAN papar thumbnail laman web; jika tiada gambar berita, biar tiada gambar.
 nb = re.sub(r'\s*<meta (?:property|name)="(?:og:image[^"]*|twitter:image)" content="[^"]*">', '', spa)
 nb = re.sub(r'<title>.*?</title>', '<title>Berita | %s</title>' % ORG, nb, count=1, flags=re.S)
+nb = re.sub(r'\s*<link rel="(?:icon|apple-touch-icon)"[^>]*>', '', nb)   # WhatsApp guna ikon sebagai ganti gambar: buang
+nb = re.sub(r'\s*"logo":\s*"[^"]*",?', '', nb)
 for k in ('og:title', 'twitter:title'):
     nb = re.sub(r'(<meta (?:property|name)="%s" content=")[^"]*' % k, r'\g<1>Berita | Permata Camar', nb, count=1)
 nb = nb.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">', 1)

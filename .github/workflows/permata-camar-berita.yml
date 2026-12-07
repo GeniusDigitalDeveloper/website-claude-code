@@ -5,7 +5,7 @@ name: permata-camar-berita
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 concurrency:
@@ -46,7 +46,7 @@ jobs:
         env:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
-          if [ -z "$SA" ]; then echo "Rahsia FIREBASE_SERVICE_ACCOUNT belum ditetapkan"; exit 1; fi
+          if [ -z "$SA" ]; then echo "::warning::Rahsia FIREBASE_SERVICE_ACCOUNT belum ditetapkan; deploy dilangkau"; exit 0; fi
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           export FIREBASE_BIN="$(command -v firebase)"
