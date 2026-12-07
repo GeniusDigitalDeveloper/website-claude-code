@@ -1,6 +1,8 @@
-# Permata Camar: bila admin tambah/ubah berita atau galeri, jana semula halaman berita
-# (thumbnail kongsi = gambar header berita) dan deploy Firebase Hosting secara automatik.
-# Log masuk ke Google tanpa kunci rahsia: Workload Identity (pool "github", akaun github-deploy, role Firebase Hosting Admin).
+# Permata Camar: pemantau berita hampir masa nyata.
+# Semak data berita/galeri setiap 20 saat; bila admin tambah/ubah berita, jana semula halaman /berita/<id>
+# (thumbnail kongsi = gambar header berita) dan deploy Firebase Hosting (biasanya siap 1-3 minit).
+# Satu job berjalan ~5j40m kemudian memulakan dirinya semula (workflow_dispatch). Jadual 5 minit = sandaran.
+# Log masuk Google tanpa kunci rahsia: Workload Identity (pool "github", akaun github-deploy, role Firebase Hosting Admin).
 name: permata-camar-berita
 
 on:
@@ -12,48 +14,57 @@ on:
     paths: [".github/workflows/permata-camar-berita.yml"]
 
 concurrency:
-  group: permata-camar-hosting
+  group: permata-camar-pantau
   cancel-in-progress: false
 
 permissions:
   contents: read
   id-token: write
+  actions: write
 
 jobs:
-  semak-dan-deploy:
+  pantau-berita:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 355
     env:
       SITE_DIR: sites/permata-camar
+      KERJA: claude/wonderful-wozniak-pexs5a
+      DB: https://permata-camar-default-rtdb.asia-southeast1.firebasedatabase.app/appData.json
     steps:
       - uses: actions/checkout@v4
         with:
           ref: claude/wonderful-wozniak-pexs5a
 
-      - name: Semak sama ada berita/galeri berubah
-        id: semak
-        run: |
-          curl -sf --max-time 60 'https://permata-camar-default-rtdb.asia-southeast1.firebasedatabase.app/appData.json' -o "$RUNNER_TEMP/appData.json"
-          baru=$(python3 -I "$SITE_DIR/tools/build_seo.py" --sig "$RUNNER_TEMP/appData.json")
-          lama=$(curl -s --max-time 30 "https://permatacamar.org/seo-sig.txt?t=$(date +%s)" | tr -d '[:space:]' || true)
-          echo "baru=$baru lama=$lama"
-          if [ "$baru" != "$lama" ] || [ "${{ github.event_name }}" != "schedule" ]; then echo "ubah=1" >> "$GITHUB_OUTPUT"; fi
-
       - name: Log masuk Google (Workload Identity)
-        if: steps.semak.outputs.ubah == '1'
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: projects/245945487775/locations/global/workloadIdentityPools/github/providers/website-claude-code
           service_account: github-deploy@permata-camar.iam.gserviceaccount.com
 
       - name: Pasang alat
-        if: steps.semak.outputs.ubah == '1'
         run: |
           pip install --quiet pillow
           npm install --global --silent firebase-tools@15
 
-      - name: Deploy hosting
-        if: steps.semak.outputs.ubah == '1'
+      - name: Pantau dan deploy
         run: |
           export FIREBASE_BIN="$(command -v firebase)"
-          bash "$SITE_DIR/tools/deploy.sh"
+          tamat=$((SECONDS + 340*60))
+          while [ $SECONDS -lt $tamat ]; do
+            if curl -sf --max-time 30 "$DB" -o "$RUNNER_TEMP/appData.json"; then
+              baru=$(python3 -I "$SITE_DIR/tools/build_seo.py" --sig "$RUNNER_TEMP/appData.json" || true)
+              lama=$(curl -s --max-time 20 "https://permatacamar.org/seo-sig.txt?t=$(date +%s)" | tr -d '[:space:]' || true)
+              if [ -n "$baru" ] && [ "$baru" != "$lama" ]; then
+                echo "$(date -u +%T) berita/galeri berubah -> deploy"
+                git fetch -q origin "$KERJA" && git reset -q --hard FETCH_HEAD
+                bash "$SITE_DIR/tools/deploy.sh" || echo "::warning::deploy gagal, cuba semula kitaran seterusnya"
+              fi
+            fi
+            sleep 20
+          done
+
+      - name: Mula semula pemantau
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run permata-camar-berita.yml --repo "$GITHUB_REPOSITORY" --ref "${{ github.event.repository.default_branch }}" || true
