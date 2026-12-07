@@ -110,6 +110,10 @@
                 window.__sseFailed = true;
                 if (typeof window.attachSdkRealtime === 'function') window.attachSdkRealtime();
             }
+            // Robot enjin carian: ambil data sekali (aliran masa nyata mungkin tidak disokong oleh perender robot)
+            if (/bot|crawl|spider|slurp|facebookexternalhit|whatsapp|lighthouse/i.test(navigator.userAgent || '')) {
+                fetch(URL).then(function (r) { return r.json(); }).then(function (d) { if (!have && d) { tree = d; changed(); } }).catch(function () {});
+            }
             try {
                 var es = new EventSource(URL);
                 es.addEventListener('put', function (e) { try { var m = JSON.parse(e.data); put(m.path, m.data); changed(); } catch (x) {} });

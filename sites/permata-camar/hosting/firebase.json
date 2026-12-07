@@ -101,8 +101,12 @@
     ],
     "rewrites": [
       {
+        "source": "/berita/**",
+        "destination": "/berita-baru.html"
+      },
+      {
         "source": "**",
-        "destination": "/index.html"
+        "destination": "/spa.html"
       }
     ]
   }
