@@ -1,0 +1,54 @@
+# Permata Camar: bila admin tambah/ubah berita atau galeri, jana semula halaman berita
+# (thumbnail kongsi = gambar header berita) dan deploy Firebase Hosting secara automatik.
+# Perlu rahsia repo: FIREBASE_SERVICE_ACCOUNT (kunci JSON akaun servis projek permata-camar).
+name: permata-camar-berita
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: permata-camar-hosting
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  semak-dan-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SITE_DIR: sites/permata-camar
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/wonderful-wozniak-pexs5a
+
+      - name: Semak sama ada berita/galeri berubah
+        id: semak
+        run: |
+          curl -sf --max-time 60 'https://permata-camar-default-rtdb.asia-southeast1.firebasedatabase.app/appData.json' -o "$RUNNER_TEMP/appData.json"
+          baru=$(python3 -I "$SITE_DIR/tools/build_seo.py" --sig "$RUNNER_TEMP/appData.json")
+          lama=$(curl -s --max-time 30 "https://permatacamar.org/seo-sig.txt?t=$(date +%s)" | tr -d '[:space:]' || true)
+          echo "baru=$baru lama=$lama"
+          if [ "$baru" != "$lama" ]; then echo "ubah=1" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Pasang alat
+        if: steps.semak.outputs.ubah == '1'
+        run: |
+          pip install --quiet pillow
+          npm install --global --silent firebase-tools@13
+
+      - name: Deploy hosting
+        if: steps.semak.outputs.ubah == '1'
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then echo "::warning::Rahsia FIREBASE_SERVICE_ACCOUNT belum ditetapkan; deploy dilangkau"; exit 0; fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          export FIREBASE_BIN="$(command -v firebase)"
+          bash "$SITE_DIR/tools/deploy.sh"
+          rm -f "$RUNNER_TEMP/sa.json"
