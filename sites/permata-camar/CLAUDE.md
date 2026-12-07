@@ -126,7 +126,8 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
   Gambar pcm: (dalam pangkalan data) ditukar jadi fail /m/<sha>.jpg semasa deploy (baca sahaja).
 - Berita yang belum dijana -> /berita-baru.html (tiada og:image, tiada ikon).
 - AUTOMASI AKTIF (2026-12-07): .github/workflows/permata-camar-berita.yml di branch lalai (PR #3, #4). Setiap 5 min semak seo-sig;
-  jika berita/galeri berubah -> checkout branch claude/wonderful-wozniak-pexs5a dan jalankan tools/deploy.sh.
+  PEMANTAU BERTERUSAN (PR #5): job semak setiap 20 s; berubah -> git reset ke branch kerja + tools/deploy.sh (diuji: 22 s).
+  Job ~5j40m kemudian mula semula sendiri (workflow_dispatch); jadual 5 min = sandaran.
   Log masuk Google: Workload Identity (pool `github`, provider `website-claude-code`, syarat repo + ref branch lalai) ->
   akaun `github-deploy@permata-camar.iam.gserviceaccount.com` (role Firebase Hosting Admin SAHAJA). Tiada kunci rahsia.
   PENTING: CI deploy kod dari branch kerja, jadi SENTIASA push selepas setiap perubahan (jika tidak, CI boleh deploy kod lama).
