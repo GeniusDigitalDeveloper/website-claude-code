@@ -124,7 +124,10 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 ## Halaman berita untuk Google & thumbnail kongsi (2026-12-07)
 - deploy.sh menjalankan tools/build_seo.py: halaman statik /berita/<id> (og:image = gambar HEADER berita), /berita, /galeri, sitemap, seo-sig.txt.
   Gambar pcm: (dalam pangkalan data) ditukar jadi fail /m/<sha>.jpg semasa deploy (baca sahaja).
-- Berita yang belum dijana -> /berita-baru.html (tiada og:image). Automasi: .github/workflows/permata-camar-berita.yml (setiap 10 min,
-  deploy bila seo-sig berubah). Fail workflow SUDAH di branch lalai (PR #3, merged 2026-12-07). Masih perlu kelayakan deploy:
-  rahsia FIREBASE_SERVICE_ACCOUNT, atau Workload Identity (tetapan GCP disekat pengelas; perlu izin khusus ustaz).
+- Berita yang belum dijana -> /berita-baru.html (tiada og:image, tiada ikon).
+- AUTOMASI AKTIF (2026-12-07): .github/workflows/permata-camar-berita.yml di branch lalai (PR #3, #4). Setiap 5 min semak seo-sig;
+  jika berita/galeri berubah -> checkout branch claude/wonderful-wozniak-pexs5a dan jalankan tools/deploy.sh.
+  Log masuk Google: Workload Identity (pool `github`, provider `website-claude-code`, syarat repo + ref branch lalai) ->
+  akaun `github-deploy@permata-camar.iam.gserviceaccount.com` (role Firebase Hosting Admin SAHAJA). Tiada kunci rahsia.
+  PENTING: CI deploy kod dari branch kerja, jadi SENTIASA push selepas setiap perubahan (jika tidak, CI boleh deploy kod lama).
 - Admin: saiz tajuk berita (A↑/A↓/pilih saiz bila tajuk dipilih) = newsCards.titleSize (pt); toolbar tidak lagi skrol ke teks berita.
