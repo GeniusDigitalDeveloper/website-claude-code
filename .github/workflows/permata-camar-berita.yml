@@ -64,7 +64,7 @@ jobs:
           done
 
       - name: Mula semula pemantau
-        if: always()
+        if: success()
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run permata-camar-berita.yml --repo "$GITHUB_REPOSITORY" --ref "${{ github.event.repository.default_branch }}" || true
