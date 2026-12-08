@@ -106,12 +106,42 @@
             "value": "noindex, nofollow, noarchive"
           }
         ]
+      },
+      {
+        "source": "/akademik{,/,/admin}",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          },
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          }
+        ]
+      },
+      {
+        "source": "/akademik/_next/static/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
       }
     ],
     "rewrites": [
       {
         "source": "/berita/**",
         "destination": "/berita-baru.html"
+      },
+      {
+        "source": "/akademik/admin{,/**}",
+        "destination": "/akademik/admin.html"
+      },
+      {
+        "source": "/akademik/**",
+        "destination": "/akademik/index.html"
       },
       {
         "source": "**",

@@ -149,6 +149,62 @@ service cloud.firestore {
     }
     // ═══════════════════ ASET PERMATA CAMAR — tamat ═══════════════════
 
+    // ═══════════════════════════════════════════════════════════════════════
+    //  AKADEMIK CAMAR — mula (blok ini TAMBAHAN sahaja; rules lain tidak diubah)
+    //
+    //  • Semua koleksi berawalan "akd_", fungsi berawalan "akd" (tidak berlanggar).
+    //  • Panel guru (permatacamar.org/akademik) = akses terus tanpa log masuk:
+    //    boleh BACA & TAMBAH/KEMAS KINI pelajar (data disahkan), TIDAK boleh padam.
+    //  • Panel admin (permatacamar.org/akademik/admin) = isAdmin() yang sama seperti di atas.
+    //  • Tiada nombor IC / alamat disimpan.
+    // ═══════════════════════════════════════════════════════════════════════
+    function akdStr(d, k, maks) {
+      return !(k in d) || (d[k] is string && d[k].size() <= maks);
+    }
+    function akdPelajarSah() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['nama', 'peringkat', 'tahap', 'kelas', 'sekolah', 'jantina', 'namaKunci',
+                               'catatan', 'keputusan', 'updatedAt', 'updatedBy'])
+          && d.keys().hasAll(['nama', 'peringkat', 'tahap', 'keputusan'])
+          && d.nama is string && d.nama.size() > 0 && d.nama.size() <= 150
+          && d.peringkat in ['rendah', 'menengah']
+          && d.tahap is string && d.tahap.size() <= 40
+          && d.keputusan is map
+          && akdStr(d, 'kelas', 60) && akdStr(d, 'sekolah', 120) && akdStr(d, 'namaKunci', 150)
+          && akdStr(d, 'catatan', 2000) && akdStr(d, 'updatedBy', 80)
+          && (!('jantina' in d) || d.jantina in ['', 'Lelaki', 'Perempuan'])
+          && (!('updatedAt' in d) || d.updatedAt is number);
+    }
+    function akdLogSah() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['at', 'by', 'tindakan', 'pelajarId', 'nama', 'sebelum'])
+          && d.at is number
+          && d.by is string && d.by.size() <= 80
+          && d.tindakan is string && d.tindakan.size() <= 40
+          && d.pelajarId is string && d.pelajarId.size() <= 60
+          && d.nama is string && d.nama.size() <= 150
+          && (!('sebelum' in d) || d.sebelum == null || d.sebelum is map);
+    }
+
+    // ── Pelajar & keputusan: semua boleh baca/tambah/kemas kini (disahkan); admin sahaja padam ──
+    match /akd_pelajar/{id} {
+      allow read: if true;
+      allow create, update: if akdPelajarSah();
+      allow delete: if isAdmin();
+    }
+    // ── Format perkiraan & tetapan: semua baca, admin sahaja ubah ──
+    match /akd_tetapan/{docId} {
+      allow read: if true;
+      allow write: if isAdmin() && docId == 'utama';
+    }
+    // ── Log aktiviti: tambah sahaja, admin baca, tidak boleh diubah/dipadam ──
+    match /akd_log/{id} {
+      allow read: if isAdmin();
+      allow create: if akdLogSah();
+      allow update, delete: if false;
+    }
+    // ═══════════════════ AKADEMIK CAMAR — tamat ═══════════════════
+
     // Selain itu ditolak.
     match /{document=**} {
       allow read, write: if false;
