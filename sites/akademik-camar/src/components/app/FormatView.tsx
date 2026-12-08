@@ -2,7 +2,7 @@
 import { Lock, Plus, RotateCcw, Save, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
-import { TETAPAN_LALAI } from "@/lib/defaults";
+import { TETAPAN_LALAI, TP_DARI_MARKAH } from "@/lib/defaults";
 import type { FormatPerkiraan, Tetapan } from "@/lib/types";
 import { Item, Page } from "../v6/motion";
 import { Btn, PageHeader, Segmented } from "../v6/Shell";
@@ -149,15 +149,15 @@ export function FormatView() {
               </details>
               <div className="mt-2 w-48"><Field label="TP minimum dikira menguasai"><input className={inputCls} inputMode="numeric" value={f.tpMinimum} onChange={(e) => setF({ tpMinimum: num(e.target.value) })} /></Field></div>
             </Item>
-            {f.tpDariMarkah.length > 0 && (
+            {(
               <Item className="v6-card p-4">
-                <p className="text-sm font-semibold">TP setara daripada markah</p>
-                <p className="mb-2 text-xs text-ink-soft">Pemetaan cadangan untuk analisis dalaman sahaja, bukan TP rasmi. Lajur: markah min · markah maks · TP.</p>
+                <p className="text-sm font-semibold">Kiraan TP daripada markah</p>
+                <p className="mb-2 text-xs text-ink-soft">Jika TP subjek tidak diisi, sistem kira TP daripada markah ikut jadual ini. Lajur: markah min · markah maks · TP.</p>
                 <div className="space-y-1.5">
-                  {f.tpDariMarkah.map((x, i) => (
+                  {(f.tpDariMarkah.length ? f.tpDariMarkah : TP_DARI_MARKAH).map((x, i) => (
                     <div key={i} className="grid grid-cols-[1fr_1fr_1fr] gap-1.5 text-sm">
                       {(["min", "max", "tp"] as const).map((k) => (
-                        <input key={k} className={`${inputCls} min-h-9`} inputMode="numeric" value={x[k]} aria-label={k} onChange={(e) => { const l = [...f.tpDariMarkah]; l[i] = { ...x, [k]: num(e.target.value) }; setF({ tpDariMarkah: l }); }} />
+                        <input key={k} className={`${inputCls} min-h-9`} inputMode="numeric" value={x[k]} aria-label={k} onChange={(e) => { const l = [...(f.tpDariMarkah.length ? f.tpDariMarkah : TP_DARI_MARKAH)]; l[i] = { ...x, [k]: num(e.target.value) }; setF({ tpDariMarkah: l }); }} />
                       ))}
                     </div>
                   ))}

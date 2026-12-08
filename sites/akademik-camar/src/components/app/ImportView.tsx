@@ -6,7 +6,7 @@ import { useStore } from "@/lib/store";
 import { bacaFail, bacaGambar, type HasilBaca } from "@/lib/import";
 import { gabungImport, petaAuto, type Pemetaan, type Peranan } from "@/lib/pemetaan";
 import { gabungSlip, parseSlip, type DataSlip } from "@/lib/slipImport";
-import { formatUntuk, gredUntuk, parseMarkah, susunSubjek } from "@/lib/grading";
+import { formatUntuk, gredUntuk, parseMarkah, susunSubjek, tpSetara } from "@/lib/grading";
 import { muatTurunTemplat } from "@/lib/export";
 import { BULAN, TAHAP_MENENGAH, TAHAP_RENDAH, USAHA } from "@/lib/defaults";
 import type { Peringkat } from "@/lib/types";
@@ -53,7 +53,12 @@ export function ImportView() {
 
   const bukaHelaian = (h: HasilBaca, i: number, paksa?: Mod) => {
     const j = h.helaian[i].jadual;
-    const s = parseSlip(j, f);
+    let s = parseSlip(j, f);
+    if (s) {
+      // Baca semula dengan format sebenar slip (rendah / T1-3 / T4-5) supaya semakan gred tepat
+      const fs = formatUntuk(tetapan, s.peringkat, undefined, s.tahap || undefined);
+      if (fs.namaFormat !== f.namaFormat) s = parseSlip(j, fs) ?? s;
+    }
     const pilihMod: Mod = paksa ?? (s && (h.sumber === "gambar" || h.sumber === "pdf" || h.sumber === "word") ? "slip" : "senarai");
     setMod(pilihMod);
     setPeta(petaAuto(j, f));
@@ -133,7 +138,11 @@ export function ImportView() {
       peringkat,
       tahap: tahap || slip.tahap,
       tahun,
-      baris: slip.baris.map((b) => ({ ...b, markah: penuhN !== 100 && /^\d+(\.\d+)?$/.test(b.markah.trim()) ? `${b.markah.trim()}/${penuhN}` : b.markah })),
+      baris: slip.baris.map((b) => {
+        const markah = penuhN !== 100 && /^\d+(\.\d+)?$/.test(b.markah.trim()) ? `${b.markah.trim()}/${penuhN}` : b.markah;
+        const auto = tpSetara(parseMarkah(markah) ?? undefined, f);
+        return { ...b, markah, tp: b.tp || (auto ? String(auto) : "") };
+      }),
     };
     const { pelajar: p, baru } = gabungSlip(d, pid, pelajar, bulan);
     setSibuk(true);
@@ -344,19 +353,25 @@ export function ImportView() {
                     {slip.baris.map((b, i) => {
                       const m = parseMarkah(Number(penuh) !== 100 && /^\d+(\.\d+)?$/.test(b.markah.trim()) ? `${b.markah}/${penuh}` : b.markah);
                       const g = gredUntuk(m, f);
+                      const tpAuto = tpSetara(m ?? undefined, f);
+                      const tpPapar = b.tp || (tpAuto ? String(tpAuto) : "");
                       return (
                         <tr key={i} className="border-t border-[rgba(90,40,45,.08)] align-top">
                           <td className="px-2 py-1.5">
                             <input className={`${inputCls} min-h-9 w-24 font-semibold`} value={b.kod} onChange={(e) => setBarisSlip(i, { kod: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10) })} aria-label="Kod subjek" />
                             <span className="mt-0.5 block max-w-40 text-[10px] leading-tight text-ink-soft">{f.subjek.find((s) => s.kod === b.kod)?.nama ?? "Subjek lain"}</span>
                           </td>
-                          <td className="px-2 py-1.5"><input inputMode="decimal" className={`${inputCls} min-h-9 w-20 text-right ${!b.markah ? "bg-warn-bg/60" : ""}`} value={b.markah} onChange={(e) => setBarisSlip(i, { markah: e.target.value })} aria-label={`Markah ${b.kod}`} /></td>
+                          <td className="px-2 py-1.5">
+                            <input inputMode="decimal" className={`${inputCls} min-h-9 w-20 text-right ${!b.markah || b.nota ? "bg-warn-bg/60" : ""}`} value={b.markah} onChange={(e) => setBarisSlip(i, { markah: e.target.value, nota: undefined })} aria-label={`Markah ${b.kod}`} title={b.nota} />
+                            {b.nota ? <span className="mt-0.5 block max-w-28 text-[10px] leading-tight text-warn">{b.nota}</span> : null}
+                          </td>
                           <td className="px-2 py-1.5 pt-3 text-center text-xs font-bold text-crimson">{m === "TH" ? "TH" : (g?.gred ?? "")}</td>
                           <td className="px-2 py-1.5">
-                            <select className={`${inputCls} min-h-9 w-24 px-2 ${!b.tp ? "bg-warn-bg/60" : ""}`} value={b.tp} onChange={(e) => setBarisSlip(i, { tp: e.target.value })} aria-label={`TP ${b.kod}`}>
+                            <select className={`${inputCls} min-h-9 w-20 ${!tpPapar ? "bg-warn-bg/60" : ""}`} value={tpPapar} onChange={(e) => setBarisSlip(i, { tp: e.target.value })} aria-label={`TP ${b.kod}`}>
                               <option value="">-</option>
-                              {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={String(n)}>TP{n}</option>)}
+                              {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={String(n)}>{n}</option>)}
                             </select>
+                            {!b.tp && tpAuto ? <span className="mt-0.5 block text-[10px] text-ink-soft">dikira dari markah</span> : null}
                           </td>
                           <td className="px-2 py-1.5">
                             <select className={`${inputCls} min-h-9 w-36 px-2`} value={b.usaha} onChange={(e) => setBarisSlip(i, { usaha: e.target.value })} aria-label={`Usaha ${b.kod}`}>

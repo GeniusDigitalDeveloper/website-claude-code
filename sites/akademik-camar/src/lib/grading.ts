@@ -1,4 +1,5 @@
 import type { FormatPerkiraan, JalurGred, Markah, Pelajar, RekodPenilaian, Tetapan } from "./types";
+import { TP_DARI_MARKAH } from "./defaults";
 
 /* ══════════════════════════════════════════════════════════════
    ENJIN PERKIRAAN AKADEMIK CAMAR
@@ -121,11 +122,19 @@ export interface HasilExam {
   status: { lulus: boolean | null; label: string; gagalWajib: string[] };
 }
 
-/** Pemetaan cadangan markah → TP (analisis dalaman sahaja). */
-export function tpSetara(m: Markah, f: FormatPerkiraan): number | null {
-  if (typeof m !== "number" || !f.tpDariMarkah?.length) return null;
+/** TP dikira daripada markah ikut jadual format (jadual lalai jika format tiada jadual sendiri). */
+export function tpSetara(m: Markah | undefined, f: FormatPerkiraan): number | null {
+  if (typeof m !== "number") return null;
+  const jadual = f.tpDariMarkah?.length ? f.tpDariMarkah : TP_DARI_MARKAH;
   const v = Math.round(m);
-  return f.tpDariMarkah.find((x) => v >= x.min && v <= x.max)?.tp ?? null;
+  return jadual.find((x) => v >= x.min && v <= x.max)?.tp ?? null;
+}
+
+/** TP akhir satu subjek: TP yang diisi guru; jika kosong, dikira daripada markah. */
+export function tpAkhir(r: RekodPenilaian | null | undefined, kod: string, f: FormatPerkiraan): number | null {
+  const v = r?.tp?.[kod];
+  if (typeof v === "number" && v >= 1 && v <= 6) return Math.round(v);
+  return tpSetara(r?.markah?.[kod], f);
 }
 
 export function kiraPeperiksaan(r: RekodPenilaian | null, f: FormatPerkiraan): HasilExam {
@@ -187,14 +196,13 @@ export interface HasilTP {
 }
 
 export function kiraTP(r: RekodPenilaian | null, f: FormatPerkiraan): HasilTP {
-  const kods = susunSubjek(f, Object.keys(r?.tp ?? {}));
+  const kods = susunSubjek(f, [...Object.keys(r?.tp ?? {}), ...Object.keys(r?.markah ?? {})]);
   const taburan: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
   const baris: HasilTP["baris"] = [];
   let jum = 0;
   for (const kod of kods) {
-    const v = r!.tp[kod];
-    if (typeof v !== "number" || v < 1 || v > 6) continue;
-    const tp = Math.round(v);
+    const tp = tpAkhir(r, kod, f);
+    if (tp === null) continue;
     taburan[tp]++;
     jum += tp;
     baris.push({ kod, nama: namaSubjek(f, kod), tp, label: f.tpLabel[String(tp)] ?? "", capai: tp >= f.tpMinimum });

@@ -90,6 +90,16 @@ const SUBJEK_MENENGAH_ATAS: Subjek[] = [
   { kod: "PJK", nama: "Pendidikan Jasmani dan Pendidikan Kesihatan" },
 ];
 
+/** Jadual format: markah → TP (dipakai semua format jika format tiada jadual sendiri). */
+export const TP_DARI_MARKAH = [
+  { min: 0, max: 19, tp: 1 },
+  { min: 20, max: 39, tp: 2 },
+  { min: 40, max: 59, tp: 3 },
+  { min: 60, max: 74, tp: 4 },
+  { min: 75, max: 89, tp: 5 },
+  { min: 90, max: 100, tp: 6 },
+];
+
 export const FORMAT_RENDAH: FormatPerkiraan = {
   namaFormat: "Sekolah Rendah (UASA)",
   namaPurataGred: "Gred Purata",
@@ -99,14 +109,7 @@ export const FORMAT_RENDAH: FormatPerkiraan = {
   labelGagal: "BELUM MENCAPAI TAHAP MINIMUM",
   gred: GRED_UASA,
   tafsiranGP: TAFSIRAN_UASA,
-  tpDariMarkah: [
-    { min: 0, max: 19, tp: 1 },
-    { min: 20, max: 39, tp: 2 },
-    { min: 40, max: 59, tp: 3 },
-    { min: 60, max: 74, tp: 4 },
-    { min: 75, max: 89, tp: 5 },
-    { min: 90, max: 100, tp: 6 },
-  ],
+  tpDariMarkah: TP_DARI_MARKAH,
   tpLabel: TP_LABEL,
   tpPenerangan: TP_PENERANGAN,
   tpMinimum: 3,
@@ -116,7 +119,7 @@ export const FORMAT_RENDAH: FormatPerkiraan = {
 export const FORMAT_MENENGAH: FormatPerkiraan = {
   ...FORMAT_RENDAH,
   namaFormat: "Menengah Rendah T1-T3 (UASA)",
-  tpDariMarkah: [],
+  tpDariMarkah: TP_DARI_MARKAH,
   subjek: SUBJEK_MENENGAH,
 };
 
@@ -146,7 +149,7 @@ export const FORMAT_MENENGAH_ATAS: FormatPerkiraan = {
     { hingga: 8.0, label: "Lulus" },
     { hingga: 9, label: "Perlu Bimbingan" },
   ],
-  tpDariMarkah: [],
+  tpDariMarkah: TP_DARI_MARKAH,
   tpLabel: TP_LABEL,
   tpPenerangan: TP_PENERANGAN,
   tpMinimum: 3,

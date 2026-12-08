@@ -2,7 +2,7 @@
 import { Plus, Save, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
-import { formatUntuk, gredUntuk, parseMarkah, parseTP, susunSubjek } from "@/lib/grading";
+import { formatUntuk, gredUntuk, parseMarkah, parseTP, susunSubjek, tpSetara } from "@/lib/grading";
 import { BULAN, TAHAP_MENENGAH, TAHAP_RENDAH, USAHA } from "@/lib/defaults";
 import type { Pelajar, Peringkat, Usaha } from "@/lib/types";
 import { Btn } from "../v6/Shell";
@@ -76,7 +76,7 @@ export function ModalEdit({ pelajar, onClose }: { pelajar: Pelajar | "baru" | nu
       const m = parseMarkah(v.m);
       if (m !== null) markah[k] = m;
       else if (v.m.trim()) return toast(`Markah ${k} tidak sah: "${v.m}" (0-100 atau TH)`, "ralat");
-      const t = parseTP(v.tp);
+      const t = parseTP(v.tp) ?? (v.tp.trim() ? null : tpSetara(m ?? undefined, f));
       if (t !== null) tp[k] = t;
       else if (v.tp.trim()) return toast(`TP ${k} tidak sah: "${v.tp}" (1-6)`, "ralat");
     }
@@ -227,11 +227,13 @@ export function ModalEdit({ pelajar, onClose }: { pelajar: Pelajar | "baru" | nu
             {Object.keys(teks).map((k) => {
               const nama = f.subjek.find((s) => s.kod === k)?.nama ?? k;
               const ubah = (patch: Partial<(typeof teks)[string]>) => setTeks({ ...teks, [k]: { ...teks[k], ...patch } });
+              const tpAuto = tpSetara(parseMarkah(teks[k].m) ?? undefined, f);
+              const tpPapar = teks[k].tp || (tpAuto ? String(tpAuto) : "");
               return (
                 <div key={k} className="rounded-xl bg-white/35 p-1.5">
                   <div className="grid grid-cols-[minmax(0,1fr)_5.5rem_9.5rem] items-center gap-2 text-sm">
                     <span className="truncate">{nama}</span>
-                    <select className={inputCls} value={teks[k].tp} onChange={(e) => ubah({ tp: e.target.value })} aria-label={`TP ${nama}`}>
+                    <select className={inputCls} value={tpPapar} onChange={(e) => ubah({ tp: e.target.value })} aria-label={`TP ${nama}`} title={!teks[k].tp && tpAuto ? "Dikira daripada markah ikut format" : undefined}>
                       <option value="">-</option>
                       {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>TP{n}</option>)}
                     </select>
@@ -243,7 +245,7 @@ export function ModalEdit({ pelajar, onClose }: { pelajar: Pelajar | "baru" | nu
                   <details className="mt-1 text-xs">
                     <summary className="cursor-pointer px-1 text-ink-soft">Penyataan & ulasan guru{teks[k].py || teks[k].ul ? " ✓" : ""}</summary>
                     <div className="mt-1.5 grid gap-1.5">
-                      <textarea rows={2} className={inputCls} value={teks[k].py} onChange={(e) => ubah({ py: e.target.value })} placeholder={teks[k].tp ? f.tpPenerangan?.[teks[k].tp] : "Penyataan tahap penguasaan"} aria-label={`Penyataan ${nama}`} />
+                      <textarea rows={2} className={inputCls} value={teks[k].py} onChange={(e) => ubah({ py: e.target.value })} placeholder={tpPapar ? f.tpPenerangan?.[tpPapar] : "Penyataan tahap penguasaan"} aria-label={`Penyataan ${nama}`} />
                       <textarea rows={2} className={inputCls} value={teks[k].ul} onChange={(e) => ubah({ ul: e.target.value })} placeholder="Ulasan guru mata pelajaran" aria-label={`Ulasan guru ${nama}`} />
                     </div>
                   </details>

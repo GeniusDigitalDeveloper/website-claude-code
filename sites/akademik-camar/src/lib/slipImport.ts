@@ -4,7 +4,7 @@
    daripada gambar / PDF imbasan / PDF / Word / Excel.
    ══════════════════════════════════════════════════════════════ */
 import type { FormatPerkiraan, Pelajar, Peringkat, Usaha } from "./types";
-import { nomborTahap, normalNama, parseMarkah } from "./grading";
+import { gredUntuk, nomborTahap, normalNama, parseMarkah } from "./grading";
 import type { Jadual } from "./import";
 
 export interface BarisSlip {
@@ -14,6 +14,10 @@ export interface BarisSlip {
   usaha: string;
   penyataan: string;
   ulasan: string;
+  /** Gred yang tertulis pada slip (untuk semakan silang dengan format). */
+  gredSlip?: string;
+  /** Markah dikira semula daripada JUMLAH MARKAH / tidak sepadan gred slip — perlu semak. */
+  nota?: string;
 }
 
 export interface DataSlip {
@@ -97,9 +101,13 @@ export function parseSlip(jadual: Jadual, f: FormatPerkiraan): DataSlip | null {
   const kelas = (tahapRaw.match(/\(([^)]+)\)/)?.[1] ?? kelasRaw.replace(/^\d\s+/, "").replace(/^(TAHUN|TINGKATAN)\s+\S+\s*/, "")).trim();
 
   const baris: BarisSlip[] = [];
+  const subjekPeperiksaan = new Set<string>(); // subjek yang muncul dalam slip peperiksaan (sebelum RUMUSAN/JUMLAH)
+  let lepasRumusan = false;
   let semasa: BarisSlip | null = null;
   for (const line of lines) {
+    if (/JUMLAH\s+MARKAH|\bRUMUSAN\b|PELAPORAN|TAHAP\s+PENGUASAAN/i.test(line)) lepasRumusan = true;
     const s = cariSubjek(line, f);
+    if (s && !lepasRumusan) subjekPeperiksaan.add(s.kod);
     const selepas = s ? line.slice(s.idx + s.len) : line;
     const tp = selepas.toUpperCase().match(/\bTP\s*([1-6])\b/)?.[1] ?? "";
     // markah: nombor 0-100 yang berdiri sendiri (bukan sebahagian TP / tarikh / ID)
@@ -118,7 +126,8 @@ export function parseSlip(jadual: Jadual, f: FormatPerkiraan): DataSlip | null {
         if (!ada.penyataan && teks.length > 25) ada.penyataan = teks;
         continue;
       }
-      semasa = { kod: s.kod, markah: nombor.length ? String(nombor[0]) : "", tp, usaha, penyataan: teks.length > 25 ? teks : "", ulasan: "" };
+      const gredSlip = selepas.toUpperCase().replace(/[–—~]/g, "-").match(/(?:^|\s)(?:\d{1,3}(?:\.\d+)?\s+)?([A-G][+-]?)(?=\s|$)/)?.[1] ?? "";
+      semasa = { kod: s.kod, markah: nombor.length ? String(nombor[0]) : "", tp, usaha, penyataan: teks.length > 25 ? teks : "", ulasan: "", gredSlip };
       baris.push(semasa);
     } else if (semasa) {
       // baris sambungan (sel berbilang baris): isi medan yang belum ada
@@ -128,6 +137,7 @@ export function parseSlip(jadual: Jadual, f: FormatPerkiraan): DataSlip | null {
     }
   }
   if (baris.length < 3) return null;
+  lengkapkanDenganFormat(baris, subjekPeperiksaan, U, f);
   return {
     nama: nama ? nama.toUpperCase() : "",
     jantina,
@@ -139,6 +149,42 @@ export function parseSlip(jadual: Jadual, f: FormatPerkiraan): DataSlip | null {
     peringkat: menengah ? "menengah" : "rendah",
     baris,
   };
+}
+
+/**
+ * Guna format untuk lengkapkan / semak markah yang dibaca OCR:
+ *  1. Markah yang tidak sepadan dengan gred tertulis pada slip (ikut jadual gred format) dianggap ragu.
+ *  2. Jika tepat satu markah subjek peperiksaan hilang/ragu dan JUMLAH MARKAH (atau PURATA) dapat dibaca,
+ *     markah itu = jumlah − markah subjek lain (mesti 0-100 dan sepadan gred slip jika ada).
+ */
+function lengkapkanDenganFormat(baris: BarisSlip[], peperiksaan: Set<string>, U: string, f: FormatPerkiraan) {
+  const exam = baris.filter((b) => peperiksaan.has(b.kod));
+  if (!exam.length) return;
+  const nilai = (b: BarisSlip) => {
+    const m = parseMarkah(b.markah);
+    return typeof m === "number" ? m : null;
+  };
+  const sepadan = (m: number, gred?: string) => {
+    if (!gred) return true;
+    // Banding huruf asas sahaja (A-, A, A+ dikira sama) kerana OCR kerap tertinggal tanda +/-.
+    const asas = (x: string) => x.replace(/[+-]/g, "");
+    if (!f.gred.some((x) => asas(x.gred) === asas(gred))) return true;
+    return asas(gredUntuk(m, f)?.gred ?? "") === asas(gred);
+  };
+  for (const b of exam) {
+    const m = nilai(b);
+    if (m !== null && !sepadan(m, b.gredSlip)) b.nota = `Markah ${m} tidak sepadan gred ${b.gredSlip} pada slip — sila semak.`;
+  }
+  const ragu = exam.filter((b) => nilai(b) === null || b.nota);
+  if (ragu.length !== 1 || ragu[0].markah.trim().toUpperCase() === "TH") return;
+  const jumlahBaca = Number(U.match(/JUMLAH\s+MARKAH\s*[:\-]?\s*(\d{2,4})\b/)?.[1] ?? NaN);
+  const purata = Number(U.match(/\bPURATA\s*[:\-]?\s*(\d{1,3}[.,]\d{1,2})\b/)?.[1]?.replace(",", ".") ?? NaN);
+  const lain = exam.filter((b) => b !== ragu[0]).reduce((s, b) => s + (nilai(b) ?? 0), 0);
+  const calon = [jumlahBaca, Math.round(purata * exam.length)].filter((j) => Number.isFinite(j)).map((j) => j - lain);
+  const sah = calon.find((x) => x >= 0 && x <= 100 && sepadan(x, ragu[0].gredSlip));
+  if (sah === undefined) return;
+  ragu[0].markah = String(sah);
+  ragu[0].nota = `Markah ${sah} dikira daripada jumlah markah slip — sila semak.`;
 }
 
 /** Gabungkan data slip ke dalam rekod pelajar (baharu atau sedia ada, padan ikut nama). */
