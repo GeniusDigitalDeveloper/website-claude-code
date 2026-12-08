@@ -35,22 +35,6 @@
         ".write": "auth != null && (auth.uid === 'ffbMUBVbCPeRvhXi9rERu9zLuQC3' || auth.token.firebase.sign_in_provider === 'password')",
         ".validate": "!newData.exists() || (newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length < 6000000)"
       }
-    },
-    "akademikCamar": {
-      ".read": true,
-      "meta": {
-        ".write": true,
-        ".validate": "newData.hasChildren(['updatedAt']) && newData.child('updatedAt').isNumber()",
-        "updatedAt": {
-          ".validate": "newData.isNumber()"
-        },
-        "by": {
-          ".validate": "newData.isString() && newData.val().length <= 80"
-        },
-        "$other": {
-          ".validate": false
-        }
-      }
     }
   }
 }
