@@ -1,0 +1,39 @@
+{
+  "name": "akademik-camar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Akademik Camar — sistem pemarkahan akademik Permata Camar (gaya Website V6)",
+  "scripts": {
+    "copy-workers": "node scripts/copy-workers.mjs",
+    "dev": "npm run copy-workers && next dev",
+    "build": "npm run copy-workers && next build",
+    "serve": "node scripts/serve.mjs",
+    "start": "npm run serve"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "docx": "^9.16.2",
+    "firebase": "^13.4.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "jszip": "^3.10.2",
+    "lucide-react": "^1.88.0",
+    "motion": "^15.0.1",
+    "next": "^16.5.1",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2"
+  }
+}

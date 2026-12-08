@@ -17,8 +17,11 @@ Asal aliran kerja: video TikTok @ai.with.andrew — "Claude Code turns basic pro
 | `website-builder` | Aliran kerja penuh prompt → website (8 langkah) | **Setiap** permintaan bina/ubah website — mula di sini |
 | `ui-ux-pro-max` | Design system: 79 gaya, 192 palet, 74 pasangan font, 119 garis panduan UX, preset GSAP, 22 stack | Langkah 2 (design system) dan semakan UX |
 | `21st-ui` | Cari, ambil dan pasang komponen React/Tailwind dari 21st.dev melalui MCP | Langkah 4 (komponen) |
+| `website-v6` | Gaya "Spatial Glass" daripada video Dashboard V63: kaca rose, sidebar terapung, kad merah delima, transisi kabur, angka scramble | Bila ustaz sebut **"website V6"** |
 
 Sumber: `ui-ux-pro-max` daripada github.com/nextlevelbuilder/ui-ux-pro-max-skill (MIT), `21st-ui` daripada github.com/21st-dev/magic-mcp (ISC). Lesen ada dalam folder skill masing-masing.
+
+**Kata kunci "website V6":** guna skill `website-v6` (gaya + komponen siap) di atas aliran kerja `website-builder`.
 
 ## Peraturan wajib
 
