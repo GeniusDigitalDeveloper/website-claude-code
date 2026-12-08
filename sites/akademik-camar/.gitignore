@@ -5,3 +5,4 @@ public/vendor/
 next-env.d.ts
 *.tsbuildinfo
 *.traineddata
+.firebase/
