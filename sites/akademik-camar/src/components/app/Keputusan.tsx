@@ -90,7 +90,7 @@ function IsiKeputusan({ slip }: { slip: Slip }) {
   return (
     <div className="space-y-5">
       <p className="text-xs text-ink-soft">
-        Tahun <b className="text-ink">{slip.tahun}</b> · {slip.namaPenilaian}
+        Tahun <b className="text-ink">{slip.tahun}</b>{slip.bulan ? <> · Bulan <b className="text-ink">{slip.bulan}</b></> : null} · {slip.namaPenilaian}
       </p>
 
       {/* ═════ BAHAGIAN A: PEPERIKSAAN ═════ */}
@@ -428,7 +428,7 @@ export function CetakSlip({ slip }: { slip: Slip }) {
           <tr><th>Nama</th><td colSpan={3}>{slip.pelajar.nama}</td></tr>
           <tr><th>Tahap / Kelas</th><td>{slip.tahap} / {slip.kelas || "-"}</td><th>Tahun</th><td>{slip.tahun}</td></tr>
           <tr><th>Sekolah</th><td>{slip.sekolah || "-"}</td><th>Jantina</th><td>{slip.jantina || "-"}</td></tr>
-          <tr><th>Peringkat</th><td>{slip.namaFormat}</td><th>Penilaian</th><td>{slip.namaPenilaian}</td></tr>
+          <tr><th>Peringkat</th><td>{slip.namaFormat}</td><th>Penilaian</th><td>{slip.namaPenilaian}{slip.bulan ? ` (${slip.bulan} ${slip.tahun})` : ""}</td></tr>
         </tbody>
       </table>
       <section>

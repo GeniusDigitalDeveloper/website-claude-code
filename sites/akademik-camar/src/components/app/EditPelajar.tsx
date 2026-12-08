@@ -3,7 +3,7 @@ import { Plus, Save, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { formatUntuk, gredUntuk, parseMarkah, parseTP, susunSubjek } from "@/lib/grading";
-import { TAHAP_MENENGAH, TAHAP_RENDAH, USAHA } from "@/lib/defaults";
+import { BULAN, TAHAP_MENENGAH, TAHAP_RENDAH, USAHA } from "@/lib/defaults";
 import type { Pelajar, Peringkat, Usaha } from "@/lib/types";
 import { Btn } from "../v6/Shell";
 import { Field, Modal, inputCls, useToast } from "./ui";
@@ -18,6 +18,7 @@ export function ModalEdit({ pelajar, onClose }: { pelajar: Pelajar | "baru" | nu
   const [pid, setPid] = useState(tetapan.penilaian.at(-1)?.id ?? "uasa");
   const [teks, setTeks] = useState<Record<string, { m: string; tp: string; py: string; ul: string; us: string }>>({});
   const [ulasanKelas, setUlasanKelas] = useState("");
+  const [bulan, setBulan] = useState(() => new Date().getMonth() + 1);
   const [subjekBaru, setSubjekBaru] = useState("");
   const [sibuk, setSibuk] = useState(false);
 
@@ -46,6 +47,7 @@ export function ModalEdit({ pelajar, onClose }: { pelajar: Pelajar | "baru" | nu
       us: pbd.usaha?.[k] ?? "",
     }])));
     setUlasanKelas(rt?.ulasanGuruKelas ?? "");
+    setBulan(r?.bulan ?? new Date().getMonth() + 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p?.id, p?.peringkat, f.namaFormat, tahun, pid, pelajar]);
 
@@ -89,7 +91,7 @@ export function ModalEdit({ pelajar, onClose }: { pelajar: Pelajar | "baru" | nu
       rt.tahap = x.tahap;
       rt.kelas = x.kelas;
     }
-    if (Object.keys(markah).length || Object.keys(tp).length) rt.penilaian[pid] = { markah, tp };
+    if (Object.keys(markah).length || Object.keys(tp).length) rt.penilaian[pid] = { markah, tp, bulan, disimpan: Date.now() };
     else delete rt.penilaian[pid];
     // PBD (penyataan, ulasan, usaha) disimpan sekali bagi setiap tahun
     const penyataan: Record<string, string> = {}, ulasan: Record<string, string> = {}, usaha: Record<string, Usaha> = {};
@@ -111,6 +113,27 @@ export function ModalEdit({ pelajar, onClose }: { pelajar: Pelajar | "baru" | nu
       onClose();
     } catch (e) {
       toast(`Gagal simpan: ${(e as Error).message}`, "ralat");
+    } finally {
+      setSibuk(false);
+    }
+  };
+
+  /** Padam satu keputusan (penilaian + tahun) sahaja — nama pelajar & tahun lain kekal. */
+  const padamKeputusan = async () => {
+    const nm = tetapan.penilaian.find((x) => x.id === pid)?.nama ?? pid;
+    if (!p.keputusan?.[tahun]?.penilaian?.[pid]) return toast(`Tiada keputusan "${nm}" ${tahun} untuk dipadam.`, "ralat");
+    if (!confirm(`Padam keputusan "${nm}" tahun ${tahun} bagi ${p.nama}? Keputusan lain kekal. Tindakan ini direkod dalam log.`)) return;
+    const x: Pelajar = JSON.parse(JSON.stringify(p));
+    const rt = x.keputusan[tahun];
+    delete rt.penilaian[pid];
+    if (!Object.keys(rt.penilaian).length && !rt.pbd && !rt.ulasanGuruKelas) delete x.keputusan[tahun];
+    setSibuk(true);
+    try {
+      await simpanPelajar(x, `padam keputusan ${pid} ${tahun}`);
+      toast("Keputusan dipadam.");
+      onClose();
+    } catch (e) {
+      toast(`Gagal padam: ${(e as Error).message}`, "ralat");
     } finally {
       setSibuk(false);
     }
@@ -139,7 +162,8 @@ export function ModalEdit({ pelajar, onClose }: { pelajar: Pelajar | "baru" | nu
       actions={
         <div className="flex w-full flex-wrap gap-2">
           <Btn tone="crimson" icon={Save} onClick={simpan} disabled={sibuk}>{sibuk ? "Menyimpan…" : "Simpan"}</Btn>
-          {peranan === "admin" && pelajar !== "baru" && <Btn tone="danger" icon={Trash2} onClick={padam} disabled={sibuk}>Padam</Btn>}
+          {pelajar !== "baru" && <Btn tone="glass" icon={Trash2} onClick={padamKeputusan} disabled={sibuk}>Padam keputusan ini</Btn>}
+          {peranan === "admin" && pelajar !== "baru" && <Btn tone="danger" icon={Trash2} onClick={padam} disabled={sibuk}>Padam pelajar</Btn>}
         </div>
       }
     >
@@ -165,6 +189,9 @@ export function ModalEdit({ pelajar, onClose }: { pelajar: Pelajar | "baru" | nu
         </Field>
         <Field label="Tahun keputusan">
           <select className={inputCls} value={tahun} onChange={(e) => setTahun(e.target.value)}>{tahunPilihan.map((t) => <option key={t}>{t}</option>)}</select>
+        </Field>
+        <Field label="Bulan">
+          <select className={inputCls} value={bulan} onChange={(e) => setBulan(Number(e.target.value))}>{BULAN.map((b, i) => <option key={b} value={i + 1}>{b}</option>)}</select>
         </Field>
         <Field label="Penilaian">
           <select className={inputCls} value={pid} onChange={(e) => setPid(e.target.value)}>{tetapan.penilaian.map((x) => <option key={x.id} value={x.id}>{x.nama}</option>)}</select>

@@ -7,6 +7,8 @@ export type Markah = number | "TH" | null;
 export interface RekodPenilaian {
   markah: Record<string, Markah>; // kod subjek -> markah peperiksaan
   tp: Record<string, number | null>; // kod subjek -> Tahap Penguasaan 1-6 (BERASINGAN daripada markah)
+  bulan?: number; // bulan peperiksaan / data dimasukkan (1-12)
+  disimpan?: number; // masa terakhir disimpan (ms)
 }
 
 /** Semua penilaian dalam satu tahun + tahap/kelas pelajar pada tahun itu. */

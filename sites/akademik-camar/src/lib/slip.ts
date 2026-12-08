@@ -1,3 +1,4 @@
+import { BULAN } from "./defaults";
 import type { Pelajar, Tetapan } from "./types";
 import { namaSubjek, tpSetara, formatUntuk, kedudukan, kiraPeperiksaan, kiraPerkembangan, kiraTP, rekodAkhirTahun, senaraiTahun, type HasilExam, type HasilTP, type Perkembangan } from "./grading";
 
@@ -9,6 +10,7 @@ export interface Slip {
   namaFormat: string;
   namaGP: string;
   namaPenilaian: string;
+  bulan: string; // bulan penilaian akhir, cth "Oktober"
   exam: HasilExam;
   tp: HasilTP;
   tpLabel: Record<string, string>;
@@ -52,6 +54,10 @@ export function binaSlip(p: Pelajar, tahun: string | undefined, t: Tetapan, semu
     namaFormat: f.namaFormat,
     namaGP: f.namaPurataGred,
     namaPenilaian: namaPenilaianAkhir(t),
+    bulan: (() => {
+      const b = rt?.penilaian?.[t.keputusanAkhir.penilaianId]?.bulan ?? Object.values(rt?.penilaian ?? {}).map((x) => x.bulan).filter(Boolean).at(-1);
+      return b ? BULAN[b - 1] ?? "" : "";
+    })(),
     exam: kiraPeperiksaan(r, f),
     tp: kiraTP(r, f),
     tpLabel: f.tpLabel,

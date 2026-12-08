@@ -93,7 +93,15 @@ async function pdfjs() {
 async function bacaPdf(f: File, kemajuan: Kemajuan): Promise<HasilBaca> {
   kemajuan("Membaca PDF…", 10);
   const P = await pdfjs();
-  const pdf = await P.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+  const V = `${BASE}/vendor/pdfjs/`;
+  const pdf = await P.getDocument({
+    data: new Uint8Array(await f.arrayBuffer()),
+    wasmUrl: `${V}wasm/`, // JBIG2 / JPEG2000 (PDF imbasan)
+    standardFontDataUrl: `${V}standard_fonts/`,
+    cMapUrl: `${V}cmaps/`,
+    cMapPacked: true,
+    iccUrl: `${V}iccs/`,
+  }).promise;
   const semua: Jadual = [];
   let adaTeks = false;
   for (let n = 1; n <= pdf.numPages; n++) {
@@ -132,7 +140,7 @@ async function bacaPdf(f: File, kemajuan: Kemajuan): Promise<HasilBaca> {
   const imej: Blob[] = [];
   for (let n = 1; n <= Math.min(pdf.numPages, 10); n++) {
     const page = await pdf.getPage(n);
-    const vp = page.getViewport({ scale: 2 });
+    const vp = page.getViewport({ scale: 3 });
     const c = document.createElement("canvas");
     c.width = vp.width;
     c.height = vp.height;
@@ -180,13 +188,22 @@ export async function bacaGambar(fail: Blob[], kemajuan: Kemajuan): Promise<Hasi
     for (let i = 0; i < fail.length; i++) {
       kemajuan(`Memproses gambar ${i + 1}/${fail.length}…`, 15);
       // Kertas mungkin terbalik / landskap: jika keyakinan rendah, cuba putar 90° dan 270°, ambil yang terbaik.
+      // Kertas mungkin terbaring / terbalik. Teks yang dibaca sisi menghasilkan serpihan huruf (a, Ca, :),
+      // jadi nilai mutu = bilangan perkataan sebenar × keyakinan, bukan keyakinan sahaja.
+      const mutu = (d: { text: string; confidence: number }) => {
+        const t = d.text.split(/\s+/).filter(Boolean);
+        const baik = t.filter((w) => /^[A-Za-z]{3,}[.,:]?$/.test(w) || /^\d{1,3}([.,]\d+)?$/.test(w)).length;
+        return { skor: baik * (d.confidence / 100), nisbah: t.length ? baik / t.length : 0 };
+      };
       let terbaik = (await worker.recognize(await sediaGambar(fail[i]), { rotateAuto: true })).data;
-      if (terbaik.confidence < 60) {
+      let m = mutu(terbaik);
+      if (terbaik.confidence < 70 || m.nisbah < 0.5) {
         for (const sudut of [90, 270, 180]) {
           kemajuan(`Gambar ${i + 1}: mencuba putaran ${sudut}°…`, 50);
           const d = (await worker.recognize(await sediaGambar(fail[i], sudut), { rotateAuto: true })).data;
-          if (d.confidence > terbaik.confidence) terbaik = d;
-          if (terbaik.confidence >= 70) break;
+          const md = mutu(d);
+          if (md.skor > m.skor) { terbaik = d; m = md; }
+          if (terbaik.confidence >= 75 && m.nisbah >= 0.6) break;
         }
       }
       baris.push(...terbaik.text.split(/\r?\n/));

@@ -142,7 +142,7 @@ export function parseSlip(jadual: Jadual, f: FormatPerkiraan): DataSlip | null {
 }
 
 /** Gabungkan data slip ke dalam rekod pelajar (baharu atau sedia ada, padan ikut nama). */
-export function gabungSlip(d: DataSlip, penilaianId: string, sedia: Pelajar[]): { pelajar: Pelajar; baru: boolean } {
+export function gabungSlip(d: DataSlip, penilaianId: string, sedia: Pelajar[], bulan?: number): { pelajar: Pelajar; baru: boolean } {
   const lama = sedia.find((p) => p.peringkat === d.peringkat && normalNama(p.nama) === normalNama(d.nama));
   const p: Pelajar = lama
     ? JSON.parse(JSON.stringify(lama))
@@ -154,6 +154,8 @@ export function gabungSlip(d: DataSlip, penilaianId: string, sedia: Pelajar[]): 
   if (d.sekolah) rt.sekolah = d.sekolah;
   if (d.ulasanGuruKelas) rt.ulasanGuruKelas = d.ulasanGuruKelas;
   const rp = (rt.penilaian[penilaianId] ??= { markah: {}, tp: {} });
+  if (bulan) rp.bulan = bulan;
+  rp.disimpan = Date.now();
   rp.markah ??= {};
   rp.tp ??= {};
   rt.pbd ??= {};

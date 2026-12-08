@@ -8,7 +8,7 @@ import { gabungImport, petaAuto, type Pemetaan, type Peranan } from "@/lib/pemet
 import { gabungSlip, parseSlip, type DataSlip } from "@/lib/slipImport";
 import { formatUntuk, gredUntuk, parseMarkah, susunSubjek } from "@/lib/grading";
 import { muatTurunTemplat } from "@/lib/export";
-import { TAHAP_MENENGAH, TAHAP_RENDAH, USAHA } from "@/lib/defaults";
+import { BULAN, TAHAP_MENENGAH, TAHAP_RENDAH, USAHA } from "@/lib/defaults";
 import type { Peringkat } from "@/lib/types";
 import { Item, Page } from "../v6/motion";
 import { Btn, PageHeader, Segmented } from "../v6/Shell";
@@ -26,6 +26,7 @@ export function ImportView() {
   const [kelas, setKelas] = useState("");
   const [tahun, setTahun] = useState(tetapan.tahunSemasa);
   const [penuh, setPenuh] = useState("100");
+  const [bulan, setBulan] = useState(() => new Date().getMonth() + 1);
   const [pid, setPid] = useState(tetapan.keputusanAkhir.penilaianId || tetapan.penilaian.at(-1)?.id || "uasa");
   const [baca, setBaca] = useState<HasilBaca | null>(null);
   const [helaian, setHelaian] = useState(0);
@@ -91,7 +92,7 @@ export function ImportView() {
     if (slip) setSlip(lengkapSlip({ ...slip, peringkat: pr, tahap: t }));
   };
 
-  const pratonton = peta ? gabungImport(peta, { peringkat, tahap, kelas, tahun, penilaianId: pid, markahPenuh: Number(penuh) || 100 }, pelajar) : [];
+  const pratonton = peta ? gabungImport(peta, { peringkat, tahap, kelas, tahun, penilaianId: pid, markahPenuh: Number(penuh) || 100, bulan }, pelajar) : [];
 
   const pastikanNama = () => {
     if (peranan === "guru" && !namaPengguna) {
@@ -134,7 +135,7 @@ export function ImportView() {
       tahun,
       baris: slip.baris.map((b) => ({ ...b, markah: penuhN !== 100 && /^\d+(\.\d+)?$/.test(b.markah.trim()) ? `${b.markah.trim()}/${penuhN}` : b.markah })),
     };
-    const { pelajar: p, baru } = gabungSlip(d, pid, pelajar);
+    const { pelajar: p, baru } = gabungSlip(d, pid, pelajar, bulan);
     setSibuk(true);
     try {
       await simpanPelajar(p, baru ? "tambah (slip)" : "kemas kini (slip)");
@@ -205,7 +206,7 @@ export function ImportView() {
         }
       />
 
-      <Item className="v6-card mb-4 grid gap-3 p-4 sm:grid-cols-3 lg:grid-cols-6">
+      <Item className="v6-card mb-4 grid gap-3 p-4 sm:grid-cols-3 lg:grid-cols-7">
         <Field label="Peringkat">
           <select className={inputCls} value={peringkat} onChange={(e) => tukarPeringkat(e.target.value as Peringkat)}>
             <option value="rendah">Sekolah Rendah</option>
@@ -217,6 +218,9 @@ export function ImportView() {
         </Field>
         <Field label="Kelas (jika tiada dalam fail)"><input className={inputCls} value={kelas} onChange={(e) => setKelas(e.target.value)} placeholder="cth: Bestari" /></Field>
         <Field label="Tahun keputusan"><input className={inputCls} inputMode="numeric" value={tahun} onChange={(e) => setTahun(e.target.value.replace(/\D/g, "").slice(0, 4))} /></Field>
+        <Field label="Bulan">
+          <select className={inputCls} value={bulan} onChange={(e) => setBulan(Number(e.target.value))}>{BULAN.map((b, i) => <option key={b} value={i + 1}>{b}</option>)}</select>
+        </Field>
         <Field label="Penilaian">
           <select className={inputCls} value={pid} onChange={(e) => setPid(e.target.value)}>{tetapan.penilaian.map((x) => <option key={x.id} value={x.id}>{x.nama}</option>)}</select>
         </Field>
@@ -349,13 +353,13 @@ export function ImportView() {
                           <td className="px-2 py-1.5"><input inputMode="decimal" className={`${inputCls} min-h-9 w-20 text-right ${!b.markah ? "bg-warn-bg/60" : ""}`} value={b.markah} onChange={(e) => setBarisSlip(i, { markah: e.target.value })} aria-label={`Markah ${b.kod}`} /></td>
                           <td className="px-2 py-1.5 pt-3 text-center text-xs font-bold text-crimson">{m === "TH" ? "TH" : (g?.gred ?? "")}</td>
                           <td className="px-2 py-1.5">
-                            <select className={`${inputCls} min-h-9 w-20 ${!b.tp ? "bg-warn-bg/60" : ""}`} value={b.tp} onChange={(e) => setBarisSlip(i, { tp: e.target.value })} aria-label={`TP ${b.kod}`}>
+                            <select className={`${inputCls} min-h-9 w-24 px-2 ${!b.tp ? "bg-warn-bg/60" : ""}`} value={b.tp} onChange={(e) => setBarisSlip(i, { tp: e.target.value })} aria-label={`TP ${b.kod}`}>
                               <option value="">-</option>
                               {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={String(n)}>TP{n}</option>)}
                             </select>
                           </td>
                           <td className="px-2 py-1.5">
-                            <select className={`${inputCls} min-h-9 w-32`} value={b.usaha} onChange={(e) => setBarisSlip(i, { usaha: e.target.value })} aria-label={`Usaha ${b.kod}`}>
+                            <select className={`${inputCls} min-h-9 w-36 px-2`} value={b.usaha} onChange={(e) => setBarisSlip(i, { usaha: e.target.value })} aria-label={`Usaha ${b.kod}`}>
                               <option value="">-</option>
                               {USAHA.map((u) => <option key={u}>{u}</option>)}
                             </select>

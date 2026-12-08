@@ -125,6 +125,7 @@ export interface PilihanImport {
   tahun: string;
   penilaianId: string;
   markahPenuh?: number; // jika bukan 100: peratus = markah ÷ penuh × 100
+  bulan?: number; // 1-12
 }
 
 /** Gabungkan baris import ke dalam senarai pelajar sedia ada (padan ikut nama + peringkat). */
@@ -153,6 +154,8 @@ export function gabungImport(peta: Pemetaan, pilih: PilihanImport, sedia: Pelaja
     rt.kelas = kelas;
     rt.penilaian ??= {};
     const rp = (rt.penilaian[pilih.penilaianId] ??= { markah: {}, tp: {} });
+    if (pilih.bulan) rp.bulan = pilih.bulan;
+    rp.disimpan = Date.now();
     rp.markah ??= {};
     rp.tp ??= {};
     let bilMarkah = 0;

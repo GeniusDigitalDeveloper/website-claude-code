@@ -168,4 +168,5 @@ export const TETAPAN_LALAI: Tetapan = {
 
 export const TAHAP_RENDAH = ["Tahun 1", "Tahun 2", "Tahun 3", "Tahun 4", "Tahun 5", "Tahun 6"];
 export const TAHAP_MENENGAH = ["Tingkatan 1", "Tingkatan 2", "Tingkatan 3", "Tingkatan 4", "Tingkatan 5"];
+export const BULAN = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"];
 export const USAHA = ["Rendah", "Sederhana", "Tinggi", "Sangat Tinggi"] as const;
