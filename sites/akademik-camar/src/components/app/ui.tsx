@@ -1,4 +1,5 @@
 "use client";
+import { hex, warnaGred, type Warna } from "@/lib/warna";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
@@ -93,9 +94,20 @@ export function ArahBadge({ arah, beza, kecil = false }: { arah: Arah; beza?: nu
 }
 
 export function GredPill({ gred, baik }: { gred: string; baik: boolean | null }) {
+  const w = warnaGred(gred, baik);
   return (
-    <span className={`inline-grid min-w-9 place-items-center rounded-lg px-1.5 py-0.5 text-xs font-bold ${baik === null ? "bg-white/70 text-ink-soft" : baik ? "bg-ok-bg text-ok" : "bg-bad-bg text-bad"}`}>
+    <span className="inline-grid min-w-9 place-items-center rounded-lg px-1.5 py-0.5 text-xs font-extrabold" style={{ color: hex(w), background: hex(w, "latar") }}>
       {gred}
+    </span>
+  );
+}
+
+/** Lencana teks berwarna (usaha, keputusan, tafsiran…). */
+export function Lencana({ w, children, besar }: { w: Warna | null; children: ReactNode; besar?: boolean }) {
+  if (!w) return <span className="font-semibold">{children}</span>;
+  return (
+    <span className={`inline-block rounded-md px-1.5 py-0.5 font-bold ${besar ? "text-sm" : "text-xs"}`} style={{ color: hex(w), background: hex(w, "latar") }}>
+      {children}
     </span>
   );
 }

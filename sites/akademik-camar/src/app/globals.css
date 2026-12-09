@@ -163,7 +163,8 @@ input, select, textarea { font-size: max(16px, 1rem); }
   @page { size: A4; margin: 12mm; }
   html, body { background: #fff !important; font-size: 10.5pt; color: #000; }
   body > *:not(.print-area) { display: none !important; }
-  .print-area { display: block !important; color: #000; }
+  .print-area { display: block !important; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-area * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .print-area table { border-collapse: collapse; width: 100%; margin: 4px 0 10px; }
   .print-area th, .print-area td { border: 1px solid #888; padding: 3px 6px; text-align: left; }
   .print-area th { background: #f1e4e6 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }

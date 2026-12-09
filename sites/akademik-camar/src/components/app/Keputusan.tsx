@@ -1,7 +1,7 @@
 "use client";
 import { motion } from "motion/react";
 import { Award, BookOpenCheck, FileSpreadsheet, FileText, FileType2, GraduationCap, Pencil, Printer, TrendingDown, TrendingUp } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useStore } from "@/lib/store";
 import { binaSlip, fmt, tanda, type Slip } from "@/lib/slip";
 import { arahBeza, senaraiTahun } from "@/lib/grading";
@@ -10,9 +10,11 @@ import type { Pelajar } from "@/lib/types";
 import { LineChart, ProgressRing } from "../v6/charts";
 import { Scramble } from "../v6/Scramble";
 import { Btn, Segmented } from "../v6/Shell";
-import { ArahBadge, GredPill, Initials, Modal, useCetak, useToast } from "./ui";
+import { ArahBadge, GredPill, Initials, Lencana, Modal, useCetak, useToast } from "./ui";
+import { muatKamus, pbdCetak, type HasilSemak, type Kamus } from "@/lib/ejaan";
+import { analisisGred, cemerlang, hex, TAJUK_DOKUMEN, warnaArah, warnaGred, warnaPeratus, warnaStatus, warnaTafsiran, warnaTP, warnaUsaha, type Warna } from "@/lib/warna";
 
-const WARNA = ["#8e1b3a", "#0f9f8e", "#d68a2c", "#7c5cd6", "#2f6fd6", "#d0506b", "#2f8f4e", "#6b4f2a", "#a33ea1", "#3a8fb7"];
+const WARNA_GARIS = ["#8e1b3a", "#0f9f8e", "#d68a2c", "#7c5cd6", "#2f6fd6", "#d0506b", "#2f8f4e", "#6b4f2a", "#a33ea1", "#3a8fb7"];
 
 export function ModalKeputusan({ pelajar, onClose, onEdit }: { pelajar: Pelajar | null; onClose: () => void; onEdit: (p: Pelajar) => void }) {
   const { tetapan, pelajar: semua } = useStore();
@@ -22,6 +24,7 @@ export function ModalKeputusan({ pelajar, onClose, onEdit }: { pelajar: Pelajar 
   const [tahun, setTahun] = useState<string | undefined>(undefined);
   const [sibuk, setSibuk] = useState<FormatFail | null>(null);
   const slip = useMemo(() => (pelajar ? binaSlip(pelajar, tahun, tetapan, semua) : null), [pelajar, tahun, tetapan, semua]);
+  const kamus = useKamus(!!pelajar);
 
   const eksport = async (j: FormatFail) => {
     if (!slip) return;
@@ -66,7 +69,7 @@ export function ModalKeputusan({ pelajar, onClose, onEdit }: { pelajar: Pelajar 
                 <Segmented label="Tahun" value={slip.tahun} options={tahunList.map((t) => ({ id: t, label: t }))} onChange={setTahun} />
               )}
               <div className="ml-auto flex flex-wrap gap-2">
-                <Btn icon={Printer} onClick={() => cetak(<CetakSlip slip={slip} />)}>Cetak</Btn>
+                <Btn icon={Printer} onClick={() => cetak(<CetakSlip slip={slip} kamus={kamus} />)}>Cetak</Btn>
                 <Btn icon={FileText} onClick={() => eksport("pdf")} disabled={!!sibuk}>{sibuk === "pdf" ? "…" : "PDF"}</Btn>
                 <Btn icon={FileSpreadsheet} onClick={() => eksport("excel")} disabled={!!sibuk}>{sibuk === "excel" ? "…" : "Excel"}</Btn>
                 <Btn icon={FileType2} onClick={() => eksport("word")} disabled={!!sibuk}>{sibuk === "word" ? "…" : "Word"}</Btn>
@@ -76,14 +79,39 @@ export function ModalKeputusan({ pelajar, onClose, onEdit }: { pelajar: Pelajar 
           )
         }
       >
-        {slip && <IsiKeputusan slip={slip} />}
+        {slip && <IsiKeputusan slip={slip} kamus={kamus} />}
       </Modal>
       {portal}
     </>
   );
 }
 
-function IsiKeputusan({ slip }: { slip: Slip }) {
+/** Kamus ejaan (dimuat sekali bila keputusan dibuka). */
+function useKamus(aktif: boolean) {
+  const [k, setK] = useState<Kamus | null>(null);
+  useEffect(() => {
+    if (!aktif || k) return;
+    let hidup = true;
+    muatKamus().then((x) => hidup && setK(x)).catch(() => {});
+    return () => {
+      hidup = false;
+    };
+  }, [aktif, k]);
+  return k;
+}
+
+/** Teks imbasan dengan perkataan diragui ditanda (tag) merah. */
+function TeksBertanda({ s }: { s: HasilSemak }) {
+  return (
+    <span>
+      {s.segmen.map((x, i) => (x.ragu ? <mark key={i} className="rounded bg-bad-bg px-0.5 font-semibold text-bad underline decoration-wavy">{x.t}</mark> : <span key={i}>{x.t}</span>))}
+    </span>
+  );
+}
+
+const gaya = (w: Warna | null, bold = true) => (w ? { color: hex(w), fontWeight: bold ? 700 : undefined } : undefined);
+
+function IsiKeputusan({ slip, kamus }: { slip: Slip; kamus: Kamus | null }) {
   const { exam, tp } = slip;
   const lulusPct = exam.bilSubjek ? Math.round(((exam.bilSubjek - exam.bilGagal) / exam.bilSubjek) * 100) : 0;
   const adaSetara = Object.values(slip.tpSetara).some((x) => x !== null);
@@ -114,10 +142,10 @@ function IsiKeputusan({ slip }: { slip: Slip }) {
                   {exam.baris.map((b, i) => (
                     <motion.tr key={b.kod} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.04 }} className="border-t border-[rgba(90,40,45,.08)]">
                       <td className="px-4 py-2.5 font-medium">{b.nama}</td>
-                      <td className="px-2 py-2.5 text-right font-semibold tabular-nums">{typeof b.markah === "number" ? fmt(b.markah, 1) : b.markah}</td>
+                      <td className={`px-2 py-2.5 text-right tabular-nums ${cemerlang(b.gred) || b.lulus === false ? "font-extrabold" : "font-semibold"}`} style={cemerlang(b.gred) || b.lulus === false ? { color: hex(warnaGred(b.gred, b.lulus)) } : undefined}>{typeof b.markah === "number" ? fmt(b.markah, 1) : b.markah}</td>
                       <td className="px-2 py-2.5 text-center"><GredPill gred={b.gred} baik={b.lulus} /></td>
                       <td className="px-2 py-2.5 text-center tabular-nums">{b.mata ?? "-"}</td>
-                      <td className="px-4 py-2.5 text-xs text-ink-soft">{b.label}</td>
+                      <td className="px-4 py-2.5 text-xs font-semibold" style={{ color: hex(warnaGred(b.gred, b.lulus)) }}>{b.label}</td>
                       {adaSetara && <td className="px-3 py-2.5 text-center text-xs tabular-nums">{slip.tpSetara[b.kod] ? `TP${slip.tpSetara[b.kod]}` : "-"}</td>}
                     </motion.tr>
                   ))}
@@ -135,7 +163,7 @@ function IsiKeputusan({ slip }: { slip: Slip }) {
               <div className="min-w-0">
                 <p className="text-xs text-white/75">{slip.namaGP}</p>
                 <p className="text-3xl font-semibold tabular-nums"><Scramble value={fmt(exam.gp)} /></p>
-                <p className="text-xs font-semibold">{exam.tafsiranGP}</p>
+                <p className="mt-0.5"><Lencana w={warnaTafsiran(exam.tafsiranGP)}>{exam.tafsiranGP}</Lencana></p>
               </div>
             </div>
             <dl className="grid grid-cols-2 gap-2 text-xs">
@@ -145,14 +173,14 @@ function IsiKeputusan({ slip }: { slip: Slip }) {
               <Info k="Kedudukan tahap" v={slip.kedudukanTahap ? `${slip.kedudukanTahap.kedudukan} / ${slip.kedudukanTahap.daripada}` : "-"} />
             </dl>
             <div className="flex flex-wrap gap-1.5">
-              {Object.entries(exam.bilGred).filter(([, n]) => n).map(([g, n]) => (
-                <span key={g} className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold">{n} {g}</span>
+              {analisisGred(exam.bilGred, slip.jadualGred, slip.lulusMin).map((a) => (
+                <span key={a.gred} className="rounded-full px-2.5 py-1 text-xs font-extrabold" style={{ color: hex(a.warna), background: hex(a.warna, "latar") }}>{a.teks}</span>
               ))}
-              {exam.bilTH > 0 && <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold">{exam.bilTH} TH</span>}
+              {exam.bilTH > 0 && <span className="rounded-full bg-white px-2.5 py-1 text-xs font-extrabold text-ink-soft">{exam.bilTH}[TH]</span>}
             </div>
-            <div className="rounded-xl bg-white px-3 py-2 text-center text-crimson">
+            <div className="rounded-xl px-3 py-2 text-center" style={{ background: hex(exam.bilSubjek ? warnaStatus(exam.status.lulus) : null, "latar") ?? "#fff", color: hex(exam.bilSubjek ? warnaStatus(exam.status.lulus) : null) ?? "#8e1b3a" }}>
               <p className="text-[10px] font-semibold tracking-wider text-ink-soft uppercase">Keputusan</p>
-              <p className="text-sm font-bold">{exam.bilSubjek ? exam.status.label : "TIADA DATA"}</p>
+              <p className="text-base font-extrabold">{exam.bilSubjek ? exam.status.label : "TIADA DATA"}</p>
               {exam.status.gagalWajib.length > 0 && <p className="text-[11px] text-bad">Belum capai: {exam.status.gagalWajib.join(", ")}</p>}
             </div>
           </div>
@@ -175,7 +203,10 @@ function IsiKeputusan({ slip }: { slip: Slip }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {tp.baris.map((b, i) => (
+                  {tp.baris.map((b, i) => {
+                    const p = pbdCetak(kamus, slip.pbd.penyataan[b.kod], slip.pbd.ulasan[b.kod], slip.tpPenerangan[String(b.tp)] ?? "");
+                    const wTP = warnaTP(b.tp, slip.tpMinimum);
+                    return (
                     <motion.tr key={b.kod} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.04 }} className="border-t border-[rgba(90,40,45,.08)]">
                       <td className="px-4 py-2.5 font-medium">{b.nama}</td>
                       <td className="px-2 py-2.5 text-center">
@@ -183,17 +214,28 @@ function IsiKeputusan({ slip }: { slip: Slip }) {
                           {[1, 2, 3, 4, 5, 6].map((n) => (
                             <i key={n} className={`h-2 w-2 rounded-full ${n <= b.tp ? (b.capai ? "bg-crimson" : "bg-amber-500") : "bg-[rgba(90,40,45,.15)]"}`} />
                           ))}
-                          <b className="ml-1 tabular-nums">TP{b.tp}</b>
+                          <b className="ml-1 tabular-nums" style={{ color: hex(wTP) }}>TP{b.tp}</b>
                         </span>
                       </td>
                       <td className="px-4 py-2.5 text-xs">
-                        <span className="font-semibold">{b.label}</span>
-                        <span className="mt-0.5 block text-ink-soft">{slip.pbd.penyataan[b.kod] || slip.tpPenerangan[String(b.tp)]}</span>
-                        {slip.pbd.ulasan[b.kod] && <span className="mt-1 block text-ink-soft italic">“{slip.pbd.ulasan[b.kod]}”</span>}
+                        <span className="font-bold" style={{ color: hex(wTP) }}>{b.label}</span>
+                        <span className="mt-0.5 block text-ink-soft">{p.penyataan}</span>
+                        {p.rasmi && p.semakP && !p.semakP.sah && (
+                          <span className="mt-1 block text-[11px] text-ink-soft">
+                            <b className="text-bad">Teks imbasan diragui</b> (penyataan rasmi digunakan): <TeksBertanda s={p.semakP} />
+                          </span>
+                        )}
+                        {p.ulasan && <span className="mt-1 block text-ink-soft italic">“{p.ulasan}”</span>}
+                        {p.semakU && !p.semakU.sah && (
+                          <span className="mt-1 block text-[11px] text-ink-soft">
+                            <b className="text-bad">Ulasan imbasan perlu semakan</b> (tidak dicetak): <TeksBertanda s={p.semakU} />
+                          </span>
+                        )}
                       </td>
-                      <td className="px-3 py-2.5 text-xs font-semibold whitespace-nowrap">{slip.pbd.usaha[b.kod] || "-"}</td>
+                      <td className="px-3 py-2.5 whitespace-nowrap"><Lencana w={warnaUsaha(slip.pbd.usaha[b.kod])}>{slip.pbd.usaha[b.kod] || "-"}</Lencana></td>
                     </motion.tr>
-                  ))}
+                    );
+                  })}
                   {!tp.baris.length && (
                     <tr><td colSpan={4} className="px-4 py-8 text-center text-ink-soft">Tiada rekod Tahap Penguasaan untuk tahun ini.</td></tr>
                   )}
@@ -204,11 +246,11 @@ function IsiKeputusan({ slip }: { slip: Slip }) {
           <div className="v6-card flex flex-col gap-3 p-5">
             <div className="flex items-baseline justify-between">
               <p className="text-xs text-ink-soft">TP Keseluruhan</p>
-              <p className="text-4xl font-semibold text-crimson tabular-nums">{tp.tpKeseluruhan ? <>TP<Scramble value={tp.tpKeseluruhan} /></> : "-"}</p>
+              <p className="text-4xl font-bold tabular-nums" style={{ color: hex(warnaTP(tp.tpKeseluruhan, slip.tpMinimum)) }}>{tp.tpKeseluruhan ? <>TP<Scramble value={tp.tpKeseluruhan} /></> : "-"}</p>
             </div>
-            <p className="text-xs font-medium">{tp.labelKeseluruhan}</p>
+            <p className="text-xs font-bold" style={{ color: hex(warnaTP(tp.tpKeseluruhan, slip.tpMinimum)) }}>{tp.labelKeseluruhan}</p>
             <dl className="grid grid-cols-2 gap-2 text-xs">
-              <InfoTerang k="Purata TP" v={fmt(tp.purata)} />
+              <InfoTerang k="Purata TP" v={fmt(tp.purata)} tebal />
               <InfoTerang k={`Capai TP${slip.tpMinimum}+`} v={`${tp.bilCapai}/${tp.baris.length}`} />
             </dl>
             <div>
@@ -257,7 +299,7 @@ function Perkembangan({ slip }: { slip: Slip }) {
     { name: "Purata keseluruhan", color: "#1d1214", width: 4, data: pk.titik.map((t) => t.purata) },
     ...pilih.map((k) => ({
       name: slip.namaSubjek[k] ?? k,
-      color: WARNA[(pk.subjek.indexOf(k) + 1) % WARNA.length],
+      color: WARNA_GARIS[(pk.subjek.indexOf(k) + 1) % WARNA_GARIS.length],
       width: 2.5,
       dashed: false,
       data: pk.titik.map((t) => t.subjek[k] ?? null),
@@ -307,7 +349,7 @@ function Perkembangan({ slip }: { slip: Slip }) {
             <div className="mb-3 flex flex-wrap gap-1.5">
               {pk.subjek.map((k) => {
                 const on = pilih.includes(k);
-                const c = WARNA[(pk.subjek.indexOf(k) + 1) % WARNA.length];
+                const c = WARNA_GARIS[(pk.subjek.indexOf(k) + 1) % WARNA_GARIS.length];
                 return (
                   <button key={k} onClick={() => togol(k)} aria-pressed={on} className={`min-h-9 cursor-pointer rounded-full border px-3 text-xs font-semibold transition-colors ${on ? "text-white" : "bg-white/60 text-ink"}`} style={{ borderColor: c, background: on ? c : undefined }}>
                     {slip.namaSubjek[k] ?? k}
@@ -355,15 +397,15 @@ function Perkembangan({ slip }: { slip: Slip }) {
                             </td>
                           );
                         })}
-                        <td className="px-3 py-2.5 text-right font-semibold tabular-nums">{tanda(d)}</td>
+                        <td className="px-3 py-2.5 text-right font-bold tabular-nums" style={gaya(warnaArah(arahBeza(d)))}>{tanda(d)}</td>
                         <td className="px-4 py-2.5"><ArahBadge arah={arahBeza(d)} kecil /></td>
                       </tr>
                     );
                   })}
                   <tr className="border-t-2 border-[rgba(90,40,45,.2)] font-semibold">
-                    <td className="sticky left-0 bg-[rgba(250,240,238,.95)] px-4 py-3">Purata keseluruhan</td>
-                    {pk.titik.map((t) => <td key={t.tahun} className="px-3 py-3 text-right tabular-nums">{t.purata === null ? "-" : `${fmt(t.purata, 1)}%`}</td>)}
-                    <td className="px-3 py-3 text-right tabular-nums">{tanda(bezaAkhir)}</td>
+                    <td className="sticky left-0 bg-[rgba(250,240,238,.95)] px-4 py-3 font-extrabold">Purata keseluruhan</td>
+                    {pk.titik.map((t) => <td key={t.tahun} className="px-3 py-3 text-right font-extrabold tabular-nums" style={gaya(warnaPeratus(t.purata, slip.jadualGred, slip.lulusMin))}>{t.purata === null ? "-" : `${fmt(t.purata, 1)}%`}</td>)}
+                    <td className="px-3 py-3 text-right font-extrabold tabular-nums" style={gaya(warnaArah(pk.arahKeseluruhan))}>{tanda(bezaAkhir)}</td>
                     <td className="px-4 py-3"><ArahBadge arah={pk.arahKeseluruhan} kecil /></td>
                   </tr>
                   <tr className="border-t border-[rgba(90,40,45,.08)] text-ink-soft">
@@ -372,8 +414,8 @@ function Perkembangan({ slip }: { slip: Slip }) {
                     <td colSpan={2} className="px-4 py-2.5 text-[11px]">lebih kecil = lebih baik</td>
                   </tr>
                   <tr className="border-t border-[rgba(90,40,45,.08)] text-ink-soft">
-                    <td className="sticky left-0 bg-[rgba(250,240,238,.95)] px-4 py-2.5">Purata TP</td>
-                    {pk.titik.map((t) => <td key={t.tahun} className="px-3 py-2.5 text-right tabular-nums">{fmt(t.tpPurata)}</td>)}
+                    <td className="sticky left-0 bg-[rgba(250,240,238,.95)] px-4 py-2.5 font-bold text-black">Purata TP</td>
+                    {pk.titik.map((t) => <td key={t.tahun} className="px-3 py-2.5 text-right font-extrabold text-black tabular-nums">{fmt(t.tpPurata)}</td>)}
                     <td colSpan={2} />
                   </tr>
                 </tbody>
@@ -404,28 +446,33 @@ const Info = ({ k, v }: { k: string; v: string }) => (
     <dd className="text-sm font-semibold tabular-nums">{v}</dd>
   </div>
 );
-const InfoTerang = ({ k, v }: { k: string; v: string }) => (
+const InfoTerang = ({ k, v, tebal }: { k: string; v: string; tebal?: boolean }) => (
   <div className="rounded-xl bg-white/60 px-2.5 py-2">
-    <dt className="text-ink-soft">{k}</dt>
-    <dd className="text-sm font-semibold tabular-nums">{v}</dd>
+    <dt className={tebal ? "font-bold text-black" : "text-ink-soft"}>{k}</dt>
+    <dd className={tebal ? "text-lg font-extrabold text-black tabular-nums" : "text-sm font-semibold tabular-nums"}>{v}</dd>
   </div>
 );
 
-/* ───── Versi cetak (hitam-putih, A4) ───── */
-export function CetakSlip({ slip }: { slip: Slip }) {
+/* ───── Versi cetak (A4, berwarna) ───── */
+const sel = (w: Warna | null, latar = false): CSSProperties | undefined =>
+  w ? { color: hex(w), fontWeight: 700, ...(latar ? { background: hex(w, "latar") } : {}) } : undefined;
+
+export function CetakSlip({ slip, kamus }: { slip: Slip; kamus?: Kamus | null }) {
   const pk = slip.perkembangan;
+  const wStatus = warnaStatus(slip.exam.status.lulus);
+  const wPurata = warnaPeratus(slip.exam.purata, slip.jadualGred, slip.lulusMin);
   return (
     <div>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, borderBottom: "2px solid #8e1b3a", paddingBottom: 6 }}>
-        <img src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/logo-camar.png`} alt="" style={{ width: 44, height: 44 }} />
+      <div style={{ display: "flex", alignItems: "center", gap: 12, background: "#8e1b3a", color: "#fff", padding: "8px 12px", borderRadius: 6 }}>
+        <img src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/logo-camar.png`} alt="" style={{ width: 46, height: 46, background: "#fff", borderRadius: 8, padding: 3 }} />
         <div>
-          <div style={{ fontSize: "15pt", fontWeight: 700 }}>{slip.namaSistem} — Keputusan Akhir</div>
-          <div>Permata Camar</div>
+          <div style={{ fontSize: "15pt", fontWeight: 800 }}>{TAJUK_DOKUMEN}</div>
+          <div style={{ fontSize: "9pt", opacity: 0.9 }}>Slip keputusan pelajar · {slip.namaPenilaian}{slip.bulan ? ` · ${slip.bulan} ${slip.tahun}` : ` · ${slip.tahun}`}</div>
         </div>
       </div>
       <table>
         <tbody>
-          <tr><th>Nama</th><td colSpan={3}>{slip.pelajar.nama}</td></tr>
+          <tr><th>Nama</th><td colSpan={3} style={{ fontWeight: 700 }}>{slip.pelajar.nama}</td></tr>
           <tr><th>Tahap / Kelas</th><td>{slip.tahap} / {slip.kelas || "-"}</td><th>Tahun</th><td>{slip.tahun}</td></tr>
           <tr><th>Sekolah</th><td>{slip.sekolah || "-"}</td><th>Jantina</th><td>{slip.jantina || "-"}</td></tr>
           <tr><th>Peringkat</th><td>{slip.namaFormat}</td><th>Penilaian</th><td>{slip.namaPenilaian}{slip.bulan ? ` (${slip.bulan} ${slip.tahun})` : ""}</td></tr>
@@ -436,17 +483,38 @@ export function CetakSlip({ slip }: { slip: Slip }) {
         <table>
           <thead><tr><th>Bil</th><th>Subjek</th><th>Markah</th><th>Gred</th><th>Mata</th><th>Pencapaian</th></tr></thead>
           <tbody>
-            {slip.exam.baris.map((b, i) => (
-              <tr key={b.kod}><td>{i + 1}</td><td>{b.nama}</td><td>{typeof b.markah === "number" ? fmt(b.markah, 1) : b.markah}</td><td>{b.gred}</td><td>{b.mata ?? "-"}</td><td>{b.label}</td></tr>
-            ))}
+            {slip.exam.baris.map((b, i) => {
+              const w = warnaGred(b.gred, b.lulus);
+              return (
+                <tr key={b.kod}>
+                  <td>{i + 1}</td>
+                  <td>{b.nama}</td>
+                  <td style={cemerlang(b.gred) || b.lulus === false ? sel(w) : undefined}>{typeof b.markah === "number" ? fmt(b.markah, 1) : b.markah}</td>
+                  <td style={{ ...sel(w, true), textAlign: "center" }}>{b.gred}</td>
+                  <td style={{ textAlign: "center" }}>{b.mata ?? "-"}</td>
+                  <td style={sel(w)}>{b.label}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
         <table>
           <tbody>
-            <tr><th>Jumlah</th><td>{fmt(slip.exam.jumlah, 1)}</td><th>Purata</th><td>{slip.exam.purata === null ? "-" : `${fmt(slip.exam.purata)}%`}</td></tr>
-            <tr><th>{slip.namaGP}</th><td>{fmt(slip.exam.gp)} ({slip.exam.tafsiranGP})</td><th>Keputusan</th><td>{slip.exam.status.label}</td></tr>
-            <tr><th>Analisis</th><td colSpan={3}>{Object.entries(slip.exam.bilGred).filter(([, n]) => n).map(([g, n]) => `${n}[${g}]`).join(" ")}</td></tr>
-            <tr><th>Kedudukan kelas</th><td>{slip.kedudukanKelas ? `${slip.kedudukanKelas.kedudukan}/${slip.kedudukanKelas.daripada}` : "-"}</td><th>Kedudukan tahap</th><td>{slip.kedudukanTahap ? `${slip.kedudukanTahap.kedudukan}/${slip.kedudukanTahap.daripada}` : "-"}</td></tr>
+            <tr><th>Jumlah</th><td style={{ fontWeight: 700 }}>{fmt(slip.exam.jumlah, 1)}</td><th>Purata</th><td style={sel(wPurata)}>{slip.exam.purata === null ? "-" : `${fmt(slip.exam.purata)}%`}</td></tr>
+            <tr>
+              <th>{slip.namaGP}</th><td style={sel(warnaTafsiran(slip.exam.tafsiranGP))}>{fmt(slip.exam.gp)} ({slip.exam.tafsiranGP})</td>
+              <th>Keputusan</th><td style={{ ...sel(wStatus, true), fontSize: "11.5pt" }}>{slip.exam.status.label}{slip.exam.status.gagalWajib.length ? ` — belum capai: ${slip.exam.status.gagalWajib.join(", ")}` : ""}</td>
+            </tr>
+            <tr>
+              <th>Analisis</th>
+              <td colSpan={3}>
+                {analisisGred(slip.exam.bilGred, slip.jadualGred, slip.lulusMin).map((a) => (
+                  <span key={a.gred} style={{ ...sel(a.warna, true), padding: "1px 6px", borderRadius: 4, marginRight: 6, display: "inline-block" }}>{a.teks}</span>
+                ))}
+                {slip.exam.bilTH > 0 && <b>{slip.exam.bilTH}[TH]</b>}
+              </td>
+            </tr>
+            <tr><th>Kedudukan kelas</th><td style={{ fontWeight: 700 }}>{slip.kedudukanKelas ? `${slip.kedudukanKelas.kedudukan}/${slip.kedudukanKelas.daripada}` : "-"}</td><th>Kedudukan tahap</th><td style={{ fontWeight: 700 }}>{slip.kedudukanTahap ? `${slip.kedudukanTahap.kedudukan}/${slip.kedudukanTahap.daripada}` : "-"}</td></tr>
           </tbody>
         </table>
       </section>
@@ -455,12 +523,29 @@ export function CetakSlip({ slip }: { slip: Slip }) {
         <table>
           <thead><tr><th>Bil</th><th>Subjek</th><th>TP</th><th>Penyataan tahap penguasaan</th><th>Ulasan guru</th><th>Usaha murid</th></tr></thead>
           <tbody>
-            {slip.tp.baris.map((b, i) => <tr key={b.kod}><td>{i + 1}</td><td>{b.nama}</td><td>TP{b.tp}</td><td>{slip.pbd.penyataan[b.kod] || `${b.label}. ${slip.tpPenerangan[String(b.tp)] ?? ""}`}</td><td>{slip.pbd.ulasan[b.kod] || "-"}</td><td>{slip.pbd.usaha[b.kod] || "-"}</td></tr>)}
+            {slip.tp.baris.map((b, i) => {
+              const p = pbdCetak(kamus ?? null, slip.pbd.penyataan[b.kod], slip.pbd.ulasan[b.kod], slip.tpPenerangan[String(b.tp)] ?? "");
+              const w = warnaTP(b.tp, slip.tpMinimum);
+              return (
+                <tr key={b.kod}>
+                  <td>{i + 1}</td>
+                  <td>{b.nama}</td>
+                  <td style={{ ...sel(w, true), textAlign: "center" }}>TP{b.tp}</td>
+                  <td><b style={{ color: hex(w) }}>{b.label}.</b> {p.penyataan}</td>
+                  <td>{p.ulasan || "-"}</td>
+                  <td style={sel(warnaUsaha(slip.pbd.usaha[b.kod]), true)}>{slip.pbd.usaha[b.kod] || "-"}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
         <table>
           <tbody>
-            <tr><th>Purata TP</th><td>{fmt(slip.tp.purata)}</td><th>TP Keseluruhan</th><td>{slip.tp.tpKeseluruhan ? `TP${slip.tp.tpKeseluruhan} — ${slip.tp.labelKeseluruhan}` : "-"}</td></tr>
+            <tr>
+              <th>Purata TP</th><td style={{ fontWeight: 800, color: "#000", fontSize: "11.5pt" }}>{fmt(slip.tp.purata)}</td>
+              <th>TP Keseluruhan</th><td style={sel(warnaTP(slip.tp.tpKeseluruhan, slip.tpMinimum), true)}>{slip.tp.tpKeseluruhan ? `TP${slip.tp.tpKeseluruhan} — ${slip.tp.labelKeseluruhan}` : "-"}</td>
+            </tr>
+            <tr><th>Capai TP{slip.tpMinimum}+</th><td colSpan={3} style={{ fontWeight: 700 }}>{slip.tp.bilCapai}/{slip.tp.baris.length} subjek</td></tr>
             {slip.ulasanGuruKelas && <tr><th>Ulasan guru kelas</th><td colSpan={3}>{slip.ulasanGuruKelas}</td></tr>}
           </tbody>
         </table>
@@ -478,9 +563,23 @@ export function CetakSlip({ slip }: { slip: Slip }) {
                 const b = n.at(-1);
                 const d = typeof a === "number" && typeof b === "number" ? b - a : null;
                 const ar = arahBeza(d);
-                return <tr key={k}><td>{slip.namaSubjek[k] ?? k}</td>{n.map((v, i) => <td key={i}>{v === null ? "-" : fmt(v, 1)}</td>)}<td>{tanda(d)}</td><td>{ar === "naik" ? "Naik" : ar === "turun" ? "Menurun" : ar === "kekal" ? "Kekal" : "-"}</td></tr>;
+                const wA = warnaArah(ar);
+                return (
+                  <tr key={k}>
+                    <td>{slip.namaSubjek[k] ?? k}</td>
+                    {n.map((v, i) => <td key={i} style={sel(typeof v === "number" ? warnaPeratus(v, slip.jadualGred, slip.lulusMin) : null)}>{v === null ? "-" : fmt(v, 1)}</td>)}
+                    <td style={sel(wA)}>{tanda(d)}</td>
+                    <td style={sel(wA, true)}>{ar === "naik" ? "Naik" : ar === "turun" ? "Menurun" : ar === "kekal" ? "Kekal" : "-"}</td>
+                  </tr>
+                );
               })}
-              <tr><th>Purata</th>{pk.titik.map((t) => <th key={t.tahun}>{fmt(t.purata, 1)}</th>)}<th>{tanda(pk.bezaPurata.at(-1) ?? null)}</th><th>{pk.arahKeseluruhan === "naik" ? "Naik" : pk.arahKeseluruhan === "turun" ? "Menurun" : "Kekal"}</th></tr>
+              <tr>
+                <th>Purata keseluruhan</th>
+                {pk.titik.map((t) => <td key={t.tahun} style={sel(warnaPeratus(t.purata, slip.jadualGred, slip.lulusMin), true)}>{t.purata === null ? "-" : `${fmt(t.purata, 1)}%`}</td>)}
+                <td style={sel(warnaArah(pk.arahKeseluruhan))}>{tanda(pk.bezaPurata.at(-1) ?? null)}</td>
+                <td style={sel(warnaArah(pk.arahKeseluruhan), true)}>{pk.arahKeseluruhan === "naik" ? "Naik" : pk.arahKeseluruhan === "turun" ? "Menurun" : "Kekal"}</td>
+              </tr>
+              <tr><th>Purata TP</th>{pk.titik.map((t) => <td key={t.tahun} style={{ fontWeight: 800, color: "#000" }}>{fmt(t.tpPurata)}</td>)}<td colSpan={2} /></tr>
             </tbody>
           </table>
         </section>

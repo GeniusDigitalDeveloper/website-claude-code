@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { arahBeza, formatUntuk, kedudukan, kiraPeperiksaan, kiraPerkembangan, kiraTP, rekodAkhirTahun, susunSubjek, namaSubjek } from "@/lib/grading";
 import { fmt } from "@/lib/slip";
-import { eksportSenarai, type FormatFail, type Senarai } from "@/lib/export";
+import { eksportSenarai, selSenarai, type FormatFail, type Senarai } from "@/lib/export";
 import type { Pelajar, Peringkat, Tetapan } from "@/lib/types";
 import { Item, Page } from "../v6/motion";
 import { Donut, HBarList, ProgressRing, StackedBars } from "../v6/charts";
@@ -235,10 +235,19 @@ export function SenaraiPelajar({ tahun, cari, onBuka, onTambah, tetapPeringkat }
     const s = binaSenarai();
     cetak(
       <div>
-        <h2 style={{ fontSize: "14pt" }}>{tetapan.namaSistem} — {s.tajuk}</h2>
+        <h2 style={{ fontSize: "14pt" }}>Akademik Permata Camar — {s.tajuk}</h2>
         <table style={{ fontSize: "8pt" }}>
           <thead><tr>{s.pengepala.map((h) => <th key={h}>{h}</th>)}</tr></thead>
-          <tbody>{s.baris.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
+          <tbody>
+            {s.baris.map((r, i) => (
+              <tr key={i}>
+                {r.map((c, j) => {
+                  const x = j === 1 ? null : selSenarai(c);
+                  return <td key={j} style={x?.w ? { color: `#${x.w.teks}`, fontWeight: 700, background: x.latar ? `#${x.w.latar}` : undefined } : j === 1 ? { fontWeight: 600 } : undefined}>{c}</td>;
+                })}
+              </tr>
+            ))}
+          </tbody>
         </table>
       </div>,
     );
