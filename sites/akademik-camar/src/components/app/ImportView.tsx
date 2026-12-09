@@ -1,4 +1,5 @@
 "use client";
+import { useSibuk } from "@/lib/kemaskini";
 import { motion } from "motion/react";
 import { Camera, Download, FileSpreadsheet, FolderOpen, ImagePlus, Loader2, Plus, Save, Trash2, UploadCloud } from "lucide-react";
 import { useRef, useState } from "react";
@@ -36,6 +37,7 @@ export function ImportView() {
   const [seret, setSeret] = useState(false);
   const [sibuk, setSibuk] = useState(false);
   const [autoDisimpan, setAutoDisimpan] = useState(false);
+  useSibuk(!!kemajuan || sibuk || (!!baca && !autoDisimpan));
   const refExcel = useRef<HTMLInputElement>(null);
   const refKamera = useRef<HTMLInputElement>(null);
   const refGaleri = useRef<HTMLInputElement>(null);
