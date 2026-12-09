@@ -26,6 +26,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - run: npm version 1.0.${{ github.run_number }} --no-git-tag-version --allow-same-version
       - run: node prepare.js ${{ matrix.app }}
       - run: npx electron-builder --config electron-builder.cjs --win nsis zip --publish never
       - uses: actions/upload-artifact@v4
@@ -34,6 +35,8 @@ jobs:
           path: |
             sites/solat-digital/desktop/dist/*.exe
             sites/solat-digital/desktop/dist/*.zip
+            sites/solat-digital/desktop/dist/*.yml
+            sites/solat-digital/desktop/dist/*.blockmap
 
   release:
     needs: build
@@ -52,4 +55,6 @@ jobs:
           files: |
             exes/*.exe
             exes/*.zip
+            exes/*.yml
+            exes/*.blockmap
           target_commitish: ${{ github.sha }}

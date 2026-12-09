@@ -70,6 +70,12 @@ export default function TvDisplay({ m, mid, azanLib, extra, slideImgs = {}, defs
   const day = useRef("");
   const rang = useRef<Set<string>>(new Set());
   const pre = Math.max(0, m.preMin ?? 5), delayS = Math.max(0, m.azanDelayMin ?? 0) * 60, vol = Math.max(5, m.volume ?? 100) / 100;
+  // Aplikasi .exe: hantar tetapan ke proses latar supaya peringatan azan berbunyi walaupun tetingkap ditutup
+  useEffect(() => {
+    if (preview) return;
+    const d = (window as unknown as { sdDesk?: { schedule: (o: unknown) => void } }).sdDesk;
+    d?.schedule({ zone, preMin: m.preMin ?? 5, ringtone: m.ringtone ?? "chime", ringRepeat: m.ringRepeat ?? 1, volume: m.volume ?? 100, plan: m.plan, jumaatTime: m.jumaatTime, name: "" });
+  }, [preview, zone, m.preMin, m.ringtone, m.ringRepeat, m.volume, m.plan, m.jumaatTime]);
   const font = m.font || defs?.font || "Plus Jakarta Sans";
   const arChoice = m.arabicFont || defs?.arabicFont || "honorifics";
   const [arFam, setArFam] = useState("Arabic Honorifics Complete");
