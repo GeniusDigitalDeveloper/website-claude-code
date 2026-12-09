@@ -3,7 +3,7 @@ import { motion } from "motion/react";
 import { Camera, Download, FileSpreadsheet, FolderOpen, ImagePlus, Loader2, Plus, Save, Trash2, UploadCloud } from "lucide-react";
 import { useRef, useState } from "react";
 import { useStore } from "@/lib/store";
-import { bacaFail, bacaGambar, type HasilBaca } from "@/lib/import";
+import { bacaFail, bacaGambar, barisTeksKeJadual, PENANDA_HALAMAN, type HasilBaca, type Jadual } from "@/lib/import";
 import { gabungImport, petaAuto, type Pemetaan, type Peranan } from "@/lib/pemetaan";
 import { gabungSlip, parseSlip, type DataSlip } from "@/lib/slipImport";
 import { formatUntuk, gredUntuk, parseMarkah, susunSubjek, tpSetara } from "@/lib/grading";
@@ -35,6 +35,7 @@ export function ImportView() {
   const [kemajuan, setKemajuan] = useState<{ m: string; p?: number } | null>(null);
   const [seret, setSeret] = useState(false);
   const [sibuk, setSibuk] = useState(false);
+  const [autoDisimpan, setAutoDisimpan] = useState(false);
   const refExcel = useRef<HTMLInputElement>(null);
   const refKamera = useRef<HTMLInputElement>(null);
   const refGaleri = useRef<HTMLInputElement>(null);
@@ -51,6 +52,10 @@ export function ImportView() {
     return { ...d, baris: kods.map((k) => ada.get(k) ?? { kod: k, markah: "", tp: "", usaha: "", penyataan: "", ulasan: "" }) };
   };
 
+  const tanpaPenanda = (j: Jadual) => j.filter((r) => !r.some((c) => c.includes(PENANDA_HALAMAN)));
+  /** Penilai bacaan OCR: bahagian subjek slip yang berjaya dibaca (0 = bukan slip). */
+  const nilaiSlip = (baris: string[]) => parseSlip(barisTeksKeJadual(baris), f)?.skor ?? 0;
+
   const bukaHelaian = (h: HasilBaca, i: number, paksa?: Mod) => {
     const j = h.helaian[i].jadual;
     let s = parseSlip(j, f);
@@ -61,7 +66,7 @@ export function ImportView() {
     }
     const pilihMod: Mod = paksa ?? (s && (h.sumber === "gambar" || h.sumber === "pdf" || h.sumber === "word") ? "slip" : "senarai");
     setMod(pilihMod);
-    setPeta(petaAuto(j, f));
+    setPeta(petaAuto(tanpaPenanda(j), f));
     const d = s ?? { nama: "", jantina: "", sekolah: "", tahap, kelas, tahun, ulasanGuruKelas: "", peringkat, baris: [] };
     if (s) {
       if (s.tahap) setTahap(s.tahap);
@@ -69,6 +74,12 @@ export function ImportView() {
       if (s.tahun) setTahun(s.tahun);
     }
     setSlip(lengkapSlip(d));
+    setAutoDisimpan(false);
+    // Gambar / kamera / PDF imbasan: jika semua markah (atau TP) dibaca & sepadan format, terus simpan
+    if (s?.lengkap && pilihMod === "slip" && !paksa) {
+      const th = s.tahap || tahap;
+      void simpanSlip({ s: lengkapSlip(d), peringkat: s.peringkat, tahap: th, tahun: s.tahun || tahun, auto: true });
+    }
   };
 
   const proses = async (files: FileList | File[] | null) => {
@@ -77,7 +88,7 @@ export function ImportView() {
     setKemajuan({ m: "Membuka fail…", p: 3 });
     try {
       const semuaGambar = arr.every((x) => x.type.startsWith("image/") || /\.(jpe?g|png|webp|heic|heif|bmp|gif)$/i.test(x.name));
-      const h = semuaGambar && arr.length > 1 ? await bacaGambar(arr, (m, p) => setKemajuan({ m, p })) : await bacaFail(arr[0], (m, p) => setKemajuan({ m, p }));
+      const h = semuaGambar && arr.length > 1 ? await bacaGambar(arr, (m, p) => setKemajuan({ m, p }), nilaiSlip) : await bacaFail(arr[0], (m, p) => setKemajuan({ m, p }), nilaiSlip);
       setBaca(h);
       setHelaian(0);
       bukaHelaian(h, 0);
@@ -93,7 +104,7 @@ export function ImportView() {
     setPeringkat(pr);
     const t = pr === "menengah" ? "Tingkatan 1" : "Tahun 1";
     setTahap(t);
-    if (baca && mod === "senarai") setPeta(petaAuto(baca.helaian[helaian].jadual, formatUntuk(tetapan, pr, undefined, t)));
+    if (baca && mod === "senarai") setPeta(petaAuto(tanpaPenanda(baca.helaian[helaian].jadual), formatUntuk(tetapan, pr, undefined, t)));
     if (slip) setSlip(lengkapSlip({ ...slip, peringkat: pr, tahap: t }));
   };
 
@@ -125,33 +136,45 @@ export function ImportView() {
     }
   };
 
-  const simpanSlip = async () => {
-    if (!slip) return;
-    if (!slip.nama.trim()) return toast("Sila isi nama pelajar.", "ralat");
-    for (const b of slip.baris) {
+  const simpanSlip = async (x?: { s: DataSlip; peringkat: Peringkat; tahap: string; tahun: string; auto?: boolean }) => {
+    const slip0 = x?.s ?? slip;
+    if (!slip0) return;
+    const pr = x?.peringkat ?? peringkat;
+    const th = x?.tahap ?? tahap;
+    const thn = x?.tahun ?? tahun;
+    const fx = formatUntuk(tetapan, pr, undefined, th || undefined);
+    if (!slip0.nama.trim()) return toast("Sila isi nama pelajar.", "ralat");
+    for (const b of slip0.baris) {
       if (b.markah.trim() && parseMarkah(b.markah) === null) return toast(`Markah ${b.kod} tidak sah: "${b.markah}"`, "ralat");
     }
     if (!pastikanNama()) return;
     const penuhN = Number(penuh) || 100;
     const d: DataSlip = {
-      ...slip,
-      peringkat,
-      tahap: tahap || slip.tahap,
-      tahun,
-      baris: slip.baris.map((b) => {
+      ...slip0,
+      peringkat: pr,
+      tahap: th || slip0.tahap,
+      tahun: thn,
+      baris: slip0.baris.map((b) => {
         const markah = penuhN !== 100 && /^\d+(\.\d+)?$/.test(b.markah.trim()) ? `${b.markah.trim()}/${penuhN}` : b.markah;
-        const auto = tpSetara(parseMarkah(markah) ?? undefined, f);
+        const auto = tpSetara(parseMarkah(markah) ?? undefined, fx);
         return { ...b, markah, tp: b.tp || (auto ? String(auto) : "") };
       }),
     };
     const { pelajar: p, baru } = gabungSlip(d, pid, pelajar, bulan);
     setSibuk(true);
     try {
-      await simpanPelajar(p, baru ? "tambah (slip)" : "kemas kini (slip)");
+      await simpanPelajar(p, `${baru ? "tambah" : "kemas kini"} (slip${x?.auto ? ", automatik" : ""})`);
+      if (x?.auto) {
+        // Kekalkan paparan supaya guru boleh lihat apa yang disimpan; pembetulan → tekan Simpan semula
+        setAutoDisimpan(true);
+        toast(`${p.nama}: semua markah dibaca & disimpan automatik (${thn}).`);
+        return;
+      }
       toast(`${p.nama} disimpan${baru ? " (pelajar baharu)" : ""}.`);
       setBaca(null);
       setPeta(null);
       setSlip(null);
+      setAutoDisimpan(false);
     } catch (e) {
       toast(`Gagal simpan: ${(e as Error).message}`, "ralat");
     } finally {
@@ -392,9 +415,14 @@ export function ImportView() {
                   </tbody>
                 </table>
               </div>
+              {autoDisimpan && (
+                <p role="status" className="mt-3 rounded-xl bg-ok-bg px-3 py-2 text-sm text-ok">
+                  <b>Disimpan automatik.</b> Semua markah dibaca dan sepadan dengan gred format. Jika ada pembetulan, ubah di atas dan tekan Simpan semula.
+                </p>
+              )}
               <div className="mt-3 flex flex-wrap gap-2">
                 <Btn icon={Plus} onClick={() => setSlip({ ...slip, baris: [...slip.baris, { kod: "", markah: "", tp: "", usaha: "", penyataan: "", ulasan: "" }] })}>Subjek</Btn>
-                <Btn tone="crimson" icon={Save} onClick={simpanSlip} disabled={sibuk}>{sibuk ? "Menyimpan…" : "Simpan pelajar ini"}</Btn>
+                <Btn tone="crimson" icon={Save} onClick={() => simpanSlip()} disabled={sibuk}>{sibuk ? "Menyimpan…" : autoDisimpan ? "Simpan semula (jika ada pembetulan)" : "Simpan pelajar ini"}</Btn>
                 <p className="self-center text-[11px] text-ink-soft">Sel kuning = belum diisi. Kosongkan jika tiada (contoh: slip PBD tiada markah).</p>
               </div>
             </>

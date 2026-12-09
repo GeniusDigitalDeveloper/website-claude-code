@@ -24,7 +24,7 @@ export const TERIMA =
 const bersihSel = (v: unknown) => (v === null || v === undefined ? "" : String(v).replace(/\s+/g, " ").trim());
 const buangKosong = (j: Jadual) => j.map((r) => r.map(bersihSel)).filter((r) => r.some((c) => c !== ""));
 
-export async function bacaFail(f: File, kemajuan: Kemajuan = () => {}): Promise<HasilBaca> {
+export async function bacaFail(f: File, kemajuan: Kemajuan = () => {}, nilai?: (baris: string[]) => number): Promise<HasilBaca> {
   const e = ext(f);
   const jenis = f.type;
   if (["xls", "xlsx", "xlsm", "xlsb", "ods", "csv", "tsv", "txt"].includes(e) || jenis.includes("sheet") || jenis.includes("excel") || jenis === "text/csv") {
@@ -32,8 +32,8 @@ export async function bacaFail(f: File, kemajuan: Kemajuan = () => {}): Promise<
   }
   if (e === "docx" || jenis.includes("wordprocessingml")) return bacaWord(f, kemajuan);
   if (e === "doc") throw new Error("Fail .doc (Word lama) tidak dapat dibaca terus. Buka dalam Word dan 'Save As' .docx, atau tangkap gambar halaman.");
-  if (e === "pdf" || jenis === "application/pdf") return bacaPdf(f, kemajuan);
-  if (jenis.startsWith("image/") || ["jpg", "jpeg", "png", "webp", "heic", "heif", "bmp", "gif"].includes(e)) return bacaGambar([f], kemajuan);
+  if (e === "pdf" || jenis === "application/pdf") return bacaPdf(f, kemajuan, nilai);
+  if (jenis.startsWith("image/") || ["jpg", "jpeg", "png", "webp", "heic", "heif", "bmp", "gif"].includes(e)) return bacaGambar([f], kemajuan, nilai);
   // Cuba sebagai hamparan (SheetJS mengenali banyak format)
   return bacaExcel(f, kemajuan);
 }
@@ -90,7 +90,7 @@ async function pdfjs() {
   return p;
 }
 
-async function bacaPdf(f: File, kemajuan: Kemajuan): Promise<HasilBaca> {
+async function bacaPdf(f: File, kemajuan: Kemajuan, nilai?: (baris: string[]) => number): Promise<HasilBaca> {
   kemajuan("Membaca PDF…", 10);
   const P = await pdfjs();
   const V = `${BASE}/vendor/pdfjs/`;
@@ -147,69 +147,230 @@ async function bacaPdf(f: File, kemajuan: Kemajuan): Promise<HasilBaca> {
     await page.render({ canvas: c, viewport: vp }).promise;
     imej.push(await new Promise<Blob>((res) => c.toBlob((b) => res(b!), "image/png")));
   }
-  const h = await bacaGambar(imej, kemajuan);
+  const h = await bacaGambar(imej, kemajuan, nilai);
   return { ...h, sumber: "pdf", nota: "PDF imbasan dibaca dengan OCR — sila semak setiap markah sebelum simpan." };
 }
 
-/** Sediakan gambar untuk OCR: tukar HEIC/apa-apa → kanvas, skala, kelabu & kontras. */
-async function sediaGambar(b: Blob, putar = 0): Promise<Blob> {
-  let bmp: ImageBitmap;
+type ModGambar = "rata" | "asal";
+
+async function bukaBitmap(b: Blob): Promise<ImageBitmap> {
   try {
-    bmp = await createImageBitmap(b);
+    return await createImageBitmap(b);
   } catch {
     throw new Error("Format gambar ini tidak dapat dibuka oleh pelayar. Cuba ambil semula dalam JPG/PNG (iPhone: Tetapan > Kamera > Format > Paling Serasi).");
   }
-  const skala = Math.min(3, Math.max(1, 2000 / Math.max(bmp.width, bmp.height)));
-  const w = Math.round(bmp.width * skala);
-  const h = Math.round(bmp.height * skala);
-  const c = document.createElement("canvas");
-  const sisi = putar % 180 !== 0;
-  c.width = sisi ? h : w;
-  c.height = sisi ? w : h;
-  const ctx = c.getContext("2d")!;
-  ctx.filter = "grayscale(1) contrast(1.35)";
-  ctx.translate(c.width / 2, c.height / 2);
-  ctx.rotate((putar * Math.PI) / 180);
-  ctx.drawImage(bmp, -w / 2, -h / 2, w, h);
-  return new Promise((res) => c.toBlob((x) => res(x!), "image/png"));
 }
 
-export async function bacaGambar(fail: Blob[], kemajuan: Kemajuan): Promise<HasilBaca> {
+/** Had piksel kanvas (iPhone Safari ~16.7 juta). */
+const HAD_PIKSEL = 14_000_000;
+
+/**
+ * Lukis gambar untuk OCR: putar, skala, kelabu, dan (pilihan) potong kawasan.
+ * Mod "asal" = kelabu + kontras. Mod "rata" = buang bayang/cahaya tak sekata (bahagi dengan latar kabur).
+ * Kawasan dalam koordinat 0..1 bagi gambar yang telah diputar.
+ */
+async function lukisGambar(
+  bmp: ImageBitmap,
+  o: { putar?: number; mod?: ModGambar; skala: number; kawasan?: { x: number; y: number; w: number; h: number } },
+): Promise<{ blob: Blob; w: number; h: number }> {
+  const putar = o.putar ?? 0;
+  const iw = Math.round(bmp.width * o.skala);
+  const ih = Math.round(bmp.height * o.skala);
+  const sisi = putar % 180 !== 0;
+  const W = sisi ? ih : iw;
+  const H = sisi ? iw : ih;
+  const k = o.kawasan ?? { x: 0, y: 0, w: 1, h: 1 };
+  const cx = Math.round(k.x * W);
+  const cy = Math.round(k.y * H);
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(k.w * W));
+  c.height = Math.max(1, Math.round(k.h * H));
+  const ctx = c.getContext("2d", { willReadFrequently: true })!;
+  ctx.imageSmoothingQuality = "high";
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.filter = o.mod === "rata" ? "grayscale(1)" : "grayscale(1) contrast(1.35)";
+  ctx.translate(W / 2 - cx, H / 2 - cy);
+  ctx.rotate((putar * Math.PI) / 180);
+  ctx.drawImage(bmp, -iw / 2, -ih / 2, iw, ih);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.filter = "none";
+  if (o.mod === "rata") {
+    // Latar = versi kecil yang dikaburkan (tulisan hilang, bayang/cahaya kekal) → bahagi
+    const lw = Math.max(8, Math.round(c.width / 16));
+    const lh = Math.max(8, Math.round(c.height / 16));
+    const l = document.createElement("canvas");
+    l.width = lw;
+    l.height = lh;
+    const lc = l.getContext("2d", { willReadFrequently: true })!;
+    lc.filter = "blur(3px)";
+    lc.drawImage(c, 0, 0, lw, lh);
+    const lat = document.createElement("canvas");
+    lat.width = c.width;
+    lat.height = c.height;
+    const latc = lat.getContext("2d", { willReadFrequently: true })!;
+    latc.imageSmoothingQuality = "high";
+    latc.drawImage(l, 0, 0, c.width, c.height);
+    const img = ctx.getImageData(0, 0, c.width, c.height);
+    const bg = latc.getImageData(0, 0, c.width, c.height).data;
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i] / Math.max(24, bg[i]);
+      const v = Math.max(0, Math.min(255, (r - 0.3) * (255 / 0.65)));
+      d[i] = d[i + 1] = d[i + 2] = v;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  const blob = await new Promise<Blob>((res) => c.toBlob((x) => res(x!), "image/png"));
+  return { blob, w: W, h: H };
+}
+
+interface Kotak { x0: number; y0: number; x1: number; y1: number }
+interface GarisOCR {
+  text: string;
+  confidence?: number;
+  bbox: Kotak;
+  baseline?: Kotak;
+  words?: { text: string; confidence: number; bbox: Kotak }[];
+}
+interface DataOCR {
+  text: string;
+  confidence: number;
+  blocks?: { paragraphs: { lines: GarisOCR[] }[] }[] | null;
+}
+const semuaGaris = (d: DataOCR) => (d.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines)).filter((l) => l.text.trim());
+
+/** Baris teks OCR (Tesseract mod blok tunggal sudah membaca jadual baris demi baris). */
+const barisTeks = (d: DataOCR) => d.text.split(/\r?\n/);
+
+/** Tinggi huruf (px) & kawasan bertulis (0..1) daripada bacaan pertama. */
+function ukurTeks(d: DataOCR, W: number, H: number) {
+  const garis = semuaGaris(d);
+  const kata = garis.flatMap((l) => l.words ?? []).filter((w) => w.confidence > 55 && /^[A-Z0-9]{2,}[.,:]?$/.test(w.text));
+  const hs = (kata.length >= 5 ? kata.map((w) => w.bbox.y1 - w.bbox.y0) : garis.map((l) => 0.72 * (l.bbox.y1 - l.bbox.y0))).sort((a, b) => a - b);
+  const tinggi = hs[Math.floor(hs.length / 2)] || 0;
+  const yakin = garis.filter((l) => (l.confidence ?? 60) > 45 && l.text.trim().length >= 2);
+  if (!yakin.length || !tinggi) return null;
+  const m = tinggi * 2.5;
+  const x0 = Math.max(0, Math.min(...yakin.map((l) => l.bbox.x0)) - m);
+  const y0 = Math.max(0, Math.min(...yakin.map((l) => l.bbox.y0)) - m);
+  const x1 = Math.min(W, Math.max(...yakin.map((l) => l.bbox.x1)) + m);
+  const y1 = Math.min(H, Math.max(...yakin.map((l) => l.bbox.y1)) + m);
+  return { tinggi, kawasan: { x: x0 / W, y: y0 / H, w: (x1 - x0) / W, h: (y1 - y0) / H } };
+}
+
+/** Penanda antara bacaan/halaman berlainan dalam teks gabungan (slip). */
+export const PENANDA_HALAMAN = "##HALAMAN##";
+/** Tinggi huruf besar (px) terbaik untuk Tesseract. */
+const TINGGI_SASARAN = 45;
+
+/**
+ * Baca gambar dengan OCR (dua laluan):
+ *  1. Laluan tinjauan (≈2400px): kenal pasti arah kertas, kawasan bertulis dan saiz huruf.
+ *  2. Laluan halus: potong kawasan bertulis & besarkan supaya huruf ≈45px (dibahagi jalur jika
+ *     melebihi had kanvas telefon) — nombor kecil di lajur markah dibaca jauh lebih tepat.
+ * @param nilai (pilihan) menilai teks: 0 = bukan slip, 1 = semua subjek lengkap. Jika diberi,
+ *   beberapa bacaan digabung supaya medan yang terlepas dalam satu bacaan diisi oleh bacaan lain.
+ */
+export async function bacaGambar(fail: Blob[], kemajuan: Kemajuan, nilai?: (baris: string[]) => number): Promise<HasilBaca> {
   kemajuan("Memuatkan enjin OCR (kali pertama mungkin ambil masa)…", 5);
   const T = await import("tesseract.js");
+  let langkah = "Membaca teks dalam gambar…";
+  let asas = 15;
   const worker = await T.createWorker(["msa", "eng"], 1, {
     workerPath: `${BASE}/vendor/tesseract.worker.min.js`,
     logger: (m: { status: string; progress: number }) => {
-      if (m.status === "recognizing text") kemajuan("Membaca teks dalam gambar…", Math.round(20 + m.progress * 75));
+      if (m.status === "recognizing text") kemajuan(langkah, Math.min(98, Math.round(asas + m.progress * 12)));
     },
   });
   try {
-    const baris: string[] = [];
+    await worker.setParameters({ preserve_interword_spaces: "1" });
+    const semua: string[] = [];
+    const mutu = (d: DataOCR) => {
+      const t = d.text.split(/\s+/).filter(Boolean);
+      const baik = t.filter((w) => /^[A-Za-z]{3,}[.,:]?$/.test(w) || /^\d{1,3}([.,]\d+)?$/.test(w)).length;
+      return { skor: baik * (d.confidence / 100), nisbah: t.length ? baik / t.length : 0 };
+    };
+    const ocr = async (blob: Blob, label: string) => {
+      langkah = label;
+      kemajuan(langkah, asas);
+      const d = (await worker.recognize(blob, {}, { text: true, blocks: true })).data as unknown as DataOCR;
+      asas = Math.min(85, asas + 10);
+      return d;
+    };
+    const gabung = (...x: string[][]) => x.flatMap((r) => [PENANDA_HALAMAN, ...r]);
+
     for (let i = 0; i < fail.length; i++) {
-      kemajuan(`Memproses gambar ${i + 1}/${fail.length}…`, 15);
-      // Kertas mungkin terbalik / landskap: jika keyakinan rendah, cuba putar 90° dan 270°, ambil yang terbaik.
-      // Kertas mungkin terbaring / terbalik. Teks yang dibaca sisi menghasilkan serpihan huruf (a, Ca, :),
-      // jadi nilai mutu = bilangan perkataan sebenar × keyakinan, bukan keyakinan sahaja.
-      const mutu = (d: { text: string; confidence: number }) => {
-        const t = d.text.split(/\s+/).filter(Boolean);
-        const baik = t.filter((w) => /^[A-Za-z]{3,}[.,:]?$/.test(w) || /^\d{1,3}([.,]\d+)?$/.test(w)).length;
-        return { skor: baik * (d.confidence / 100), nisbah: t.length ? baik / t.length : 0 };
+      const no = fail.length > 1 ? ` ${i + 1}/${fail.length}` : "";
+      const bmp = await bukaBitmap(fail[i]);
+      const s1 = Math.min(3, 2400 / Math.max(bmp.width, bmp.height));
+
+      // 1) Tinjauan: cari arah kertas yang betul
+      const tinjau = async (putar: number) => {
+        const g = await lukisGambar(bmp, { putar, skala: s1 });
+        const d = await ocr(g.blob, `Gambar${no}: ${putar ? `mencuba putaran ${putar}°` : "meninjau"}…`);
+        const baris = barisTeks(d);
+        return { putar, d, g, baris, m: mutu(d), n: nilai ? nilai(gabung(baris)) : 0 };
       };
-      let terbaik = (await worker.recognize(await sediaGambar(fail[i]), { rotateAuto: true })).data;
-      let m = mutu(terbaik);
-      if (terbaik.confidence < 70 || m.nisbah < 0.5) {
-        for (const sudut of [90, 270, 180]) {
-          kemajuan(`Gambar ${i + 1}: mencuba putaran ${sudut}°…`, 50);
-          const d = (await worker.recognize(await sediaGambar(fail[i], sudut), { rotateAuto: true })).data;
-          const md = mutu(d);
-          if (md.skor > m.skor) { terbaik = d; m = md; }
-          if (terbaik.confidence >= 75 && m.nisbah >= 0.6) break;
+      let t = await tinjau(0);
+      // Kertas terbaring/terbalik menghasilkan serpihan huruf: keyakinan & nisbah perkataan sebenar rendah
+      // Jika penilai slip tiada subjek dikesan, kertas mungkin terbaring (cth laporan PBD landskap)
+      const lemah = (x: typeof t) => x.d.confidence < 70 || x.m.nisbah < 0.5 || (!!nilai && x.n === 0);
+      if (lemah(t)) {
+        for (const putar of [90, 270, 180]) {
+          const r = await tinjau(putar);
+          if (r.n > t.n || (r.n === t.n && r.m.skor > t.m.skor)) t = r;
+          if (!lemah(t)) break;
         }
       }
-      baris.push(...terbaik.text.split(/\r?\n/));
+
+      // 2) Laluan halus: kawasan bertulis dibesarkan supaya huruf ≈45px
+      const halus = async (mod: ModGambar) => {
+        const u = ukurTeks(t.d, t.g.w, t.g.h);
+        if (!u) return null;
+        const s2 = s1 * Math.min(3.5, Math.max(1, TINGGI_SASARAN / u.tinggi));
+        const iw = bmp.width * s2;
+        const ih = bmp.height * s2;
+        const W = t.putar % 180 ? ih : iw;
+        const H = t.putar % 180 ? iw : ih;
+        const lebar = u.kawasan.w * W;
+        const tinggi = u.kawasan.h * H;
+        const n = Math.max(1, Math.ceil((lebar * tinggi) / HAD_PIKSEL));
+        const tindih = (TINGGI_SASARAN * 4) / H; // jalur bertindih supaya tiada baris terpotong
+        const hasil: string[] = [];
+        for (let j = 0; j < n; j++) {
+          const y = u.kawasan.y + (u.kawasan.h * j) / n - (j ? tindih : 0);
+          const h = u.kawasan.h / n + (j ? tindih : 0) + (j < n - 1 ? tindih : 0);
+          const g = await lukisGambar(bmp, { putar: t.putar, mod, skala: s2, kawasan: { x: u.kawasan.x, y: Math.max(0, y), w: u.kawasan.w, h: Math.min(h, 1 - Math.max(0, y)) } });
+          const d = await ocr(g.blob, `Gambar${no}: membaca terperinci${n > 1 ? ` (bahagian ${j + 1}/${n})` : ""}${mod === "rata" ? " — buang bayang" : ""}…`);
+          hasil.push(...barisTeks(d)); // jalur bersambung (bukan halaman baharu)
+        }
+        return hasil;
+      };
+
+      const h1 = await halus("asal");
+      if (!nilai) {
+        // Bukan slip (cth senarai kelas): satu bacaan sahaja supaya tiada baris berganda
+        semua.push(...(h1 ?? t.baris));
+        continue;
+      }
+      let pilihan = gabung(h1 ?? [], t.baris);
+      let skor = nilai(pilihan);
+      if (skor > 0 && skor < 0.9) {
+        const h2 = await halus("rata");
+        if (h2) {
+          const g2 = gabung(h1 ?? [], t.baris, h2);
+          const s2 = nilai(g2);
+          if (s2 >= skor) { pilihan = g2; skor = s2; }
+        }
+      }
+      if (skor <= 0) pilihan = h1 ?? t.baris;
+      semua.push(...pilihan);
+      bmp.close();
     }
+    (globalThis as { __ocrTeks?: string[] }).__ocrTeks = semua; // untuk semakan/QA
     return {
-      helaian: [{ nama: "Gambar", jadual: barisTeksKeJadual(baris) }],
+      helaian: [{ nama: "Gambar", jadual: barisTeksKeJadual(semua) }],
       sumber: "gambar",
       nota: "Data daripada gambar dibaca secara automatik (OCR). Sila semak dan betulkan sebelum simpan.",
     };
