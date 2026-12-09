@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "Akademik Permata Camar",
+  "short_name": "Akademik",
+  "description": "Sistem pemarkahan akademik Permata Camar: keputusan akhir, Tahap Penguasaan dan perkembangan pelajar.",
+  "lang": "ms",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#fbf3f1",
+  "theme_color": "#6d1230",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/app/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Admin", "url": "/admin", "icons": [{ "src": "/app/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
