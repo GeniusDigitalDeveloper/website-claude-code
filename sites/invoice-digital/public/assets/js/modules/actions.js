@@ -1,5 +1,5 @@
 import { buildPdf, printPdf, sharePdf } from "../pdf.js";
-import { toast, download, todayMY, calc, num, round2 } from "../util.js";
+import { toast, download, todayMY, calc, num, round2, modal, esc } from "../util.js";
 import { t } from "../i18n.js";
 import { F } from "../firebase.js";
 import { colRef, docRef } from "../db.js";
@@ -59,6 +59,29 @@ export async function pdfAction(ctx, type, doc, what, btn) {
     }
   } catch (e) { console.error(e); toast(t("pdf_fail"), "err"); }
   finally { running = null; if (btn) { btn.disabled = false; btn.classList.remove("busy"); } }
+}
+
+// ---- Pop-up muat turun: Word / PDF / Kedua-dua
+export function chooseFormat(number) {
+  return modal({ title: t("dl_title"), body: `<p>${t("dl_body", { n: `<b>${esc(number || "")}</b>` })}</p><ul class="dl-list"><li>${esc(t("dl_word_d"))}</li><li>${esc(t("dl_pdf_d"))}</li></ul>`,
+    actions: [{ label: t("dl_word"), cls: "ghost dl-word", value: "word" }, { label: t("dl_pdf"), cls: "ghost dl-pdf", value: "pdf" }, { label: t("dl_both"), cls: "primary dl-both", value: "both" }] });
+}
+// Muat turun fail Word (.docx) sebenar; make = () => Promise<Blob>
+export async function wordDownload(make, name, btn) {
+  if (btn) { btn.disabled = true; btn.classList.add("busy"); }
+  try { const blob = await make(); download(blob, name); toast(t("word_done")); }
+  catch (e) { console.error(e); toast(t("word_fail"), "err"); }
+  finally { if (btn) { btn.disabled = false; btn.classList.remove("busy"); } }
+}
+// Dokumen syarikat -> pelanggan: pilih format, kemudian muat turun
+export async function downloadAction(ctx, type, doc, btn) {
+  const fmt = await chooseFormat(doc.number); if (!fmt) return;
+  if (fmt === "pdf" || fmt === "both") await pdfAction(ctx, type, doc, "download", btn);
+  if (fmt === "word" || fmt === "both") await wordDownload(async () => {
+    const [{ buildSalesDocx }, company] = await Promise.all([import("../docx.js"), ctx.getCompany()]);
+    const d = type === "receipt" ? await receiptContext(ctx, doc) : doc;
+    return buildSalesDocx(type, d, company || {}, { template: d.template, color: d.color });
+  }, `${doc.number}.docx`, btn);
 }
 
 // ---- Pukal: items = [{ k: "invoice"|"quotation"|"receipt", doc }]

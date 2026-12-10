@@ -5,7 +5,7 @@ import { createNumbered, docRef, getOne, listAll, listLive, logActivity } from "
 import { F, db } from "../firebase.js";
 import { errMsg } from "../auth.js";
 import { ico, empty, loading } from "./ui.js";
-import { pdfAction, makePdf, previewPdf } from "./actions.js";
+import { pdfAction, makePdf, previewPdf, downloadAction } from "./actions.js";
 import { summaryHtml } from "./invoice-editor.js";
 import { deleteProject, confirmKey } from "./projects.js";
 import { bulkBarHtml, chkTh, chkTd, bulkController, limitRows } from "./bulk.js";
@@ -75,6 +75,7 @@ export async function renderList(el, ctx) {
     el.onclick = async (e) => {
       const b = e.target.closest("[data-a]"); if (!b) return; const r = rows.find((x) => x.id === b.dataset.id); if (!r) return;
       if (b.dataset.a === "del") { if (!(await confirmBox(t("delete"), t(confirmKey("receipt"), { n: r.number }), t("delete")))) return; try { await deleteProject(ctx, "receipt", r); toast(t("deleted")); } catch (x) { toast(errMsg(x), "err"); } return; }
+      if (b.dataset.a === "download") return downloadAction(ctx, "receipt", r, b);
       pdfAction(ctx, "receipt", r, b.dataset.a, b);
     };
   };

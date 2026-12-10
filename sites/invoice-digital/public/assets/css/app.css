@@ -353,3 +353,14 @@ h1,h2,h3,h4,b,strong,th,label,.lbl,.btn,.badge,.brand,.app-name,.side-app,.side 
 @media (max-width:768px){.tbl td.pk-col{max-width:none;min-width:0}}
 .tbl td.pk-col .pk-w{display:block;min-width:0;text-align:left}
 @media (max-width:768px){.tbl td.pk-col .pk-w{flex:1;text-align:right}.tbl td.pk-col .pk-t{text-align:right}}
+/* Butang tindakan dalam senarai: setiap butang warna sendiri; ikon putih atas warna gelap, hitam atas warna cerah */
+.acts .icon-btn{width:36px;height:36px;border-radius:10px;margin:2px;color:#fff;background:#475569;box-shadow:0 1px 2px rgba(15,23,42,.18);transition:filter .15s,transform .15s}
+.acts .icon-btn:hover{filter:brightness(.9);transform:translateY(-1px)}
+.acts .icon-btn:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.acts a.icon-btn[href$="/edit"],.acts .icon-btn[data-a="edit"]{background:#2563eb;color:#fff}
+.acts .icon-btn[data-a="dup"],.acts .icon-btn[data-a="copy"],.acts a.icon-btn[href*="copy="]{background:#facc15;color:#111827}
+.acts .icon-btn[data-a="view"],.acts .icon-btn[data-a="preview"],.acts a.icon-btn:not([href$="/edit"]):not([href*="copy="]){background:#22d3ee;color:#111827}
+.acts .icon-btn[data-a="download"],.acts .icon-btn[data-a="pdf"]{background:#16a34a;color:#fff}
+.acts .icon-btn[data-a="print"]{background:#334155;color:#fff}
+.acts .icon-btn[data-a="del"],.acts .icon-btn.danger{background:#dc2626;color:#fff}
+.dl-list{margin:8px 0 0;padding-left:18px;color:var(--ink2);font-size:.92rem;display:grid;gap:4px}

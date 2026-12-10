@@ -9,7 +9,7 @@ import { listAll, listLive, getOne, update, createNumbered, logActivity, docRef,
 import { F, db } from "../firebase.js";
 import { errMsg } from "../auth.js";
 import { ico, empty, loading } from "./ui.js";
-import { previewPdf } from "./actions.js";
+import { previewPdf, chooseFormat, wordDownload } from "./actions.js";
 import { buildSupplierPdf, SP_COLORS, SP_DEFAULT } from "../pdf-supplier.js";
 import { METHODS } from "./receipts.js";
 
@@ -75,7 +75,11 @@ function list(el, ctx, sub) {
     $("#q", el).oninput = debounce(draw, 150);
     el.onclick = async (e) => {
       const b = e.target.closest("[data-a]"); if (!b) return; const r = rows.find((x) => x.id === b.dataset.id); if (!r) return;
-      if (b.dataset.a === "pdf") { setBusy(b, true); try { (await pdfFor(sub, r, company)).save(`${r.number}.pdf`); toast(t("pdf_done")); } catch (x) { console.error(x); toast(t("pdf_fail"), "err"); } setBusy(b, false); }
+      if (b.dataset.a === "pdf") { // pilih Word / PDF / Kedua-dua
+        const fmt = await chooseFormat(r.number); if (!fmt) return;
+        if (fmt === "pdf" || fmt === "both") { setBusy(b, true); try { (await pdfFor(sub, r, company)).save(`${r.number}.pdf`); toast(t("pdf_done")); } catch (x) { console.error(x); toast(t("pdf_fail"), "err"); } setBusy(b, false); }
+        if (fmt === "word" || fmt === "both") await wordDownload(async () => (await import("../docx.js")).buildSupplierDocx(CFG[sub].pdf, r), `${r.number}.docx`, b);
+      }
       if (b.dataset.a === "view") { try { await previewPdf(() => pdfFor(sub, r, company)); } catch (x) { console.error(x); toast(t("pdf_fail"), "err"); } }
       if (b.dataset.a === "del") { if (!(await confirmBox(t("delete"), t("p_del_confirm", { n: r.number }), t("delete")))) return; try { await removeDoc(ctx, sub, r); toast(t("deleted")); } catch (x) { toast(errMsg(x), "err"); } }
       if (b.dataset.a === "copy") { // salinan = dokumen berasingan dengan nombor baharu

@@ -6,7 +6,7 @@ import { pickerHtml, bindPicker } from "../picker.js";
 import { F } from "../firebase.js";
 import { errMsg } from "../auth.js";
 import { ico, empty, loading, badge } from "./ui.js";
-import { pdfAction, makePdf, previewPdf } from "./actions.js";
+import { pdfAction, makePdf, previewPdf, downloadAction } from "./actions.js";
 import { deleteProject, confirmKey } from "./projects.js";
 import { recordPayment, METHODS } from "./receipts.js";
 import { TEMPLATES } from "../pdf.js";
@@ -46,13 +46,14 @@ export async function renderList(el, ctx, type) {
         <td class="c nw" data-l="${t("f_phone")}">${esc((r.customer && r.customer.phone) || "-")}</td><td class="c nw" data-l="${t("col_date_gen")}">${fmtDate(r.date, getLang())}</td>
         ${type === "invoice" ? `<td class="c" data-l="${t("f_status")}">${type === "invoice" && !["draft", "cancelled"].includes(r.status) ? `<span class="badge b-${C.eff(r)}">${esc(t("ps_" + C.eff(r)))}</span>` : badge(C.eff(r))}</td>` : ""}
         <td class="r tot-red" data-l="${t("col_total")}"><b>${money(calc(r).total)}</b></td>
-        <td class="acts"><a class="icon-btn" href="#/app/${C.route}/${r.id}/edit" aria-label="${t("act_edit")}" title="${t("act_edit")}">${ico("edit")}</a><button class="icon-btn" data-a="dup" data-id="${r.id}" aria-label="${t("act_copy")}" title="${t("act_copy")}">${ico("copy")}</button><a class="icon-btn" href="#/app/${C.route}/${r.id}" aria-label="${t("act_view")}" title="${t("act_view")}">${ico("eye")}</a><button class="icon-btn" data-a="download" data-id="${r.id}" aria-label="${t("act_download")}" title="${t("act_download")}">${ico("download")}</button>${type === "quotation" ? "" : `<button class="icon-btn" data-a="dup" data-id="${r.id}" aria-label="${t("act_duplicate")}" title="${t("act_duplicate")}">${ico("copy")}</button>`}</td></tr>`).join("")}</tbody></table>` : (type === "quotation" ? empty("quote", t("quotation_empty_btn")) : empty("doc", t(type + "_empty")));
+        <td class="acts"><a class="icon-btn" href="#/app/${C.route}/${r.id}/edit" aria-label="${t("act_edit")}" title="${t("act_edit")}">${ico("edit")}</a><button class="icon-btn" data-a="dup" data-id="${r.id}" aria-label="${t("act_copy")}" title="${t("act_copy")}">${ico("copy")}</button><a class="icon-btn" href="#/app/${C.route}/${r.id}" aria-label="${t("act_view")}" title="${t("act_view")}">${ico("eye")}</a><button class="icon-btn" data-a="download" data-id="${r.id}" aria-label="${t("act_download")}" title="${t("act_download")}">${ico("download")}</button><button class="icon-btn danger" data-a="del" data-id="${r.id}" aria-label="${t("delete")}" title="${t("delete")}">${ico("trash")}</button></td></tr>`).join("")}</tbody></table>` : (type === "quotation" ? empty("quote", t("quotation_empty_btn")) : empty("doc", t(type + "_empty")));
       limitRows($("#tbl", el)); bulk.sync();
     };
     draw(); $("#q", el).oninput = debounce(() => draw(), 150); $("#sf", el).onchange = () => draw();
     el.onclick = async (e) => {
       const b = e.target.closest("[data-a]"); if (!b) return; const r = rows.find((x) => x.id === b.dataset.id); if (!r) return;
-      if (b.dataset.a === "download") pdfAction(ctx, type, r, "download", b);
+      if (b.dataset.a === "download") downloadAction(ctx, type, r, b);
+      if (b.dataset.a === "del") { if (!(await confirmBox(t("delete"), t(confirmKey(type), { n: r.number }), t("delete")))) return; try { await deleteProject(ctx, type, r); toast(t("deleted")); } catch (x) { toast(errMsg(x), "err"); } }
       if (b.dataset.a === "dup") { setBusy(b, true); try { const n = await duplicate(ctx, type, r, true); toast(t("copied_n", { n: n.number })); ctx.nav(`#/app/${C.route}/${n.id}/edit`); } catch (x) { toast(errMsg(x), "err"); setBusy(b, false); } }
     };
   };
@@ -250,8 +251,10 @@ export async function renderView(el, ctx, type, id) {
   const act = async (a, b) => {
     try {
       if (a === "edit") return ctx.nav(`#/app/${C.route}/${id}/edit`);
-      if (["download", "print", "preview", "share"].includes(a)) return pdfAction(ctx, type, d, a, b);
-      if (a === "rdl" || a === "rpr") { const r = kids.find((x) => x.id === b.dataset.rid); return r && pdfAction(ctx, "receipt", r, a === "rdl" ? "download" : "print", b); }
+      if (a === "download") return downloadAction(ctx, type, d, b);
+      if (["print", "preview", "share"].includes(a)) return pdfAction(ctx, type, d, a, b);
+      if (a === "rdl") { const r = kids.find((x) => x.id === b.dataset.rid); return r && downloadAction(ctx, "receipt", r, b); }
+      if (a === "rpr") { const r = kids.find((x) => x.id === b.dataset.rid); return r && pdfAction(ctx, "receipt", r, "print", b); }
       if (a === "inline") { pvOpen = !pvOpen; const box = el.querySelector("#pvbox"); box.hidden = !pvOpen; if (pvOpen) { await showPreview(); box.scrollIntoView({ behavior: "smooth", block: "start" }); } return; }
       if (a === "pay") return ctx.nav(`#/app/receipts/new?invoice=${id}`);
       setBusy(b, true); const c = calc(d);
