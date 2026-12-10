@@ -87,6 +87,7 @@ export async function buildPdf(type, doc, company = {}, opts = {}) {
   const { jsPDF } = window.jspdf;
   const pdf = opts.pdf || new jsPDF({ unit: "mm", format: "a4", compress: true });
   if (opts.pdf) pdf.addPage(); // dokumen seterusnya dalam PDF gabungan bermula pada halaman baharu
+  if (opts.hook) opts.hook(pdf); // cth. perakam lukisan untuk penjana Word (docx.js)
   const startPage = pdf.getNumberOfPages();
   const FN = registerFonts(pdf, fonts);
   const T = TEMPLATES[opts.template] || TEMPLATES[company.template] || TEMPLATES.classic;

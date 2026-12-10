@@ -23,9 +23,9 @@ function splitBank(txt) {
 }
 
 // type: "quotation" | "invoice" | "receipt"; doc: { number, refNo, date, dueDate, from, to, items, docDiscount, depositPaid, receiptsPaid, ... }
-export async function buildSupplierPdf(type, doc) {
+export async function buildSupplierPdf(type, doc, opts = {}) {
   await loadPdfLibs(); const fonts = await loadFonts();
-  const { jsPDF } = window.jspdf; const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
+  const { jsPDF } = window.jspdf; const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true }); if (opts.hook) opts.hook(pdf);
   const FN = registerFonts(pdf, fonts), W = 210, H = 297, L = 15, R = 195;
   const setN = () => pdf.setFont(FN.body, "normal"), setB = () => pdf.setFont(FN.head, "bold"), setS = () => pdf.setFont(FN.semi || FN.body, "bold");
   const col = (c) => pdf.setTextColor(...c); const txt = (s, x, y, o) => pdf.text(clean(s), x, y, o);
