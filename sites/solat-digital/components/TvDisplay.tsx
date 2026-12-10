@@ -74,8 +74,8 @@ export default function TvDisplay({ m, mid, azanLib, extra, slideImgs = {}, defs
   useEffect(() => {
     if (preview) return;
     const d = (window as unknown as { sdDesk?: { schedule: (o: unknown) => void } }).sdDesk;
-    d?.schedule({ zone, preMin: m.preMin ?? 5, ringtone: m.ringtone ?? "chime", ringRepeat: m.ringRepeat ?? 1, volume: m.volume ?? 100, plan: m.plan, jumaatTime: m.jumaatTime, name: "" });
-  }, [preview, zone, m.preMin, m.ringtone, m.ringRepeat, m.volume, m.plan, m.jumaatTime]);
+    d?.schedule({ zone, preMin: m.preMin ?? 5, ringtone: m.ringtone ?? "chime", ringRepeat: m.ringRepeat ?? 1, volume: m.volume ?? 100, notifOff: !!m.notifOff, plan: m.plan, jumaatTime: m.jumaatTime, name: "" });
+  }, [preview, zone, m.preMin, m.ringtone, m.ringRepeat, m.volume, m.notifOff, m.plan, m.jumaatTime]);
   const font = m.font || defs?.font || "Plus Jakarta Sans";
   const arChoice = m.arabicFont || defs?.arabicFont || "honorifics";
   const [arFam, setArFam] = useState("Arabic Honorifics Complete");
@@ -129,10 +129,10 @@ export default function TvDisplay({ m, mid, azanLib, extra, slideImgs = {}, defs
     if (azanOn) { const a = new Audio(azanUrl(cur.k)); a.volume = vol; audio.current = a; a.play().catch(() => { const again = () => audio.current === a && a.play().catch(() => {}); addEventListener("pointerdown", again, { once: true }); }); }
   }, [cur?.k, sinceCur, pop, azanOn, popKey, demo, delayS, vol, live]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!live || demo || !idx || pre === 0 || (m.ringtone ?? "chime") === "off" || idx.diff > pre * 60 || idx.diff <= 0) return;
+    if (!live || demo || m.notifOff || !idx || pre === 0 || (m.ringtone ?? "chime") === "off" || idx.diff > pre * 60 || idx.diff <= 0) return;
     const k = `${klDay(klNow())}_${act[idx.ni]?.k}`; if (rang.current.has(k)) return;
     playRing(m.ringtone ?? "chime", m.ringRepeat ?? 1, vol * 100).then((ok) => { if (ok) rang.current.add(k); });
-  }, [idx?.diff, demo, pre, m.ringtone, m.ringRepeat, vol, live]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [idx?.diff, demo, m.notifOff, pre, m.ringtone, m.ringRepeat, vol, live]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (pop === null) return; const k = (e: KeyboardEvent) => e.key === "Escape" && closePop(popKey); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [pop, popKey, closePop]);
   // Pop-up "waktu solat telah masuk" tutup sendiri selepas beberapa minit (lalai 3). Jika azan masih berbunyi, tunggu sehingga azan habis (maks 8 minit).
   const popRef = useRef({ key: "", close: closePop }); popRef.current = { key: popKey, close: closePop };

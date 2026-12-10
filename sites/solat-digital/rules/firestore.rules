@@ -27,6 +27,7 @@ service cloud.firestore {
         && (!('texts' in d) || d.texts is map)
         && (!('arabicColor' in d) || (d.arabicColor is string && d.arabicColor.size() <= 9))
         && (!('azanMute' in d) || d.azanMute is bool)
+        && (!('notifOff' in d) || d.notifOff is bool)
         && (!('jumaatTime' in d) || (d.jumaatTime is string && d.jumaatTime.size() <= 8))
         && (!('volume' in d) || (d.volume is number && d.volume >= 5 && d.volume <= 100))
         && (!('ringtone' in d) || d.ringtone in ['chime', 'bell', 'beep', 'off']);

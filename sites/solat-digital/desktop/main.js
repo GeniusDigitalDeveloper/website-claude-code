@@ -59,7 +59,7 @@ const bgFile = () => path.join(app.getPath("userData"), "bg.json");
 let bg = {}; try { bg = JSON.parse(fs.readFileSync(bgFile(), "utf8")); } catch {}
 ipcMain.on("sd:sched", (_e, o) => {
   if (!o || typeof o !== "object") return;
-  bg = { zone: String(o.zone || bg.zone || "SGR01").slice(0, 8), preMin: Math.max(0, Math.min(30, +o.preMin || 0)), ringtone: ["chime", "bell", "beep", "off"].includes(o.ringtone) ? o.ringtone : "chime", ringRepeat: Math.max(1, Math.min(5, +o.ringRepeat || 1)), volume: Math.max(5, Math.min(100, +o.volume || 100)), plan: o.plan === "full" ? "full" : "demo", jumaatTime: /^\d{1,2}:\d{2}/.test(o.jumaatTime || "") ? String(o.jumaatTime) : "", name: String(o.name || "").slice(0, 80) };
+  bg = { zone: String(o.zone || bg.zone || "SGR01").slice(0, 8), preMin: Math.max(0, Math.min(30, +o.preMin || 0)), ringtone: ["chime", "bell", "beep", "off"].includes(o.ringtone) ? o.ringtone : "chime", ringRepeat: Math.max(1, Math.min(5, +o.ringRepeat || 1)), volume: Math.max(5, Math.min(100, +o.volume || 100)), notifOff: !!o.notifOff, plan: o.plan === "full" ? "full" : "demo", jumaatTime: /^\d{1,2}:\d{2}/.test(o.jumaatTime || "") ? String(o.jumaatTime) : "", name: String(o.name || "").slice(0, 80) };
   try { fs.writeFileSync(bgFile(), JSON.stringify(bg)); } catch {}
 });
 const NAMES = { fajr: "Subuh", dhuhr: "Zuhur", asr: "Asar", maghrib: "Maghrib", isha: "Isyak" };
@@ -90,7 +90,7 @@ window.ring=function(kind,rep,vol){if(kind==='off')return;const c=new AudioConte
 function startReminders() {
   setInterval(async () => {
     try {
-      if (bg.plan !== "full" || !bg.preMin || bg.ringtone === "off") return;
+      if (bg.plan !== "full" || bg.notifOff || !bg.preMin || bg.ringtone === "off") return;
       if (win && !win.isDestroyed() && win.isVisible() && !win.isMinimized()) return; // tetingkap TV sedang dipaparkan: ditangani oleh paparan TV
       const k = klParts(), t = await loadTimes(bg.zone || "SGR01", k.day); if (!t) return;
       const list = Object.keys(NAMES).map((id) => ({ id, label: NAMES[id], sec: toSec(id === "dhuhr" && k.fri && bg.jumaatTime ? bg.jumaatTime : t[id]), name: id === "dhuhr" && k.fri ? "Jumaat" : NAMES[id] }));
