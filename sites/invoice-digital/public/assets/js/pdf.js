@@ -22,7 +22,7 @@ export function loadPdfLibs() {
 }
 // Fon TTF (disajikan dari hosting sendiri, dicache oleh service worker) -> base64 untuk jsPDF
 let fontsP;
-function loadFonts() {
+export function loadFonts() {
   return (fontsP ||= (async () => {
     try {
       const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u); const b = new Uint8Array(await r.arrayBuffer()); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
@@ -31,7 +31,7 @@ function loadFonts() {
     } catch (e) { console.warn("fon PDF tidak dapat dimuat, guna Helvetica", e); fontsP = null; return null; }
   })());
 }
-function registerFonts(pdf, f) {
+export function registerFonts(pdf, f) {
   if (!f) return { head: "helvetica", body: "helvetica" };
   if (!pdf.__fontsReg) { pdf.addFileToVFS("Poppins-Bold.ttf", f.poppins); pdf.addFont("Poppins-Bold.ttf", "Poppins", "bold"); pdf.addFileToVFS("Montserrat-Regular.ttf", f.montserrat); pdf.addFont("Montserrat-Regular.ttf", "Montserrat", "normal"); if (f.semi) { pdf.addFileToVFS("Montserrat-SemiBold.ttf", f.semi); pdf.addFont("Montserrat-SemiBold.ttf", "Montserrat", "bold"); } pdf.__fontsReg = true; }
   return { head: "Poppins", body: "Montserrat", semi: f.semi ? "Montserrat" : "Poppins" };
@@ -53,7 +53,7 @@ export const SCALE_MIN = 40, SCALE_MAX = 180;
 
 // Imej WebP (sandaran bila PNG terlalu besar) ditukar ke PNG sebelum dimasukkan ke PDF - tiada kehilangan bentuk/ketajaman
 const pngCache = new Map();
-function webpToPng(src) {
+export function webpToPng(src) {
   if (typeof src !== "string" || !src.startsWith("data:image/webp")) return Promise.resolve(src);
   if (pngCache.has(src)) return pngCache.get(src);
   const p = new Promise((res) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0); res(c.toDataURL("image/png")); }; im.onerror = () => res(""); im.src = src; });

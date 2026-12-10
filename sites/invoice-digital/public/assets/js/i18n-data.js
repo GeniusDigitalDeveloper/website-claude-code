@@ -1,5 +1,10 @@
 // Kamus BM (lalai) & EN. Semua teks UI, borang, status, ralat dan PDF.
 const ms = {
+  sp_no_q: "No. Sebut Harga", sp_no_i: "No. Invois", sp_no_r: "No. Resit", sp_rec_no: "No. Rekod", sp_date: "Tarikh", sp_date_i: "Tarikh Invois", sp_due: "Tarikh Akhir", sp_ref: "Rujukan Invois", sp_name: "Nama :",
+  sp_by: "Dibilkan Oleh", sp_to: "Dibilkan Kepada", sp_reg: "No. Pendaftaran:", sp_phone: "Telefon:", sp_email: "Emel:", sp_item: "Item", sp_qty: "Kuantiti", sp_rate: "Kadar", sp_amount: "Jumlah",
+  sp_total: "Jumlah (MYR)", sp_paid_total: "Jumlah Dibayar (MYR)", sp_rec_row: "Bayaran bagi invois {n}", sp_enq_a: "Untuk sebarang pertanyaan, hubungi", sp_enq_email: "emel", sp_enq_call: "telefon",
+  sp_elec: "Dokumen ini dijana secara elektronik. Tandatangan tidak diperlukan.", sp_refno: "No. Rujukan Pembekal", sp_due_in: "Tarikh Akhir Bayaran",
+  sp_color: "Warna Dokumen", sp_c_purple: "Ungu", sp_c_maroon: "Maroon", sp_c_blue: "Biru", sp_c_green: "Hijau", sp_c_orange: "Oren", sp_c_pink: "Merah Jambu", sp_c_black: "Hitam", sp_c_custom: "Lain",
   nav_purchases: "Pembelian", p_sub_quotations: "Sebut Harga Pembekal", p_sub_invoices: "Invois Pembekal", p_sub_receipts: "Resit Pembekal",
   p_desc_quotations: "Sebut harga daripada pembekal / orang lain kepada syarikat anda (simpanan syarikat).", p_desc_invoices: "Invois daripada pembekal kepada syarikat anda. Rekod deposit dan baki yang perlu dibayar.", p_desc_receipts: "Resit bagi setiap bayaran syarikat anda kepada pembekal.",
   p_new_quotations: "Tambah Sebut Harga Pembekal", p_new_invoices: "Tambah Invois Pembekal", p_new_receipts: "Tambah Resit Pembekal",
@@ -124,6 +129,11 @@ const ms = {
   a_time: "Masa", a_action: "Tindakan", a_detail: "Butiran", a_actor: "Admin",
 };
 const en = {
+  sp_no_q: "Quotation No", sp_no_i: "Invoice No", sp_no_r: "Receipt No", sp_rec_no: "Record No", sp_date: "Date", sp_date_i: "Invoice Date", sp_due: "Due Date", sp_ref: "Invoice Ref", sp_name: "Name :",
+  sp_by: "Billed By", sp_to: "Billed To", sp_reg: "Reg. No:", sp_phone: "Phone:", sp_email: "Email:", sp_item: "Item", sp_qty: "Quantity", sp_rate: "Rate", sp_amount: "Amount",
+  sp_total: "Total (MYR)", sp_paid_total: "Amount Paid (MYR)", sp_rec_row: "Payment for invoice {n}", sp_enq_a: "For any enquiry, reach out via", sp_enq_email: "email at", sp_enq_call: "call on",
+  sp_elec: "This is an electronically generated document. No signature is required.", sp_refno: "Supplier Reference No", sp_due_in: "Payment Due Date",
+  sp_color: "Document Colour", sp_c_purple: "Purple", sp_c_maroon: "Maroon", sp_c_blue: "Blue", sp_c_green: "Green", sp_c_orange: "Orange", sp_c_pink: "Pink", sp_c_black: "Black", sp_c_custom: "Other",
   nav_purchases: "Purchases", p_sub_quotations: "Supplier Quotations", p_sub_invoices: "Supplier Invoices", p_sub_receipts: "Supplier Receipts",
   p_desc_quotations: "Quotations from suppliers / others to your company (company records).", p_desc_invoices: "Invoices from suppliers to your company. Record deposits and the balance to pay.", p_desc_receipts: "Receipts for each payment your company makes to a supplier.",
   p_new_quotations: "Add Supplier Quotation", p_new_invoices: "Add Supplier Invoice", p_new_receipts: "Add Supplier Receipt",

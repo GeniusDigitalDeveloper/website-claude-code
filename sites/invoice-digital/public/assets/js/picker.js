@@ -3,7 +3,7 @@ import { TEMPLATES } from "./pdf.js";
 import { t } from "./i18n.js";
 import { esc } from "./util.js";
 
-export const PRESETS = ["#2563eb", "#0891b2", "#7c3aed", "#059669", "#dc2626", "#ea580c", "#0f766e", "#be185d", "#8a6d1d", "#0f172a"];
+export const PRESETS = ["#2563eb", "#0891b2", "#7c3aed", "#059669", "#dc2626", "#800020", "#ea580c", "#0f766e", "#be185d", "#8a6d1d", "#0f172a"];
 
 function thumb(key, color) {
   const T = TEMPLATES[key], g = "#cbd5e1", dk = "#1e293b", ac = color;

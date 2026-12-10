@@ -334,3 +334,11 @@ h1,h2,h3,h4,b,strong,th,label,.lbl,.btn,.badge,.brand,.app-name,.side-app,.side 
  .qe-row .qe-total{text-align:left}
 }
 .avatar:has(img),.avatar-big:has(img){background:#fff}.avatar img,.avatar-big img{object-fit:contain}
+/* Pemilih warna dokumen pembekal */
+.sp-color{display:grid;gap:8px;margin-top:6px}.sp-color .lbl{font-size:.85rem;font-weight:600;color:var(--ink2)}
+.sp-sw{display:flex;flex-wrap:wrap;gap:8px}
+.sp-sw .sw{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:6px 10px 6px 6px;border:1.5px solid var(--line);border-radius:99px;font-size:.8rem;font-weight:600;color:var(--ink2);background:#fff}
+.sp-sw .sw i{width:20px;height:20px;border-radius:50%;background:var(--c);display:block}
+.sp-sw .sw.on{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent);color:var(--ink)}
+.sp-sw .sw:focus-visible{outline:3px solid #93c5fd}
+.sp-sw .sw.custom input{width:22px;height:22px;border:0;padding:0;background:none;cursor:pointer}
