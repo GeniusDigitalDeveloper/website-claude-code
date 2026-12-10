@@ -38,7 +38,7 @@ export async function buildSupplierPdf(type, doc) {
   if (isImg(logo)) { try { const p = pdf.getImageProperties(logo); const k = Math.min(32 / p.width, 32 / p.height); const w = p.width * k, h = p.height * k; pdf.addImage(logo, p.fileType || "PNG", R - w, 12, w, h); } catch (e) { console.warn("logo", e); } }
 
   // ---- tajuk + baris maklumat (kiri atas)
-  setN(); pdf.setFontSize(24); col(PURPLE); txt(t(type === "quotation" ? "pdf_quotation" : type === "invoice" ? "pdf_invoice" : "pdf_receipt"), L, 23);
+  setN(); pdf.setFontSize(24); col(PURPLE); txt(type === "quotation" ? "Quotation" : type === "invoice" ? "Invoice" : "Receipt", L, 23); // tulisan berwarna: sentiasa Bahasa Inggeris
   const rows = [[t(type === "quotation" ? "sp_no_q" : type === "invoice" ? "sp_no_i" : "sp_no_r"), doc.refNo || doc.number || "-"]];
   if (doc.refNo && doc.number) rows.push([t("sp_rec_no"), doc.number]);
   rows.push([t(type === "invoice" ? "sp_date_i" : "sp_date"), fmtDate(doc.date, lang)]);
@@ -62,7 +62,7 @@ export async function buildSupplierPdf(type, doc) {
     return out;
   };
   const A = boxLines(fr, true), Bx = boxLines(to, false); const bh = 16 + Math.max(A.length, Bx.length) * 4.6 + 3;
-  [[t("sp_by"), A, L], [t("sp_to"), Bx, L + bw + 6]].forEach(([title, lines, x]) => {
+  [["Billed By", A, L], ["Billed To", Bx, L + bw + 6]].forEach(([title, lines, x]) => {
     pdf.setFillColor(...SOFT); pdf.roundedRect(x, y, bw, bh, 2, 2, "F");
     setN(); pdf.setFontSize(13); col(PURPLE); txt(title, x + pad, y + 8);
     let ly = y + 14; lines.forEach((l) => {
@@ -109,7 +109,7 @@ export async function buildSupplierPdf(type, doc) {
   smallRows(post);
 
   // ---- terma (jika ada)
-  if (doc.terms) { y += 2; if (y > H - FOOT - 12) { pdf.addPage(); y = 20; } setB(); pdf.setFontSize(9); col(PURPLE); txt(t("pdf_terms"), L, y); y += 5; setN(); pdf.setFontSize(8.4); col(DARK);
+  if (doc.terms) { y += 2; if (y > H - FOOT - 12) { pdf.addPage(); y = 20; } setB(); pdf.setFontSize(9); col(PURPLE); txt("Terms & Conditions", L, y); y += 5; setN(); pdf.setFontSize(8.4); col(DARK);
     pdf.splitTextToSize(clean(doc.terms), R - L).forEach((l) => { if (y > H - FOOT - 4) { pdf.addPage(); y = 20; } txt(l, L, y); y += 4.2; }); }
 
   // ---- pertanyaan (di atas footer) + garisan pemisah + footer setiap halaman
