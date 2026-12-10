@@ -9,7 +9,7 @@
 //    QR/bank/tandatangan/cop semuanya pilihan; saiz logo/QR/tandatangan/cop boleh dilaraskan (company.*Scale atau doc.imgScale.*).
 // Beberapa dokumen boleh digabung dalam satu PDF (opts.pdf) untuk cetak pukal.
 import { t, getLang } from "./i18n.js";
-import { calc, money, fmtDate, num, invoiceStatus, quotationStatus, payOf, caseAddr } from "./util.js";
+import { calc, money, fmtDate, num, invoiceStatus, quotationStatus, payOf, caseAddr, download } from "./util.js";
 
 const loadScript = (src) => new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("Gagal muat " + src)); document.head.append(s); });
 let libsP;
@@ -31,8 +31,28 @@ export function loadFonts() {
     } catch (e) { console.warn("fon PDF tidak dapat dimuat, guna Helvetica", e); fontsP = null; return null; }
   })());
 }
+// Keserasian Microsoft Word / Acrobat: jsPDF 2.5.1 menulis CIDSystemInfo "/Ordering (Identity-H)" (tidak sah, sepatutnya "Identity").
+// Output dibetulkan di peringkat bait; panjang rentetan dikekalkan supaya jadual xref kekal tepat.
+export function fixPdfOutput(pdf) {
+  if (pdf.__fixed) return pdf; pdf.__fixed = true;
+  const raw = pdf.output.bind(pdf);
+  const bin = () => raw().split("/Ordering (Identity-H)").join("/Ordering (Identity)  ");
+  const ab = () => { const s = bin(), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255; return u.buffer; };
+  const blob = () => new Blob([ab()], { type: "application/pdf" });
+  pdf.output = (type, o) => {
+    if (!type) return bin();
+    if (type === "arraybuffer") return ab();
+    if (type === "blob") return blob();
+    if (type === "bloburl" || type === "bloburi") return URL.createObjectURL(blob());
+    if (type === "datauristring" || type === "dataurlstring") return `data:application/pdf;filename=${(o && o.filename) || "generated.pdf"};base64,${btoa(bin())}`;
+    return raw(type, o);
+  };
+  pdf.save = (name) => { download(blob(), name || "document.pdf"); return pdf; };
+  return pdf;
+}
 export function registerFonts(pdf, f) {
   if (!f) return { head: "helvetica", body: "helvetica" };
+  fixPdfOutput(pdf);
   if (!pdf.__fontsReg) { pdf.addFileToVFS("Poppins-Bold.ttf", f.poppins); pdf.addFont("Poppins-Bold.ttf", "Poppins", "bold"); pdf.addFileToVFS("Montserrat-Regular.ttf", f.montserrat); pdf.addFont("Montserrat-Regular.ttf", "Montserrat", "normal"); if (f.semi) { pdf.addFileToVFS("Montserrat-SemiBold.ttf", f.semi); pdf.addFont("Montserrat-SemiBold.ttf", "Montserrat", "bold"); } pdf.__fontsReg = true; }
   return { head: "Poppins", body: "Montserrat", semi: f.semi ? "Montserrat" : "Poppins" };
 }
