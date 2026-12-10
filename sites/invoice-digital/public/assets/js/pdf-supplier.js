@@ -39,8 +39,7 @@ export async function buildSupplierPdf(type, doc) {
 
   // ---- tajuk + baris maklumat (kiri atas)
   setN(); pdf.setFontSize(24); col(PURPLE); txt(type === "quotation" ? "Quotation" : type === "invoice" ? "Invoice" : "Receipt", L, 23); // tulisan berwarna: sentiasa Bahasa Inggeris
-  const rows = [[t(type === "quotation" ? "sp_no_q" : type === "invoice" ? "sp_no_i" : "sp_no_r"), doc.refNo || doc.number || "-"]];
-  if (doc.refNo && doc.number) rows.push([t("sp_rec_no"), doc.number]);
+  const rows = [[t(type === "quotation" ? "sp_no_q" : type === "invoice" ? "sp_no_i" : "sp_no_r"), doc.number || "-"]]; // satu nombor sahaja: nombor sistem (PQ-/PI-/PR-)
   rows.push([t(type === "invoice" ? "sp_date_i" : "sp_date"), fmtDate(doc.date, lang)]);
   if (type === "invoice" && doc.dueDate) rows.push([t("sp_due"), fmtDate(doc.dueDate, lang)]);
   if (type === "receipt" && doc.invoiceNumber) rows.push([t("sp_ref"), doc.invoiceNumber]);

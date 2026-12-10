@@ -131,7 +131,7 @@ async function docForm(el, ctx, sub, id) {
    </section>
    ${isInv ? `<section class="card form"><h2>${t("f_paystatus")}</h2><div class="grid2"><label>${t("f_paystatus")}<select name="ps">${PAYS.map((s) => `<option value="${s}" ${doc && s === payStatusOf(doc) ? "selected" : ""}>${t("ps_" + s)}</option>`).join("")}</select></label>
      <label id="depW">${t("f_deposit_amt")}<input name="dep" type="number" min="0" step="0.01" inputmode="decimal" value="${doc && num(doc.depositPaid) ? num(doc.depositPaid) : ""}" placeholder="0.00"></label></div><div id="pays" class="iv-pay"></div><p class="muted">${t("p_bal_note")}</p></section>` : ""}
-   <section class="card form"><div class="grid2"><label>${lt(t("sp_refno"), false, true)}<input name="refNo" maxlength="40" value="${esc(d.refNo)}"></label>${isInv ? `<label>${lt(t("sp_due_in"), false, true)}<input name="dueDate" type="date" value="${esc(d.dueDate)}"></label>` : ""}</div>
+   <section class="card form">${isInv ? `<div class="grid2"><label>${lt(t("sp_due_in"), false, true)}<input name="dueDate" type="date" value="${esc(d.dueDate)}"></label></div>` : ""}
     <label>${lt(t("pdf_terms"), false, true)}<textarea name="terms" rows="4" maxlength="2000">${esc(d.terms)}</textarea></label>${caseHtml(d.addrCase || company.addrCase)}${colorHtml(d.color)}</section>
    <p class="err" id="err" role="alert"></p>
    <div class="form-f sticky"><a class="btn ghost" href="${back}">${t("cancel")}</a><button class="btn ghost" type="button" id="prev">${ico("eye")}${t("preview_draft")}</button><button class="btn primary" type="submit">${ico("check")}${t("save")}</button></div>
@@ -173,7 +173,7 @@ async function docForm(el, ctx, sub, id) {
     readAo();
     const data = { date: doc ? doc.date : todayMY(), from: { ...readParty(f, "f_", true), logo: pLogo }, to: readParty(f, "t_", false), pkg: { name: f.pkName.value.trim(), price: round2(num(f.pkPrice.value)), text: f.pkText.value.trim() },
       addons: addons.filter((a) => String(a.name).trim()).map((a) => ({ name: String(a.name).trim(), price: round2(num(a.price)) })), items: items(), docDiscount: disc(), taxRate: 0, terms: f.terms.value.trim(),
-      refNo: f.refNo.value.trim(), color: f.color.value, addrCase: f.addrCase.value, ...(isInv ? { dueDate: f.dueDate.value || "" } : {}) };
+      color: f.color.value, addrCase: f.addrCase.value, ...(isInv ? { dueDate: f.dueDate.value || "" } : {}) };
     if (isInv) Object.assign(data, { depositPaid: depVal(), payStatus: f.ps.value, receiptsPaid: doc ? num(doc.receiptsPaid) : 0, receiptCount: doc ? num(doc.receiptCount) : 0, ...(doc ? {} : f.fromQ && f.fromQ.value ? { fromQuotationId: f.fromQ.value, fromQuotationNumber: (quos.find((x) => x.id === f.fromQ.value) || {}).number || "" } : {}) });
     return data;
   };
