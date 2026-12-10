@@ -63,6 +63,10 @@ export async function render(el, ctx, sub, id, act) {
 function list(el, ctx, sub) {
   const C = CFG[sub], isInv = sub === "invoices", isRec = sub === "receipts"; let rows = [], mounted = false, company = {};
   ctx.getCompany().then((c) => (company = c || {})).catch(() => {});
+  let invMap = {}; // resit tiada pakej sendiri -> ambil daripada invois pembekal
+  const pkgOf = (r) => { const src = isRec ? invMap[r.invoiceId] || {} : r; const k = src.pkg || {}; return { name: k.name || "", text: k.text || "" }; };
+  const pkgCell = (r) => { const k = pkgOf(r); return k.name || k.text ? `<div class="pk-w">${k.name ? `<b class="pk-n">${esc(k.name)}</b>` : ""}${k.text ? `<span class="pk-t">${esc(k.text)}</span>` : ""}</div>` : "-"; };
+  if (isRec) listAll(ctx.uid, "pinvoices").then((a) => { invMap = Object.fromEntries(a.map((x) => [x.id, x])); if (mounted) draw(); }).catch(() => {});
   el.innerHTML = loading();
   const mount = () => {
     el.innerHTML = `<div class="page-h"><div><h1>${t("p_sub_" + sub)}</h1><p class="sub">${t("p_desc_" + sub)}</p></div></div>
@@ -82,11 +86,11 @@ function list(el, ctx, sub) {
   };
   const draw = () => {
     const q = (($("#q", el) || {}).value || "").toLowerCase();
-    const shown = rows.filter((r) => !q || [r.number, r.from && r.from.name, r.from && r.from.company, r.invoiceNumber].join(" ").toLowerCase().includes(q))
+    const shown = rows.filter((r) => !q || [r.number, r.from && r.from.name, r.from && r.from.company, r.invoiceNumber, pkgOf(r).name, pkgOf(r).text].join(" ").toLowerCase().includes(q))
       .sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0));
-    $("#tbl", el).innerHTML = shown.length ? `<table class="tbl"><thead><tr><th class="idx">${t("col_index")}</th><th class="c">${t("col_docno")}</th><th class="c">${t("col_from")}</th><th class="c">${t("f_phone")}</th><th class="c">${t("col_date_gen")}</th>${isRec ? `<th class="c">${t("col_invref")}</th>` : ""}${isInv || isRec ? `<th class="c">${t("f_status")}</th>` : ""}<th class="r">${t(isRec ? "col_amount" : "col_total")}</th><th></th></tr></thead><tbody>${shown.map((r, i) => {
+    $("#tbl", el).innerHTML = shown.length ? `<table class="tbl"><thead><tr><th class="idx">${t("col_index")}</th><th class="c">${t("col_docno")}</th><th class="pk-col">${t("col_pkg")}</th><th class="c">${t("f_phone")}</th><th class="c">${t("col_date_gen")}</th>${isRec ? `<th class="c">${t("col_invref")}</th>` : ""}${isInv || isRec ? `<th class="c">${t("f_status")}</th>` : ""}<th class="r">${t(isRec ? "col_amount" : "col_total")}</th><th></th></tr></thead><tbody>${shown.map((r, i) => {
       const tot = isRec ? num(r.amount) : calc(r).total, ps = isRec ? r.payStatus || "deposit" : isInv ? payStatusOf(r) : "";
-      return `<tr><td class="idx" data-l="${t("col_index")}">${i + 1}</td><td class="c" data-l="${t("col_docno")}"><b>${esc(r.number)}</b></td><td class="c" data-l="${t("col_from")}">${esc(fromName(r))}</td><td class="c nw" data-l="${t("f_phone")}">${esc((r.from && r.from.phone) || "-")}</td><td class="c nw" data-l="${t("col_date_gen")}">${fmtDate(r.date, getLang())}</td>
+      return `<tr><td class="idx" data-l="${t("col_index")}">${i + 1}</td><td class="c" data-l="${t("col_docno")}"><b>${esc(r.number)}</b></td><td class="pk-col" data-l="${t("col_pkg")}">${pkgCell(r)}</td><td class="c nw" data-l="${t("f_phone")}">${esc((r.from && r.from.phone) || "-")}</td><td class="c nw" data-l="${t("col_date_gen")}">${fmtDate(r.date, getLang())}</td>
         ${isRec ? `<td class="c" data-l="${t("col_invref")}">${esc(r.invoiceNumber || "-")}</td>` : ""}${ps ? `<td class="c" data-l="${t("f_status")}"><span class="badge b-${ps}">${esc(t("ps_" + ps))}</span></td>` : ""}
         <td class="r tot-red" data-l="${t(isRec ? "col_amount" : "col_total")}"><b>${money(tot)}</b></td>
         <td class="acts"><a class="icon-btn" href="#/app/purchases/${sub}/${r.id}/edit" aria-label="${t("act_edit")}" title="${t("act_edit")}">${ico("edit")}</a><button class="icon-btn" data-a="copy" data-id="${r.id}" aria-label="${t("act_copy")}" title="${t("act_copy")}">${ico("copy")}</button><button class="icon-btn" data-a="view" data-id="${r.id}" aria-label="${t("act_preview")}" title="${t("act_preview")}">${ico("eye")}</button><button class="icon-btn" data-a="pdf" data-id="${r.id}" aria-label="${t("act_download")}" title="${t("act_download")}">${ico("download")}</button><button class="icon-btn danger" data-a="del" data-id="${r.id}" aria-label="${t("delete")}" title="${t("delete")}">${ico("trash")}</button></td></tr>`;

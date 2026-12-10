@@ -346,3 +346,10 @@ h1,h2,h3,h4,b,strong,th,label,.lbl,.btn,.badge,.brand,.app-name,.side-app,.side 
 .p-bank{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 14px 4px;margin:4px 0 0;min-width:0}
 .p-bank legend{font-weight:600;font-size:.9rem;padding:0 6px}
 .sp-case select{max-width:100%}
+/* Senarai pembelian: lajur Pakej & Kandungan */
+.tbl th.pk-col,.tbl td.pk-col{text-align:left;min-width:220px;max-width:360px}
+.tbl td.pk-col .pk-n{display:block;color:var(--ink,#0f172a)}
+.tbl td.pk-col .pk-t{display:block;white-space:pre-line;font-size:.85rem;color:var(--muted,#475569);line-height:1.45;margin-top:2px}
+@media (max-width:768px){.tbl td.pk-col{max-width:none;min-width:0}}
+.tbl td.pk-col .pk-w{display:block;min-width:0;text-align:left}
+@media (max-width:768px){.tbl td.pk-col .pk-w{flex:1;text-align:right}.tbl td.pk-col .pk-t{text-align:right}}
