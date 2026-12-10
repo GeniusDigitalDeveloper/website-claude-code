@@ -51,7 +51,16 @@ const TITLE = { invoice: "pdf_invoice", quotation: "pdf_quotation", receipt: "pd
 const isImg = (s) => typeof s === "string" && /^data:image\/(png|jpeg|webp)/.test(s);
 export const SCALE_MIN = 40, SCALE_MAX = 180;
 
+// Imej WebP (sandaran bila PNG terlalu besar) ditukar ke PNG sebelum dimasukkan ke PDF - tiada kehilangan bentuk/ketajaman
+const pngCache = new Map();
+function webpToPng(src) {
+  if (typeof src !== "string" || !src.startsWith("data:image/webp")) return Promise.resolve(src);
+  if (pngCache.has(src)) return pngCache.get(src);
+  const p = new Promise((res) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0); res(c.toDataURL("image/png")); }; im.onerror = () => res(""); im.src = src; });
+  pngCache.set(src, p); return p;
+}
 export async function buildPdf(type, doc, company = {}, opts = {}) {
+  { const k = ["logo", "bankQr", "signature", "stamp"]; const v = await Promise.all(k.map((x) => webpToPng(company && company[x]))); company = { ...(company || {}) }; k.forEach((x, i) => (company[x] = v[i])); }
   await loadPdfLibs(); const fonts = await loadFonts();
   const { jsPDF } = window.jspdf;
   const pdf = opts.pdf || new jsPDF({ unit: "mm", format: "a4", compress: true });

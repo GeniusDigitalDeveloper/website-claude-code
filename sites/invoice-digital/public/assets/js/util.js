@@ -90,14 +90,7 @@ export const confirmBox = (title, msg, ok = "OK", cancel = "Batal") => modal({ t
 
 export function setBusy(btn, busy) { if (!btn) return; btn.disabled = busy; btn.classList.toggle("busy", busy); }
 export function readFileAsDataURL(file, maxW = 400, q = 0.85) {
-  return new Promise((res, rej) => {
-    const fr = new FileReader(); fr.onerror = () => rej(new Error("Gagal baca fail"));
-    fr.onload = () => { const im = new Image(); im.onerror = () => rej(new Error("Imej tidak sah")); im.onload = () => {
-      const s = Math.min(1, maxW / im.width); const c = document.createElement("canvas"); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
-      const x = c.getContext("2d"); x.drawImage(im, 0, 0, c.width, c.height);
-      res(c.toDataURL(file.type === "image/png" ? "image/png" : "image/jpeg", q)); }; im.src = fr.result; };
-    fr.readAsDataURL(file);
-  });
+  return fitImage(file, Math.max(maxW, 600), 200000); // berkualiti tinggi, tidak dipecah, PNG/WebP lutsinar dikekalkan
 }
 export const isHttps = (u) => !u || /^https:\/\//i.test(u);
 export const download = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
@@ -115,8 +108,8 @@ export function readSquareAvatar(file, size = 512, maxBytes = 240000) {
         const hq = drawHQ(im, w, h); const c = document.createElement("canvas"); c.width = c.height = Math.round(Math.max(w, h)); const x = c.getContext("2d");
         if (opaque) { x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); }
         x.drawImage(hq, Math.round((c.width - hq.width) / 2), Math.round((c.height - hq.height) / 2));
-        const out = opaque ? c.toDataURL("image/jpeg", 0.92) : c.toDataURL("image/png");
-        if (out.length <= maxBytes) return res(out);
+        if (opaque) { const out = c.toDataURL("image/jpeg", 0.92); if (out.length <= maxBytes) return res(out); }
+        else { const p1 = c.toDataURL("image/png"); if (p1.length <= maxBytes) return res(p1); const w1 = c.toDataURL("image/webp", 0.95); if (w1.startsWith("data:image/webp") && w1.length <= maxBytes) return res(w1); }
       }
       rej(new Error("size")); }; im.src = fr.result; };
     fr.readAsDataURL(file);
@@ -156,7 +149,8 @@ export function fitImage(file, maxDim = 400, maxBytes = 100000) {
       for (let i = 0; i < 10; i++) {
         const s = Math.min(1, dim / Math.max(im.width, im.height)); const hq = drawHQ(im, im.width * s, im.height * s);
         let c = hq; if (!png) { c = document.createElement("canvas"); c.width = hq.width; c.height = hq.height; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(hq, 0, 0); }
-        const out = png ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", q); if (out.length <= maxBytes) return res(out);
+        if (png) { const p1 = c.toDataURL("image/png"); if (p1.length <= maxBytes) return res(p1); const w1 = c.toDataURL("image/webp", 0.95); if (w1.startsWith("data:image/webp") && w1.length <= maxBytes) return res(w1); }
+        else { const out = c.toDataURL("image/jpeg", q); if (out.length <= maxBytes) return res(out); }
         dim = Math.round(dim * 0.85); q = Math.max(0.6, q - 0.06); if (dim < 80) break;
       }
       rej(new Error("size")); }; im.src = fr.result; };
