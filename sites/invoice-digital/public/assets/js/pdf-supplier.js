@@ -102,13 +102,22 @@ export async function buildSupplierPdf(type, doc, opts = {}) {
   // lebar jumlah besar: pastikan label & nilai tidak bertindih
   setS(); pdf.setFontSize(12); const lw = pdf.getTextWidth(clean(bigLabel)); setB(); pdf.setFontSize(12.5); const vw = pdf.getTextWidth(clean(money(bigVal)));
   rx = Math.min(rx, R - lw - vw - 10);
-  if (y + (pre.length + post.length) * 6 + 18 > H - FOOT) { pdf.addPage(); y = 20; }
+  if (y + (pre.length + post.length) * 6 + 18 + (type !== "quotation" ? 9 : 0) > H - FOOT) { pdf.addPage(); y = 20; }
   const smallRows = (arr) => arr.forEach(([k, v]) => { setN(); pdf.setFontSize(8.8); col(GREY); txt(k, rx, y); col(DARK); txt(v, R, y, { align: "right" }); y += 6; });
   smallRows(pre);
   pdf.setDrawColor(...DARK); pdf.setLineWidth(0.35); pdf.line(rx, y, R, y);
   setS(); pdf.setFontSize(12); col(DARK); txt(bigLabel, rx + 1, y + 7); setB(); pdf.setFontSize(12.5); txt(money(bigVal), R - 1, y + 7, { align: "right" });
   pdf.line(rx, y + 10.5, R, y + 10.5); y += 17;
   smallRows(post);
+  // ---- status bayaran (invois / resit): label + lencana berwarna (Belum Dibayar / Deposit / Selesai)
+  if (type !== "quotation") {
+    const ps = type === "receipt" ? (["deposit", "paid"].includes(doc.payStatus) ? doc.payStatus : num(doc.balanceAfter) <= 0.004 ? "paid" : "deposit")
+      : ["unpaid", "deposit", "paid"].includes(doc.payStatus) ? doc.payStatus : c.total > 0 && c.balance <= 0.004 ? "paid" : c.paidTotal > 0.004 ? "deposit" : "unpaid";
+    const PS = { unpaid: [220, 38, 38], deposit: [217, 119, 6], paid: [22, 163, 74] }[ps], lbl = t("ps_" + ps);
+    y += 1; setN(); pdf.setFontSize(8.8); col(GREY); txt(t("pdf_status"), rx, y);
+    setB(); pdf.setFontSize(8.5); const pw = pdf.getTextWidth(clean(lbl)) + 8; pdf.setFillColor(...PS); pdf.roundedRect(R - pw, y - 4.4, pw, 6.4, 3.2, 3.2, "F");
+    col([255, 255, 255]); txt(lbl, R - pw / 2, y, { align: "center" }); y += 8;
+  }
 
   // ---- terma (jika ada)
   if (doc.terms) { y += 2; if (y > H - FOOT - 12) { pdf.addPage(); y = 20; } setB(); pdf.setFontSize(9); col(PURPLE); txt("Terms & Conditions", L, y); y += 5; setN(); pdf.setFontSize(8.4); col(DARK);

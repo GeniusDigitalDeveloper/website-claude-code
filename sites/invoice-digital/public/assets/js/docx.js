@@ -1,7 +1,9 @@
 // Penjana fail Microsoft Word (.docx) sebenar — SAMA SEBIJI dengan PDF.
 // Caranya: PDF yang sama dijana (pdf.js / pdf-supplier.js) sambil setiap lukisan dirakam (teks, garisan, kotak, imej, pautan),
-// kemudian setiap satu diletak dalam Word pada kedudukan halaman yang tepat (kotak teks / bentuk / gambar berlabuh pada halaman).
-// Fon PDF (Poppins Bold, Montserrat, Montserrat SemiBold) dibenamkan dalam .docx supaya rupa tulisan sama walaupun fon tiada dalam komputer.
+// kemudian setiap satu diletak dalam Word pada kedudukan halaman yang tepat:
+//   teks = perenggan berbingkai (framePr), kotak/garisan = VML, gambar = DrawingML — format paling serasi (Word 97-365, Mac, WPS, LibreOffice).
+// Fon PDF (Poppins Bold, Montserrat, Montserrat SemiBold) dibenamkan; jika aplikasi tidak menyokong fon terbenam, fon sans ganti digunakan
+// dan susun atur kekal (kotak teks cukup lebar untuk fon ganti).
 // Teks kekal teks sebenar: boleh diklik, diedit dan disimpan dalam Word.
 //  - buildSalesDocx(type, doc, company, opts): Syarikat -> Pelanggan (Sebut Harga / Invois / Resit)
 //  - buildSupplierDocx(type, doc): Pembekal -> Syarikat (Sebut Harga / Invois / Resit Pembekal)
@@ -88,26 +90,27 @@ const hit = (l, o) => o.x < l.x + l.w && o.x + o.w > l.x && o.y > l.y - 1 && o.y
 function anchor(id, z, x, y, w, h, inner, uri, locks = "") {
   return `<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${251658240 + z}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>${E(x)}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>${E(y)}</wp:posOffset></wp:positionV><wp:extent cx="${Math.max(E(w), 1)}" cy="${Math.max(E(h), 1)}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${id}" name="Objek ${id}"/><wp:cNvGraphicFramePr>${locks}</wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="${uri}">${inner}</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`;
 }
-const WPS = "http://schemas.microsoft.com/office/word/2010/wordprocessingShape", PIC = "http://schemas.openxmlformats.org/drawingml/2006/picture";
+const PIC = "http://schemas.openxmlformats.org/drawingml/2006/picture";
 const xfrm = (w, h) => `<a:xfrm><a:off x="0" y="0"/><a:ext cx="${Math.max(E(w), 1)}" cy="${Math.max(E(h), 1)}"/></a:xfrm>`;
-const alt = (drawing) => `<mc:AlternateContent><mc:Choice Requires="wps">${drawing}</mc:Choice></mc:AlternateContent>`;
 
+// Kotak warna / garisan: VML (format Word paling lama & paling serasi: Word 2000-365, Mac, WPS Office, LibreOffice), di belakang teks
+const pt = (mm) => (mm / PT).toFixed(2) + "pt";
 function shapeXml(o, id, z) {
   if (o.fill && !o.stroke && !o.r && o.w > 1.5 && o.h > 1.5) o = { ...o, w: o.w + 0.12, h: o.h + 0.12 }; // sel jadual bersebelahan: tindih sedikit, tiada garis putih halus
-  const geom = o.r > 0 ? `<a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val ${Math.round(Math.min(o.r / Math.max(Math.min(o.w, o.h), 0.01), 0.5) * 100000)}"/></a:avLst></a:prstGeom>` : '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>';
-  const fill = o.fill ? `<a:solidFill><a:srgbClr val="${o.fill}"/></a:solidFill>` : "<a:noFill/>";
-  const ln = o.stroke ? `<a:ln w="${E(o.lw || 0.2)}"><a:solidFill><a:srgbClr val="${o.stroke}"/></a:solidFill></a:ln>` : "<a:ln><a:noFill/></a:ln>";
-  const inner = `<wps:wsp><wps:cNvSpPr/><wps:spPr>${xfrm(o.w, o.h)}${geom}${fill}${ln}</wps:spPr><wps:bodyPr rot="0" vert="horz" wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t" anchorCtr="0" upright="1"><a:noAutofit/></wps:bodyPr></wps:wsp>`;
-  return alt(anchor(id, z, o.x, o.y, o.w, o.h, inner, WPS));
+  const tag = o.r > 0 ? "v:roundrect" : "v:rect", arc = o.r > 0 ? ` arcsize="${Math.min(o.r / (Math.max(Math.min(o.w, o.h), 0.01) / 2), 1).toFixed(3)}"` : "";
+  const style = `position:absolute;margin-left:${pt(o.x)};margin-top:${pt(o.y)};width:${pt(Math.max(o.w, 0.05))};height:${pt(Math.max(o.h, 0.05))};z-index:${-200000 + z};mso-position-horizontal-relative:page;mso-position-vertical-relative:page`;
+  const fill = o.fill ? `fillcolor="#${o.fill}" filled="t"` : 'filled="f"', stroke = o.stroke ? `strokecolor="#${o.stroke}" strokeweight="${pt(o.lw || 0.2)}" stroked="t"` : 'stroked="f"';
+  return `<w:r><w:pict><${tag} id="_x0000_s${1024 + id}"${arc} style="${style}" ${fill} ${stroke}><w10:wrap anchorx="page" anchory="page"/></${tag}></w:pict></w:r>`;
 }
-function textXml(g, id, z, linkId) {
+// Teks: perenggan berbingkai (w:framePr) pada kedudukan halaman tepat — disokong semua versi Word sejak Word 97, WPS, LibreOffice;
+// jika pembaca tidak menyokong kedudukan, teks tetap dipaparkan (tidak pernah hilang).
+const TW = (mm) => Math.round(mm * 56.6929);
+function textXml(g, linkId) {
   const asc = Math.max(...g.runs.map((r) => (FONTS[r.k] || FONTS.M).asc * r.fs)) * PT, desc = Math.max(...g.runs.map((r) => (FONTS[r.k] || FONTS.M).desc * r.fs)) * PT;
-  const slack = g.al === "left" ? g.w * 0.25 + 4 : g.w * 0.1 + 2;
-  const w = g.w + slack, x = g.al === "right" ? g.x + g.w - w : g.al === "center" ? g.x + g.w / 2 - w / 2 : g.x, y = g.y - asc, h = asc + desc + 0.3;
+  const slack = g.w * 0.08 + 1.5;
+  const w = g.w + slack, x = g.al === "right" ? g.x + g.w - w : g.al === "center" ? g.x + g.w / 2 - w / 2 : g.x, y = g.y - asc, h = asc + desc;
   const runs = g.runs.map((r) => { const l = linkId(r); return l ? `<w:hyperlink r:id="${l}" w:history="1">${run(r)}</w:hyperlink>` : run(r); }).join("");
-  const p = `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0"/><w:jc w:val="${g.al === "right" ? "right" : g.al === "center" ? "center" : "left"}"/></w:pPr>${runs}</w:p>`;
-  const inner = `<wps:wsp><wps:cNvSpPr txBox="1"/><wps:spPr>${xfrm(w, h)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></wps:spPr><wps:txbx><w:txbxContent>${p}</w:txbxContent></wps:txbx><wps:bodyPr rot="0" vert="horz" wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t" anchorCtr="0" upright="1"><a:noAutofit/></wps:bodyPr></wps:wsp>`;
-  return alt(anchor(id, z, x, y, w, h, inner, WPS));
+  return `<w:p><w:pPr><w:framePr w:w="${TW(w)}" w:h="${TW(h)}" w:hRule="atLeast" w:wrap="around" w:hAnchor="page" w:vAnchor="page" w:x="${TW(x)}" w:y="${TW(y)}"/><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0"/><w:jc w:val="${g.al === "right" ? "right" : g.al === "center" ? "center" : "left"}"/></w:pPr>${runs}</w:p>`;
 }
 function imgXml(o, id, z) {
   const inner = `<pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="${o.im.file}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${o.im.id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr>${xfrm(o.w, o.h)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>`;
@@ -115,7 +118,7 @@ function imgXml(o, id, z) {
 }
 
 // ---------------------------------------------------------------- pakej .docx
-const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"';
+const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w10="urn:schemas-microsoft-com:office:word"';
 const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 let zipP;
 const loadZip = () => (zipP ||= new Promise((res, rej) => {
@@ -140,8 +143,9 @@ async function render(rec, title) {
     const flush = () => { if (buf.length) { groupTexts(buf).forEach((g) => seq.push({ t: "tg", g })); buf = []; } };
     rec.ops.filter((o) => o.p === p).forEach((o) => { if (o.t === "text") buf.push(o); else if (o.t !== "link") { flush(); seq.push(o); } });
     flush();
-    const xml = seq.map((o) => (o.t === "tg" ? textXml(o.g, id++, z++, linkId) : o.t === "img" ? imgXml(o, id++, z++) : shapeXml(o, id++, z++))).join("");
-    body += `<w:p><w:pPr>${p > 1 ? "<w:pageBreakBefore/>" : ""}<w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr>${xml}</w:p>`;
+    const gfx = seq.filter((o) => o.t !== "tg").map((o) => (o.t === "img" ? imgXml(o, id++, z++) : shapeXml(o, id++, z++))).join("");
+    body += `<w:p><w:pPr>${p > 1 ? "<w:pageBreakBefore/>" : ""}<w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr>${gfx}</w:p>`;
+    body += seq.filter((o) => o.t === "tg").map((o) => textXml(o.g, linkId)).join("");
   }
   const JSZip = await loadZip(); const zip = new JSZip(); const now = new Date().toISOString().replace(/\.\d+Z$/, "Z");
   // fon dibenam (sama dengan fon PDF)
@@ -155,7 +159,7 @@ async function render(rec, title) {
   zip.file("docProps/app.xml", `${HEAD}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes"><Application>Microsoft Office Word</Application><DocSecurity>0</DocSecurity><Pages>${pages}</Pages><Company>Genius Digital</Company></Properties>`);
   zip.file("word/styles.xml", `${HEAD}<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Montserrat" w:hAnsi="Montserrat" w:eastAsia="Montserrat" w:cs="Montserrat"/><w:color w:val="1E293B"/><w:sz w:val="18"/><w:szCs w:val="18"/><w:lang w:val="ms-MY" w:eastAsia="en-US" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style><w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:rPr><w:u w:val="none"/></w:rPr></w:style></w:styles>`);
   zip.file("word/settings.xml", `${HEAD}<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">${emb.length ? "<w:embedTrueTypeFonts/>" : ""}<w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`);
-  zip.file("word/fontTable.xml", `${HEAD}<w:fonts xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${emb.map((f) => `<w:font w:name="${f.name}"><w:charset w:val="00"/><w:family w:val="auto"/><w:pitch w:val="variable"/><w:embed${f.kind} r:id="${f.rid}" w:fontKey="${f.key}"/></w:font>`).join("")}<w:font w:name="Arial"><w:charset w:val="00"/><w:family w:val="swiss"/><w:pitch w:val="variable"/></w:font></w:fonts>`);
+  zip.file("word/fontTable.xml", `${HEAD}<w:fonts xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${emb.map((f) => `<w:font w:name="${f.name}"><w:altName w:val="Arial"/><w:charset w:val="00"/><w:family w:val="swiss"/><w:pitch w:val="variable"/><w:embed${f.kind} r:id="${f.rid}" w:fontKey="${f.key}"/></w:font>`).join("")}<w:font w:name="Arial"><w:charset w:val="00"/><w:family w:val="swiss"/><w:pitch w:val="variable"/></w:font></w:fonts>`);
   zip.file("word/_rels/fontTable.xml.rels", `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${emb.map((f) => `<Relationship Id="${f.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/font" Target="fonts/${f.file}"/>`).join("")}</Relationships>`);
   zip.file("word/_rels/document.xml.rels", `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdSettings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rIdFontTable" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml"/>${media.map((m) => `<Relationship Id="${m.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${m.file}"/>`).join("")}${links.map((u, i) => `<Relationship Id="rIdLink${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${X(u)}" TargetMode="External"/>`).join("")}</Relationships>`);
   media.forEach((m) => zip.file(`word/media/${m.file}`, m.b64, { base64: true }));

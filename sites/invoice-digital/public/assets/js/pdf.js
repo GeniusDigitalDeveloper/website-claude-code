@@ -235,7 +235,7 @@ export async function buildPdf(type, doc, company = {}, opts = {}) {
     ? [[t("pdf_invref"), doc.invoiceNumber || "-"], [t("pdf_status"), t("ps_" + payOf("receipt", doc))]]
     : type === "invoice"
       ? [[t("pdf_status"), status === "cancelled" ? t("st_cancelled") : t("ps_" + payOf("invoice", doc))], ...(doc.dueDate ? [[t("sp_due"), fmtDate(doc.dueDate, getLang())]] : [])]
-      : []; // sebut harga: tiada "Sah Sehingga" / status; invois: tiada "Akhir Bayaran"
+      : [[t("pdf_status"), t("ps_" + payOf("quotation", doc))]]; // sebut harga: status bayaran yang dipilih (Belum Dibayar / Deposit / Selesai)
   const cust = doc.customer || {};
   setB(); pdf.setFontSize(9); setC(accent); txt(EN_ACCENT.billto, L, y);
   setB(); pdf.setFontSize(10.5); setC(dark); txt(cust.name || doc.customerName || "-", L, y + 5);
