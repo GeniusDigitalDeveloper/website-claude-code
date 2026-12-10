@@ -8,7 +8,7 @@ import { avatarHtml, bindAvatar } from "./avatar.js";
 import { sizesHtml, bindSizes, readSizes, setSizeImg } from "../sizes.js";
 
 // Had saiz (aksara data-URL) setiap imej supaya dokumen syarikat sentiasa jauh di bawah had 1 MB Firestore.
-const IMG = { logo: { dim: 360, max: 110000 }, bankQr: { dim: 420, max: 90000 }, signature: { dim: 420, max: 100000 }, stamp: { dim: 340, max: 100000 } };
+const IMG = { logo: { dim: 600, max: 180000 }, bankQr: { dim: 480, max: 100000 }, signature: { dim: 520, max: 110000 }, stamp: { dim: 480, max: 120000 } }; // resolusi lebih tinggi supaya tajam di PDF/Excel
 
 export async function render(el, ctx, section = "business") {
   el.innerHTML = loading(); const c = await ctx.getCompany(); const st = await ctx.getSettings();
@@ -46,7 +46,7 @@ export async function render(el, ctx, section = "business") {
     e.preventDefault(); const err = $("#err", el); err.textContent = ""; let data;
     if (section === "business") {
       if (!f.name.value.trim()) { err.textContent = t("err_required"); return f.name.focus(); }
-      if (Object.values(img).reduce((s, v) => s + v.length, 0) > 480000) return (err.textContent = t("err_file"));
+      if (Object.values(img).reduce((s, v) => s + v.length, 0) > 560000) return (err.textContent = t("err_file"));
       data = { logo: img.logo, bankQr: img.bankQr, signature: img.signature, stamp: img.stamp, ...(() => { const z = readSizes(el); return { logoScale: z.logo, qrScale: z.qr, sigScale: z.sig, stampScale: z.stamp }; })(), name: f.name.value.trim(), regNo: f.regNo.value.trim(), address: f.address.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), website: f.website.value.trim(), bank: f.bank.value.trim() };
     } else data = { taxName: f.taxName.value.trim() || "SST", taxRate: Math.min(Math.max(num(f.taxRate.value), 0), 100), template: f.template.value, color: f.color.value, terms: f.terms.value.trim() };
     // Serta-merta: cache dikemas kini dahulu, toast terus, tulis ke pelayan di latar; ralat dipaparkan jika gagal.

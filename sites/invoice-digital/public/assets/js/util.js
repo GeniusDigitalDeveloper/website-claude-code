@@ -103,12 +103,22 @@ export const isHttps = (u) => !u || /^https:\/\//i.test(u);
 export const download = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
 
 // Foto profil: potong tengah jadi segi empat sama, mampat (JPEG) supaya ringan disimpan.
-export function readSquareAvatar(file, size = 192, q = 0.85) {
+// Foto profil / logo bulat: SELURUH imej dimuatkan (tidak dipotong) di tengah kanvas segi empat lutsinar,
+// dikecilkan berkualiti tinggi dan disimpan PNG (tepi licin, latar lutsinar kekal). Jatuh ke saiz lebih kecil jika terlalu besar.
+export function readSquareAvatar(file, size = 512, maxBytes = 240000) {
   return new Promise((res, rej) => {
     const fr = new FileReader(); fr.onerror = () => rej(new Error("read"));
     fr.onload = () => { const im = new Image(); im.onerror = () => rej(new Error("img")); im.onload = () => {
-      const s = Math.min(im.width, im.height); const c = document.createElement("canvas"); c.width = c.height = size; const x = c.getContext("2d");
-      x.fillStyle = "#fff"; x.fillRect(0, 0, size, size); x.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, size, size); res(c.toDataURL("image/jpeg", q)); }; im.src = fr.result; };
+      const opaque = !/png|webp|gif|svg/.test(file.type);
+      for (let S = size; S >= 128; S = Math.round(S * 0.8)) {
+        const k = Math.min(S / im.width, S / im.height, 1) || 1, w = im.width * k, h = im.height * k;
+        const hq = drawHQ(im, w, h); const c = document.createElement("canvas"); c.width = c.height = Math.round(Math.max(w, h)); const x = c.getContext("2d");
+        if (opaque) { x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); }
+        x.drawImage(hq, Math.round((c.width - hq.width) / 2), Math.round((c.height - hq.height) / 2));
+        const out = opaque ? c.toDataURL("image/jpeg", 0.92) : c.toDataURL("image/png");
+        if (out.length <= maxBytes) return res(out);
+      }
+      rej(new Error("size")); }; im.src = fr.result; };
     fr.readAsDataURL(file);
   });
 }
@@ -125,16 +135,29 @@ export function suggestAmount(inv) {
   const c = calc(inv); if (c.paidReceipts <= 0.004 && c.deposit > 0) return round2(Math.min(c.deposit, c.balance)); return c.balance;
 }
 // Imej pilihan (logo, QR, tandatangan, cop): kecilkan sehingga muat dalam had bait; PNG kekal lutsinar.
+// Kecilkan imej dengan kualiti tinggi: dikecilkan berperingkat (separuh demi separuh) + smoothing "high"
+// supaya tepi (terutama logo bulat) kekal licin, tidak bergerigi.
+function drawHQ(src, w, h) {
+  let cur = src, cw = src.naturalWidth || src.width, ch = src.naturalHeight || src.height;
+  while (cw / 2 >= w && ch / 2 >= h) {
+    const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(cw / 2)); c.height = Math.max(1, Math.round(ch / 2));
+    const x = c.getContext("2d"); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.drawImage(cur, 0, 0, c.width, c.height);
+    cur = c; cw = c.width; ch = c.height;
+  }
+  const out = document.createElement("canvas"); out.width = Math.max(1, Math.round(w)); out.height = Math.max(1, Math.round(h));
+  const x = out.getContext("2d"); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.drawImage(cur, 0, 0, out.width, out.height);
+  return out;
+}
 export function fitImage(file, maxDim = 400, maxBytes = 100000) {
   return new Promise((res, rej) => {
     const fr = new FileReader(); fr.onerror = () => rej(new Error("read"));
     fr.onload = () => { const im = new Image(); im.onerror = () => rej(new Error("img")); im.onload = () => {
-      const png = /png|webp|gif/.test(file.type); let dim = maxDim, q = 0.85;
-      for (let i = 0; i < 8; i++) {
-        const s = Math.min(1, dim / Math.max(im.width, im.height)); const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.width * s)); c.height = Math.max(1, Math.round(im.height * s));
-        const x = c.getContext("2d"); if (!png) { x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); } x.drawImage(im, 0, 0, c.width, c.height);
+      const png = /png|webp|gif/.test(file.type); let dim = maxDim, q = 0.92;
+      for (let i = 0; i < 10; i++) {
+        const s = Math.min(1, dim / Math.max(im.width, im.height)); const hq = drawHQ(im, im.width * s, im.height * s);
+        let c = hq; if (!png) { c = document.createElement("canvas"); c.width = hq.width; c.height = hq.height; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(hq, 0, 0); }
         const out = png ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", q); if (out.length <= maxBytes) return res(out);
-        dim = Math.round(dim * 0.8); q = Math.max(0.5, q - 0.08); if (dim < 80) break;
+        dim = Math.round(dim * 0.85); q = Math.max(0.6, q - 0.06); if (dim < 80) break;
       }
       rej(new Error("size")); }; im.src = fr.result; };
     fr.readAsDataURL(file);

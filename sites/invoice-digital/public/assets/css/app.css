@@ -333,3 +333,4 @@ h1,h2,h3,h4,b,strong,th,label,.lbl,.btn,.badge,.brand,.app-name,.side-app,.side 
  .qe-row>div+div{border-left:0!important;border-top:1px solid var(--line)}
  .qe-row .qe-total{text-align:left}
 }
+.avatar:has(img),.avatar-big:has(img){background:#fff}.avatar img,.avatar-big img{object-fit:contain}
