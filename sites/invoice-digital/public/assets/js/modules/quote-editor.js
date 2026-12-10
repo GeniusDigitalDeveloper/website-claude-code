@@ -1,5 +1,5 @@
 // Borang Sebut Harga (ringkas): Pelanggan -> Pilih Pakej & Produk -> Senarai Item (automatik) -> Nota/Terma + Diskaun & Jumlah.
-// Tiada "Maklumat Dokumen": tarikh = hari ini (automatik), status = Draf, logo/tandatangan/cop/saiz ikut Profil → Perniagaan.
+// Tarikh sebut harga dipilih sendiri; status = Draf, logo/tandatangan/cop/saiz ikut Profil → Perniagaan.
 import { t } from "../i18n.js";
 import { esc, $, money, num, round2, todayMY, addDays, toast, setBusy, modal } from "../util.js";
 import { listAll, getOne, create, update, createNumbered, logActivity, docRef } from "../db.js";
@@ -54,6 +54,7 @@ export async function render(el, ctx, id, numberFmt) {
      <label><span class="lt">${t("f_regno")} <em class="opt-red">(${t("if_needed")})</em> <span class="req" id="regReq" ${cust.company ? "" : "hidden"}>*</span></span><input name="cregNo" maxlength="40" value="${esc(cust.regNo)}"></label></div>
     <label class="chk ${d.customerId ? "hide" : ""}"><input type="checkbox" name="saveCust" checked> ${t("save_customer")}</label>
    </section>
+   <section class="card form"><h2>${t("sec_dates")}</h2><div class="grid2"><label><span class="lt">${t("f_date_q")} <span class="req">*</span></span><input name="date" type="date" required value="${esc(d.date || todayMY())}"></label></div></section>
    ${selHtml(pkgs, sel, { confirmLabel: t("save"), head: `<button type="button" class="btn manual" id="mkManual">${ico("plus")}${t("mp_btn")}</button>` })}
    <section class="card form"><h2>${t("qe_pkg_sel")}</h2><div id="qeItems"></div></section>
    <section class="card form"><h2>${t("ao_title")}</h2><p class="muted">${t("ao_desc")}</p>
@@ -128,7 +129,7 @@ export async function render(el, ctx, id, numberFmt) {
   f.ccompany.addEventListener("input", () => ($("#regReq", el).hidden = !f.ccompany.value.trim()));
 
   const build = () => {
-    const date = doc ? doc.date : today; const sub = subtotal();
+    const date = f.date.value || (doc ? doc.date : today); const sub = subtotal();
     return {
       date, status: doc ? doc.status : "draft", payStatus: doc ? (doc.payStatus || "unpaid") : "unpaid",
       validUntil: doc && doc.validUntil && doc.validUntil >= date ? doc.validUntil : addDays(date, 30),
@@ -148,6 +149,7 @@ export async function render(el, ctx, id, numberFmt) {
   f.onsubmit = async (e) => {
     e.preventDefault(); const err = $("#err", el); err.textContent = ""; const btn = $("button[type=submit]", f);
     const fail = (m, node) => { err.textContent = m; node && node.focus(); };
+    if (!f.date.value) return fail(t("err_required"), f.date);
     if (!f.cname.value.trim()) return fail(t("err_cust"), f.cname);
     if (!f.caddress.value.trim()) return fail(t("err_cust_addr"), f.caddress);
     if (!f.cphone.value.trim()) return fail(t("err_cust_phone"), f.cphone);
@@ -182,7 +184,7 @@ async function syncInvoice(ctx, numberFmt, qid, qnum, data, doc) {
   if (linked) {
     try { const inv = await getOne(ctx.uid, "invoices", linked); if (inv) { await update(ctx.uid, "invoices", linked, shared); return; } } catch (e) { console.warn("invois", e); }
   }
-  const date = todayMY(); const qref = docRef(ctx.uid, "quotations", qid);
+  const date = data.date || todayMY(); const qref = docRef(ctx.uid, "quotations", qid);
   const r = await createNumbered(ctx.uid, "invoice", await numberFmt(ctx, "invoice"), null, (_, n, newId) => ({
     data: { ...shared, date, dueDate: addDays(date, 14), status: "unpaid", payStatus: "", deposit: 0, receiptsPaid: 0, receiptCount: 0, fromQuotationId: qid, fromQuotationNumber: qnum },
     writes: [(tx) => tx.update(qref, { convertedInvoiceId: newId, convertedInvoiceNumber: n, updatedAt: F.serverTimestamp() })],

@@ -68,7 +68,7 @@ export async function renderList(el, ctx) {
       $("#tbl", el).innerHTML = shown.length ? `<table class="tbl"><thead><tr>${chkTh()}<th class="idx">${t("col_index")}</th><th>${t("col_docno")}</th><th>${t("col_date_gen")}</th><th>${t("col_invref")}</th><th>${t("col_customer")}</th><th>${t("col_method")}</th><th class="r">${t("col_amount")}</th><th></th></tr></thead><tbody>${shown.map((r, i) => `<tr>
         ${chkTd("receipt:" + r.id, r.number)}<td class="idx" data-l="${t("col_index")}">${i + 1}</td>
         <td data-l="${t("col_docno")}"><b>${esc(r.number)}</b><br><span class="badge b-${payOf("receipt", r)}">${esc(t("ps_" + payOf("receipt", r)))}</span></td><td class="nw" data-l="${t("col_date_gen")}">${fmtDate(r.date, getLang())}</td><td data-l="${t("col_invref")}">${r.invoiceId ? `<a href="#/app/invoices/${esc(r.invoiceId)}">${esc(r.invoiceNumber)}</a>` : esc(r.invoiceNumber)}</td><td data-l="${t("col_customer")}">${esc(r.customerName)}</td><td data-l="${t("col_method")}">${esc(t("pm_" + r.method))}</td><td class="r" data-l="${t("col_amount")}"><b>${money(r.amount)}</b></td>
-        <td class="acts"><a class="icon-btn" href="${r.isDeposit ? `#/app/invoices/${esc(r.invoiceId)}/edit` : `#/app/receipts/${r.id}/edit`}" aria-label="${t("act_edit")}" title="${t("act_edit")}">${ico("edit")}</a><button class="icon-btn" data-a="preview" data-id="${r.id}" aria-label="${t("act_preview")}" title="${t("act_preview")}">${ico("eye")}</button><button class="icon-btn" data-a="download" data-id="${r.id}" aria-label="${t("act_download")}" title="${t("act_download")}">${ico("download")}</button><button class="icon-btn" data-a="print" data-id="${r.id}" aria-label="${t("act_print")}" title="${t("act_print")}">${ico("print")}</button>${r.isDeposit ? "" : `<button class="icon-btn danger" data-a="del" data-id="${r.id}" aria-label="${t("delete")}" title="${t("delete")}">${ico("trash")}</button>`}</td></tr>`).join("")}</tbody></table>` : empty("receipt", t("receipts_empty"));
+        <td class="acts"><a class="icon-btn" href="${r.isDeposit ? `#/app/invoices/${esc(r.invoiceId)}/edit` : `#/app/receipts/${r.id}/edit`}" aria-label="${t("act_edit")}" title="${t("act_edit")}">${ico("edit")}</a><a class="icon-btn" href="#/app/receipts/new?copy=${r.id}" aria-label="${t("act_copy")}" title="${t("act_copy")}">${ico("copy")}</a><button class="icon-btn" data-a="preview" data-id="${r.id}" aria-label="${t("act_preview")}" title="${t("act_preview")}">${ico("eye")}</button><button class="icon-btn" data-a="download" data-id="${r.id}" aria-label="${t("act_download")}" title="${t("act_download")}">${ico("download")}</button><button class="icon-btn" data-a="print" data-id="${r.id}" aria-label="${t("act_print")}" title="${t("act_print")}">${ico("print")}</button>${r.isDeposit ? "" : `<button class="icon-btn danger" data-a="del" data-id="${r.id}" aria-label="${t("delete")}" title="${t("delete")}">${ico("trash")}</button>`}</td></tr>`).join("")}</tbody></table>` : empty("receipt", t("receipts_empty"));
       limitRows($("#tbl", el)); bulk.sync();
     };
     draw(); $("#q", el).oninput = debounce(() => draw(), 150);
@@ -83,10 +83,12 @@ export async function renderList(el, ctx) {
 
 export async function renderForm(el, ctx, params) {
   el.innerHTML = loading();
-  let invs, company; try { [invs, company] = await Promise.all([listAll(ctx.uid, "invoices"), ctx.getCompany()]); invs = invs.filter((i) => i.status !== "cancelled" && calc(i).balance > 0.004).sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0)); } catch (e) { el.innerHTML = `<p class="err">${esc(errMsg(e))}</p>`; return; }
-  const pre = params.get("invoice") || "";
-  el.innerHTML = `<div class="page-h"><div><h1>${t("receipt_new")}</h1></div><a class="btn ghost" href="#/app/receipts">${t("back")}</a></div>
-  <form class="card form" id="f" novalidate>${invs.length ? `
+  const copyId = params.get("copy") || ""; let src = null;
+  let invs, company; try { [invs, company, src] = await Promise.all([listAll(ctx.uid, "invoices"), ctx.getCompany(), copyId ? getOne(ctx.uid, "receipts", copyId) : null]); invs = invs.filter((i) => i.status !== "cancelled" && calc(i).balance > 0.004).sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0)); } catch (e) { el.innerHTML = `<p class="err">${esc(errMsg(e))}</p>`; return; }
+  const pre = params.get("invoice") || (src && src.invoiceId) || "";
+  const srcGone = src && !invs.some((i) => i.id === src.invoiceId);
+  el.innerHTML = `<div class="page-h"><div><h1>${t("receipt_new")}</h1>${src ? `<p class="sub">${t("copy_of", { n: esc(src.number) })}</p>` : ""}</div><a class="btn ghost" href="#/app/receipts">${t("back")}</a></div>
+  <form class="card form" id="f" novalidate>${invs.length ? `${srcGone ? `<p class="note-red">${t("copy_inv_paid", { n: esc(src.invoiceNumber || "") })}</p>` : ""}
     <label><span class="lt">${t("inv_pick_q")} <span class="req">*</span></span><select name="invoice" required>${invs.map((i) => `<option value="${i.id}" ${i.id === pre ? "selected" : ""}>${esc((i.customer && i.customer.name) || "-")}${i.customer && i.customer.phone ? " · " + esc(i.customer.phone) : ""} — ${esc(i.fromQuotationNumber ? i.fromQuotationNumber + " / " : "")}${esc(i.number)} (${t("pdf_balance")} ${money(calc(i).balance)})</option>`).join("")}</select></label>
     <div id="rsum"></div>
     <p class="muted" id="info" aria-live="polite"></p>
@@ -105,6 +107,9 @@ export async function renderForm(el, ctx, params) {
     $("#info", el).textContent = t("receipt_summary2", { t: money(c.total), d: money(c.depositPaid), p: money(c.paidReceipts), b: money(c.balance) }); $("#rsum", el).innerHTML = summaryHtml(i); autoPs(); };
   f.payStatus.onchange = () => (psTouched = true); f.amount.addEventListener("input", autoPs);
   f.invoice.onchange = refresh; refresh();
+  if (src) { // salinan resit: kaedah, nota dan jumlah (tidak melebihi baki) diisi daripada resit asal
+    if (METHODS.includes(src.method)) f.method.value = src.method; f.note.value = src.note || ""; const i = cur();
+    if (i && !srcGone) fill(Math.min(num(src.amount), calc(i).balance)); autoPs(); }
   $("#prev", el).onclick = async (e) => {
     const btn = e.currentTarget, inv = cur(); if (!inv) return; setBusy(btn, true);
     try {

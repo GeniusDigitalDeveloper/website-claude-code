@@ -46,14 +46,14 @@ export async function renderList(el, ctx, type) {
         <td class="c nw" data-l="${t("f_phone")}">${esc((r.customer && r.customer.phone) || "-")}</td><td class="c nw" data-l="${t("col_date_gen")}">${fmtDate(r.date, getLang())}</td>
         ${type === "invoice" ? `<td class="c" data-l="${t("f_status")}">${type === "invoice" && !["draft", "cancelled"].includes(r.status) ? `<span class="badge b-${C.eff(r)}">${esc(t("ps_" + C.eff(r)))}</span>` : badge(C.eff(r))}</td>` : ""}
         <td class="r tot-red" data-l="${t("col_total")}"><b>${money(calc(r).total)}</b></td>
-        <td class="acts"><a class="icon-btn" href="#/app/${C.route}/${r.id}/edit" aria-label="${t("act_edit")}" title="${t("act_edit")}">${ico("edit")}</a><a class="icon-btn" href="#/app/${C.route}/${r.id}" aria-label="${t("act_view")}" title="${t("act_view")}">${ico("eye")}</a><button class="icon-btn" data-a="download" data-id="${r.id}" aria-label="${t("act_download")}" title="${t("act_download")}">${ico("download")}</button>${type === "quotation" ? "" : `<button class="icon-btn" data-a="dup" data-id="${r.id}" aria-label="${t("act_duplicate")}" title="${t("act_duplicate")}">${ico("copy")}</button>`}</td></tr>`).join("")}</tbody></table>` : (type === "quotation" ? empty("quote", t("quotation_empty_btn")) : empty("doc", t(type + "_empty")));
+        <td class="acts"><a class="icon-btn" href="#/app/${C.route}/${r.id}/edit" aria-label="${t("act_edit")}" title="${t("act_edit")}">${ico("edit")}</a><button class="icon-btn" data-a="dup" data-id="${r.id}" aria-label="${t("act_copy")}" title="${t("act_copy")}">${ico("copy")}</button><a class="icon-btn" href="#/app/${C.route}/${r.id}" aria-label="${t("act_view")}" title="${t("act_view")}">${ico("eye")}</a><button class="icon-btn" data-a="download" data-id="${r.id}" aria-label="${t("act_download")}" title="${t("act_download")}">${ico("download")}</button>${type === "quotation" ? "" : `<button class="icon-btn" data-a="dup" data-id="${r.id}" aria-label="${t("act_duplicate")}" title="${t("act_duplicate")}">${ico("copy")}</button>`}</td></tr>`).join("")}</tbody></table>` : (type === "quotation" ? empty("quote", t("quotation_empty_btn")) : empty("doc", t(type + "_empty")));
       limitRows($("#tbl", el)); bulk.sync();
     };
     draw(); $("#q", el).oninput = debounce(() => draw(), 150); $("#sf", el).onchange = () => draw();
     el.onclick = async (e) => {
       const b = e.target.closest("[data-a]"); if (!b) return; const r = rows.find((x) => x.id === b.dataset.id); if (!r) return;
       if (b.dataset.a === "download") pdfAction(ctx, type, r, "download", b);
-      if (b.dataset.a === "dup") { setBusy(b, true); try { const id = await duplicate(ctx, type, r); toast(t("duplicated")); ctx.nav(`#/app/${C.route}/${id}`); } catch (x) { toast(errMsg(x), "err"); setBusy(b, false); } }
+      if (b.dataset.a === "dup") { setBusy(b, true); try { const n = await duplicate(ctx, type, r, true); toast(t("copied_n", { n: n.number })); ctx.nav(`#/app/${C.route}/${n.id}/edit`); } catch (x) { toast(errMsg(x), "err"); setBusy(b, false); } }
     };
   };
   ctx.live(listLive(ctx.uid, C.col, (r) => { rows = r; if (!mounted) { mounted = true; mount(); showPackages(); } else draw(); }, (e) => { if (!mounted) el.innerHTML = `<p class="err">${esc(errMsg(e))}</p>`; }));
@@ -61,11 +61,14 @@ export async function renderList(el, ctx, type) {
 
 export async function numberFmt(ctx, type) { const s = await ctx.getSettings(); return (s.numberFormat && s.numberFormat[type]) || CFG[type].fmt; }
 
-export async function duplicate(ctx, type, src) {
-  const today = todayMY(); const { id, number, createdAt, updatedAt, ownerUid, status, receiptsPaid, receiptCount, convertedInvoiceId, convertedInvoiceNumber, fromQuotationId, fromQuotationNumber, ...rest } = src;
-  const data = { ...rest, date: today, status: "draft", ...(type === "invoice" ? { dueDate: addDays(today, 14), receiptsPaid: 0, receiptCount: 0 } : { validUntil: addDays(today, 30) }) };
+// Salin dokumen -> dokumen baharu (nombor baharu). Tarikh = hari ini (boleh diubah); bayaran/deposit/resit invois TIDAK disalin.
+export async function duplicate(ctx, type, src, full = false) {
+  const today = todayMY(); const { id, number, createdAt, updatedAt, ownerUid, status, receiptsPaid, receiptCount, convertedInvoiceId, convertedInvoiceNumber, fromQuotationId, fromQuotationNumber,
+    depositPaid, depositReceiptId, depositMethod, payStatus, deposit, ...rest } = src;
+  const gap = src.dueDate && src.date ? Math.max(0, Math.round((Date.parse(src.dueDate) - Date.parse(src.date)) / 864e5)) : 14;
+  const data = { ...rest, date: today, ...(type === "invoice" ? { status: "unpaid", payStatus: "", deposit: 0, depositPaid: 0, dueDate: addDays(today, gap), receiptsPaid: 0, receiptCount: 0 } : { status: "draft", payStatus: "unpaid", validUntil: addDays(today, 30) }) };
   const r = await createNumbered(ctx.uid, type, await numberFmt(ctx, type), null, () => ({ data }));
-  logActivity(ctx.user, type, r.number); return r.id;
+  logActivity(ctx.user, type, r.number); return full ? r : r.id;
 }
 
 // ------------------------------------------------------------------ BORANG

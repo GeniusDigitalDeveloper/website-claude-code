@@ -45,6 +45,8 @@ export async function render(el, ctx, id, numberFmt) {
     <div id="ivs">${inv ? summaryHtml(inv) : ""}</div>
     <p class="muted">${t("inv_from_q_note")}</p>
    </section>
+   <section class="card form"><h2>${t("sec_dates")}</h2><div class="grid2"><label><span class="lt">${t("sp_date_i")} <span class="req">*</span></span><input name="date" type="date" required value="${esc(inv ? inv.date : todayMY())}"></label>
+    <label><span class="lt">${t("sp_due")} <span class="req">*</span></span><input name="dueDate" type="date" required value="${esc(inv ? inv.dueDate || addDays(inv.date || todayMY(), 14) : addDays(todayMY(), 14))}"></label></div></section>
    <section class="card form"><h2>${t("f_paystatus")}</h2>
     <div class="grid2"><label>${t("f_paystatus")}<select name="payStatus">${PAY.map((s) => `<option value="${s}" ${inv && s === payOf("invoice", inv) ? "selected" : ""}>${t("ps_" + s)}</option>`).join("")}</select></label>
      <label id="depW">${t("f_deposit_amt")}<input name="dep" type="number" min="0" step="0.01" inputmode="decimal" value="${inv && num(inv.depositPaid) ? num(inv.depositPaid) : ""}" placeholder="0.00"></label>
@@ -71,6 +73,9 @@ export async function render(el, ctx, id, numberFmt) {
     $("#pays", el).innerHTML = base() ? `<div><span>${t("qe_total")}</span><b>${money(tot)}</b></div><div><span>${t("pdf_deposit_paid")}</span><b>- ${money(dep)}</b></div>${rc ? `<div><span>${t("pdf_paid")}</span><b>- ${money(rc)}</b></div>` : ""}<div class="iv-bal"><span>${t("pdf_balance")}</span><b>${money(bal)}</b></div>` : "";
   };
   f.payStatus.addEventListener("change", drawPay); f.dep.addEventListener("input", drawPay);
+  let dueTouched = false; f.dueDate.addEventListener("input", () => (dueTouched = true));
+  f.date.addEventListener("change", () => { if (!dueTouched || (f.dueDate.value && f.dueDate.value < f.date.value)) f.dueDate.value = addDays(f.date.value || todayMY(), 14); });
+  const dates = () => ({ date: f.date.value || todayMY(), dueDate: f.dueDate.value || addDays(f.date.value || todayMY(), 14) });
   if (!inv) { f.q.onchange = () => { showQ(); drawPay(); }; showQ(); }
   drawPay();
   const payFields = (d) => {
@@ -79,9 +84,9 @@ export async function render(el, ctx, id, numberFmt) {
     return { depositPaid: depVal(), depositMethod: f.method.value, payStatus: f.payStatus.value, status };
   };
   const draftDoc = () => {
-    if (inv) return { ...inv, ...payFields(inv) };
-    const q = curQ(); if (!q) return null; const date = todayMY();
-    const d0 = { ...pick(q), number: "PRATONTON", date, dueDate: addDays(date, 14), status: "unpaid", receiptsPaid: 0, receiptCount: 0, deposit: 0, fromQuotationId: q.id, fromQuotationNumber: q.number };
+    if (inv) return { ...inv, ...dates(), ...payFields(inv) };
+    const q = curQ(); if (!q) return null;
+    const d0 = { ...pick(q), number: "PRATONTON", ...dates(), status: "unpaid", receiptsPaid: 0, receiptCount: 0, deposit: 0, fromQuotationId: q.id, fromQuotationNumber: q.number };
     return { ...d0, ...payFields(d0) };
   };
   $("#prev", el).onclick = async (e) => {
@@ -92,16 +97,18 @@ export async function render(el, ctx, id, numberFmt) {
   f.onsubmit = async (e) => {
     e.preventDefault(); const err = $("#err", el); err.textContent = ""; const btn = $("button[type=submit]", f);
     if (!inv && !curQ()) { err.textContent = t("err_pick_q"); return f.q.focus(); }
+    if (!f.date.value) { err.textContent = t("err_required"); return f.date.focus(); }
+    if (f.dueDate.value && f.dueDate.value < f.date.value) { err.textContent = t("err_due"); return f.dueDate.focus(); }
     if (f.payStatus.value === "deposit") { const dv = num(f.dep.value), room = round2(totalOf() - receiptsOf()); if (!(dv > 0) || dv > room + 0.005) { err.textContent = t("err_deposit"); return f.dep.focus(); } }
     setBusy(btn, true);
     try {
       if (inv) {
-        const pf = payFields(inv); await update(ctx.uid, "invoices", id, pf);
+        const pf = { ...payFields(inv), ...dates() }; await update(ctx.uid, "invoices", id, pf);
         await syncDepositReceipt(ctx, { ...inv, ...pf, id });
         toast(t("saved")); return ctx.nav(`#/app/invoices/${id}`);
       }
-      const q = curQ(), date = todayMY(), qref = docRef(ctx.uid, "quotations", q.id);
-      const data0 = { ...pick(q), date, dueDate: addDays(date, 14), status: "unpaid", deposit: 0, receiptsPaid: 0, receiptCount: 0, fromQuotationId: q.id, fromQuotationNumber: q.number };
+      const q = curQ(), qref = docRef(ctx.uid, "quotations", q.id);
+      const data0 = { ...pick(q), ...dates(), status: "unpaid", deposit: 0, receiptsPaid: 0, receiptCount: 0, fromQuotationId: q.id, fromQuotationNumber: q.number };
       const data = { ...data0, ...payFields(data0) };
       const r = await createNumbered(ctx.uid, "invoice", await numberFmt(ctx, "invoice"), null, (_, n, newId) => ({
         data, writes: q.convertedInvoiceId ? [] : [(tx) => tx.update(qref, { convertedInvoiceId: newId, convertedInvoiceNumber: n, updatedAt: F.serverTimestamp() })],
@@ -119,7 +126,7 @@ export async function render(el, ctx, id, numberFmt) {
 export async function syncDepositReceipt(ctx, inv) {
   const amt = round2(num(inv.depositPaid)); const rid = inv.depositReceiptId;
   const c = calc(inv); const balanceAfter = round2(Math.max(c.total - amt - num(inv.receiptsPaid), 0));
-  const fields = { date: todayMY(), amount: amt, method: inv.depositMethod || "cash", invoiceTotal: c.total, paidToDate: amt, balanceAfter, payStatus: balanceAfter <= 0.004 ? "paid" : "deposit",
+  const fields = { date: inv.date || todayMY(), amount: amt, method: inv.depositMethod || "cash", invoiceTotal: c.total, paidToDate: amt, balanceAfter, payStatus: balanceAfter <= 0.004 ? "paid" : "deposit",
     customer: inv.customer || {}, customerId: inv.customerId || "", customerName: (inv.customer && inv.customer.name) || "", template: inv.template || "classic", color: inv.color || "#2563eb" };
   const iref = docRef(ctx.uid, "invoices", inv.id);
   if (!(amt > 0)) { if (rid) { try { await remove(ctx.uid, "receipts", rid); } catch (e) { console.warn("resit deposit", e); } await update(ctx.uid, "invoices", inv.id, { depositReceiptId: "" }); } return; }

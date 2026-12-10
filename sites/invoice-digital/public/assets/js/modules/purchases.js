@@ -4,7 +4,7 @@
 //  - Resit Pembekal (bayaran syarikat kepada pembekal; berkali-kali sehingga baki habis)
 // "Daripada" (pembekal) dan "Kepada" (lalai: maklumat syarikat di Profil) boleh diedit.
 import { t, getLang } from "../i18n.js";
-import { esc, $, $$, money, num, round2, calc, fmtDate, todayMY, toast, setBusy, confirmBox, debounce, fitImage, ADDR_CASES } from "../util.js";
+import { esc, $, $$, money, num, round2, calc, fmtDate, todayMY, toast, setBusy, confirmBox, debounce, fitImage, ADDR_CASES, addDays } from "../util.js";
 import { listAll, listLive, getOne, update, createNumbered, logActivity, docRef, colRef } from "../db.js";
 import { F, db } from "../firebase.js";
 import { errMsg } from "../auth.js";
@@ -55,8 +55,8 @@ function pdfFor(type, d) { return buildSupplierPdf(CFG[type].pdf, d); }
 // ================================================================ SENARAI
 export async function render(el, ctx, sub, id, act) {
   sub = CFG[sub] ? sub : "quotations";
-  if (id === "new") return sub === "receipts" ? receiptForm(el, ctx) : docForm(el, ctx, sub, null);
-  if (id && act === "edit" && sub !== "receipts") return docForm(el, ctx, sub, id);
+  if (id === "new") return sub === "receipts" ? receiptForm(el, ctx, null, new URLSearchParams(location.hash.split("?")[1] || "").get("copy")) : docForm(el, ctx, sub, null);
+  if (id && act === "edit") return sub === "receipts" ? receiptForm(el, ctx, id, null) : docForm(el, ctx, sub, id);
   return list(el, ctx, sub);
 }
 
@@ -74,6 +74,10 @@ function list(el, ctx, sub) {
       if (b.dataset.a === "pdf") { setBusy(b, true); try { (await pdfFor(sub, r, company)).save(`${r.number}.pdf`); toast(t("pdf_done")); } catch (x) { console.error(x); toast(t("pdf_fail"), "err"); } setBusy(b, false); }
       if (b.dataset.a === "view") { try { await previewPdf(() => pdfFor(sub, r, company)); } catch (x) { console.error(x); toast(t("pdf_fail"), "err"); } }
       if (b.dataset.a === "del") { if (!(await confirmBox(t("delete"), t("p_del_confirm", { n: r.number }), t("delete")))) return; try { await removeDoc(ctx, sub, r); toast(t("deleted")); } catch (x) { toast(errMsg(x), "err"); } }
+      if (b.dataset.a === "copy") { // salinan = dokumen berasingan dengan nombor baharu
+        if (isRec) return ctx.nav(`#/app/purchases/receipts/new?copy=${r.id}`);
+        setBusy(b, true); try { const n = await duplicateDoc(ctx, sub, r); toast(t("copied_n", { n: n.number })); ctx.nav(`#/app/purchases/${sub}/${n.id}/edit`); } catch (x) { console.error(x); toast(errMsg(x), "err"); setBusy(b, false); }
+      }
     };
   };
   const draw = () => {
@@ -85,10 +89,19 @@ function list(el, ctx, sub) {
       return `<tr><td class="idx" data-l="${t("col_index")}">${i + 1}</td><td class="c" data-l="${t("col_docno")}"><b>${esc(r.number)}</b></td><td class="c" data-l="${t("col_from")}">${esc(fromName(r))}</td><td class="c nw" data-l="${t("f_phone")}">${esc((r.from && r.from.phone) || "-")}</td><td class="c nw" data-l="${t("col_date_gen")}">${fmtDate(r.date, getLang())}</td>
         ${isRec ? `<td class="c" data-l="${t("col_invref")}">${esc(r.invoiceNumber || "-")}</td>` : ""}${ps ? `<td class="c" data-l="${t("f_status")}"><span class="badge b-${ps}">${esc(t("ps_" + ps))}</span></td>` : ""}
         <td class="r tot-red" data-l="${t(isRec ? "col_amount" : "col_total")}"><b>${money(tot)}</b></td>
-        <td class="acts">${isRec ? "" : `<a class="icon-btn" href="#/app/purchases/${sub}/${r.id}/edit" aria-label="${t("act_edit")}" title="${t("act_edit")}">${ico("edit")}</a>`}<button class="icon-btn" data-a="view" data-id="${r.id}" aria-label="${t("act_preview")}" title="${t("act_preview")}">${ico("eye")}</button><button class="icon-btn" data-a="pdf" data-id="${r.id}" aria-label="${t("act_download")}" title="${t("act_download")}">${ico("download")}</button><button class="icon-btn danger" data-a="del" data-id="${r.id}" aria-label="${t("delete")}" title="${t("delete")}">${ico("trash")}</button></td></tr>`;
+        <td class="acts"><a class="icon-btn" href="#/app/purchases/${sub}/${r.id}/edit" aria-label="${t("act_edit")}" title="${t("act_edit")}">${ico("edit")}</a><button class="icon-btn" data-a="copy" data-id="${r.id}" aria-label="${t("act_copy")}" title="${t("act_copy")}">${ico("copy")}</button><button class="icon-btn" data-a="view" data-id="${r.id}" aria-label="${t("act_preview")}" title="${t("act_preview")}">${ico("eye")}</button><button class="icon-btn" data-a="pdf" data-id="${r.id}" aria-label="${t("act_download")}" title="${t("act_download")}">${ico("download")}</button><button class="icon-btn danger" data-a="del" data-id="${r.id}" aria-label="${t("delete")}" title="${t("delete")}">${ico("trash")}</button></td></tr>`;
     }).join("")}</tbody></table>` : empty(sub === "quotations" ? "quote" : sub === "invoices" ? "doc" : "receipt", t("p_empty"));
   };
   ctx.live(listLive(ctx.uid, C.col, (r) => { rows = r; if (!mounted) { mounted = true; mount(); } draw(); }, (e) => { if (!mounted) el.innerHTML = `<p class="err">${esc(errMsg(e))}</p>`; }));
+}
+// Salin sebut harga / invois pembekal -> dokumen baharu (nombor baharu). Tarikh = hari ini (boleh diubah), bayaran invois bermula semula.
+async function duplicateDoc(ctx, sub, src) {
+  const C = CFG[sub]; const { id, number, createdAt, updatedAt, ownerUid, fromQuotationId, fromQuotationNumber, ...rest } = src; const today = todayMY();
+  const data = { ...rest, date: today };
+  if (sub === "invoices") { Object.assign(data, { depositPaid: 0, payStatus: "unpaid", receiptsPaid: 0, receiptCount: 0 });
+    data.dueDate = src.dueDate && src.date ? addDays(today, Math.max(0, Math.round((Date.parse(src.dueDate) - Date.parse(src.date)) / 864e5))) : ""; }
+  const s = await ctx.getSettings(); const fmt = (s.numberFormat && s.numberFormat[C.kind]) || C.fmt;
+  const r = await createNumbered(ctx.uid, C.kind, fmt, null, () => ({ data })); logActivity(ctx.user, C.kind, r.number); return r;
 }
 export const payStatusOf = (inv) => { const c = calc(inv); if (c.total > 0 && c.balance <= 0.004) return "paid"; if (c.paidTotal > 0.004) return "deposit"; return "unpaid"; };
 
@@ -119,6 +132,8 @@ async function docForm(el, ctx, sub, id) {
   <form id="f" class="doc-form" novalidate>
    ${isInv && !doc && quos.length ? `<section class="card form"><label>${lt(t("p_pick_q"), false, true)}<select name="fromQ"><option value="">${t("p_pick_none")}</option>${quos.map((q) => `<option value="${q.id}">${esc(fromName(q))} — ${esc(q.number)} — ${money(calc(q).total)}</option>`).join("")}</select></label></section>` : ""}
    <div id="parties">${partyHtml(d.from || {}, "f_", t("p_from"), true)}${partyHtml(d.to || {}, "t_", t("p_to"), false)}</div>
+   <section class="card form"><h2>${t("sec_dates")}</h2><div class="grid2"><label>${lt(t(isInv ? "sp_date_i" : "f_date_q"), true)}<input name="date" type="date" required value="${esc(d.date || todayMY())}"></label>
+    ${isInv ? `<label>${lt(t("sp_due"), false, true)}<input name="dueDate" type="date" value="${esc(d.dueDate)}"></label>` : ""}</div></section>
    <section class="card form"><h2>${t("p_pkg")}</h2>
     <div class="grid2"><label>${lt(t("qi_pkg_name"), true)}<input name="pkName" maxlength="120" value="${esc((d.pkg || {}).name)}"></label>
      <label>${lt(t("qi_pkg_price"), true)}<input name="pkPrice" type="number" min="0" step="0.01" inputmode="decimal" value="${(d.pkg || {}).price === "" || (d.pkg || {}).price == null ? "" : num(d.pkg.price)}" placeholder="0.00"></label></div>
@@ -131,7 +146,7 @@ async function docForm(el, ctx, sub, id) {
    </section>
    ${isInv ? `<section class="card form"><h2>${t("f_paystatus")}</h2><div class="grid2"><label>${t("f_paystatus")}<select name="ps">${PAYS.map((s) => `<option value="${s}" ${doc && s === payStatusOf(doc) ? "selected" : ""}>${t("ps_" + s)}</option>`).join("")}</select></label>
      <label id="depW">${t("f_deposit_amt")}<input name="dep" type="number" min="0" step="0.01" inputmode="decimal" value="${doc && num(doc.depositPaid) ? num(doc.depositPaid) : ""}" placeholder="0.00"></label></div><div id="pays" class="iv-pay"></div><p class="muted">${t("p_bal_note")}</p></section>` : ""}
-   <section class="card form">${isInv ? `<div class="grid2"><label>${lt(t("sp_due_in"), false, true)}<input name="dueDate" type="date" value="${esc(d.dueDate)}"></label></div>` : ""}
+   <section class="card form">
     <label>${lt(t("pdf_terms"), false, true)}<textarea name="terms" rows="4" maxlength="2000">${esc(d.terms)}</textarea></label>${caseHtml(d.addrCase || company.addrCase)}${colorHtml(d.color)}</section>
    <p class="err" id="err" role="alert"></p>
    <div class="form-f sticky"><a class="btn ghost" href="${back}">${t("cancel")}</a><button class="btn ghost" type="button" id="prev">${ico("eye")}${t("preview_draft")}</button><button class="btn primary" type="submit">${ico("check")}${t("save")}</button></div>
@@ -171,7 +186,7 @@ async function docForm(el, ctx, sub, id) {
   drawAo(); draw();
   const build = () => {
     readAo();
-    const data = { date: doc ? doc.date : todayMY(), from: { ...readParty(f, "f_", true), logo: pLogo }, to: readParty(f, "t_", false), pkg: { name: f.pkName.value.trim(), price: round2(num(f.pkPrice.value)), text: f.pkText.value.trim() },
+    const data = { date: f.date.value || todayMY(), from: { ...readParty(f, "f_", true), logo: pLogo }, to: readParty(f, "t_", false), pkg: { name: f.pkName.value.trim(), price: round2(num(f.pkPrice.value)), text: f.pkText.value.trim() },
       addons: addons.filter((a) => String(a.name).trim()).map((a) => ({ name: String(a.name).trim(), price: round2(num(a.price)) })), items: items(), docDiscount: disc(), taxRate: 0, terms: f.terms.value.trim(),
       color: f.color.value, addrCase: f.addrCase.value, ...(isInv ? { dueDate: f.dueDate.value || "" } : {}) };
     if (isInv) Object.assign(data, { depositPaid: depVal(), payStatus: f.ps.value, receiptsPaid: doc ? num(doc.receiptsPaid) : 0, receiptCount: doc ? num(doc.receiptCount) : 0, ...(doc ? {} : f.fromQ && f.fromQ.value ? { fromQuotationId: f.fromQ.value, fromQuotationNumber: (quos.find((x) => x.id === f.fromQ.value) || {}).number || "" } : {}) });
@@ -183,6 +198,8 @@ async function docForm(el, ctx, sub, id) {
     const fail = (m, n) => { err.textContent = m; n && n.focus(); };
     if (!f.f_name.value.trim()) return fail(t("p_err_from"), f.f_name);
     if (!f.t_name.value.trim()) return fail(t("p_err_to"), f.t_name);
+    if (!f.date.value) return fail(t("err_required"), f.date);
+    if (isInv && f.dueDate.value && f.dueDate.value < f.date.value) return fail(t("err_due"), f.dueDate);
     if (!f.pkName.value.trim()) return fail(t("qi_err_name"), f.pkName);
     if (!(num(f.pkPrice.value) > 0)) return fail(t("qi_err_price"), f.pkPrice);
     readAo(); if (addons.some((a) => String(a.name).trim() && (a.price === "" || num(a.price) < 0))) return fail(t("ao_err"));
@@ -199,39 +216,67 @@ async function docForm(el, ctx, sub, id) {
 }
 
 // ================================================================ BORANG RESIT PEMBEKAL (bayaran syarikat kepada pembekal)
-async function receiptForm(el, ctx) {
-  el.innerHTML = loading(); let invs = [], company = {};
-  try { [invs, company] = await Promise.all([listAll(ctx.uid, "pinvoices"), ctx.getCompany()]); company = company || {}; invs = invs.filter((i) => calc(i).balance > 0.004).sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0)); }
-  catch (e) { el.innerHTML = `<p class="err">${esc(errMsg(e))}</p>`; return; }
-  const back = "#/app/purchases/receipts";
-  el.innerHTML = `<div class="page-h"><div><h1>${t("p_new_receipts")}</h1><p class="sub">${t("p_desc_receipts")}</p></div><a class="btn ghost" href="${back}">${t("back")}</a></div>
-  <form class="card form" id="f" novalidate>${invs.length ? `
-   <label>${lt(t("p_pick_inv"), true)}<select name="inv">${invs.map((i) => `<option value="${i.id}">${esc(fromName(i))}${i.from && i.from.phone ? " · " + esc(i.from.phone) : ""} — ${esc(i.number)} (${t("pdf_balance")} ${money(calc(i).balance)})</option>`).join("")}</select></label>
+async function receiptForm(el, ctx, editId, copyId) {
+  el.innerHTML = loading(); let invs = [], company = {}, rec = null, src = null;
+  try {
+    [invs, company, rec, src] = await Promise.all([listAll(ctx.uid, "pinvoices"), ctx.getCompany(), editId ? getOne(ctx.uid, "preceipts", editId) : null, copyId ? getOne(ctx.uid, "preceipts", copyId) : null]);
+    company = company || {};
+    if (editId && !rec) { el.innerHTML = empty("receipt", t("not_found")); return; }
+    invs = invs.filter((i) => (rec && i.id === rec.invoiceId) || calc(i).balance > 0.004).sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0));
+  } catch (e) { el.innerHTML = `<p class="err">${esc(errMsg(e))}</p>`; return; }
+  const back = "#/app/purchases/receipts", base = rec || src;
+  const mine = (i) => (rec && i.id === rec.invoiceId ? num(rec.amount) : 0); // resit yang sedang diedit tidak dikira sebagai "sudah dibayar"
+  const room = (i) => round2(calc(i).balance + mine(i)); // jumlah maksimum yang boleh dibayar oleh resit ini
+  const preInv = base && invs.some((i) => i.id === base.invoiceId) ? base.invoiceId : invs[0] && invs[0].id;
+  const srcGone = src && !invs.some((i) => i.id === src.invoiceId);
+  el.innerHTML = `<div class="page-h"><div><h1>${rec ? esc(rec.number) : t("p_new_receipts")}</h1><p class="sub">${src ? t("copy_of", { n: esc(src.number) }) : t("p_desc_receipts")}</p></div><a class="btn ghost" href="${back}">${t("back")}</a></div>
+  <form class="card form" id="f" novalidate>${invs.length ? `${srcGone ? `<p class="note-red">${t("copy_inv_paid", { n: esc(src.invoiceNumber || "") })}</p>` : ""}
+   <label>${lt(t("p_pick_inv"), true)}<select name="inv" ${rec ? "disabled" : ""}>${invs.map((i) => `<option value="${i.id}" ${i.id === preInv ? "selected" : ""}>${esc(fromName(i))}${i.from && i.from.phone ? " · " + esc(i.from.phone) : ""} — ${esc(i.number)} (${t("pdf_balance")} ${money(room(i))})</option>`).join("")}</select></label>
    <div id="pinfo" class="iv-pay"></div>
-   <div class="grid2"><label>${lt(t("f_amount") + " (RM)", true)}<input name="amount" type="number" min="0.01" step="0.01" inputmode="decimal"></label><label>${t("f_date")}<input name="date" type="date" value="${todayMY()}"></label></div>
-   <div class="grid2"><label>${t("f_paystatus")}<select name="ps">${["deposit", "paid"].map((s) => `<option value="${s}">${t("ps_" + s)}</option>`).join("")}</select></label>
-    <label>${t("pdf_method")}<select name="method">${METHODS.map((m) => `<option value="${m}">${t("pm_" + m)}</option>`).join("")}</select></label></div>
-   <label>${lt(t("pdf_note"), false, true)}<textarea name="note" rows="2" maxlength="500"></textarea></label>
-   ${caseHtml((invs[0] && invs[0].addrCase) || company.addrCase)}${colorHtml(invs[0] && invs[0].color)}
+   <div class="grid2"><label>${lt(t("f_amount") + " (RM)", true)}<input name="amount" type="number" min="0.01" step="0.01" inputmode="decimal"></label><label>${lt(t("f_date_r"), true)}<input name="date" type="date" required value="${esc(rec ? rec.date : todayMY())}"></label></div>
+   <div class="grid2"><label>${t("f_paystatus")}<select name="ps">${["deposit", "paid"].map((s) => `<option value="${s}" ${base && base.payStatus === s ? "selected" : ""}>${t("ps_" + s)}</option>`).join("")}</select></label>
+    <label>${t("pdf_method")}<select name="method">${METHODS.map((m) => `<option value="${m}" ${base && base.method === m ? "selected" : ""}>${t("pm_" + m)}</option>`).join("")}</select></label></div>
+   <label>${lt(t("pdf_note"), false, true)}<textarea name="note" rows="2" maxlength="500">${esc(base ? base.note : "")}</textarea></label>
+   ${caseHtml((base && base.addrCase) || (invs[0] && invs[0].addrCase) || company.addrCase)}${colorHtml((base && base.color) || (invs[0] && invs[0].color))}
    <p class="err" id="err" role="alert"></p>
    <div class="form-f"><a class="btn ghost" href="${back}">${t("cancel")}</a><button class="btn ghost" type="button" id="prev">${ico("eye")}${t("preview_draft")}</button><button class="btn primary" type="submit">${ico("check")}${t("save")}</button></div>` : empty("receipt", t("p_no_inv"), `<a class="btn primary" href="#/app/purchases/invoices/new">${t("p_new_invoices")}</a>`)}</form>`;
   if (!invs.length) return;
-  const f = $("#f", el); let touched = false;
+  const f = $("#f", el); let touched = !!rec;
   const cur = () => invs.find((i) => i.id === f.inv.value);
-  const autoPs = () => { if (touched) return; const i = cur(); if (i) f.ps.value = num(f.amount.value) >= calc(i).balance - 0.004 ? "paid" : "deposit"; };
-  const refresh = () => { const i = cur(); if (!i) return; const c = calc(i); f.amount.value = c.balance.toFixed(2); f.amount.max = c.balance.toFixed(2);
-    $("#pinfo", el).innerHTML = `<div><span>${t("qe_total")}</span><b>${money(c.total)}</b></div><div><span>${t("pdf_deposit_paid")}</span><b>- ${money(c.depositPaid)}</b></div><div><span>${t("pdf_paid")}</span><b>- ${money(c.paidReceipts)}</b></div><div class="iv-bal"><span>${t("pdf_balance")}</span><b>${money(c.balance)}</b></div>`; autoPs(); };
-  bindColor(el); f.inv.onchange = () => { refresh(); const i = cur(); if (i && i.color) { const b = el.querySelector(`.sp-sw .sw[data-c="${i.color}"]`); if (b) b.click(); else f.color.value = i.color; } if (i && i.addrCase) f.addrCase.value = i.addrCase; }; f.amount.oninput = autoPs; f.ps.onchange = () => (touched = true); refresh();
-  const draft = () => { const i = cur(), c = calc(i), amt = round2(num(f.amount.value)), paid = round2(c.paidTotal + amt);
+  const autoPs = () => { if (touched) return; const i = cur(); if (i) f.ps.value = num(f.amount.value) >= room(i) - 0.004 ? "paid" : "deposit"; };
+  const info = () => { const i = cur(); if (!i) return; const c = calc(i);
+    $("#pinfo", el).innerHTML = `<div><span>${t("qe_total")}</span><b>${money(c.total)}</b></div><div><span>${t("pdf_deposit_paid")}</span><b>- ${money(c.depositPaid)}</b></div><div><span>${t("pdf_paid")}</span><b>- ${money(round2(c.paidReceipts - mine(i)))}</b></div><div class="iv-bal"><span>${t("pdf_balance")}</span><b>${money(room(i))}</b></div>`; };
+  const setAmount = (v) => { const i = cur(); if (!i) return; f.amount.max = room(i).toFixed(2); f.amount.value = round2(v).toFixed(2); };
+  const first = cur(); setAmount(rec ? num(rec.amount) : src && !srcGone ? Math.min(num(src.amount), room(first)) : room(first)); info(); autoPs();
+  bindColor(el);
+  f.inv.onchange = () => { const i = cur(); setAmount(room(i)); info(); autoPs(); if (i && i.color) { const b = el.querySelector(`.sp-sw .sw[data-c="${i.color}"]`); if (b) b.click(); else f.color.value = i.color; } if (i && i.addrCase) f.addrCase.value = i.addrCase; };
+  f.amount.oninput = autoPs; f.ps.onchange = () => (touched = true);
+  const draft = () => { const i = cur(), c = calc(i), amt = round2(num(f.amount.value)), paid = round2(c.paidTotal - mine(i) + amt);
     return { date: f.date.value || todayMY(), amount: amt, method: f.method.value, note: f.note.value.trim(), payStatus: f.ps.value, invoiceId: i.id, invoiceNumber: i.number, from: i.from || {}, to: i.to || {},
-      invoiceTotal: c.total, paidToDate: paid, balanceAfter: round2(Math.max(c.total - paid, 0)), seq: (num(i.receiptCount) || 0) + 1, color: f.color.value, addrCase: f.addrCase.value }; };
-  $("#prev", el).onclick = async (e) => { const btn = e.currentTarget; setBusy(btn, true); try { await previewPdf(() => pdfFor("receipts", { ...draft(), number: "PRATONTON" }, company)); } catch (x) { console.error(x); toast(t("pdf_fail"), "err"); } setBusy(btn, false); };
+      invoiceTotal: c.total, paidToDate: paid, balanceAfter: round2(Math.max(c.total - paid, 0)), seq: rec ? num(rec.seq) || 1 : (num(i.receiptCount) || 0) + 1, color: f.color.value, addrCase: f.addrCase.value }; };
+  $("#prev", el).onclick = async (e) => { const btn = e.currentTarget; setBusy(btn, true); try { await previewPdf(() => pdfFor("receipts", { ...draft(), number: rec ? rec.number : "PRATONTON" }, company)); } catch (x) { console.error(x); toast(t("pdf_fail"), "err"); } setBusy(btn, false); };
   f.onsubmit = async (e) => {
     e.preventDefault(); const err = $("#err", el); err.textContent = ""; const btn = $("button[type=submit]", f); const i = cur();
-    const amt = round2(num(f.amount.value)); if (!(amt > 0) || amt > calc(i).balance + 0.005) { err.textContent = t("err_amount"); return f.amount.focus(); }
+    const amt = round2(num(f.amount.value)); if (!(amt > 0) || amt > room(i) + 0.005) { err.textContent = t("err_amount"); return f.amount.focus(); }
+    if (!f.date.value) { err.textContent = t("err_required"); return f.date.focus(); }
     setBusy(btn, true);
     try {
-      const s = await ctx.getSettings(); const fmt = (s.numberFormat && s.numberFormat.preceipt) || CFG.receipts.fmt; const iref = docRef(ctx.uid, "pinvoices", i.id);
+      const iref = docRef(ctx.uid, "pinvoices", i.id);
+      if (rec) { // edit resit: baki invois dilaras dalam transaksi yang sama
+        const rref = docRef(ctx.uid, "preceipts", rec.id);
+        await F.runTransaction(db, async (tx) => {
+          const is = await tx.get(iref), rs = await tx.get(rref); if (!rs.exists()) throw new Error("nf"); const old = rs.data();
+          const d = draft(), patch = { date: d.date, amount: amt, method: d.method, note: d.note, payStatus: d.payStatus, color: d.color, addrCase: d.addrCase, updatedAt: F.serverTimestamp() };
+          if (is.exists()) { const inv = is.data(), c = calc(inv), paid = round2(num(inv.receiptsPaid) - num(old.amount) + amt);
+            if (paid < -0.005 || paid + c.depositPaid > c.total + 0.005) throw new Error("amount");
+            const bal = round2(Math.max(c.total - c.depositPaid - paid, 0));
+            tx.update(iref, { receiptsPaid: Math.max(paid, 0), payStatus: bal <= 0.004 ? "paid" : paid + c.depositPaid > 0.004 ? "deposit" : "unpaid", updatedAt: F.serverTimestamp() });
+            Object.assign(patch, { invoiceTotal: c.total, paidToDate: round2(c.depositPaid + paid), balanceAfter: bal }); }
+          tx.update(rref, patch);
+        });
+        toast(t("saved")); return ctx.nav(back);
+      }
+      const s = await ctx.getSettings(); const fmt = (s.numberFormat && s.numberFormat.preceipt) || CFG.receipts.fmt;
       const r = await createNumbered(ctx.uid, "preceipt", fmt, async (tx) => { const snap = await tx.get(iref); if (!snap.exists()) throw new Error("inv"); return snap.data(); }, (inv) => {
         const c = calc(inv); if (amt > c.balance + 0.005) throw new Error("amount");
         const paid = round2(num(inv.receiptsPaid) + amt), balanceAfter = round2(Math.max(c.total - c.depositPaid - paid, 0)), seq = (num(inv.receiptCount) || 0) + 1;
