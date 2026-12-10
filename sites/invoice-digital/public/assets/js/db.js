@@ -54,7 +54,7 @@ export async function setMeta(uid, id, data) {
 export function formatNumber(fmt, n, year) {
   return fmt.replace(/\{YYYY\}/g, year).replace(/\{YY\}/g, String(year).slice(2)).replace(/\{(N+)\}/g, (_, ns) => String(n).padStart(ns.length, "0"));
 }
-const KIND_COL = { invoice: "invoices", quotation: "quotations", receipt: "receipts" };
+const KIND_COL = { invoice: "invoices", quotation: "quotations", receipt: "receipts", pquotation: "pquotations", pinvoice: "pinvoices", preceipt: "preceipts" };
 
 // Cipta dokumen bernombor dalam SATU transaksi: kaunter per pengguna/jenis/tahun naik tepat +1, jadi tiada nombor bertindih
 // walaupun dua tab/peranti mencipta serentak (transaksi akan cuba semula jika kaunter berubah).

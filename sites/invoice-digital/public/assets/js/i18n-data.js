@@ -1,5 +1,11 @@
 // Kamus BM (lalai) & EN. Semua teks UI, borang, status, ralat dan PDF.
 const ms = {
+  nav_purchases: "Pembelian", p_sub_quotations: "Sebut Harga Pembekal", p_sub_invoices: "Invois Pembekal", p_sub_receipts: "Resit Pembekal",
+  p_desc_quotations: "Sebut harga daripada pembekal / orang lain kepada syarikat anda (simpanan syarikat).", p_desc_invoices: "Invois daripada pembekal kepada syarikat anda. Rekod deposit dan baki yang perlu dibayar.", p_desc_receipts: "Resit bagi setiap bayaran syarikat anda kepada pembekal.",
+  p_new_quotations: "Tambah Sebut Harga Pembekal", p_new_invoices: "Tambah Invois Pembekal", p_new_receipts: "Tambah Resit Pembekal",
+  p_from: "Daripada (Pembekal)", p_to: "Kepada (Syarikat Anda)", p_bank: "Akaun Bank Pembekal", p_logo: "Logo Pembekal", p_pkg: "Pakej / Perkhidmatan Pembekal",
+  p_pick_q: "Ambil daripada Sebut Harga Pembekal", p_pick_none: "— Isi manual —", p_pick_inv: "Pilih Invois Pembekal", p_empty: "Belum ada rekod.", p_no_inv: "Tiada invois pembekal yang belum dibayar.",
+  p_err_from: "Sila isi nama pembekal (Daripada).", p_err_to: "Sila isi nama penerima (Kepada).", col_from: "Daripada", p_del_confirm: "Padam {n}?", p_bal_note: "Baki ini dibayar melalui Resit Pembekal. Setiap bayaran menghasilkan resit berasingan.",
   qe_summary: "Ringkasan Jumlah",
   mp_btn: "Cipta Pakej Manual", mp_badge: "Pakej manual", mp_note: "Pakej manual hanya untuk sebut harga ini sahaja dan TIDAK disimpan di Profil → Maklumat Sebut Harga.", mp_name_ph: "cth: Sewa Dewan (tanpa pakej)",
   qe_pkg_sel: "Pakej Dipilih", ao_title: "Add-on", ao_desc: "Tambah item di luar pakej (cth: Homestay) beserta harga. Jumlah keseluruhan = harga pakej + add-on.", ao_add: "Tambah Add-on", ao_name: "Nama Add-on", ao_ph: "cth: Homestay 2 malam", ao_none: "Tiada add-on.", ao_total: "Jumlah Add-on", ao_grand: "Jumlah Keseluruhan", f_disc_rm: "Diskaun (RM)", f_after_disc_lbl: "Harga Selepas Diskaun", ao_err: "Setiap add-on perlu ada harga.", ao_err_disc: "Diskaun tidak boleh melebihi jumlah keseluruhan.",
@@ -118,6 +124,12 @@ const ms = {
   a_time: "Masa", a_action: "Tindakan", a_detail: "Butiran", a_actor: "Admin",
 };
 const en = {
+  nav_purchases: "Purchases", p_sub_quotations: "Supplier Quotations", p_sub_invoices: "Supplier Invoices", p_sub_receipts: "Supplier Receipts",
+  p_desc_quotations: "Quotations from suppliers / others to your company (company records).", p_desc_invoices: "Invoices from suppliers to your company. Record deposits and the balance to pay.", p_desc_receipts: "Receipts for each payment your company makes to a supplier.",
+  p_new_quotations: "Add Supplier Quotation", p_new_invoices: "Add Supplier Invoice", p_new_receipts: "Add Supplier Receipt",
+  p_from: "From (Supplier)", p_to: "To (Your Company)", p_bank: "Supplier Bank Account", p_logo: "Supplier Logo", p_pkg: "Supplier Package / Service",
+  p_pick_q: "Take from Supplier Quotation", p_pick_none: "— Fill in manually —", p_pick_inv: "Choose Supplier Invoice", p_empty: "No records yet.", p_no_inv: "No unpaid supplier invoices.",
+  p_err_from: "Please enter the supplier name (From).", p_err_to: "Please enter the recipient name (To).", col_from: "From", p_del_confirm: "Delete {n}?", p_bal_note: "This balance is paid through Supplier Receipts. Each payment creates a separate receipt.",
   qe_summary: "Total Summary",
   mp_btn: "Create Manual Package", mp_badge: "Manual package", mp_note: "A manual package is for this quotation only and is NOT saved to Profile → Quotation Details.", mp_name_ph: "e.g. Hall rental (no package)",
   qe_pkg_sel: "Selected Package", ao_title: "Add-ons", ao_desc: "Add items outside the package (e.g. Homestay) with prices. Grand total = package price + add-ons.", ao_add: "Add Add-on", ao_name: "Add-on Name", ao_ph: "e.g. Homestay 2 nights", ao_none: "No add-ons.", ao_total: "Add-on Total", ao_grand: "Grand Total", f_disc_rm: "Discount (RM)", f_after_disc_lbl: "Price After Discount", ao_err: "Every add-on needs a price.", ao_err_disc: "Discount cannot exceed the grand total.",

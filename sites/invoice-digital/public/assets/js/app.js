@@ -102,13 +102,14 @@ function renderAuth(mode, q) {
 }
 
 // ---------------------------------------------------------------- APP SHELL
-const NAV = [["dashboard", "home"], ["quotations", "quote"], ["invoices", "doc"], ["receipts", "receipt"], ["customers", "users"], ["profile", "gear"]];
+const NAV = [["dashboard", "home"], ["quotations", "quote"], ["invoices", "doc"], ["receipts", "receipt"], ["purchases", "wallet"], ["customers", "users"], ["profile", "gear"]];
 const SUBS = [["business", "building"], ["quoteinfo", "quote"], ["history", "clock"], ["settings", "gear"]]; // sub bagi Profil
+const PSUBS = [["quotations", "quote"], ["invoices", "doc"], ["receipts", "receipt"]]; // sub bagi Pembelian (pembekal -> syarikat)
 const MOBILE = ["dashboard", "quotations", "invoices", "receipts"];
 function renderShell() {
   const b = brand(S.settings);
   root.innerHTML = `<div class="shell"><aside class="side" id="side"><a href="#/" class="brand side-brand"><img src="${esc(b.logo)}" alt="Genius Digital" width="150" height="25"></a><div class="side-app">${esc(b.name)}</div>
-   <nav aria-label="Menu utama">${NAV.map(([k, i]) => `<a href="#/app/${k}" data-nav="${k}">${ico(i)}<span>${t("nav_" + k)}</span></a>${k === "profile" ? `<div class="subnav">${SUBS.map(([s, si]) => `<a href="#/app/profile/${s}" data-sub="${s}">${ico(si)}<span>${t("sub_" + s)}</span></a>`).join("")}</div>` : ""}`).join("")}</nav>
+   <nav aria-label="Menu utama">${NAV.map(([k, i]) => `<a href="#/app/${k}" data-nav="${k}">${ico(i)}<span>${t("nav_" + k)}</span></a>${k === "profile" ? `<div class="subnav">${SUBS.map(([s, si]) => `<a href="#/app/profile/${s}" data-sub="${s}">${ico(si)}<span>${t("sub_" + s)}</span></a>`).join("")}</div>` : ""}${k === "purchases" ? `<div class="subnav">${PSUBS.map(([s, si]) => `<a href="#/app/purchases/${s}" data-psub="${s}">${ico(si)}<span>${t("p_sub_" + s)}</span></a>`).join("")}</div>` : ""}`).join("")}</nav>
    </aside><div class="scrim" id="scrim"></div>
    <div class="main"><header class="app-top"><button class="icon-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">${ico("menu")}</button><span class="app-top-t" id="topT"></span><div class="top-r"><div class="lang" id="lang"></div><button class="btn logout sm" id="out" aria-label="${t("logout")}">${ico("logout")}<span class="out-t">${t("logout")}</span></button><a class="who" id="who" href="#/app/profile/account" aria-label="${t("nav_profile")}"></a></div></header>
    <div class="view" id="view"></div>${footerHtml(S.settings)}</div>
@@ -128,6 +129,7 @@ async function renderApp(segs, q) {
   const page = segs[0] || "dashboard", sub = segs[1], sub2 = segs[2];
   $$("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === page));
   const curSub = page === "profile" ? (SUBS.some((s) => s[0] === sub) ? sub : "business") : ""; $$("[data-sub]").forEach((a) => a.classList.toggle("on", a.dataset.sub === curSub));
+  const curP = page === "purchases" ? (PSUBS.some((s) => s[0] === sub) ? sub : "quotations") : ""; $$("[data-psub]").forEach((a) => a.classList.toggle("on", a.dataset.psub === curP));
   $("#topT").textContent = t("nav_" + page) || "";
   // Setiap laluan dapat bekas baharu: paparan lama yang lewat siap tidak boleh menimpa halaman semasa.
   stopLive(); const view = document.createElement("div"); $("#view").replaceChildren(view); window.scrollTo(0, 0);
@@ -139,6 +141,7 @@ async function renderApp(segs, q) {
       return sub2 === "edit" ? M.renderEditor(view, ctx, type, sub) : M.renderView(view, ctx, type, sub);
     }
     if (page === "receipts") { const M = await import("./modules/receipts.js"); return sub === "new" ? M.renderForm(view, ctx, q) : sub && sub2 === "edit" ? M.renderEdit(view, ctx, sub) : M.renderList(view, ctx); }
+    if (page === "purchases") return await (await import("./modules/purchases.js")).render(view, ctx, sub, sub2, segs[3]);
     if (page === "customers") return await (await import("./modules/customers.js")).renderList(view, ctx);
     if (page === "products") return ctx.nav("#/app/profile/quoteinfo"); // menu Produk & Perkhidmatan dibuang; produk diurus di Maklumat Sebut Harga
     if (page === "profile") return await (await import("./modules/profile.js")).render(view, ctx, sub);
