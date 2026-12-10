@@ -342,3 +342,7 @@ h1,h2,h3,h4,b,strong,th,label,.lbl,.btn,.badge,.brand,.app-name,.side-app,.side 
 .sp-sw .sw.on{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent);color:var(--ink)}
 .sp-sw .sw:focus-visible{outline:3px solid #93c5fd}
 .sp-sw .sw.custom input{width:22px;height:22px;border:0;padding:0;background:none;cursor:pointer}
+/* Bank pembekal: Nama Bank · No. Akaun · Atas Nama */
+.p-bank{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 14px 4px;margin:4px 0 0;min-width:0}
+.p-bank legend{font-weight:600;font-size:.9rem;padding:0 6px}
+.sp-case select{max-width:100%}

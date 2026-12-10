@@ -9,7 +9,7 @@
 //    QR/bank/tandatangan/cop semuanya pilihan; saiz logo/QR/tandatangan/cop boleh dilaraskan (company.*Scale atau doc.imgScale.*).
 // Beberapa dokumen boleh digabung dalam satu PDF (opts.pdf) untuk cetak pukal.
 import { t, getLang } from "./i18n.js";
-import { calc, money, fmtDate, num, invoiceStatus, quotationStatus, payOf } from "./util.js";
+import { calc, money, fmtDate, num, invoiceStatus, quotationStatus, payOf, caseAddr } from "./util.js";
 
 const loadScript = (src) => new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("Gagal muat " + src)); document.head.append(s); });
 let libsP;
@@ -48,6 +48,8 @@ export const TEMPLATES = {
 const hex = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ""); const n = parseInt(m ? m[1] : "2563eb", 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const clean = (s) => String(s ?? "").replace(/[•●▪■◦○►▶✓✔☑➤→]/g, "-").replace(/[–—]/g, "-").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, "...").replace(/[^\u0009\u000A -ÿ€]/g, "?");
 const TITLE = { invoice: "pdf_invoice", quotation: "pdf_quotation", receipt: "pdf_receipt" };
+// Tulisan BERWARNA dalam PDF sentiasa Bahasa Inggeris (ketetapan pemilik); teks lain ikut bahasa app
+const EN_ACCENT = { invoice: "Invoice", quotation: "Quotation", receipt: "Receipt", bank: "Bank Details", billto: "Bill To", note: "Notes", terms: "Terms & Conditions" };
 const isImg = (s) => typeof s === "string" && /^data:image\/(png|jpeg|webp)/.test(s);
 export const SCALE_MIN = 40, SCALE_MAX = 180;
 
@@ -124,7 +126,7 @@ export async function buildPdf(type, doc, company = {}, opts = {}) {
     });
     // Maklumat bank (kiri) + QR (kanan maklumat bank)
     if (bank) {
-      setB(); pdf.setFontSize(LBL_FS); setC(accent); txt(t("pdf_bank"), L, labelBase);
+      setB(); pdf.setFontSize(LBL_FS); setC(accent); txt(EN_ACCENT.bank, L, labelBase);
       // Nombor akaun (jujukan digit) separa tebal; nama bank & teks lain biasa
       const semi = () => pdf.setFont(FN.semi || FN.body, "bold");
       bankLines.forEach((ln, i) => {
@@ -151,7 +153,7 @@ export async function buildPdf(type, doc, company = {}, opts = {}) {
   const nameLines = pdf.splitTextToSize(clean(company.name || ""), maxTxtW);
   const rawLines = [];
   if (company.regNo) rawLines.push({ s: `${t("pdf_regno")}: ${company.regNo}`, bold: true }); // tepat di bawah nama syarikat, ditulis penuh, hitam tebal
-  if (company.address) rawLines.push({ s: company.address });
+  if (company.address) rawLines.push({ s: caseAddr(company.address, company.addrCase) });
   // Hubungan: "Tel: nombor" dan garis "|" TEBAL hitam (sama seperti No. Pendaftaran); e-mel teks biasa. Jika tak muat sebaris, e-mel turun baris baharu.
   const contactSegs = []; if (company.phone) contactSegs.push({ s: `${t("pdf_tel")} ${company.phone}`, bold: false }); if (company.phone && company.email) contactSegs.push({ s: "   |   ", bold: false }); if (company.email) contactSegs.push({ s: company.email, bold: false });
   if (contactSegs.length) rawLines.push({ segs: contactSegs });
@@ -183,7 +185,7 @@ export async function buildPdf(type, doc, company = {}, opts = {}) {
   });
 
   // ---------------- Pengepala kanan: TAJUK + NOMBOR SIRI (hitam tebal) + TARIKH (satu baris dengan pengepala)
-  const title = t(TITLE[type]).toUpperCase(), serial = String(doc.number || ""), dateTxt = `${t("pdf_date")}: ${fmtDate(doc.date, getLang())}`;
+  const title = EN_ACCENT[type].toUpperCase(), serial = String(doc.number || ""), dateTxt = `${t("pdf_date")}: ${fmtDate(doc.date, getLang())}`;
   const y0 = 14;
   const serialAt = (x, yy, align, onBand) => {
     setB(); pdf.setFontSize(11);
@@ -214,10 +216,10 @@ export async function buildPdf(type, doc, company = {}, opts = {}) {
       ? [[t("pdf_status"), status === "cancelled" ? t("st_cancelled") : t("ps_" + payOf("invoice", doc))]]
       : []; // sebut harga: tiada "Sah Sehingga" / status; invois: tiada "Akhir Bayaran"
   const cust = doc.customer || {};
-  setB(); pdf.setFontSize(9); setC(accent); txt(t("pdf_billto"), L, y);
+  setB(); pdf.setFontSize(9); setC(accent); txt(EN_ACCENT.billto, L, y);
   setB(); pdf.setFontSize(10.5); setC(dark); txt(cust.name || doc.customerName || "-", L, y + 5);
   setN(); pdf.setFontSize(8.5); setC(grey); let by = y + 9.5;
-  [cust.company, cust.regNo && `${t("pdf_regno")}: ${cust.regNo}`, cust.address, [cust.phone, cust.email].filter(Boolean).join("   |   ")].filter(Boolean)
+  [cust.company, cust.regNo && `${t("pdf_regno")}: ${cust.regNo}`, cust.address && caseAddr(cust.address, company.addrCase), [cust.phone, cust.email].filter(Boolean).join("   |   ")].filter(Boolean)
     .forEach((ln) => pdf.splitTextToSize(clean(ln), 90).forEach((p) => { txt(p, L, by); by += 4; }));
   let my = y;
   meta.forEach(([k, v]) => { setN(); pdf.setFontSize(8.5); setC(grey); txt(k, 124, my); setB(); pdf.setFontSize(9); setC(dark); txt(String(v ?? "-"), R, my, { align: "right" }); my += 5.5; });
@@ -239,7 +241,7 @@ export async function buildPdf(type, doc, company = {}, opts = {}) {
       txt(k, 107, y); txt(v, R - 3, y, { align: "right" }); y += 6.8;
     });
     y += 3;
-    if (doc.note) { setB(); pdf.setFontSize(9); setC(accent); txt(t("pdf_note"), L, y); setN(); pdf.setFontSize(9); setC(dark); y += 5; pdf.splitTextToSize(clean(doc.note), R - L).forEach((p) => { if (y > LIMIT) { pdf.addPage(); y = 18; } txt(p, L, y); y += 4.5; }); }
+    if (doc.note) { setB(); pdf.setFontSize(9); setC(accent); txt(EN_ACCENT.note, L, y); setN(); pdf.setFontSize(9); setC(dark); y += 5; pdf.splitTextToSize(clean(doc.note), R - L).forEach((p) => { if (y > LIMIT) { pdf.addPage(); y = 18; } txt(p, L, y); y += 4.5; }); }
     if (y > LIMIT) { pdf.addPage(); y = 18; }
     bottomBlock(); footer(); return pdf;
   }
@@ -287,8 +289,8 @@ export async function buildPdf(type, doc, company = {}, opts = {}) {
     setN(); pdf.setFontSize(8.5); setC(dark);
     ls.forEach((p) => { if (y > LIMIT) { pdf.addPage(); y = 18; } txt(p, L, y); y += 4.2; }); y += 3;
   };
-  block(t("pdf_note"), doc.note);
-  block(t("pdf_terms"), doc.terms);
+  block(EN_ACCENT.note, doc.note);
+  block(EN_ACCENT.terms, doc.terms);
   if (y > LIMIT) { pdf.addPage(); y = 18; }
   bottomBlock(); footer(); return pdf;
 

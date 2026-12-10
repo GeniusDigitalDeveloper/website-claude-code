@@ -1,7 +1,7 @@
 // Sub-tetapan Profil: "business" (foto profil, logo, maklumat perniagaan, bank + QR, tandatangan + cop) dan "documents" (lalai dokumen).
 // Logo, QR, tandatangan dan cop semuanya PILIHAN (tiada yang wajib). Simpan = optimistik: UI/PDF terus guna data baharu, tulis pelayan di latar.
 import { t } from "../i18n.js";
-import { esc, $, num, toast, fitImage } from "../util.js";
+import { esc, $, num, toast, fitImage, ADDR_CASES } from "../util.js";
 import { loading } from "./ui.js";
 import { pickerHtml, bindPicker } from "../picker.js";
 import { avatarHtml, bindAvatar } from "./avatar.js";
@@ -30,6 +30,7 @@ export async function render(el, ctx, section = "business") {
   const docs = `<p class="muted">${t("doc_defaults_sub")}</p>
    <div class="grid2"><label>${t("f_taxname")}<input name="taxName" maxlength="20" value="${esc(c.taxName ?? st.taxName ?? "SST")}"></label><label>${t("f_tax")} (%)<input name="taxRate" type="number" min="0" max="100" step="0.01" value="${num(c.taxRate ?? st.taxRate)}"></label></div>
    ${pickerHtml(c.template, c.color)}
+   <label>${t("addr_case")}<select name="addrCase">${ADDR_CASES.map((m) => `<option value="${m}" ${m === (c.addrCase === "upper" ? "upper" : "title") ? "selected" : ""}>${t("addr_" + m)}</option>`).join("")}</select></label>
    <label>${t("pdf_terms")}<textarea name="terms" rows="4" maxlength="2000">${esc(c.terms ?? st.terms)}</textarea></label>`;
   el.innerHTML = `<form id="f" class="card form" novalidate>${section === "business" ? biz : docs}<p class="err" id="err" role="alert"></p><div class="form-f"><button class="btn primary" type="submit">${t("save")}</button></div></form>`;
   const f = $("#f", el);
@@ -48,7 +49,7 @@ export async function render(el, ctx, section = "business") {
       if (!f.name.value.trim()) { err.textContent = t("err_required"); return f.name.focus(); }
       if (Object.values(img).reduce((s, v) => s + v.length, 0) > 560000) return (err.textContent = t("err_file"));
       data = { logo: img.logo, bankQr: img.bankQr, signature: img.signature, stamp: img.stamp, ...(() => { const z = readSizes(el); return { logoScale: z.logo, qrScale: z.qr, sigScale: z.sig, stampScale: z.stamp }; })(), name: f.name.value.trim(), regNo: f.regNo.value.trim(), address: f.address.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), website: f.website.value.trim(), bank: f.bank.value.trim() };
-    } else data = { taxName: f.taxName.value.trim() || "SST", taxRate: Math.min(Math.max(num(f.taxRate.value), 0), 100), template: f.template.value, color: f.color.value, terms: f.terms.value.trim() };
+    } else data = { taxName: f.taxName.value.trim() || "SST", taxRate: Math.min(Math.max(num(f.taxRate.value), 0), 100), template: f.template.value, color: f.color.value, addrCase: f.addrCase.value === "upper" ? "upper" : "title", terms: f.terms.value.trim() };
     // Serta-merta: cache dikemas kini dahulu, toast terus, tulis ke pelayan di latar; ralat dipaparkan jika gagal.
     toast(t("saved")); ctx.saveCompany(data).catch((x) => { console.error(x); toast(t("save_failed"), "err"); });
   };

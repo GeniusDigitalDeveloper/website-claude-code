@@ -4,7 +4,7 @@
 //  Jumlah (MYR) di kanan.  "Untuk sebarang pertanyaan..." di bawah, di atas footer, dipisahkan garisan.
 // (Dokumen syarikat -> pelanggan kekal guna pdf.js / reka bentuk asal.)
 import { t } from "./i18n.js";
-import { calc, money, fmtDate, num } from "./util.js";
+import { calc, money, fmtDate, num, caseAddr } from "./util.js";
 import { loadPdfLibs, loadFonts, registerFonts, webpToPng } from "./pdf.js";
 import { getLang } from "./i18n.js";
 
@@ -44,9 +44,12 @@ export async function buildSupplierPdf(type, doc) {
   rows.push([t(type === "invoice" ? "sp_date_i" : "sp_date"), fmtDate(doc.date, lang)]);
   if (type === "invoice" && doc.dueDate) rows.push([t("sp_due"), fmtDate(doc.dueDate, lang)]);
   if (type === "receipt" && doc.invoiceNumber) rows.push([t("sp_ref"), doc.invoiceNumber]);
-  if (fr.name) rows.push([t("sp_name"), fr.name]);
-  const bk = splitBank(fr.bank); if (bk) rows.push([bk[0] + " :", bk[1]]);
-  let y = 34; rows.forEach(([k, v]) => { setN(); pdf.setFontSize(8.5); col(GREY); txt(k, L, y); setB(); pdf.setFontSize(9); col(DARK); txt(String(v), L + 30, y); y += 6.2; });
+  const structured = fr.bankName || fr.bankAcc || fr.bankHolder;
+  const holder = structured ? fr.bankHolder : ""; if (holder || fr.name) rows.push([t("sp_name"), holder || fr.name]);
+  if (structured) { if (fr.bankAcc || fr.bankName) rows.push([(fr.bankName || "Bank") + " :", fr.bankAcc || "-"]); }
+  else { const bk = splitBank(fr.bank); if (bk) rows.push([bk[0] + " :", bk[1]]); }
+  setN(); pdf.setFontSize(8.5); const vx = L + Math.min(Math.max(30, ...rows.map(([k]) => pdf.getTextWidth(clean(k)) + 5)), 60); // nilai sejajar; label panjang (cth. nama bank) tidak bertindih
+  let y = 34; rows.forEach(([k, v]) => { setN(); pdf.setFontSize(8.5); col(GREY); txt(k, L, y); setB(); pdf.setFontSize(9); col(DARK); txt(String(v), vx, y); y += 6.2; });
   y = Math.max(y + 3, 50);
 
   // ---- dua kotak: Dibilkan Oleh / Dibilkan Kepada
@@ -55,7 +58,7 @@ export async function buildSupplierPdf(type, doc) {
     const out = []; pdf.setFontSize(8.5);
     setB(); out.push({ s: p.company || p.name || "-", b: true });
     if (p.company && p.name && !isFrom) out.push({ s: p.name });
-    setN(); (p.address ? pdf.splitTextToSize(clean(p.address), bw - pad * 2) : []).forEach((l) => out.push({ s: l }));
+    setN(); (p.address ? pdf.splitTextToSize(clean(caseAddr(p.address, doc.addrCase)), bw - pad * 2) : []).forEach((l) => out.push({ s: l }));
     if (p.regNo) out.push({ k: t("sp_reg"), s: p.regNo });
     if (p.phone) out.push({ k: t("sp_phone"), s: p.phone });
     if (p.email) out.push({ k: t("sp_email"), s: p.email });

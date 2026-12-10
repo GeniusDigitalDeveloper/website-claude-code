@@ -4,7 +4,7 @@
 //  - Resit Pembekal (bayaran syarikat kepada pembekal; berkali-kali sehingga baki habis)
 // "Daripada" (pembekal) dan "Kepada" (lalai: maklumat syarikat di Profil) boleh diedit.
 import { t, getLang } from "../i18n.js";
-import { esc, $, $$, money, num, round2, calc, fmtDate, todayMY, toast, setBusy, confirmBox, debounce, fitImage } from "../util.js";
+import { esc, $, $$, money, num, round2, calc, fmtDate, todayMY, toast, setBusy, confirmBox, debounce, fitImage, ADDR_CASES } from "../util.js";
 import { listAll, listLive, getOne, update, createNumbered, logActivity, docRef, colRef } from "../db.js";
 import { F, db } from "../firebase.js";
 import { errMsg } from "../auth.js";
@@ -32,10 +32,19 @@ const partyHtml = (p, pre, title, withBank) => `<section class="card form"><h2>$
   <div class="grid3"><label>${lt(t("f_phone"), false, true)}<input name="${pre}phone" maxlength="30" inputmode="tel" value="${esc(p.phone)}"></label>
    <label>${lt(t("f_email"), false, true)}<input name="${pre}email" type="email" maxlength="120" value="${esc(p.email)}"></label>
    <label>${lt(t("f_regno"), false, true)}<input name="${pre}regNo" maxlength="40" value="${esc(p.regNo)}"></label></div>
-  ${withBank ? `<label>${lt(t("p_bank"), false, true)}<textarea name="${pre}bank" rows="2" maxlength="300">${esc(p.bank)}</textarea></label>` : ""}</section>`;
-const readParty = (f, pre, withBank) => { const o = {}; ["name", "company", "address", "phone", "email", "regNo"].concat(withBank ? ["bank"] : []).forEach((k) => (o[k] = (f[pre + k] && f[pre + k].value.trim()) || "")); return o; };
+  ${withBank ? (() => { const b = bankParts(p); return `<fieldset class="p-bank"><legend>${t("p_bank")} <em class="opt">(${t("optional_tag")})</em></legend><div class="grid3">
+   <label>${t("p_bank_name")}<input name="${pre}bankName" maxlength="60" placeholder="CIMB Bank" value="${esc(b.name)}"></label>
+   <label>${t("p_bank_acc")}<input name="${pre}bankAcc" maxlength="40" inputmode="numeric" placeholder="7643 3435 13" value="${esc(b.acc)}"></label>
+   <label>${t("p_bank_holder")}<input name="${pre}bankHolder" maxlength="120" value="${esc(b.holder)}"></label></div></fieldset>`; })() : ""}</section>`;
+// Bank pembekal: Nama Bank, No. Akaun, Atas Nama. Rekod lama (satu kotak teks) dipecahkan automatik.
+const bankParts = (p) => { if (p.bankName || p.bankAcc || p.bankHolder) return { name: p.bankName || "", acc: p.bankAcc || "", holder: p.bankHolder || "" };
+  const line = String(p.bank || "").split(/\n/).map((x) => x.trim()).filter(Boolean)[0] || ""; const m = line.match(/^(.*?)[\s:(\-]*(\d[\d\s-]{4,}\d)\)?[\s\-—]*(.*)$/);
+  return m ? { name: (m[1] || "").replace(/[:\-\s]+$/, ""), acc: m[2].trim(), holder: (m[3] || "").trim() } : { name: line, acc: "", holder: "" }; };
+const readParty = (f, pre, withBank) => { const o = {}; ["name", "company", "address", "phone", "email", "regNo"].concat(withBank ? ["bankName", "bankAcc", "bankHolder"] : []).forEach((k) => (o[k] = (f[pre + k] && f[pre + k].value.trim()) || ""));
+  if (withBank) o.bank = [o.bankName, o.bankAcc].filter(Boolean).join(" ") + (o.bankHolder ? " — " + o.bankHolder : ""); return o; };
 const myCompany = (c) => ({ name: c.name || "", company: "", address: c.address || "", phone: c.phone || "", email: c.email || "", regNo: c.regNo || "" });
 const colorHtml = (cur) => { cur = /^#[0-9a-f]{6}$/i.test(cur || "") ? cur : SP_DEFAULT; return `<div class="sp-color"><span class="lbl">${t("sp_color")}</span><input type="hidden" name="color" value="${cur}"><div class="sp-sw" role="radiogroup" aria-label="${esc(t("sp_color"))}">${SP_COLORS.map(([c, k]) => `<button type="button" class="sw ${c.toLowerCase() === cur.toLowerCase() ? "on" : ""}" data-c="${c}" role="radio" aria-checked="${c.toLowerCase() === cur.toLowerCase()}" title="${esc(t(k))}" aria-label="${esc(t(k))}" style="--c:${c}"><i></i><span>${t(k)}</span></button>`).join("")}<label class="sw custom" title="${esc(t("sp_c_custom"))}"><input type="color" value="${cur}" aria-label="${esc(t("sp_c_custom"))}"><span>${t("sp_c_custom")}</span></label></div></div>`; };
+const caseHtml = (cur) => `<label class="sp-case">${t("addr_case")}<select name="addrCase">${ADDR_CASES.map((m) => `<option value="${m}" ${m === (cur === "upper" ? "upper" : "title") ? "selected" : ""}>${t("addr_" + m)}</option>`).join("")}</select></label>`;
 const bindColor = (root) => { const hid = root.querySelector("[name=color]"); if (!hid) return; const set = (c) => { hid.value = c; root.querySelectorAll(".sp-sw .sw[data-c]").forEach((b) => { const on = b.dataset.c.toLowerCase() === c.toLowerCase(); b.classList.toggle("on", on); b.setAttribute("aria-checked", on); }); hid.dispatchEvent(new Event("input", { bubbles: true })); };
   root.querySelectorAll(".sp-sw .sw[data-c]").forEach((b) => (b.onclick = () => set(b.dataset.c))); const ci = root.querySelector(".sp-sw input[type=color]"); if (ci) ci.oninput = () => set(ci.value); };
 const fromName = (d) => (d.from && (d.from.company || d.from.name)) || "-";
@@ -123,7 +132,7 @@ async function docForm(el, ctx, sub, id) {
    ${isInv ? `<section class="card form"><h2>${t("f_paystatus")}</h2><div class="grid2"><label>${t("f_paystatus")}<select name="ps">${PAYS.map((s) => `<option value="${s}" ${doc && s === payStatusOf(doc) ? "selected" : ""}>${t("ps_" + s)}</option>`).join("")}</select></label>
      <label id="depW">${t("f_deposit_amt")}<input name="dep" type="number" min="0" step="0.01" inputmode="decimal" value="${doc && num(doc.depositPaid) ? num(doc.depositPaid) : ""}" placeholder="0.00"></label></div><div id="pays" class="iv-pay"></div><p class="muted">${t("p_bal_note")}</p></section>` : ""}
    <section class="card form"><div class="grid2"><label>${lt(t("sp_refno"), false, true)}<input name="refNo" maxlength="40" value="${esc(d.refNo)}"></label>${isInv ? `<label>${lt(t("sp_due_in"), false, true)}<input name="dueDate" type="date" value="${esc(d.dueDate)}"></label>` : ""}</div>
-    <label>${lt(t("pdf_terms"), false, true)}<textarea name="terms" rows="4" maxlength="2000">${esc(d.terms)}</textarea></label>${colorHtml(d.color)}</section>
+    <label>${lt(t("pdf_terms"), false, true)}<textarea name="terms" rows="4" maxlength="2000">${esc(d.terms)}</textarea></label>${caseHtml(d.addrCase || company.addrCase)}${colorHtml(d.color)}</section>
    <p class="err" id="err" role="alert"></p>
    <div class="form-f sticky"><a class="btn ghost" href="${back}">${t("cancel")}</a><button class="btn ghost" type="button" id="prev">${ico("eye")}${t("preview_draft")}</button><button class="btn primary" type="submit">${ico("check")}${t("save")}</button></div>
   </form>`;
@@ -148,7 +157,7 @@ async function docForm(el, ctx, sub, id) {
   if (f.fromQ) f.fromQ.onchange = () => { // ambil maklumat daripada sebut harga pembekal
     const q = quos.find((x) => x.id === f.fromQ.value); if (!q) return;
     $("#parties", el).innerHTML = partyHtml(q.from || {}, "f_", t("p_from"), true) + partyHtml(q.to || {}, "t_", t("p_to"), false); pLogo = (q.from && q.from.logo) || ""; bindLogo();
-    f.pkName.value = (q.pkg || {}).name || ""; f.pkPrice.value = (q.pkg || {}).price || ""; f.pkText.value = (q.pkg || {}).text || ""; f.disc.value = num(q.docDiscount) || ""; f.terms.value = q.terms || ""; if (q.color) { const b = el.querySelector(`.sp-sw .sw[data-c="${q.color}"]`); if (b) b.click(); else { f.color.value = q.color; } }
+    f.pkName.value = (q.pkg || {}).name || ""; f.pkPrice.value = (q.pkg || {}).price || ""; f.pkText.value = (q.pkg || {}).text || ""; f.disc.value = num(q.docDiscount) || ""; f.terms.value = q.terms || ""; if (q.addrCase) f.addrCase.value = q.addrCase; if (q.color) { const b = el.querySelector(`.sp-sw .sw[data-c="${q.color}"]`); if (b) b.click(); else { f.color.value = q.color; } }
     addons = (q.addons || []).map((a) => ({ ...a })); drawAo(); draw();
   };
   // Logo pembekal: muat naik berkualiti tinggi (bentuk asal, tidak pecah)
@@ -164,7 +173,7 @@ async function docForm(el, ctx, sub, id) {
     readAo();
     const data = { date: doc ? doc.date : todayMY(), from: { ...readParty(f, "f_", true), logo: pLogo }, to: readParty(f, "t_", false), pkg: { name: f.pkName.value.trim(), price: round2(num(f.pkPrice.value)), text: f.pkText.value.trim() },
       addons: addons.filter((a) => String(a.name).trim()).map((a) => ({ name: String(a.name).trim(), price: round2(num(a.price)) })), items: items(), docDiscount: disc(), taxRate: 0, terms: f.terms.value.trim(),
-      refNo: f.refNo.value.trim(), color: f.color.value, ...(isInv ? { dueDate: f.dueDate.value || "" } : {}) };
+      refNo: f.refNo.value.trim(), color: f.color.value, addrCase: f.addrCase.value, ...(isInv ? { dueDate: f.dueDate.value || "" } : {}) };
     if (isInv) Object.assign(data, { depositPaid: depVal(), payStatus: f.ps.value, receiptsPaid: doc ? num(doc.receiptsPaid) : 0, receiptCount: doc ? num(doc.receiptCount) : 0, ...(doc ? {} : f.fromQ && f.fromQ.value ? { fromQuotationId: f.fromQ.value, fromQuotationNumber: (quos.find((x) => x.id === f.fromQ.value) || {}).number || "" } : {}) });
     return data;
   };
@@ -203,7 +212,7 @@ async function receiptForm(el, ctx) {
    <div class="grid2"><label>${t("f_paystatus")}<select name="ps">${["deposit", "paid"].map((s) => `<option value="${s}">${t("ps_" + s)}</option>`).join("")}</select></label>
     <label>${t("pdf_method")}<select name="method">${METHODS.map((m) => `<option value="${m}">${t("pm_" + m)}</option>`).join("")}</select></label></div>
    <label>${lt(t("pdf_note"), false, true)}<textarea name="note" rows="2" maxlength="500"></textarea></label>
-   ${colorHtml(invs[0] && invs[0].color)}
+   ${caseHtml((invs[0] && invs[0].addrCase) || company.addrCase)}${colorHtml(invs[0] && invs[0].color)}
    <p class="err" id="err" role="alert"></p>
    <div class="form-f"><a class="btn ghost" href="${back}">${t("cancel")}</a><button class="btn ghost" type="button" id="prev">${ico("eye")}${t("preview_draft")}</button><button class="btn primary" type="submit">${ico("check")}${t("save")}</button></div>` : empty("receipt", t("p_no_inv"), `<a class="btn primary" href="#/app/purchases/invoices/new">${t("p_new_invoices")}</a>`)}</form>`;
   if (!invs.length) return;
@@ -212,10 +221,10 @@ async function receiptForm(el, ctx) {
   const autoPs = () => { if (touched) return; const i = cur(); if (i) f.ps.value = num(f.amount.value) >= calc(i).balance - 0.004 ? "paid" : "deposit"; };
   const refresh = () => { const i = cur(); if (!i) return; const c = calc(i); f.amount.value = c.balance.toFixed(2); f.amount.max = c.balance.toFixed(2);
     $("#pinfo", el).innerHTML = `<div><span>${t("qe_total")}</span><b>${money(c.total)}</b></div><div><span>${t("pdf_deposit_paid")}</span><b>- ${money(c.depositPaid)}</b></div><div><span>${t("pdf_paid")}</span><b>- ${money(c.paidReceipts)}</b></div><div class="iv-bal"><span>${t("pdf_balance")}</span><b>${money(c.balance)}</b></div>`; autoPs(); };
-  bindColor(el); f.inv.onchange = () => { refresh(); const i = cur(); if (i && i.color) { const b = el.querySelector(`.sp-sw .sw[data-c="${i.color}"]`); if (b) b.click(); else f.color.value = i.color; } }; f.amount.oninput = autoPs; f.ps.onchange = () => (touched = true); refresh();
+  bindColor(el); f.inv.onchange = () => { refresh(); const i = cur(); if (i && i.color) { const b = el.querySelector(`.sp-sw .sw[data-c="${i.color}"]`); if (b) b.click(); else f.color.value = i.color; } if (i && i.addrCase) f.addrCase.value = i.addrCase; }; f.amount.oninput = autoPs; f.ps.onchange = () => (touched = true); refresh();
   const draft = () => { const i = cur(), c = calc(i), amt = round2(num(f.amount.value)), paid = round2(c.paidTotal + amt);
     return { date: f.date.value || todayMY(), amount: amt, method: f.method.value, note: f.note.value.trim(), payStatus: f.ps.value, invoiceId: i.id, invoiceNumber: i.number, from: i.from || {}, to: i.to || {},
-      invoiceTotal: c.total, paidToDate: paid, balanceAfter: round2(Math.max(c.total - paid, 0)), seq: (num(i.receiptCount) || 0) + 1, color: f.color.value }; };
+      invoiceTotal: c.total, paidToDate: paid, balanceAfter: round2(Math.max(c.total - paid, 0)), seq: (num(i.receiptCount) || 0) + 1, color: f.color.value, addrCase: f.addrCase.value }; };
   $("#prev", el).onclick = async (e) => { const btn = e.currentTarget; setBusy(btn, true); try { await previewPdf(() => pdfFor("receipts", { ...draft(), number: "PRATONTON" }, company)); } catch (x) { console.error(x); toast(t("pdf_fail"), "err"); } setBusy(btn, false); };
   f.onsubmit = async (e) => {
     e.preventDefault(); const err = $("#err", el); err.textContent = ""; const btn = $("button[type=submit]", f); const i = cur();

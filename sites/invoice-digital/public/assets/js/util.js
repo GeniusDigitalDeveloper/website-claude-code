@@ -3,6 +3,13 @@ export const TZ = "Asia/Kuala_Lumpur";
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Gaya tulisan alamat dalam PDF: "title" (Capitalize Each Word, default) atau "upper" (HURUF BESAR SEMUA).
+// Kod yang mengandungi nombor (cth. 2A, SS2/3, B-12-3) ditulis huruf besar.
+export const ADDR_CASES = ["title", "upper"];
+export const caseAddr = (s, mode) => {
+  s = String(s ?? ""); if (mode === "upper") return s.toLocaleUpperCase("ms-MY");
+  return s.split(/(\s+)/).map((w) => (!/\p{L}/u.test(w) ? w : /\d/.test(w) ? w.toLocaleUpperCase("ms-MY") : w.toLocaleLowerCase("ms-MY").replace(/(^|[(\/\-.'"])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase("ms-MY")))).join("");
+};
 export const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
 export const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 export const money = (n) => "RM " + round2(num(n)).toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
