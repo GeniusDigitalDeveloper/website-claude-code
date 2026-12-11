@@ -106,24 +106,28 @@ export async function renderTag(asset: Asset, settings: Settings, size: TagSize)
   const pad = 3 * MM
   const logo = 3.4 * MM
   const ly = (hh - logo) / 2
-  // Logo permata (sama dengan ikon aplikasi)
+  // Logo kotak aset (sama dengan ikon aplikasi)
   const u = logo / 24
   const at = (x: number, y: number): [number, number] => [pad + x * u, ly + y * u]
   const line = (...p: [number, number][]) => {
     ctx.beginPath()
     p.forEach(([x, y], i) => (i ? ctx.lineTo(at(x, y)[0], at(x, y)[1]) : ctx.moveTo(at(x, y)[0], at(x, y)[1])))
   }
-  line([6, 3.5], [18, 3.5], [22.5, 9.5], [12, 21.5], [1.5, 9.5])
+  line([12, 2.2], [21.2, 7], [21.2, 17], [12, 21.8], [2.8, 17], [2.8, 7])
   ctx.closePath()
   ctx.fillStyle = '#ffffff'
   ctx.fill()
   ctx.strokeStyle = '#047857'
-  ctx.lineWidth = 1.3 * u
+  ctx.lineWidth = 1.4 * u
   ctx.lineJoin = 'round'
-  line([1.5, 9.5], [22.5, 9.5])
+  ctx.lineCap = 'round'
+  line([2.8, 7], [12, 11.8], [21.2, 7])
   ctx.stroke()
-  line([10, 3.5], [7.6, 9.5], [12, 21.5], [16.4, 9.5], [14, 3.5])
+  line([12, 11.8], [12, 21.8])
   ctx.stroke()
+  line([7.4, 4.6], [16.6, 9.4])
+  ctx.stroke()
+  ctx.lineCap = 'butt'
 
   // Lencana "Aset berdaftar"
   ctx.font = `600 ${s.flag * PT}px ${FONT}`

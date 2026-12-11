@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx=".3" cy=".18" r="1">
+      <stop offset="0" stop-color="#10b981"/>
+      <stop offset=".45" stop-color="#047857"/>
+      <stop offset="1" stop-color="#022c22"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".55"/>
+      <stop offset=".45" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity=".35"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#6ee7b7" stop-opacity=".6"/>
+      <stop offset=".6" stop-color="#34d399" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ecfdf5"/>
+    </linearGradient>
+    <linearGradient id="left" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ecfdf5"/>
+      <stop offset="1" stop-color="#86efac"/>
+    </linearGradient>
+    <linearGradient id="right" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#065f46"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fef3c7"/>
+      <stop offset=".35" stop-color="#fcd34d"/>
+      <stop offset=".75" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="goldside" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b45309"/>
+      <stop offset="1" stop-color="#78350f"/>
+    </linearGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
+    <filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <path d="M0 116Q0 0 116 0H396Q512 0 512 116V190Q256 250 0 190Z" fill="url(#gloss)"/>
+  <rect x="5" y="5" width="502" height="502" rx="111" fill="none" stroke="url(#rim)" stroke-width="10"/>
+  <circle cx="230" cy="240" r="215" fill="url(#glow)"/>
+  <!-- pentas cahaya -->
+  <ellipse cx="215" cy="352" rx="150" ry="40" fill="#34d399" opacity=".18" filter="url(#blur3)"/>
+  <ellipse cx="215" cy="352" rx="150" ry="40" fill="none" stroke="#a7f3d0" stroke-opacity=".55" stroke-width="3"/>
+  <ellipse cx="215" cy="352" rx="112" ry="29" fill="none" stroke="#a7f3d0" stroke-opacity=".3" stroke-width="2"/>
+  <!-- bayang kotak -->
+  <polygon points="95,295 205,350 315,295 205,240" fill="#011c15" opacity=".7" filter="url(#blur)" transform="translate(6 14)"/>
+  <!-- kotak aset -->
+  <polygon points="95,155 205,210 205,350 95,295" fill="url(#left)"/>
+  <polygon points="205,210 315,155 315,295 205,350" fill="url(#right)"/>
+  <polygon points="205,100 315,155 205,210 95,155" fill="url(#top)"/>
+  <!-- penutup kotak: garis lipatan -->
+  <polyline points="150,127.5 260,182.5" fill="none" stroke="#a7f3d0" stroke-width="4" stroke-linecap="round"/>
+  <!-- tepi bercahaya -->
+  <polyline points="95,155 205,100 315,155" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="95,155 205,210 315,155" fill="none" stroke="#ffffff" stroke-opacity=".85" stroke-width="3" stroke-linejoin="round"/>
+  <line x1="205" y1="210" x2="205" y2="350" stroke="#ffffff" stroke-opacity=".7" stroke-width="3"/>
+  <!-- cincin & tali tag -->
+  <circle cx="306" cy="172" r="8" fill="none" stroke="#fcd34d" stroke-width="4"/>
+  <path d="M311 178C336 205 346 240 345 275" fill="none" stroke="#011c15" stroke-opacity=".35" stroke-width="5" transform="translate(4 4)" filter="url(#blur3)"/>
+  <path d="M311 178C336 205 346 240 345 275" fill="none" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
+  <!-- tag emas -->
+  <g transform="translate(338 322) rotate(8)">
+    <path d="M-20 -70H20L48 -42V58Q48 70 36 70H-36Q-48 70 -48 58V-42Z" fill="#011c15" opacity=".45" filter="url(#blur)" transform="translate(10 14)"/>
+    <path d="M-20 -70H20L48 -42V58Q48 70 36 70H-36Q-48 70 -48 58V-42Z" fill="url(#goldside)" transform="translate(5 7)"/>
+    <path d="M-20 -70H20L48 -42V58Q48 70 36 70H-36Q-48 70 -48 58V-42Z" fill="url(#gold)"/>
+    <path d="M-20 -70H20L48 -42V58Q48 70 36 70H-36Q-48 70 -48 58V-42Z" fill="none" stroke="#fffbeb" stroke-opacity=".8" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="0" cy="-48" r="10" fill="#7c2d12"/>
+    <circle cx="0" cy="-48" r="10" fill="none" stroke="#fffbeb" stroke-width="3"/>
+    <path d="M-22 12L-6 28L24 -4" fill="none" stroke="#064e3b" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="-30" y="44" width="60" height="7" rx="3.5" fill="#92400e" opacity=".45"/>
+  </g>
+  <!-- kilauan -->
+  <path d="M132 82C136.4 99.6 136.4 99.6 154 104C136.4 108.4 136.4 108.4 132 126C127.6 108.4 127.6 108.4 110 104C127.6 99.6 127.6 99.6 132 82Z" fill="#fde68a"/>
+  <path d="M404 135C407.0 147.0 407.0 147.0 419 150C407.0 153.0 407.0 153.0 404 165C401.0 153.0 401.0 153.0 389 150C401.0 147.0 401.0 147.0 404 135Z" fill="#ffffff" opacity=".9"/>
+  <path d="M110 370C112.0 378.0 112.0 378.0 120 380C112.0 382.0 112.0 382.0 110 390C108.0 382.0 108.0 382.0 100 380C108.0 378.0 108.0 378.0 110 370Z" fill="#a7f3d0" opacity=".8"/>
+</svg>
+

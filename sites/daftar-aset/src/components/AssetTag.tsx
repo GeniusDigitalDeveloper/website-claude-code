@@ -23,8 +23,8 @@ export function AssetTag({ asset, settings, size }: Props) {
     <div className="tag" data-size={size}>
       <div className="tag-head">
         <svg viewBox="0 0 24 24" aria-hidden="true" className="tag-logo">
-          <path d="M6 3.5h12l4.5 6L12 21.5 1.5 9.5Z" />
-          <path d="M1.5 9.5h21M10 3.5 7.6 9.5 12 21.5l4.4-12L14 3.5" fill="none" stroke="#047857" strokeWidth="1.3" strokeLinejoin="round" />
+          <path d="M12 2.2 21.2 7v10L12 21.8 2.8 17V7Z" />
+          <path d="M2.8 7 12 11.8 21.2 7M12 11.8v10M7.4 4.6l9.2 4.8" fill="none" stroke="#047857" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round" />
         </svg>
         <span className="tag-org">{settings.org.trim() || 'Daftar Aset'}</span>
         <span className="tag-flag">Aset berdaftar</span>

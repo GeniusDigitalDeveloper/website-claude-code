@@ -47,7 +47,7 @@ export function Login({ checking }: { checking: boolean }) {
       >
         <div className="mb-6 flex items-center gap-3">
           <img
-            src={`${import.meta.env.BASE_URL}icons/permata.svg`}
+            src={`${import.meta.env.BASE_URL}icons/aset-logo.svg`}
             alt=""
             className="h-14 w-14 flex-none rounded-[18px] shadow-lg shadow-leaf-900/20"
           />
