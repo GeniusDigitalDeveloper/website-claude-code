@@ -135,3 +135,5 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
   akaun `github-deploy@permata-camar.iam.gserviceaccount.com` (role Firebase Hosting Admin SAHAJA). Tiada kunci rahsia.
   PENTING: CI deploy kod dari branch kerja, jadi SENTIASA push selepas setiap perubahan (jika tidak, CI boleh deploy kod lama).
 - Admin: saiz tajuk berita (A↑/A↓/pilih saiz bila tajuk dipilih) = newsCards.titleSize (pt); toolbar tidak lagi skrol ke teks berita.
+- Nota resit FPX (2026-12-11): kotak merah berkelip `.pc-fpx-resit` "Resit sumbangan akan dihantar ke e-mel yang anda isi semasa membuat bayaran FPX."
+  di bawah baris FPX popup Kewangan (renderBankAccounts) DAN bawah butang "Sumbangan FPX" popup Peralatan/Makanan (#kpFpxResit). Hanya bila FPX ON.

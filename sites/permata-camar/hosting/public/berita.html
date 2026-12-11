@@ -26,16 +26,16 @@
     <meta property="og:locale" content="ms_MY">
     <meta property="og:title" content="Berita &amp; Hebahan Rasmi | Kompleks Anak Yatim Permata Camar">
     <meta property="og:description" content="Berita dan hebahan rasmi Kompleks Anak Yatim Permata Camar, Kuantan: aktiviti, lawatan, program dan pencapaian anak-anak.">
-    <meta property="og:image" content="https://permatacamar.org/m/4c0a72ba358fe0a6b67f.jpg">
-    <meta property="og:image:secure_url" content="https://permatacamar.org/m/4c0a72ba358fe0a6b67f.jpg">
+    <meta property="og:image" content="https://permatacamar.org/m/af2e2942334162bef919.jpg">
+    <meta property="og:image:secure_url" content="https://permatacamar.org/m/af2e2942334162bef919.jpg">
     <meta property="og:image:type" content="image/jpeg">
-    <meta property="og:image:width" content="960">
-    <meta property="og:image:height" content="1280">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="1024">
     <meta property="og:image:alt" content="Berita &amp; Hebahan Rasmi | Kompleks Anak Yatim Permata Camar">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Berita &amp; Hebahan Rasmi | Kompleks Anak Yatim Permata Camar">
     <meta name="twitter:description" content="Berita dan hebahan rasmi Kompleks Anak Yatim Permata Camar, Kuantan: aktiviti, lawatan, program dan pencapaian anak-anak.">
-    <meta name="twitter:image" content="https://permatacamar.org/m/4c0a72ba358fe0a6b67f.jpg">
+    <meta name="twitter:image" content="https://permatacamar.org/m/af2e2942334162bef919.jpg">
 
     <!-- Sambung awal ke pangkalan data dan mula memuat maklumat terkini serta-merta -->
     <link rel="preconnect" href="https://permata-camar-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin>
@@ -518,6 +518,13 @@
 @keyframes fpxRing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.08,1.35)}}
 :root .kp-green:hover{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){:root .kp-green,:root .kp-green::after{animation:none}}
+/* Nota resit FPX: merah berkelip di bawah butang FPX (hanya bila FPX aktif) */
+:root .pc-fpx-resit{display:flex;align-items:flex-start;gap:8px;margin:8px 0 0;padding:8px 12px;border-radius:12px;background:#dc2626;color:#fff;font-size:.8rem;font-weight:600;line-height:1.4;text-align:left;animation:pcResit 1.4s ease-in-out infinite}
+:root .pc-fpx-resit i{margin-top:2px;flex:none}
+:root .pc-fpx-resit[hidden]{display:none}
+:root #bankAccountsList > .pc-fpx-resit{margin-top:-4px}
+@keyframes pcResit{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(239,68,68,.6)}50%{opacity:.6;box-shadow:0 0 14px 3px rgba(239,68,68,.55)}}
+@media (prefers-reduced-motion:reduce){:root .pc-fpx-resit{animation:none}}
 /* FPX dimatikan oleh admin (dalam proses kelulusan): kotak/butang kekal kelihatan tetapi tidak boleh ditekan */
 :root .kp-green.kp-off{animation:none;background:#f5f5f4;color:#57534e;border:1.5px dashed #a8a29e;box-shadow:none;filter:none;cursor:not-allowed;flex-direction:column;gap:2px;line-height:1.2}
 :root .kp-green.kp-off:hover{background:#f5f5f4;color:#57534e}
@@ -1096,6 +1103,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                     <div class="kp-scard">
                         <div class="kp-scard-h"><span id="kpFpxLogo"></span><span class="kp-acc-t"><b>Maklumat FPX</b><span>Bayaran dalam talian melalui perbankan internet</span></span></div>
                         <a id="kpFpxBtn" href="https://pay.chip-in.asia/OM2dMuQArFfQd0ShWr" target="_blank" rel="noopener noreferrer" class="btn kp-green kp-submit"><i class="fa-solid fa-hand-holding-heart"></i> Sumbangan FPX</a>
+                        <p class="pc-fpx-resit" id="kpFpxResit" role="note" hidden><i class="fa-solid fa-envelope-circle-check" aria-hidden="true"></i><span>Resit sumbangan akan dihantar ke e-mel yang anda isi semasa membuat bayaran FPX.</span></p>
                         <p class="kp-hint" id="kpFpxNone" hidden>Pautan pembayaran FPX akan disediakan tidak lama lagi. Sementara itu, sila gunakan akaun bank di bawah.</p>
                     </div>
                     <div id="kpBanks" class="kp-saluran"></div>
@@ -1636,7 +1644,8 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                         <span class="block font-semibold text-lg sm:text-xl tracking-wide text-white truncate">Bayar melalui FPX</span>
                     </div>
                     <span class="w-11 h-11 rounded-xl bg-white/10 text-gold-300 grid place-items-center shrink-0"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-                </a>`;
+                </a>
+                <p class="pc-fpx-resit" role="note"><i class="fa-solid fa-envelope-circle-check" aria-hidden="true"></i><span>Resit sumbangan akan dihantar ke e-mel yang anda isi semasa membuat bayaran FPX.</span></p>`;
             $('bankAccountsList').innerHTML = fpxRow + banks.map(b => `
                 <div class="flex items-center gap-4 rounded-2xl bg-white/[.06] border border-white/10 p-4 hover:border-gold-500/40 transition">
                     ${window.pcBankLogo(b.name)}
@@ -2673,6 +2682,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         var s = S(), fpx = window.pcFpxUrl ? window.pcFpxUrl() : String(s.fpxUrl || '').trim(), okFpx = /^https?:\/\//i.test(fpx);
         var on = !window.pcFpxOn || window.pcFpxOn(), fb = $('kpFpxBtn');
         $('kpFpxNone').hidden = okFpx; fb.hidden = !okFpx;
+        if ($('kpFpxResit')) $('kpFpxResit').hidden = !(okFpx && on);
         if (okFpx && on) { fb.href = fpx; fb.classList.remove('kp-off'); fb.removeAttribute('aria-disabled'); fb.removeAttribute('tabindex'); fb.removeAttribute('title'); fb.innerHTML = '<i class="fa-solid fa-hand-holding-heart"></i> Sumbangan FPX'; }
         else if (okFpx) { fb.removeAttribute('href'); fb.classList.add('kp-off'); fb.setAttribute('aria-disabled', 'true'); fb.setAttribute('tabindex', '-1'); fb.title = 'Sumbangan FPX dalam proses kelulusan'; fb.innerHTML = '<span><i class="fa-solid fa-lock"></i> Sumbangan FPX</span><span class="kp-off-s">Dalam proses kelulusan</span>'; }
         var fl = $('kpFpxLogo'); if (fl && window.pcBankLogo && !fl.firstChild) fl.innerHTML = window.pcBankLogo('fpx');
@@ -2758,7 +2768,7 @@ window.pcBusy = function () {
 /* ===== Kemas kini automatik (tanpa Shift+F5): semak versi setiap 20 saat dan bila halaman/aplikasi dibuka semula.
    Versi baharu -> muat semula sendiri, kekal di bahagian yang sama. Ditangguh jika pengguna sedang mengisi borang. ===== */
 (function () {
-    var BUILD = '20261207082206';
+    var BUILD = '20261211073806';
     if (BUILD === '__PC_' + 'BUILD__' || location.protocol !== 'https:') return;   // salinan tempatan / ujian
     var pending = false, bar = null;
     function busy() { return typeof window.pcBusy === 'function' ? !!window.pcBusy() : false; }
