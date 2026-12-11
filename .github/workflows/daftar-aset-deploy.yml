@@ -1,0 +1,43 @@
+# Daftar Aset QR: bina dan deploy ke site Firebase Hosting sistem aset Permata Camar
+# (aset-permata-camar dan aset-permata-camar-admin dalam projek permata-camar).
+# Log masuk Google tanpa kunci rahsia: Workload Identity (akaun github-deploy, role Firebase Hosting Admin).
+# Hanya hosting dua site aset di atas yang disentuh. Rules Firestore TIDAK dideploy di sini.
+name: daftar-aset-deploy
+
+on:
+  push:
+    branches: [claude/jolly-lamport-ia4w9c]
+    paths:
+      - "sites/daftar-aset/**"
+      - ".github/workflows/daftar-aset-deploy.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: daftar-aset-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  semak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Log masuk Google (Workload Identity)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/245945487775/locations/global/workloadIdentityPools/github/providers/website-claude-code
+          service_account: github-deploy@permata-camar.iam.gserviceaccount.com
+
+      - name: Senarai site hosting dan domain (baca sahaja)
+        run: |
+          npm install --global --silent firebase-tools@15
+          firebase hosting:sites:list --project permata-camar || true
+          TOKEN=$(gcloud auth print-access-token 2>/dev/null || true)
+          for s in aset-permata-camar aset-permata-camar-admin; do
+            echo "== $s"
+            curl -s -H "Authorization: Bearer $TOKEN" "https://firebasehosting.googleapis.com/v1beta1/projects/permata-camar/sites/$s/customDomains" | python3 -c "import sys,json; d=json.load(sys.stdin); print([c.get('name','').split('/')[-1] for c in d.get('customDomains',[])] or d)" || true
+            curl -s -H "Authorization: Bearer $TOKEN" "https://firebasehosting.googleapis.com/v1beta1/sites/$s/releases?pageSize=1" | python3 -c "import sys,json; d=json.load(sys.stdin); r=(d.get('releases') or [{}])[0]; print('keluaran terakhir:', r.get('releaseTime'), r.get('message',''))" || true
+          done
