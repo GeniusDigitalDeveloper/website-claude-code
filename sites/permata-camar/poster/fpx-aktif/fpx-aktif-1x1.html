@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,700;1,600&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1080px; height:1080px; overflow:hidden; }
+  body { font-family:'Poppins',sans-serif; background:#fbf6ec; color:#2d0005; position:relative; }
+  .bg { position:absolute; inset:0;
+    background:
+      radial-gradient(circle at 8% 4%, rgba(212,175,55,.30), transparent 34%),
+      radial-gradient(circle at 100% 52%, rgba(22,163,74,.12), transparent 38%),
+      radial-gradient(circle at 0% 80%, rgba(128,0,0,.08), transparent 36%),
+      radial-gradient(rgba(176,141,36,.15) 1.4px, transparent 1.4px);
+    background-size:auto,auto,auto,26px 26px; }
+  .frame { position:absolute; inset:22px; border:2px solid rgba(176,141,36,.45); border-radius:34px; }
+  .frame::after { content:""; position:absolute; inset:8px; border:1px solid rgba(176,141,36,.22); border-radius:28px; }
+  /* sinar lembut di belakang kad QR */
+  .rays { position:absolute; right:-120px; top:170px; width:720px; height:720px; border-radius:50%;
+    background:repeating-conic-gradient(from 0deg, rgba(212,175,55,.10) 0 6deg, transparent 6deg 18deg);
+    -webkit-mask:radial-gradient(circle, #000 20%, transparent 68%); mask:radial-gradient(circle, #000 20%, transparent 68%); }
+
+  .wrap { position:absolute; inset:0; padding:56px 64px 0; }
+  .brand { position:relative; display:flex; justify-content:center; align-items:center; }
+  .brand .logo { position:absolute; left:-22px; top:50%; transform:translateY(calc(-50% - 12px)); width:108px; }
+  .brand .txt { display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .brand .jawi { width:500px; }
+  .brand .rumi { font-size:15px; font-weight:700; letter-spacing:.34em; color:#b08d24; text-transform:uppercase; padding-left:.34em; }
+
+  .left { position:absolute; left:64px; top:250px; width:570px; }
+  .badge { display:inline-flex; align-items:center; gap:10px; background:#16a34a; color:#fff; font-weight:700; font-size:19px; letter-spacing:.08em;
+    padding:10px 22px 10px 12px; border-radius:999px; box-shadow:0 0 0 6px rgba(74,222,128,.22), 0 14px 26px -12px rgba(22,163,74,.9); }
+  .badge .dot { width:30px; height:30px; border-radius:50%; background:#fff; color:#16a34a; display:grid; place-items:center; font-size:16px; }
+  .kicker { margin-top:16px; font-size:26px; font-weight:600; color:#7a5b20; letter-spacing:.02em; }
+  h1 { margin-top:2px; font-family:'Lora',serif; font-weight:700; font-size:76px; line-height:1; color:#4a000a; letter-spacing:-.015em; }
+  h1 .fpx { color:#1e1b4b; }
+  .aktif { margin-top:12px; display:inline-flex; align-items:center; gap:14px; font-weight:800; font-size:54px; line-height:1; letter-spacing:.01em;
+    color:#fff; background:linear-gradient(135deg,#16a34a,#15803d); padding:12px 26px 14px 18px; border-radius:22px; transform:rotate(-2deg);
+    box-shadow:0 18px 30px -16px rgba(21,128,61,.85), inset 0 -4px 0 rgba(0,0,0,.12); }
+  .aktif i { font-size:44px; color:#bbf7d0; }
+  .lead { margin-top:20px; font-size:19px; line-height:1.48; color:#4b3434; }
+  .lead b { color:#800000; }
+
+  .steps { margin-top:18px; display:flex; flex-direction:column; gap:10px; }
+  .step { display:flex; align-items:center; gap:14px; background:#fff; border:1px solid #efe2cc; border-radius:18px; padding:9px 16px;
+    box-shadow:0 16px 26px -24px rgba(74,0,10,.7); }
+  .step .n { flex:none; width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,#800000,#4a000a); color:#f3d78a;
+    font-weight:800; font-size:18px; display:grid; place-items:center; box-shadow:inset 0 -3px 0 rgba(212,175,55,.8); }
+  .step p { font-size:18px; color:#3b2a2a; line-height:1.3; }
+  .step p b { color:#2d0005; }
+  .step .u { color:#800000; font-weight:600; }
+  .step .g { color:#15803d; font-weight:700; }
+
+  .card { position:absolute; right:54px; top:318px; width:372px; background:#fff; border-radius:30px; padding:18px 18px 16px; text-align:center;
+    box-shadow:0 34px 56px -30px rgba(30,27,75,.55), 0 0 0 1px #ece3d2; transform:rotate(2.5deg); }
+  .card .top { display:flex; align-items:center; justify-content:center; gap:10px; }
+  .card .top img { width:150px; }
+  .card .qr { width:320px; height:320px; display:block; margin:10px auto 0; }
+  .card .scan { margin-top:8px; display:inline-flex; align-items:center; gap:8px; font-size:15px; font-weight:700; color:#1e1b4b; }
+  .card .scan i { color:#16a34a; }
+  .card .link { margin-top:8px; background:#f1f5f9; border:1px dashed #94a3b8; border-radius:12px; padding:8px 6px; font-size:12.1px; font-weight:600;
+    color:#1e1b4b; letter-spacing:-.01em; white-space:nowrap; }
+  .card .link i { color:#64748b; margin-right:4px; }
+  .seal { position:absolute; right:36px; top:282px; width:96px; height:96px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#f9e7a8,#d4af37 55%,#a8841f);
+    display:grid; place-items:center; text-align:center; color:#4a000a; font-weight:800; font-size:12.5px; line-height:1.05; letter-spacing:.04em;
+    box-shadow:0 12px 22px -10px rgba(74,0,10,.6), inset 0 0 0 4px rgba(255,255,255,.45); transform:rotate(12deg); z-index:3; }
+  .seal i { display:block; font-size:22px; margin-bottom:3px; color:#15803d; }
+
+  .band { position:absolute; left:0; right:0; bottom:0; height:150px; background:linear-gradient(135deg,#4a000a 0%,#800000 60%,#5a0010 100%); overflow:hidden; }
+  .band::before { content:""; position:absolute; inset:0; background:radial-gradient(circle at 85% -40%, rgba(236,217,166,.35), transparent 55%), radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px); background-size:auto, 20px 20px; }
+  .band .in { position:relative; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; }
+  .band small { color:#ecd9a6; font-size:16px; font-weight:600; letter-spacing:.24em; text-transform:uppercase; }
+  .band .url { display:inline-flex; align-items:center; gap:12px; background:#fff; color:#800000; font-weight:700; font-size:32px; padding:12px 30px; border-radius:20px;
+    box-shadow:0 0 0 5px rgba(236,217,166,.35); }
+  .band .url i { font-size:26px; color:#111; }
+  .band .url .s { color:#9a7a3a; font-weight:600; font-size:24px; }
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="rays"></div>
+  <div class="frame"></div>
+
+  <div class="wrap">
+    <div class="brand">
+      <img class="logo" src="logo-camar-strok.png" alt="">
+      <div class="txt">
+        <img class="jawi" src="kaligrafi-camar.png" alt="">
+        <span class="rumi">Kompleks Anak Yatim Permata Camar</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="left">
+    <span class="badge"><span class="dot"><i class="fa-solid fa-check"></i></span>MAKLUMAN RASMI</span>
+    <p class="kicker">Alhamdulillah,</p>
+    <h1>Pembayaran <span class="fpx">FPX</span></h1>
+    <span class="aktif"><i class="fa-solid fa-circle-check"></i>KINI AKTIF!</span>
+    <p class="lead">Kini segala sumbangan boleh dibuat <b>terus dari akaun bank anda</b> melalui laman web rasmi Permata Camar.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><p><b>Layari</b> <span class="u">permatacamar.org</span></p></div>
+      <div class="step"><div class="n">2</div><p><b>Pilih Sumbangan</b> → <span class="g">Bayar melalui FPX</span></p></div>
+      <div class="step"><div class="n">3</div><p><b>Pilih bank anda</b>, log masuk &amp; sahkan</p></div>
+    </div>
+  </div>
+
+  <div class="seal"><span><i class="fa-solid fa-shield-halved"></i>SELAMAT<br>&amp; RASMI</span></div>
+  <div class="card">
+    <div class="top"><img src="fpx-crop.png" alt="FPX Online Banking Payments"></div>
+    <img class="qr" src="qr-fpx-aktif.png" alt="Kod QR sumbangan FPX">
+    <p class="scan"><i class="fa-solid fa-qrcode"></i> Imbas untuk menyumbang terus</p>
+    <p class="link"><i class="fa-solid fa-link"></i>https://pay.chip-in.asia/OM2dMuQArFfQd0ShWr</p>
+  </div>
+
+  <div class="band">
+    <div class="in">
+      <small>Sumbang melalui laman web rasmi kami</small>
+      <span class="url"><i class="fa-solid fa-globe"></i>https://permatacamar.org <span class="s">› Sumbangan › FPX</span></span>
+    </div>
+  </div>
+</body>
+</html>
