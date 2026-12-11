@@ -27,7 +27,6 @@ export interface Settings {
   prefix: string
   /** Pautan laman yang dibuka bila QR diimbas. Kosong = alamat laman ini. */
   scanBase: string
-  pinHash: string
 }
 
 export type TagSize = 'standard' | 'large'

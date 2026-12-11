@@ -1,51 +1,36 @@
 import { useSyncExternalStore } from 'react'
 import type { Asset, Person, Settings } from './types'
 import { todayISO } from './format'
+import { cleanAsset, type Backend } from './backend'
 
-const KEY = 'daftar-aset:v1'
+/*
+  Store aplikasi. Data sebenar datang dari backend (Firestore masa nyata, atau pratonton).
+  Setiap tulisan dikemas kini serta-merta dalam paparan (optimistik) dan dihantar ke backend;
+  snapshot masa nyata kemudian menyelaraskan semua peranti.
+*/
 
 interface State {
   assets: Asset[]
   settings: Settings
+  /** true selepas snapshot pertama aset DAN tetapan diterima */
+  ready: boolean
+  /** Ralat membaca data (cth. rules belum dipasang) */
+  error: { code: string; message: string } | null
 }
 
-const DEFAULT_SETTINGS: Settings = { org: '', prefix: 'AST', scanBase: '', pinHash: '' }
+const DEFAULT_SETTINGS: Settings = { org: '', prefix: 'AST', scanBase: '' }
+const EMPTY: State = { assets: [], settings: { ...DEFAULT_SETTINGS }, ready: false, error: null }
 
-function load(): State {
-  try {
-    const raw = localStorage.getItem(KEY)
-    if (raw) {
-      const s = JSON.parse(raw)
-      return {
-        assets: Array.isArray(s.assets) ? s.assets : [],
-        settings: { ...DEFAULT_SETTINGS, ...(s.settings || {}) }
-      }
-    }
-  } catch {
-    /* storan tidak tersedia */
-  }
-  return { assets: [], settings: { ...DEFAULT_SETTINGS } }
-}
-
-let state: State = load()
+let state: State = EMPTY
+let backend: Backend | null = null
+let stopFn: (() => void) | null = null
 const listeners = new Set<() => void>()
+const errorListeners = new Set<(msg: string) => void>()
 
-function commit(next: State) {
-  state = next
-  try {
-    localStorage.setItem(KEY, JSON.stringify(state))
-  } catch {
-    /* penuh atau disekat */
-  }
+function set(next: Partial<State>) {
+  state = { ...state, ...next }
   listeners.forEach((l) => l())
 }
-
-window.addEventListener('storage', (e) => {
-  if (e.key === KEY) {
-    state = load()
-    listeners.forEach((l) => l())
-  }
-})
 
 function subscribe(l: () => void) {
   listeners.add(l)
@@ -57,6 +42,69 @@ export function useStore(): State {
 }
 
 export const getState = () => state
+
+/** Mesej ralat tulisan (cth. tiada kebenaran) untuk dipaparkan sebagai toast. */
+export function onStoreError(cb: (msg: string) => void) {
+  errorListeners.add(cb)
+  return () => errorListeners.delete(cb)
+}
+
+function errCode(e: unknown) {
+  return String((e as { code?: string })?.code || '')
+}
+
+function writeFailed(e: unknown) {
+  const c = errCode(e)
+  const msg = c.includes('permission-denied')
+    ? 'Tiada kebenaran menyimpan. Pastikan rules ASET baharu sudah dipasang dan anda log masuk sebagai admin.'
+    : c.includes('unavailable')
+      ? 'Tiada sambungan. Perubahan akan dihantar bila talian pulih.'
+      : `Gagal menyimpan (${c || 'ralat'})`
+  errorListeners.forEach((l) => l(msg))
+}
+
+/** Mula membaca data dari backend. Pulangkan fungsi henti. */
+export function startStore(b: Backend): () => void {
+  stopFn?.()
+  backend = b
+  state = EMPTY
+  let gotAssets = false
+  let gotSettings = false
+  const stop = b.start(
+    (snap) => {
+      const next: Partial<State> = { error: null }
+      if (snap.assets) {
+        gotAssets = true
+        next.assets = snap.assets
+      }
+      if (snap.settings) {
+        gotSettings = true
+        next.settings = { ...DEFAULT_SETTINGS, ...snap.settings }
+      }
+      next.ready = gotAssets && gotSettings
+      set(next)
+    },
+    (e) => set({ error: { code: errCode(e), message: String((e as Error)?.message || e) }, ready: false })
+  )
+  stopFn = () => {
+    stop()
+    backend = null
+    stopFn = null
+  }
+  listeners.forEach((l) => l())
+  return stopFn
+}
+
+export async function signOutStore() {
+  const b = backend
+  stopFn?.()
+  state = EMPTY
+  await b?.signOut?.()
+}
+
+function write(p: Promise<void> | undefined) {
+  p?.catch(writeFailed)
+}
 
 export const uid = () =>
   (crypto.randomUUID?.() ?? Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/-/g, '').slice(0, 16)
@@ -81,7 +129,8 @@ export function nextCode(prefix: string, date: string, excludeId?: string): stri
 export function saveAsset(a: Asset) {
   const exists = state.assets.some((x) => x.id === a.id)
   const assets = exists ? state.assets.map((x) => (x.id === a.id ? a : x)) : [a, ...state.assets]
-  commit({ ...state, assets })
+  set({ assets })
+  write(backend?.putAssets([a]))
 }
 
 /**
@@ -109,83 +158,64 @@ export function duplicateAsset(id: string, count = 1): Asset[] {
     state = { ...state, assets: [copy, ...state.assets] }
     made.push(copy)
   }
-  commit({ ...state })
+  set({})
+  write(backend?.putAssets(made))
   return made
 }
 
 export function deleteAssets(ids: string[]) {
-  const set = new Set(ids)
-  commit({ ...state, assets: state.assets.filter((a) => !set.has(a.id)) })
+  const s = new Set(ids)
+  set({ assets: state.assets.filter((a) => !s.has(a.id)) })
+  write(backend?.removeAssets(ids))
 }
 
 export function deleteAsset(id: string) {
-  commit({ ...state, assets: state.assets.filter((a) => a.id !== id) })
+  deleteAssets([id])
 }
 
 export function updateSettings(patch: Partial<Settings>) {
-  commit({ ...state, settings: { ...state.settings, ...patch } })
+  const settings = { ...state.settings, ...patch }
+  set({ settings })
+  write(backend?.putSettings(settings))
 }
 
-export function replaceAll(assets: Asset[], settings?: Partial<Settings>) {
-  commit({ assets, settings: { ...state.settings, ...(settings || {}) } })
+/** Import: tambah aset dari fail (ID sama = dikemas kini). Aset lain tidak disentuh. */
+export function importAssets(assets: Asset[], settings?: Partial<Settings>) {
+  const m = new Map(state.assets.map((a) => [a.id, a]))
+  assets.forEach((a) => m.set(a.id, a))
+  set({ assets: [...m.values()].sort((a, b) => b.createdAt - a.createdAt) })
+  write(backend?.putAssets(assets))
+  if (settings && Object.keys(settings).length) updateSettings(settings)
+}
+
+export function clearAll() {
+  deleteAssets(state.assets.map((a) => a.id))
 }
 
 export function exportJSON(ids?: string[]): string {
-  const { pinHash: _pin, ...settings } = state.settings
-  void _pin
-  const set = ids ? new Set(ids) : null
-  const assets = set ? state.assets.filter((a) => set.has(a.id)) : state.assets
-  return JSON.stringify({ app: 'daftar-aset', version: 1, exportedAt: new Date().toISOString(), settings, assets }, null, 2)
+  const sel = ids ? new Set(ids) : null
+  const assets = sel ? state.assets.filter((a) => sel.has(a.id)) : state.assets
+  return JSON.stringify({ app: 'daftar-aset', version: 1, exportedAt: new Date().toISOString(), settings: state.settings, assets }, null, 2)
 }
 
 export function parseImport(text: string): { assets: Asset[]; settings: Partial<Settings> } | null {
   try {
     const d = JSON.parse(text)
     if (!d || !Array.isArray(d.assets)) return null
-    const s = (v: unknown, n = 300) => (typeof v === 'string' ? v.slice(0, n) : '')
+    const str = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : '')
     const assets: Asset[] = d.assets
-      .filter((a: Record<string, unknown>) => a && typeof a.name === 'string')
-      .map((a: Record<string, unknown>) => ({
-        id: s(a.id, 40) || uid(),
-        code: s(a.code, 40),
-        name: s(a.name),
-        type: s(a.type),
-        brand: s(a.brand),
-        model: s(a.model),
-        serial: s(a.serial),
-        location: s(a.location),
-        date: /^\d{4}-\d{2}-\d{2}$/.test(s(a.date)) ? s(a.date) : todayISO(),
-        people: (Array.isArray(a.people) ? a.people : []).map((p: Record<string, unknown>) => ({
-          id: s(p?.id, 40) || uid(),
-          name: s(p?.name),
-          role: s(p?.role),
-          phone: s(p?.phone, 40)
-        })),
-        note: s(a.note, 600),
-        createdAt: Number(a.createdAt) || Date.now(),
-        updatedAt: Number(a.updatedAt) || Date.now()
-      }))
+      .filter((a: Record<string, unknown>) => a && typeof a.name === 'string' && a.name)
+      .map((a: Record<string, unknown>) => {
+        const x = cleanAsset(str(a.id, 40).replace(/[^A-Za-z0-9_-]/g, '') || uid(), a, uid)
+        return { ...x, date: x.date || todayISO() }
+      })
     const st = d.settings || {}
-    return { assets, settings: { org: s(st.org, 120), prefix: s(st.prefix, 10) || 'AST', scanBase: s(st.scanBase, 400) } }
+    return { assets, settings: { org: str(st.org, 120), prefix: str(st.prefix, 10) || 'AST', scanBase: str(st.scanBase, 400) } }
   } catch {
     return null
   }
 }
 
-export async function hashPin(pin: string): Promise<string> {
-  const data = new TextEncoder().encode('daftar-aset:' + pin)
-  if (crypto.subtle) {
-    const buf = await crypto.subtle.digest('SHA-256', data)
-    return 's' + Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('')
-  }
-  // Konteks tidak selamat (http biasa): FNV-1a ringkas
-  let h = 0x811c9dc5
-  data.forEach((b) => {
-    h ^= b
-    h = Math.imul(h, 0x01000193) >>> 0
-  })
-  return 'f' + h.toString(16)
-}
 
 export function sampleAssets(prefix: string): Asset[] {
   const t = Date.now()

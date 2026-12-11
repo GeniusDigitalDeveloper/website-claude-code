@@ -1,5 +1,6 @@
 import LZString from 'lz-string'
 import type { Asset, ScanData, Settings } from './types'
+import { PUBLIC_URL } from './env'
 
 /*
   Semua maklumat aset disimpan TERUS dalam pautan QR (selepas tanda #).
@@ -95,11 +96,12 @@ export function decodeScan(payload: string): ScanData | null {
   }
 }
 
+/** Alamat lalai pautan QR: alamat rasmi sistem (cth. https://permatacamar.org/aset), atau alamat laman ini. */
 export function defaultScanBase(): string {
-  return location.origin + location.pathname
+  return PUBLIC_URL || location.origin + location.pathname
 }
 
-/** Normalkan alamat: buang # dan ?query, tambah "/" untuk domain kosong (https://contoh.org → https://contoh.org/) */
+/** Normalkan alamat: buang # dan ?query (laluan dikekalkan, cth. https://permatacamar.org/aset) */
 export function normalizeBase(raw: string): string {
   const b = raw.trim().split('#')[0]
   try {

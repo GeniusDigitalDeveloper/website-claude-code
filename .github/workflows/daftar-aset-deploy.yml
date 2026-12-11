@@ -1,43 +1,164 @@
-# Daftar Aset QR: bina dan deploy ke site Firebase Hosting sistem aset Permata Camar
-# (aset-permata-camar dan aset-permata-camar-admin dalam projek permata-camar).
+# Daftar Aset QR → https://permatacamar.org/aset (folder /aset dalam site utama Permata Camar)
+#
+# 1. Bina sites/daftar-aset dari branch kerja SUMBER (base /aset/, Firebase sebenar).
+# 2. Salin hasil binaan ke folder sites/permata-camar/hosting/public/aset/ dalam branch site utama (UTAMA)
+#    dan commit (supaya setiap deploy site utama, oleh sesiapa, sentiasa membawa /aset).
+# 3. Deploy site utama dengan skrip sedia ada (tools/deploy.sh), sama seperti workflow permata-camar-berita.
+# 4. Site aset lama (aset-permata-camar, aset-permata-camar-admin) dialihkan ke permatacamar.org/aset.
+#
+# Jadual setiap 15 minit: deploy hanya jika kod berubah atau /aset hilang (banding /aset/version.json live).
+# workflow_dispatch: mode "deploy" (paksa) atau "semak" (baca sahaja).
 # Log masuk Google tanpa kunci rahsia: Workload Identity (akaun github-deploy, role Firebase Hosting Admin).
-# Hanya hosting dua site aset di atas yang disentuh. Rules Firestore TIDAK dideploy di sini.
+# Rules Firestore TIDAK dideploy di sini.
 name: daftar-aset-deploy
 
 on:
-  push:
-    branches: [claude/jolly-lamport-ia4w9c]
-    paths:
-      - "sites/daftar-aset/**"
-      - ".github/workflows/daftar-aset-deploy.yml"
+  schedule:
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "deploy = bina dan deploy; semak = baca sahaja"
+        type: choice
+        default: deploy
+        options: [deploy, semak]
 
 concurrency:
   group: daftar-aset-deploy
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 jobs:
-  semak:
+  deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
+    env:
+      SUMBER: claude/jolly-lamport-ia4w9c
+      UTAMA: claude/wonderful-wozniak-pexs5a
+      PUBLIC_URL: https://permatacamar.org/aset
+      LIVE: https://permatacamar.org/aset/version.json
+      ASET_DIR: sites/permata-camar/hosting/public/aset
     steps:
+      - name: Ambil kod Daftar Aset
+        uses: actions/checkout@v4
+        with:
+          ref: claude/jolly-lamport-ia4w9c
+          path: sumber
+          sparse-checkout: sites/daftar-aset
+
+      - name: Perlu deploy?
+        id: perlu
+        run: |
+          MODE="${{ github.event.inputs.mode || 'deploy' }}"
+          TREE=$(git -C sumber rev-parse "HEAD:sites/daftar-aset")
+          LAMA=$(curl -s --max-time 20 "$LIVE?t=$(date +%s)" | python3 -c "import sys,json; print(json.load(sys.stdin).get('tree',''))" 2>/dev/null || true)
+          echo "tree=$TREE" >> "$GITHUB_OUTPUT"
+          echo "kod: $TREE | live: ${LAMA:-tiada}"
+          if [ "$MODE" = semak ]; then
+            echo "jalan=semak" >> "$GITHUB_OUTPUT"
+          elif [ "$TREE" = "$LAMA" ] && [ "${{ github.event_name }}" = schedule ]; then
+            echo "permatacamar.org/aset sudah terkini"; echo "jalan=tiada" >> "$GITHUB_OUTPUT"
+          else
+            echo "jalan=deploy" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.perlu.outputs.jalan == 'deploy'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sumber/sites/daftar-aset/package-lock.json
+
+      - name: Bina (base /aset/)
+        if: steps.perlu.outputs.jalan == 'deploy'
+        working-directory: sumber/sites/daftar-aset
+        env:
+          VITE_BASE: /aset/
+          VITE_PUBLIC_URL: ${{ env.PUBLIC_URL }}
+          VITE_BUILD: ${{ steps.perlu.outputs.tree }}
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          printf '{"tree":"%s"}\n' "$VITE_BUILD" > dist/version.json
+          ls dist
+
+      - name: Ambil site utama Permata Camar
+        if: steps.perlu.outputs.jalan == 'deploy'
+        uses: actions/checkout@v4
+        with:
+          ref: claude/wonderful-wozniak-pexs5a
+          path: utama
+          sparse-checkout: sites/permata-camar
+
+      - name: Salin ke /aset dan commit ke branch site utama
+        if: steps.perlu.outputs.jalan == 'deploy'
+        working-directory: utama
+        run: |
+          TREE="${{ steps.perlu.outputs.tree }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          salin() {
+            rm -rf "$ASET_DIR"
+            cp -r ../sumber/sites/daftar-aset/dist "$ASET_DIR"
+            git add -A "$ASET_DIR"
+            git diff --cached --quiet || git commit -q -m "Daftar Aset QR: kemas kini /aset (${TREE:0:7})"
+          }
+          salin
+          for i in 1 2 3 4 5; do
+            if git push -q origin "HEAD:$UTAMA"; then echo "push OK"; break; fi
+            echo "push ditolak (branch berubah), cuba semula $i"
+            sleep $((i * 4))
+            git fetch -q --depth=1 origin "$UTAMA" && git reset -q --hard FETCH_HEAD
+            salin
+          done
+          git log -1 --format='%h %s'
+
       - name: Log masuk Google (Workload Identity)
+        if: steps.perlu.outputs.jalan != 'tiada'
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: projects/245945487775/locations/global/workloadIdentityPools/github/providers/website-claude-code
           service_account: github-deploy@permata-camar.iam.gserviceaccount.com
 
-      - name: Senarai site hosting dan domain (baca sahaja)
+      - name: Semak (baca sahaja)
+        if: steps.perlu.outputs.jalan == 'semak'
         run: |
-          npm install --global --silent firebase-tools@15
-          firebase hosting:sites:list --project permata-camar || true
-          TOKEN=$(gcloud auth print-access-token 2>/dev/null || true)
-          for s in aset-permata-camar aset-permata-camar-admin; do
-            echo "== $s"
-            curl -s -H "Authorization: Bearer $TOKEN" "https://firebasehosting.googleapis.com/v1beta1/projects/permata-camar/sites/$s/customDomains" | python3 -c "import sys,json; d=json.load(sys.stdin); print([c.get('name','').split('/')[-1] for c in d.get('customDomains',[])] or d)" || true
-            curl -s -H "Authorization: Bearer $TOKEN" "https://firebasehosting.googleapis.com/v1beta1/sites/$s/releases?pageSize=1" | python3 -c "import sys,json; d=json.load(sys.stdin); r=(d.get('releases') or [{}])[0]; print('keluaran terakhir:', r.get('releaseTime'), r.get('message',''))" || true
+          TOKEN=$(gcloud auth print-access-token)
+          for s in permata-camar aset-permata-camar aset-permata-camar-admin; do
+            curl -s -H "Authorization: Bearer $TOKEN" "https://firebasehosting.googleapis.com/v1beta1/sites/$s/releases?pageSize=1" \
+              | python3 -c "import sys,json; d=json.load(sys.stdin); r=(d.get('releases') or [{}])[0]; print('$s:', r.get('releaseTime'), r.get('message','') or d.get('error',{}).get('message',''))"
           done
+          curl -s -o /dev/null -w "permatacamar.org/aset: %{http_code}\n" https://permatacamar.org/aset
+
+      - name: Deploy site utama (tools/deploy.sh sedia ada)
+        if: steps.perlu.outputs.jalan == 'deploy'
+        run: |
+          pip install --quiet pillow
+          npm install --global --silent firebase-tools@15
+          export FIREBASE_BIN="$(command -v firebase)"
+          git -C utama fetch -q --depth=1 origin "$UTAMA" && git -C utama reset -q --hard FETCH_HEAD
+          test -f "utama/$ASET_DIR/index.html"
+          bash utama/sites/permata-camar/tools/deploy.sh
+
+      - name: Alihkan site aset lama ke permatacamar.org/aset
+        if: steps.perlu.outputs.jalan == 'deploy'
+        working-directory: sumber/sites/daftar-aset/lama
+        run: |
+          ke=$(curl -s -o /dev/null --max-time 20 -w '%{redirect_url}' https://aset-permata-camar-admin.web.app/)
+          if [ "$ke" != "$PUBLIC_URL" ]; then
+            firebase deploy --only hosting --project permata-camar --non-interactive -m "Pindah ke permatacamar.org/aset"
+          else
+            echo "site lama sudah dialihkan"
+          fi
+
+      - name: Sahkan
+        if: steps.perlu.outputs.jalan == 'deploy'
+        run: |
+          sleep 8
+          live=$(curl -s --max-time 20 "$LIVE?t=$(date +%s)")
+          echo "live: $live"
+          echo "$live" | grep -q "${{ steps.perlu.outputs.tree }}" || echo "::warning::version.json live belum sama (cache CDN), semak semula sebentar lagi"
+          curl -s -o /dev/null -w "permatacamar.org/aset: %{http_code} %{content_type}\n" "$PUBLIC_URL?t=$(date +%s)"

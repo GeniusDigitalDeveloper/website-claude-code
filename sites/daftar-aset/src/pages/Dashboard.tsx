@@ -1,15 +1,14 @@
 import { useMemo } from 'react'
 import { motion } from 'motion/react'
 import { Plus, Printer, Boxes, Users, Tags, CalendarCheck, ArrowRight, QrCode, Sparkles, ScanLine } from 'lucide-react'
-import { useStore, replaceAll, sampleAssets } from '../lib/store'
+import { useStore } from '../lib/store'
 import { go } from '../lib/router'
 import { daysAgo, fmtDateShort, greeting, todayISO } from '../lib/format'
-import { Avatar, Reveal, useToast, softSpring } from '../components/ui'
+import { Avatar, Reveal, softSpring } from '../components/ui'
 import { ScaledTag } from '../components/AssetTag'
 
 export function Dashboard() {
   const { assets, settings } = useStore()
-  const toast = useToast()
 
   const stats = useMemo(() => {
     const month = todayISO().slice(0, 7)
@@ -138,15 +137,6 @@ export function Dashboard() {
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               <button className="btn btn-leaf" onClick={() => go('/daftar')}>
                 <Plus size={18} /> Daftar aset
-              </button>
-              <button
-                className="btn btn-light"
-                onClick={() => {
-                  replaceAll(sampleAssets(settings.prefix), settings.org ? undefined : { org: 'Sekolah Kebangsaan Taman Hijau' })
-                  toast('Data contoh dimuatkan')
-                }}
-              >
-                Cuba dengan data contoh
               </button>
             </div>
           </div>

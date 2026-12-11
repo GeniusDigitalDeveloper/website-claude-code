@@ -16,7 +16,4 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>
 )
 
-// Aplikasi boleh dipasang (PWA) dan dibuka tanpa internet selepas lawatan pertama
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true })).catch(() => {})
-}
+// Tiada service worker: setiap buka sentiasa versi terkini (lihat useAutoUpdate dalam App.tsx).

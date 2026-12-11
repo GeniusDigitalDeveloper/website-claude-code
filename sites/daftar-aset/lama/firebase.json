@@ -1,0 +1,14 @@
+{
+  "hosting": [
+    {
+      "site": "aset-permata-camar",
+      "public": "public",
+      "redirects": [{ "source": "**", "destination": "https://permatacamar.org/aset", "type": 301 }]
+    },
+    {
+      "site": "aset-permata-camar-admin",
+      "public": "public",
+      "redirects": [{ "source": "**", "destination": "https://permatacamar.org/aset", "type": 301 }]
+    }
+  ]
+}
