@@ -25,7 +25,7 @@ export function Sidebar({ route }: { route: Route }) {
   return (
     <aside className="glass-sidebar sticky top-4 hidden h-[calc(100dvh-2rem)] w-[248px] shrink-0 flex-col rounded-[28px] p-4 lg:flex">
       <button onClick={() => go('/')} className="mb-7 flex items-center gap-3 rounded-2xl px-2 py-1 text-left">
-        <img src="./icons/logo.svg" alt="" className="h-10 w-10 rounded-xl shadow-lg" />
+        <img src={`${import.meta.env.BASE_URL}icons/logo.svg`} alt="" className="h-10 w-10 rounded-xl shadow-lg" />
         <span>
           <span className="block text-[15px] font-semibold leading-tight text-white">Daftar Aset</span>
           <span className="block text-xs text-emerald-100/80">Sistem tag QR</span>
@@ -74,7 +74,7 @@ export function TopBar({ route }: { route: Route }) {
   return (
     <header className="topbar lg:hidden">
       <button onClick={() => go('/')} className="flex items-center gap-2.5" aria-label="Ke halaman utama">
-        <img src="./icons/logo.svg" alt="" className="h-9 w-9 rounded-xl shadow-md" />
+        <img src={`${import.meta.env.BASE_URL}icons/logo.svg`} alt="" className="h-9 w-9 rounded-xl shadow-md" />
         <span className="text-[15px] font-semibold text-ink">Daftar Aset</span>
       </button>
       <span className="flex items-center gap-1.5 rounded-full bg-white/60 px-3 py-1.5 text-xs font-medium text-leaf-800">
