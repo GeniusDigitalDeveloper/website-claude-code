@@ -115,12 +115,13 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
   HTML dihantar dengan `Cache-Control: no-cache`, jadi kemas kini terus kelihatan.
 - Link: https://permatacamar.org, https://permatacamar.org/admin, https://www.permatacamar.org, https://www.permatacamar.org/admin
   (sementara: https://permata-camar.web.app, /admin). DNS di Namecheap.
-- Site hosting lain (aset-permata-camar, aset-permata-camar-admin, permata-camar-9c426) milik app lain: jangan sentuh.
+- Site hosting lain: permata-camar-9c426 milik app lain: jangan sentuh. aset-permata-camar dan aset-permata-camar-admin
+  kini hanya mengalihkan ke https://permatacamar.org/aset (Daftar Aset QR, 2026-12-11).
 
 ## Firebase
 - Guna projek `permata-camar` sedia ada. Jangan cipta projek/app/pangkalan data/authentication baharu. Jangan tukar firebaseConfig.
 - Laman awam tanpa log masuk. Hanya admin guna Firebase Auth sedia ada (e-mel/kata laluan).
-- Jangan deploy rules atau tulis data tanpa izin khusus ustaz. Firestore rules ada blok ASET (app lain): jangan buang.
+- Jangan deploy rules atau tulis data tanpa izin khusus ustaz. Firestore rules ada blok ASET (Daftar Aset QR) dan AKADEMIK: jangan buang.
 
 Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 
@@ -137,3 +138,13 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 - Admin: saiz tajuk berita (A↑/A↓/pilih saiz bila tajuk dipilih) = newsCards.titleSize (pt); toolbar tidak lagi skrol ke teks berita.
 - Nota resit FPX (2026-12-11): kotak merah berkelip `.pc-fpx-resit` "Resit dihantar ke e-mel yang anda isi di FPX."
   di bawah baris FPX popup Kewangan (renderBankAccounts) DAN bawah butang "Sumbangan FPX" popup Peralatan/Makanan (#kpFpxResit). Hanya bila FPX ON.
+
+## Daftar Aset QR di /aset (2026-12-11, arahan ustaz)
+- https://permatacamar.org/aset = sistem Daftar Aset QR (menggantikan sistem aset lama). TIADA butang/menu ke /aset dalam laman awam
+  atau admin: ustaz mahu pautan sahaja. Jangan tambah.
+- Folder `hosting/public/aset/` = hasil binaan (Vite) dari branch `claude/jolly-lamport-ia4w9c` folder `sites/daftar-aset`.
+  JANGAN sunting atau padam dengan tangan. Ia dikemas kini oleh workflow `daftar-aset-deploy` (branch lalai) yang commit ke branch ini
+  dan deploy guna tools/deploy.sh. Sebelum deploy dari sesi lain: `git pull` dahulu supaya /aset ikut serta (deploy menggantikan seluruh site).
+- firebase.json: rewrite `/aset{,/**}` -> /aset/index.html (sebelum `**`), pengepala no-cache/immutable/noindex untuk /aset.
+- Firestore: blok ASET dalam rules = koleksi `aset_senarai` + `aset_tetapan` (admin sahaja, isAdmin()). Sumber rules:
+  branch `claude/jolly-lamport-ia4w9c`, `sites/daftar-aset/firebase-rules/`.
