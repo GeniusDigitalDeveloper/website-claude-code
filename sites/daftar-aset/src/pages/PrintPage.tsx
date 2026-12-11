@@ -6,7 +6,7 @@ import { buildTagsPdf } from '../lib/pdf'
 import { saveBlob, stamp } from '../lib/exporters'
 import { useStore } from '../lib/store'
 import { go } from '../lib/router'
-import { TAG_SIZES, type Asset, type Settings, type TagSize } from '../lib/types'
+import { TAG_SIZES, sheetLayout, type Asset, type Settings, type TagSize } from '../lib/types'
 import { PageTitle, Reveal, spring, useToast } from '../components/ui'
 import { AssetTag } from '../components/AssetTag'
 
@@ -259,9 +259,18 @@ export function PrintPage({ preselect }: { preselect: string[] }) {
 }
 
 function Sheet({ page, size: s, settings }: { page: (Asset | null)[]; size: TagSize; settings: Settings }) {
-  const t = TAG_SIZES[s]
+  const L = sheetLayout(s)
+  const t = L
   return (
-    <div className="sheet-a4">
+    <div
+      className="sheet-a4"
+      style={{
+        gridTemplateColumns: `repeat(${L.cols}, ${L.w}mm)`,
+        gridAutoRows: `${L.h}mm`,
+        gap: `${L.gap}mm`,
+        padding: `${L.y0}mm 0 0 ${L.x0}mm`
+      }}
+    >
       {page.map((a, j) =>
         a ? (
           <div key={j} className="cut">

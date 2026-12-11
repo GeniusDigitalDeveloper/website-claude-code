@@ -1,17 +1,12 @@
 import type { Asset, Settings, TagSize } from './types'
-import { TAG_SIZES } from './types'
+import { sheetLayout } from './types'
 import { renderTag } from './exporters'
 
 /*
-  PDF A4 siap cetak — susun atur sama dengan halaman Cetak tag:
-  jidar atas 10 mm, tag di tengah, jarak 2 mm, garis potong putus-putus.
+  PDF A4 siap cetak — susun atur sama tepat dengan halaman Cetak tag (sheetLayout):
+  2 lajur di tengah helaian, jarak lebar untuk gunting, garis potong putus-putus.
   Setiap tag dilukis pada 300 dpi supaya QR tajam bila dicetak.
 */
-
-const PAGE_W = 210
-const PAGE_H = 297
-const TOP = 10
-const GAP = 2
 
 export interface PdfOptions {
   size: TagSize
@@ -23,12 +18,11 @@ export interface PdfOptions {
 
 export async function buildTagsPdf(settings: Settings, { size, slots, cut, onProgress }: PdfOptions): Promise<Blob> {
   const { jsPDF } = await import('jspdf')
-  const t = TAG_SIZES[size]
-  const cols = Math.max(1, Math.floor((PAGE_W - 16 + GAP) / (t.w + GAP)))
-  const rows = Math.max(1, Math.floor((PAGE_H - TOP * 2 + GAP) / (t.h + GAP)))
-  const per = Math.min(t.perPage, cols * rows)
-  const rowW = cols * t.w + (cols - 1) * GAP
-  const x0 = (PAGE_W - rowW) / 2
+  const L = sheetLayout(size)
+  const t = L
+  const cols = L.cols
+  const per = L.perPage
+  const GAP = L.gap
 
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true })
   doc.setProperties({ title: 'Tag aset', creator: 'Daftar Aset QR' })
@@ -49,13 +43,13 @@ export async function buildTagsPdf(settings: Settings, { size, slots, cut, onPro
     if (!a) return
     const col = slot % cols
     const row = Math.floor(slot / cols)
-    const x = x0 + col * (t.w + GAP)
-    const y = TOP + row * (t.h + GAP)
+    const x = L.x0 + col * (t.w + GAP)
+    const y = L.y0 + row * (t.h + GAP)
     if (cut) {
       doc.setDrawColor(156, 201, 182)
       doc.setLineWidth(0.2)
       doc.setLineDashPattern([1.2, 0.9], 0)
-      doc.roundedRect(x - 0.6, y - 0.6, t.w + 1.2, t.h + 1.2, 3.4, 3.4, 'S')
+      doc.roundedRect(x - 1, y - 1, t.w + 2, t.h + 2, 3.8, 3.8, 'S')
       doc.setLineDashPattern([], 0)
     }
     doc.addImage(cache.get(a.id)!, 'PNG', x, y, t.w, t.h, a.id, 'FAST')

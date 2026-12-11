@@ -4,9 +4,9 @@ Sistem daftar aset dengan kod QR. Gaya kaca hijau-putih, gerakan gaya iOS, sama 
 
 - **Daftar aset**: nama, jenis, jenama, model, no. siri, lokasi, tarikh daftar, dan nama-nama penanggungjawab (peranan + telefon pilihan).
 - **QR dijana serta-merta** dengan pratonton tag secara langsung.
-- **Cetak tag** atas A4 dengan garis potong, dua saiz:
-  - Tag nama: 86 × 54 mm (10 sehelai)
-  - Tag besar: 96 × 68 mm (8 sehelai)
+- **Cetak tag** atas A4 (cetak terus atau Simpan PDF siap cetak) dengan garis potong, dua saiz:
+  - Tag nama: 86 × 54 mm (8 sehelai, jarak 8 mm untuk gunting)
+  - Tag besar: 96 × 68 mm (6 sehelai, jarak 6 mm untuk gunting)
 - **Imbas QR** dengan kamera telefon biasa: terus keluar nama aset, ID, tarikh daftar, nama-nama penanggungjawab dan butiran lain. Tiada aplikasi atau log masuk diperlukan.
 - Kunci PIN pilihan untuk halaman pengurusan (paparan imbasan sentiasa terbuka).
 - Sandaran eksport/import JSON, muat turun QR PNG, boleh dipasang sebagai aplikasi (PWA) dan berfungsi tanpa internet.

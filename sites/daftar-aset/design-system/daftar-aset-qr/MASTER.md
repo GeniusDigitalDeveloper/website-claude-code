@@ -56,8 +56,8 @@ Mod gelap: latar `#03140e`, blob `#065f46`/`#047857`, kaca `rgba(10,40,30,.55)`,
 ## Label cetak (2 saiz)
 | Saiz | Dimensi | Guna |
 |---|---|---|
-| Tag nama | 86 × 54 mm (saiz kad CR80) | Pemegang tag nama biasa |
-| Tag besar | 102 × 76 mm (4 × 3 in) | Pemegang tag besar / tampal pada peralatan |
+| Tag nama | 86 × 54 mm (saiz kad CR80), 8 sehelai A4, jarak 8 mm | Pemegang tag nama biasa |
+| Tag besar | 96 × 68 mm, 6 sehelai A4, jarak 6 mm | Pemegang tag besar / tampal pada peralatan |
 
 Kandungan label: QR (kiri), nama aset, ID, jenis · jenama, tarikh daftar, nama penanggungjawab, nama organisasi.
 Cetak atas A4 dengan garis potong; hitam/hijau gelap atas putih sahaja.
