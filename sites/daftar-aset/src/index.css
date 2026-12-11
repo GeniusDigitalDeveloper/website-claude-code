@@ -296,6 +296,33 @@ body {
 .field-hint {
   font-size: 0.78rem;
   color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+.sheet-wide {
+  max-width: 36rem;
+}
+.select-bar {
+  position: fixed;
+  flex-wrap: nowrap !important;
+  z-index: 45;
+  left: calc(0.75rem + var(--safe-left));
+  right: calc(0.75rem + var(--safe-right));
+  bottom: calc(5.6rem + var(--safe-bottom));
+  max-width: 40rem;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem;
+  border-radius: 22px;
+  background: linear-gradient(140deg, #ffffffd9, #ecfdf5c7);
+}
+@media (min-width: 1024px) {
+  .select-bar {
+    left: 280px;
+    bottom: 1.5rem;
+  }
 }
 .input {
   width: 100%;
@@ -525,6 +552,9 @@ textarea.input {
 .sheet {
   width: 100%;
   max-width: 28rem;
+  max-height: calc(100dvh - 2rem - var(--safe-top) - var(--safe-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border-radius: 28px;
   padding: 1.4rem;
   background: linear-gradient(150deg, #fffffff2, #f0fdf7e6);

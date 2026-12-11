@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Search, Plus, Printer, Pencil, Trash2, MapPin, CalendarDays, PackageOpen, X } from 'lucide-react'
-import { useStore, deleteAsset } from '../lib/store'
+import { Search, Plus, Printer, Pencil, Trash2, MapPin, CalendarDays, PackageOpen, X, Copy, Download, ListChecks, Check } from 'lucide-react'
+import { useStore, deleteAsset, deleteAssets } from '../lib/store'
 import { go } from '../lib/router'
 import { fmtDateShort } from '../lib/format'
 import { scanUrl } from '../lib/codec'
-import { Avatar, PageTitle, softSpring, useConfirm, useToast } from '../components/ui'
+import { Avatar, PageTitle, softSpring, spring, useConfirm, useToast } from '../components/ui'
 import { QR } from '../components/QR'
+import { SaveSheet } from '../components/SaveSheet'
+import { DuplicateSheet } from '../components/DuplicateSheet'
+import type { Asset } from '../lib/types'
 
 type Sort = 'new' | 'name' | 'date'
 
@@ -17,6 +20,30 @@ export function AssetList() {
   const [sort, setSort] = useState<Sort>('new')
   const confirm = useConfirm()
   const toast = useToast()
+  const [selecting, setSelecting] = useState(false)
+  const [picked, setPicked] = useState<Set<string>>(new Set())
+  const [saveIds, setSaveIds] = useState<string[] | null>(null)
+  const [dup, setDup] = useState<Asset | null>(null)
+
+  const togglePick = (id: string) =>
+    setPicked((s) => {
+      const n = new Set(s)
+      if (n.has(id)) n.delete(id)
+      else n.add(id)
+      return n
+    })
+  const stopSelect = () => {
+    setSelecting(false)
+    setPicked(new Set())
+  }
+  async function removePicked() {
+    const ids = [...picked]
+    if (await confirm({ title: `Padam ${ids.length} aset?`, text: 'Tag yang sudah dicetak masih boleh diimbas.', okText: 'Padam', danger: true })) {
+      deleteAssets(ids)
+      stopSelect()
+      toast(`${ids.length} aset dipadam`)
+    }
+  }
 
   const types = useMemo(() => [...new Set(assets.map((a) => a.type).filter(Boolean))].sort(), [assets])
 
@@ -39,8 +66,14 @@ export function AssetList() {
   }
 
   return (
-    <div>
+    <div className={selecting ? 'pb-24' : ''}>
       <PageTitle eyebrow={`${assets.length} aset berdaftar`} title="Senarai" accent="aset">
+        <button className="btn btn-light" onClick={() => (selecting ? stopSelect() : setSelecting(true))} disabled={!assets.length} aria-pressed={selecting}>
+          <ListChecks size={18} /> {selecting ? 'Batal pilih' : 'Pilih'}
+        </button>
+        <button className="btn btn-light" onClick={() => setSaveIds(q || type ? list.map((a) => a.id) : [])} disabled={!list.length}>
+          <Download size={18} /> Simpan
+        </button>
         <button className="btn btn-light" onClick={() => go(`/cetak/${list.map((a) => a.id).join(',')}`)} disabled={!list.length}>
           <Printer size={18} /> Cetak {q || type ? 'hasil carian' : 'semua'}
         </button>
@@ -109,9 +142,22 @@ export function AssetList() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ ...softSpring, delay: Math.min(i, 12) * 0.03 }}
-                className="glass-card group relative flex flex-col rounded-[26px] p-4"
+                className={`glass-card group relative flex flex-col rounded-[26px] p-4 transition-shadow ${selecting && picked.has(a.id) ? 'ring-2 ring-leaf-500' : ''}`}
               >
-                <button className="flex flex-1 gap-4 text-left" onClick={() => go(`/aset/${a.id}`)} aria-label={`Lihat ${a.name}`}>
+                {selecting && (
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute right-3 top-3 z-10 grid h-7 w-7 place-items-center rounded-full border-2 transition ${picked.has(a.id) ? 'border-leaf-600 bg-leaf-600 text-white' : 'border-leaf-700/30 bg-white/80'}`}
+                  >
+                    {picked.has(a.id) && <Check size={16} strokeWidth={3} />}
+                  </span>
+                )}
+                <button
+                  className="flex flex-1 gap-4 text-left"
+                  onClick={() => (selecting ? togglePick(a.id) : go(`/aset/${a.id}`))}
+                  aria-label={selecting ? `${picked.has(a.id) ? 'Nyahpilih' : 'Pilih'} ${a.name}` : `Lihat ${a.name}`}
+                  aria-pressed={selecting ? picked.has(a.id) : undefined}
+                >
                   <span className="flex-none rounded-2xl bg-white p-2 shadow-sm ring-1 ring-leaf-700/10 transition group-hover:scale-[1.03]">
                     <QR value={scanUrl(a, settings)} className="h-[84px] w-[84px]" label={`QR ${a.name}`} />
                   </span>
@@ -149,6 +195,9 @@ export function AssetList() {
                     </span>
                   </span>
                   <span className="flex flex-none gap-0.5">
+                    <button className="btn btn-sm btn-icon btn-ghost-dark" aria-label={`Duplikat ${a.name}`} title="Duplikat" onClick={() => setDup(a)}>
+                      <Copy size={17} />
+                    </button>
                     <button className="btn btn-sm btn-icon btn-ghost-dark" aria-label={`Cetak tag ${a.name}`} onClick={() => go(`/cetak/${a.id}`)}>
                       <Printer size={17} />
                     </button>
@@ -166,6 +215,40 @@ export function AssetList() {
         </motion.ul>
       )}
       {list.length > 300 && <p className="mt-4 text-center text-sm text-muted">Memaparkan 300 pertama. Guna carian untuk mencari aset lain.</p>}
+      <SaveSheet open={saveIds !== null} onClose={() => setSaveIds(null)} ids={saveIds ?? []} />
+      <DuplicateSheet asset={dup} onClose={() => setDup(null)} />
+      <AnimatePresence>
+        {selecting && (
+          <motion.div
+            initial={{ y: 80, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 80, opacity: 0 }}
+            transition={spring}
+            className="select-bar glass-panel"
+            role="toolbar"
+            aria-label="Tindakan aset dipilih"
+          >
+            <span className="whitespace-nowrap px-1.5 text-[14px] font-semibold tabular-nums text-ink">{picked.size} dipilih</span>
+            <button className="btn btn-sm btn-outline" onClick={() => setPicked(picked.size === list.length ? new Set() : new Set(list.map((a) => a.id)))}>
+              {picked.size === list.length && list.length ? 'Kosongkan' : 'Semua'}
+            </button>
+            <span className="ml-auto flex gap-1">
+              <button className="btn btn-sm btn-leaf" disabled={!picked.size} aria-label="Simpan aset dipilih" onClick={() => setSaveIds([...picked])}>
+                <Download size={16} /> <span className="hidden min-[420px]:inline">Simpan</span>
+              </button>
+              <button className="btn btn-sm btn-light" disabled={!picked.size} aria-label="Cetak tag dipilih" onClick={() => go(`/cetak/${[...picked].join(',')}`)}>
+                <Printer size={16} /> <span className="hidden sm:inline">Cetak</span>
+              </button>
+              <button className="btn btn-sm btn-icon btn-light" disabled={!picked.size} aria-label="Padam aset dipilih" onClick={removePicked}>
+                <Trash2 size={16} />
+              </button>
+              <button className="btn btn-sm btn-icon btn-light" aria-label="Tutup mod pilih" onClick={stopSelect}>
+                <X size={16} />
+              </button>
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

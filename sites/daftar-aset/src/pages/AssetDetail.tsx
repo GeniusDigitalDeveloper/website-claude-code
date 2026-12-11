@@ -1,19 +1,23 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { ArrowLeft, Printer, Download, Link2, ExternalLink, Pencil, Trash2, Phone, AlertTriangle } from 'lucide-react'
+import { ArrowLeft, Printer, Download, Link2, ExternalLink, Pencil, Trash2, Phone, AlertTriangle, Copy } from 'lucide-react'
 import { useStore, deleteAsset } from '../lib/store'
 import { go } from '../lib/router'
 import { daysAgo, fmtDate } from '../lib/format'
 import { isLocalBase, scanUrl } from '../lib/codec'
 import { TAG_SIZES, type TagSize } from '../lib/types'
-import { Avatar, Reveal, copyText, downloadFile, spring, useConfirm, useToast } from '../components/ui'
-import { QR, qrPngDataUrl } from '../components/QR'
+import { Avatar, Reveal, copyText, spring, useConfirm, useToast } from '../components/ui'
+import { QR } from '../components/QR'
+import { SaveSheet } from '../components/SaveSheet'
+import { DuplicateSheet } from '../components/DuplicateSheet'
 import { ScaledTag } from '../components/AssetTag'
 
 export function AssetDetail({ id }: { id: string }) {
   const { assets, settings } = useStore()
   const a = assets.find((x) => x.id === id)
   const [size, setSize] = useState<TagSize>('standard')
+  const [saveOpen, setSaveOpen] = useState(false)
+  const [dupOpen, setDupOpen] = useState(false)
   const toast = useToast()
   const confirm = useConfirm()
 
@@ -38,16 +42,6 @@ export function AssetDetail({ id }: { id: string }) {
     ['Tarikh daftar', `${fmtDate(a.date)} · ${daysAgo(a.date)}`]
   ].filter(([, v]) => v)
 
-  async function savePng() {
-    try {
-      const png = await qrPngDataUrl(url)
-      downloadFile(`QR-${a!.code}.png`, png)
-      toast('QR dimuat turun')
-    } catch {
-      toast('Gagal memuat turun QR', 'warn')
-    }
-  }
-
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -55,6 +49,9 @@ export function AssetDetail({ id }: { id: string }) {
           <ArrowLeft size={18} /> Senarai aset
         </button>
         <div className="flex gap-2">
+          <button className="btn btn-light" onClick={() => setDupOpen(true)}>
+            <Copy size={17} /> Duplikat
+          </button>
           <button className="btn btn-light" onClick={() => go(`/edit/${a.id}`)}>
             <Pencil size={17} /> Edit
           </button>
@@ -125,8 +122,8 @@ export function AssetDetail({ id }: { id: string }) {
               <button className="btn btn-leaf w-full" onClick={() => go(`/cetak/${a.id}`)}>
                 <Printer size={18} /> Cetak tag
               </button>
-              <button className="btn btn-light w-full" onClick={savePng}>
-                <Download size={18} /> Muat turun QR (PNG)
+              <button className="btn btn-light w-full" onClick={() => setSaveOpen(true)}>
+                <Download size={18} /> Simpan tag / QR
               </button>
               <button className="btn btn-light w-full" onClick={async () => toast((await copyText(url)) ? 'Pautan imbasan disalin' : 'Tidak dapat menyalin', 'info')}>
                 <Link2 size={18} /> Salin pautan imbasan
@@ -167,6 +164,8 @@ export function AssetDetail({ id }: { id: string }) {
           <p className="mt-3 text-center text-[13px] text-muted">{TAG_SIZES[size].hint}</p>
         </Reveal>
       </div>
+      <SaveSheet open={saveOpen} onClose={() => setSaveOpen(false)} ids={[a.id]} />
+      <DuplicateSheet asset={dupOpen ? a : null} onClose={() => setDupOpen(false)} />
     </div>
   )
 }

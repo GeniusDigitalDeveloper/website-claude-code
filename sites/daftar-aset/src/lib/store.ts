@@ -84,6 +84,40 @@ export function saveAsset(a: Asset) {
   commit({ ...state, assets })
 }
 
+/**
+ * Duplikat aset: ID aset baharu (berturutan) dan QR baharu, semua teks lain kekal sama.
+ * Pulangkan aset-aset baharu mengikut turutan.
+ */
+export function duplicateAsset(id: string, count = 1): Asset[] {
+  const src = state.assets.find((a) => a.id === id)
+  if (!src) return []
+  const n = Math.max(1, Math.min(100, Math.floor(count)))
+  const made: Asset[] = []
+  const now = Date.now()
+  const prefix = (src.code.match(/^([A-Z0-9]+)-\d{4}-\d+$/)?.[1] || state.settings.prefix || 'AST').toUpperCase()
+  for (let i = 0; i < n; i++) {
+    // nextCode membaca state, jadi masukkan setiap salinan dahulu sebelum kira yang seterusnya
+    const code = nextCode(prefix, src.date)
+    const copy: Asset = {
+      ...structuredClone(src),
+      id: uid(),
+      code,
+      people: src.people.map((p) => ({ ...p, id: uid() })),
+      createdAt: now + i,
+      updatedAt: now + i
+    }
+    state = { ...state, assets: [copy, ...state.assets] }
+    made.push(copy)
+  }
+  commit({ ...state })
+  return made
+}
+
+export function deleteAssets(ids: string[]) {
+  const set = new Set(ids)
+  commit({ ...state, assets: state.assets.filter((a) => !set.has(a.id)) })
+}
+
 export function deleteAsset(id: string) {
   commit({ ...state, assets: state.assets.filter((a) => a.id !== id) })
 }
@@ -96,10 +130,12 @@ export function replaceAll(assets: Asset[], settings?: Partial<Settings>) {
   commit({ assets, settings: { ...state.settings, ...(settings || {}) } })
 }
 
-export function exportJSON(): string {
+export function exportJSON(ids?: string[]): string {
   const { pinHash: _pin, ...settings } = state.settings
   void _pin
-  return JSON.stringify({ app: 'daftar-aset', version: 1, exportedAt: new Date().toISOString(), settings, assets: state.assets }, null, 2)
+  const set = ids ? new Set(ids) : null
+  const assets = set ? state.assets.filter((a) => set.has(a.id)) : state.assets
+  return JSON.stringify({ app: 'daftar-aset', version: 1, exportedAt: new Date().toISOString(), settings, assets }, null, 2)
 }
 
 export function parseImport(text: string): { assets: Asset[]; settings: Partial<Settings> } | null {

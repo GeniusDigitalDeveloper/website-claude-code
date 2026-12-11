@@ -99,9 +99,25 @@ export function defaultScanBase(): string {
   return location.origin + location.pathname
 }
 
+/** Normalkan alamat: buang # dan ?query, tambah "/" untuk domain kosong (https://contoh.org → https://contoh.org/) */
+export function normalizeBase(raw: string): string {
+  const b = raw.trim().split('#')[0]
+  try {
+    const u = new URL(b)
+    u.hash = ''
+    u.search = ''
+    return u.href
+  } catch {
+    return b
+  }
+}
+
 export function scanBase(s: Settings): string {
-  const b = s.scanBase.trim() || defaultScanBase()
-  return b.split('#')[0]
+  return normalizeBase(s.scanBase.trim() || defaultScanBase())
+}
+
+export function usesCustomBase(s: Settings): boolean {
+  return !!s.scanBase.trim() && normalizeBase(s.scanBase) !== normalizeBase(defaultScanBase())
 }
 
 export function scanUrl(a: Asset, s: Settings): string {

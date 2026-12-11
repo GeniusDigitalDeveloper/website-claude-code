@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
-import { Building2, Link2, Lock, DatabaseBackup, Download, Upload, Trash2, Check, AlertTriangle, Smartphone, Info } from 'lucide-react'
+import { Building2, Link2, Lock, DatabaseBackup, Download, Upload, Trash2, Check, AlertTriangle, Smartphone, Info, ExternalLink, Copy, ScanLine } from 'lucide-react'
 import { useStore, updateSettings, exportJSON, parseImport, replaceAll, hashPin } from '../lib/store'
-import { defaultScanBase, isLocalBase, scanBase } from '../lib/codec'
+import { defaultScanBase, encodeScan, isLocalBase, normalizeBase, scanBase, toScanData, usesCustomBase } from '../lib/codec'
 import { todayISO } from '../lib/format'
-import { Field, PageTitle, Reveal, Sheet, downloadFile, useConfirm, useToast } from '../components/ui'
+import { Field, PageTitle, Reveal, Sheet, copyText, downloadFile, useConfirm, useToast } from '../components/ui'
 
 export function SettingsPage() {
   const { settings, assets } = useStore()
@@ -19,17 +19,28 @@ export function SettingsPage() {
 
   const dirty = org !== settings.org || prefix !== settings.prefix || base !== settings.scanBase
   const baseValid = !base.trim() || /^https?:\/\/[^\s]+$/i.test(base.trim())
+  const previewBase = scanBase({ ...settings, scanBase: baseValid ? base : '' })
+  const sample = assets[0]
+  const testUrl =
+    previewBase +
+    '#/a/' +
+    encodeScan(
+      sample
+        ? toScanData(sample, { ...settings, org: org.trim() })
+        : { code: 'UJI-0001', name: 'Aset ujian', type: 'Ujian pautan', brand: '', model: '', serial: '', location: '', date: todayISO(), org: org.trim(), people: [{ name: 'Penanggungjawab ujian', role: '', phone: '' }], note: 'Jika kad ini keluar, pautan QR berfungsi.' }
+    )
 
   function save() {
     if (!baseValid) {
       toast('Pautan mesti bermula dengan https://', 'warn')
       return
     }
-    updateSettings({
-      org: org.trim(),
-      prefix: (prefix.trim() || 'AST').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'AST',
-      scanBase: base.trim()
-    })
+    const nb = base.trim() ? normalizeBase(base) : ''
+    const np = (prefix.trim() || 'AST').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'AST'
+    updateSettings({ org: org.trim(), prefix: np, scanBase: nb })
+    setBase(nb)
+    setPrefix(np)
+    setOrg(org.trim())
     toast('Tetapan disimpan')
   }
 
@@ -91,7 +102,7 @@ export function SettingsPage() {
 
         <Reveal delay={0.04} className="glass-panel rounded-[28px] p-5 sm:p-6">
           <Head Icon={Link2} title="Pautan imbasan QR" />
-          <Field label="Alamat laman awam" htmlFor="s-base" hint={`Kosongkan untuk guna alamat laman ini: ${defaultScanBase()}`}>
+          <Field label="Alamat laman awam" htmlFor="s-base" hint="Alamat tempat sistem Daftar Aset ini dihoskan. Kosongkan untuk guna alamat laman ini.">
             <input
               id="s-base"
               className="input"
@@ -102,9 +113,50 @@ export function SettingsPage() {
               onChange={(e) => setBase(e.target.value)}
             />
           </Field>
-          <p className="mt-3 rounded-2xl bg-white/60 p-3 text-[13px] text-muted">
-            QR akan membuka: <span className="font-semibold text-ink [overflow-wrap:anywhere]">{scanBase({ ...settings, scanBase: base })}#/a/…</span>
-          </p>
+
+          <div className="mt-3 rounded-2xl bg-white/65 p-3">
+            <p className="text-[12px] font-medium text-muted">QR akan membuka</p>
+            <p className="mt-0.5 break-all text-[14px] font-semibold text-ink">
+              {previewBase}
+              <span className="text-muted">#/a/…</span>
+            </p>
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <a className="btn btn-sm btn-light" href={previewBase} target="_blank" rel="noopener">
+                <ExternalLink size={15} /> Buka
+              </a>
+              <button className="btn btn-sm btn-light" onClick={async () => toast((await copyText(previewBase)) ? 'Pautan disalin' : 'Tidak dapat menyalin', 'info')}>
+                <Copy size={15} /> Salin
+              </button>
+              <a className="btn btn-sm btn-leaf col-span-2 sm:col-span-1" href={testUrl} target="_blank" rel="noopener" title="Buka paparan imbasan contoh di alamat ini">
+                <ScanLine size={15} /> Uji imbasan
+              </a>
+            </div>
+          </div>
+
+          {base.trim() && (
+            <div className="mt-3 rounded-2xl bg-white/45 p-3">
+              <p className="text-[12px] font-medium text-muted">Alamat laman ini</p>
+              <p className="mt-0.5 break-all text-[13px] text-ink">{defaultScanBase()}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button className="btn btn-sm btn-outline" onClick={() => setBase('')}>
+                  Guna alamat ini
+                </button>
+                <button className="btn btn-sm btn-outline" onClick={async () => toast((await copyText(defaultScanBase())) ? 'Pautan disalin' : 'Tidak dapat menyalin', 'info')}>
+                  <Copy size={14} /> Salin
+                </button>
+              </div>
+            </div>
+          )}
+
+          {baseValid && usesCustomBase({ ...settings, scanBase: base }) && (
+            <p className="mt-3 flex gap-2 rounded-2xl border border-sky-300/60 bg-sky-50/80 p-3 text-[13px] text-sky-950">
+              <Info size={17} className="mt-0.5 flex-none" />
+              <span>
+                Sistem Daftar Aset ini mesti dihoskan di alamat di atas. Tekan <b>Uji imbasan</b>: jika keluar kad "Aset berdaftar", QR berfungsi. Jika keluar laman lain, QR tidak akan menunjukkan maklumat aset.
+              </span>
+            </p>
+          )}
+          {!baseValid && <p className="mt-3 text-[13px] font-medium text-red-700">Pautan mesti bermula dengan https://</p>}
           {isLocalBase({ ...settings, scanBase: base }) && (
             <p className="mt-3 flex gap-2 rounded-2xl border border-amber-300/60 bg-amber-50/80 p-3 text-[13px] text-amber-900">
               <AlertTriangle size={17} className="mt-0.5 flex-none" />
