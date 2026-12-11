@@ -1,7 +1,9 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'motion/react'
-import { Printer, CheckSquare, Square, Minus, Plus as PlusIcon, Search, Scissors, FileText, Plus } from 'lucide-react'
+import { Printer, CheckSquare, Square, Minus, Plus as PlusIcon, Search, Scissors, FileText, Plus, FileDown, Loader2 } from 'lucide-react'
+import { buildTagsPdf } from '../lib/pdf'
+import { saveBlob, stamp } from '../lib/exporters'
 import { useStore } from '../lib/store'
 import { go } from '../lib/router'
 import { TAG_SIZES, type Asset, type Settings, type TagSize } from '../lib/types'
@@ -16,6 +18,7 @@ export function PrintPage({ preselect }: { preselect: string[] }) {
   const [cut, setCut] = useState(true)
   const [start, setStart] = useState(1)
   const [q, setQ] = useState('')
+  const [pdfBusy, setPdfBusy] = useState('')
   const [sel, setSel] = useState<Set<string>>(() => new Set(preselect.length ? preselect.filter((id) => assets.some((a) => a.id === id)) : assets.map((a) => a.id)))
 
   const per = TAG_SIZES[size].perPage
@@ -56,6 +59,28 @@ export function PrintPage({ preselect }: { preselect: string[] }) {
     }
   }
 
+  async function savePdf() {
+    if (!total) {
+      toast('Pilih sekurang-kurangnya satu aset', 'warn')
+      return
+    }
+    setPdfBusy('Menyediakan PDF…')
+    try {
+      const blob = await buildTagsPdf(settings, {
+        size,
+        slots: pages.flat(),
+        cut,
+        onProgress: (d, n) => setPdfBusy(`Menjana tag ${Math.min(d + 1, n)}/${n}`)
+      })
+      saveBlob(`tag-aset-${size === 'large' ? 'besar-' : ''}${stamp()}.pdf`, blob)
+      toast('PDF disimpan, sedia untuk dicetak')
+    } catch {
+      toast('Gagal menjana PDF', 'warn')
+    } finally {
+      setPdfBusy('')
+    }
+  }
+
   if (!assets.length) {
     return (
       <div>
@@ -73,6 +98,9 @@ export function PrintPage({ preselect }: { preselect: string[] }) {
   return (
     <div>
       <PageTitle eyebrow="Kertas A4 · garis potong disediakan" title="Cetak" accent="tag">
+        <button className="btn btn-light" onClick={savePdf} disabled={!total || !!pdfBusy}>
+          {pdfBusy ? <Loader2 size={18} className="animate-spin" /> : <FileDown size={18} />} {pdfBusy || 'Simpan PDF'}
+        </button>
         <button className="btn btn-leaf" onClick={doPrint} disabled={!total}>
           <Printer size={18} /> Cetak {total} tag
         </button>
@@ -204,11 +232,16 @@ export function PrintPage({ preselect }: { preselect: string[] }) {
           ) : (
             <p className="py-16 text-center text-muted">Pilih aset untuk melihat pratonton.</p>
           )}
-          <button className="btn btn-leaf mt-5 w-full !min-h-[3.2rem] text-base" onClick={doPrint} disabled={!total}>
-            <Printer size={19} /> Cetak sekarang
-          </button>
+          <div className="mt-5 grid gap-2 sm:grid-cols-2">
+            <button className="btn btn-leaf !min-h-[3.2rem] text-base" onClick={savePdf} disabled={!total || !!pdfBusy}>
+              {pdfBusy ? <Loader2 size={19} className="animate-spin" /> : <FileDown size={19} />} {pdfBusy || 'Simpan PDF siap cetak'}
+            </button>
+            <button className="btn btn-light !min-h-[3.2rem] text-base" onClick={doPrint} disabled={!total}>
+              <Printer size={19} /> Cetak terus
+            </button>
+          </div>
           <p className="mt-3 text-center text-[12px] leading-relaxed text-muted">
-            Dalam tetingkap cetak: pilih kertas A4, skala 100% (Actual size) dan matikan "Headers and footers". Untuk PDF, pilih "Save as PDF".
+            PDF A4 dengan saiz tag tepat ({TAG_SIZES[size].w} × {TAG_SIZES[size].h} mm). Bila mencetak, pilih skala 100% (Actual size), bukan "Fit to page".
           </p>
         </Reveal>
       </div>

@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'motion/react'
-import { Download, Share, IdCard, QrCode, FileSpreadsheet, DatabaseBackup, CheckSquare, Square, Search, Loader2 } from 'lucide-react'
+import { Download, Share, IdCard, QrCode, FileSpreadsheet, DatabaseBackup, CheckSquare, Square, Search, Loader2, FileDown } from 'lucide-react'
+import { buildTagsPdf } from '../lib/pdf'
 import { useStore, exportJSON } from '../lib/store'
 import { TAG_SIZES, type TagSize } from '../lib/types'
 import { assetsCsv, canShareFiles, fileBase, qrPng, saveBlob, shareFiles, stamp, tagPng, zipFiles, type OutFile } from '../lib/exporters'
 import { Sheet, spring, useToast } from './ui'
 
-type Format = 'tag' | 'qr' | 'csv' | 'json'
+type Format = 'pdf' | 'tag' | 'qr' | 'csv' | 'json'
 
 const FORMATS: { key: Format; label: string; hint: string; Icon: typeof IdCard }[] = [
+  { key: 'pdf', label: 'PDF siap cetak (A4)', hint: 'Semua tag dalam satu PDF, saiz tepat dengan garis potong', Icon: FileDown },
   { key: 'tag', label: 'Tag siap cetak', hint: 'PNG 300 dpi, satu fail setiap aset', Icon: IdCard },
   { key: 'qr', label: 'QR sahaja', hint: 'PNG 1200 px, untuk tampal di mana-mana', Icon: QrCode },
   { key: 'csv', label: 'Senarai Excel', hint: 'Satu fail CSV, buka dengan Excel / Sheets', Icon: FileSpreadsheet },
@@ -27,7 +29,7 @@ export function SaveSheet({ open, onClose, ids }: Props) {
   const { assets, settings } = useStore()
   const toast = useToast()
   const [sel, setSel] = useState<Set<string>>(new Set())
-  const [fmt, setFmt] = useState<Format>('tag')
+  const [fmt, setFmt] = useState<Format>('pdf')
   const [size, setSize] = useState<TagSize>('standard')
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState<string>('')
@@ -52,6 +54,13 @@ export function SaveSheet({ open, onClose, ids }: Props) {
 
   async function build(): Promise<OutFile[]> {
     const d = stamp()
+    if (fmt === 'pdf')
+      return [
+        {
+          name: `tag-aset-${size === 'large' ? 'besar-' : ''}${d}.pdf`,
+          blob: await buildTagsPdf(settings, { size, slots: chosen, cut: true, onProgress: (x, n) => setBusy(`Menjana tag ${Math.min(x + 1, n)}/${n}`) })
+        }
+      ]
     if (fmt === 'csv') return [{ name: `senarai-aset-${d}.csv`, blob: assetsCsv(chosen, settings) }]
     if (fmt === 'json') return [{ name: `sandaran-aset-${d}.json`, blob: new Blob([exportJSON(chosen.map((a) => a.id))], { type: 'application/json' }) }]
     const out: OutFile[] = []
@@ -149,7 +158,7 @@ export function SaveSheet({ open, onClose, ids }: Props) {
         {FORMATS.map(({ key, label, hint, Icon }) => {
           const on = fmt === key
           return (
-            <button key={key} role="radio" aria-checked={on} onClick={() => setFmt(key)} className="relative rounded-[18px] border border-white/80 bg-white/40 p-3 text-left">
+            <button key={key} role="radio" aria-checked={on} onClick={() => setFmt(key)} className={`relative rounded-[18px] border border-white/80 bg-white/40 p-3 text-left ${key === 'pdf' ? 'col-span-2' : ''}`}>
               {on && <motion.span layoutId="fmt-card" className="absolute inset-0 rounded-[18px] bg-white ring-2 ring-leaf-500" transition={spring} />}
               <span className="relative flex items-start gap-2.5">
                 <Icon size={20} className={on ? 'mt-0.5 flex-none text-leaf-700' : 'mt-0.5 flex-none text-muted'} />
@@ -163,7 +172,7 @@ export function SaveSheet({ open, onClose, ids }: Props) {
         })}
       </div>
 
-      {fmt === 'tag' && (
+      {(fmt === 'tag' || fmt === 'pdf') && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <span className="text-[13px] text-muted">Saiz tag</span>
           <div className="seg" role="group" aria-label="Saiz tag">
@@ -179,18 +188,18 @@ export function SaveSheet({ open, onClose, ids }: Props) {
         </div>
       )}
 
-      <div className={`mt-5 grid gap-2 ${shareOk && (fmt === 'tag' || fmt === 'qr') ? 'grid-cols-2' : ''}`}>
+      <div className={`mt-5 grid gap-2 ${shareOk && fmt !== 'csv' && fmt !== 'json' ? 'grid-cols-2' : ''}`}>
         <button className="btn btn-leaf !min-h-[3.1rem]" disabled={!!busy || !chosen.length} onClick={() => run('save')}>
           {busy ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
           {busy || `Simpan ${chosen.length} aset${multi ? ' (ZIP)' : ''}`}
         </button>
-        {shareOk && (fmt === 'tag' || fmt === 'qr') && (
+        {shareOk && fmt !== 'csv' && fmt !== 'json' && (
           <button className="btn btn-light !min-h-[3.1rem]" disabled={!!busy || !chosen.length} onClick={() => run('share')}>
             <Share size={18} /> Kongsi / Galeri
           </button>
         )}
       </div>
-      <p className="mt-3 text-center text-[12px] text-muted">Untuk PDF, guna halaman Cetak tag dan pilih "Save as PDF".</p>
+      <p className="mt-3 text-center text-[12px] text-muted">Bila mencetak PDF, pilih skala 100% (Actual size), bukan "Fit to page", supaya saiz tag tepat.</p>
     </Sheet>
   )
 }
