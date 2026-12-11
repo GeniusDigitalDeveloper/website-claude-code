@@ -35,6 +35,9 @@ pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8
 .open:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .sub{color:var(--muted);font-size:.8rem;margin:12px 0 0}.sub a{color:var(--maroon)}
 figcaption{font-size:.78rem;color:var(--muted);margin-top:6px;text-align:center}
+.dl{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;font:600 .85rem var(--sans);padding:10px 14px;border-radius:8px;border:0;background:var(--maroon);color:#fff;cursor:pointer}
+.dl:hover{filter:brightness(1.12)}.dl:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.dl[disabled]{opacity:.7;cursor:progress}
+.dl-msg{font-size:.75rem;color:var(--muted);text-align:center;margin-top:4px;min-height:1em}
 </style>
 <div class="wrap">
 <header><div class="eyebrow">Kompleks Anak Yatim Permata Camar</div><h1>Buku Preview &amp; Kod</h1>
@@ -49,4 +52,14 @@ tabs.forEach((b,i)=>{b.onclick=()=>show(b);b.onkeydown=e=>{let j=e.key==='ArrowR
 document.querySelectorAll('.copy').forEach(btn=>btn.onclick=()=>{const lbl=btn.textContent;const pre=btn.dataset.t?btn.closest('.lk').querySelector('.lk-t a'):document.getElementById(btn.dataset.c);const txt=btn.dataset.t||pre.textContent;const done=m=>{btn.textContent=m;setTimeout(()=>btn.textContent=lbl,2000)};
  const sel=()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);done('Dipilih, tekan Ctrl/⌘+C')};
  try{navigator.clipboard.writeText(txt).then(()=>done('Disalin ✓'),sel)}catch(e){sel()}});
+/* Muat turun gambar: capability downloads (pengesahan oleh pelayar/aplikasi Claude) */
+const dlP=(window.claude&&claude.use)?claude.use('downloads').catch(()=>null):Promise.resolve(null);let DL=null;dlP.then(d=>{DL=d});
+document.querySelectorAll('.dl').forEach(btn=>{const lbl=btn.querySelector('span'),orig=lbl.textContent;const msg=document.createElement('div');msg.className='dl-msg';btn.after(msg);
+ btn.onclick=async()=>{const src=btn.dataset.src||btn.closest('figure').querySelector('img').src;msg.textContent='';
+  const dl=DL||await dlP;
+  if(!dl){window.open(src,'_blank','noopener');msg.textContent='Gambar dibuka: tekan lama (telefon) atau klik kanan → Simpan imej.';return}
+  btn.disabled=true;lbl.textContent='Menyediakan fail…';
+  try{const blob=await (await fetch(src)).blob();await dl.save({filename:btn.dataset.name,data:blob});msg.textContent='Disimpan ✓'}
+  catch(e){const c=e&&e.code;msg.textContent=c==='declined'?'Dibatalkan.':c==='rate_limited'?'Tunggu sekejap, kemudian cuba lagi.':c==='host_unavailable'?'Aplikasi ini tidak boleh simpan fail: buka buku dalam pelayar.':'Tidak dapat simpan di sini: buka buku dalam pelayar atau komputer.'}
+  finally{btn.disabled=false;lbl.textContent=orig}}});
 </script>

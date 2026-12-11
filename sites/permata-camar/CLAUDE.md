@@ -9,6 +9,9 @@ Selepas setiap perubahan, besar atau kecil, terbitkan semula buku preview dan be
   (tangkapan skrin `index.jpg`, `index-m.jpg`, `admin.jpg` dalam `tools/buku/`; ambil semula dengan Playwright selepas perubahan visual,
   dan sekat SDK Firebase serta semua permintaan bukan-GET supaya tiada tulisan ke pangkalan data).
 - Ustaz tidak mahu muat turun fail: lihat dan salin dalam buku preview sahaja.
+- Butang **Muat turun** di bawah setiap gambar Pratonton (2026-12-11; ustaz minta). Artifact declare capabilities `downloads` + `assets`.
+  Poster = PNG resolusi penuh dalam storan artifact; peta di `tools/buku/assets.json` (jpg pratonton -> /_blob/ url + nama fail).
+  Poster BAHARU/diubah: muat naik PNG (Artifact publish asset:true, url artifact buku) -> tambah ke assets.json -> bina & terbit semula.
 
 ## WAJIB: auto deploy selepas SETIAP kemas kini (izin tetap ustaz, jangan tanya)
 Selepas setiap perubahan pada index.html/admin.html: uji (Playwright, tiada ralat skrip), salin ke `hosting/public/`,
