@@ -106,18 +106,24 @@ export async function renderTag(asset: Asset, settings: Settings, size: TagSize)
   const pad = 3 * MM
   const logo = 3.4 * MM
   const ly = (hh - logo) / 2
-  ctx.fillStyle = '#ffffff'
+  // Logo permata (sama dengan ikon aplikasi)
   const u = logo / 24
-  for (const [x, y, w, h] of [
-    [3, 3, 7, 7],
-    [14, 3, 7, 7],
-    [3, 14, 7, 7],
-    [14, 14, 3, 3],
-    [18, 18, 3, 3]
-  ]) {
-    rr(ctx, pad + x * u, ly + y * u, w * u, h * u, 1.4 * u)
-    ctx.fill()
+  const at = (x: number, y: number): [number, number] => [pad + x * u, ly + y * u]
+  const line = (...p: [number, number][]) => {
+    ctx.beginPath()
+    p.forEach(([x, y], i) => (i ? ctx.lineTo(at(x, y)[0], at(x, y)[1]) : ctx.moveTo(at(x, y)[0], at(x, y)[1])))
   }
+  line([6, 3.5], [18, 3.5], [22.5, 9.5], [12, 21.5], [1.5, 9.5])
+  ctx.closePath()
+  ctx.fillStyle = '#ffffff'
+  ctx.fill()
+  ctx.strokeStyle = '#047857'
+  ctx.lineWidth = 1.3 * u
+  ctx.lineJoin = 'round'
+  line([1.5, 9.5], [22.5, 9.5])
+  ctx.stroke()
+  line([10, 3.5], [7.6, 9.5], [12, 21.5], [16.4, 9.5], [14, 3.5])
+  ctx.stroke()
 
   // Lencana "Aset berdaftar"
   ctx.font = `600 ${s.flag * PT}px ${FONT}`

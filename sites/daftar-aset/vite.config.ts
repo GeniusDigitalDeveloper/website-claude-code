@@ -33,9 +33,10 @@ function manifest(): Plugin {
             background_color: '#ecfdf5',
             theme_color: '#047857',
             icons: [
-              { src: `${base}icons/icon-192.png`, sizes: '192x192', type: 'image/png' },
-              { src: `${base}icons/icon-512.png`, sizes: '512x512', type: 'image/png' },
-              { src: `${base}icons/icon-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+              { src: `${base}icons/permata-192.png`, sizes: '192x192', type: 'image/png', purpose: 'any' },
+              { src: `${base}icons/permata-512.png`, sizes: '512x512', type: 'image/png', purpose: 'any' },
+              { src: `${base}icons/permata-maskable-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+              { src: `${base}icons/permata.svg`, sizes: 'any', type: 'image/svg+xml', purpose: 'any' }
             ]
           },
           null,

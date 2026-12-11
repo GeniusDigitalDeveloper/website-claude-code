@@ -60,7 +60,7 @@ export function ScanView({ payload }: { payload: string }) {
         {/* Kepala */}
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={spring} className="mb-4 flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <img src={`${import.meta.env.BASE_URL}icons/logo.svg`} alt="" className="h-9 w-9 flex-none rounded-xl shadow-md" />
+            <img src={`${import.meta.env.BASE_URL}icons/permata.svg`} alt="" className="h-9 w-9 flex-none rounded-xl shadow-md" />
             <div className="min-w-0">
               <p className="line-clamp-2 text-[15px] font-semibold leading-tight text-ink">{d.org || 'Daftar Aset'}</p>
               <p className="text-xs text-muted">Maklumat aset</p>

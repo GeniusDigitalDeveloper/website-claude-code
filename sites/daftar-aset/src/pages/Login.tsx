@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { Eye, EyeOff, Loader2, LogIn, QrCode, ShieldCheck } from 'lucide-react'
+import { Eye, EyeOff, Loader2, LogIn, ShieldCheck } from 'lucide-react'
 import { spring } from '../components/ui'
 
 /** Log masuk admin: akaun E-mel/Kata Laluan SEDIA ADA dalam Firebase Authentication (projek permata-camar). */
@@ -46,9 +46,11 @@ export function Login({ checking }: { checking: boolean }) {
         className="glass-panel w-full max-w-[400px] rounded-[32px] p-6 sm:p-8"
       >
         <div className="mb-6 flex items-center gap-3">
-          <span className="grid h-14 w-14 flex-none place-items-center rounded-[20px] bg-gradient-to-br from-leaf-600 to-leaf-800 text-white shadow-lg">
-            <QrCode size={28} aria-hidden />
-          </span>
+          <img
+            src={`${import.meta.env.BASE_URL}icons/permata.svg`}
+            alt=""
+            className="h-14 w-14 flex-none rounded-[18px] shadow-lg shadow-leaf-900/20"
+          />
           <div>
             <h1 className="display text-[2rem] leading-none text-ink">
               Daftar <em>Aset</em>
