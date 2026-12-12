@@ -1139,23 +1139,43 @@
           </div>
         </div>
 
-        <!-- Senarai Kunci Aktif -->
+        <!-- Senarai Kunci Aktif: MENGIKUT BULAN -->
         <div class="glass-card p-5 sm:p-6 rounded-2xl space-y-4">
-          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div>
               <h4 class="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
                 <i data-lucide="shield-alert" class="w-4 h-4 text-rose-500"></i>
-                <span>Senarai Kunci Bilik Aktif (Bilik Telah Ditempah)</span>
+                <span>Senarai Kunci Bilik Aktif Mengikut Bulan</span>
               </h4>
-              <p class="text-xs text-slate-500 mt-0.5">Memadamkan kunci di bawah akan membuka bilik pada kalendar awam semula menjadi hijau cerah secara masa nyata.</p>
+              <p class="text-xs text-slate-500 mt-0.5">Tanda bilik yang hendak dibuka, kemudian tekan <strong>Buka Bilik Dipilih</strong>. Bilik yang dibuka terus jadi hijau cerah di kalendar awam.</p>
             </div>
-            <button onclick="handleReleaseAllLocks()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold flex items-center gap-1.5 transition">
-              <i data-lucide="lock-open" class="w-3.5 h-3.5 text-emerald-600"></i>
-              <span>Buka Keseluruhan Kunci (Hijau Cerah)</span>
-            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="changeMonthLockView(-1)" aria-label="Bulan sebelum" class="p-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+              <span id="mlMonthLabel" class="min-w-[140px] text-center text-sm font-bold text-slate-900">-</span>
+              <button type="button" onclick="changeMonthLockView(1)" aria-label="Bulan seterusnya" class="p-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            </div>
           </div>
 
-          <div id="adminLocksListContainer" class="space-y-3">
+          <!-- Bulan yang ada kunci (lompat terus) -->
+          <div id="mlMonthChips" class="flex flex-wrap gap-1.5"></div>
+
+          <!-- 6 bilik bagi bulan dipilih -->
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-700">Bilik dikunci pada bulan ini:</span>
+            <div class="flex items-center gap-1.5 text-[11px]">
+              <button type="button" onclick="mlSelectRooms('LOCKED')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300">Tanda Semua</button>
+              <button type="button" onclick="mlSelectRooms('NONE')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300">Kosongkan</button>
+            </div>
+          </div>
+          <div id="mlRoomRows" class="space-y-2"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <button type="button" onclick="mlUnlockSelected()" class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition active:scale-95">
+              <i data-lucide="lock-open" class="w-4 h-4"></i><span>Buka Bilik Dipilih (Bulan Ini)</span>
+            </button>
+            <button type="button" onclick="mlUnlockWholeMonth()" class="px-4 py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition active:scale-95">
+              <i data-lucide="lock-open" class="w-4 h-4 text-emerald-600"></i><span>Buka Semua Bilik (Bulan Ini)</span>
+            </button>
           </div>
         </div>
 
@@ -3061,6 +3081,7 @@
         rtdb.ref('admin_locks/' + lockId).set(newLockRecord);
       }
 
+      ML.year = Number(start.slice(0, 4)); ML.month = Number(start.slice(5, 7)) - 1; // senarai bawah ikut bulan kunci baharu
       resetLockFormDates();
       renderAdminLocksList();
       renderAdminMainCalendar();
@@ -3068,44 +3089,143 @@
       showToast("Kunci bilik berjaya didaftarkan ke Firebase (Merah Pudar)!", "success");
     }
 
-    function renderAdminLocksList() {
-      const container = document.getElementById('adminLocksListContainer');
-      if (!container) return;
-      container.innerHTML = '';
-
-      const activeLocks = AdminState.adminLocks.filter(l => !l.is_released);
-      if (activeLocks.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 italic py-4 text-center">Tiada kunci bilik aktif pada masa ini. Semua bilik berstatus Belum Ditempah (Hijau Cerah).</p>`;
-        return;
+    // ===== SENARAI KUNCI MENGIKUT BULAN =====
+    // Format rekod admin_locks dikekalkan: {id, room_ids, room_id, start_date, end_date, reason, is_released, created_at}.
+    // Makna tarikh sama seperti Panel Awam: start==end -> satu hari; selain itu [start, end) (end tidak termasuk).
+    const ML = { year: new Date().getFullYear(), month: new Date().getMonth(), selected: new Set() };
+    const mlPad = (n) => String(n).padStart(2, '0');
+    const mlStr = (d) => `${d.getUTCFullYear()}-${mlPad(d.getUTCMonth() + 1)}-${mlPad(d.getUTCDate())}`;
+    const mlDate = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+    const mlAdd = (s, n) => { const d = mlDate(s); d.setUTCDate(d.getUTCDate() + n); return mlStr(d); };
+    const mlAllRoomIds = () => AdminState.rooms.map(r => r.id);
+    const mlRoomName = (id) => (AdminState.rooms.find(r => r.id === id) || {}).name || id;
+    const mlFmt = (s) => `${Number(s.slice(8))} ${malaysiaMonthNames[Number(s.slice(5, 7)) - 1].slice(0, 3)}`;
+    function mlRoomsOf(l) {
+      if (Array.isArray(l.room_ids) && l.room_ids.length) return l.room_ids.slice();
+      if (!l.room_id || l.room_id === 'ALL') return mlAllRoomIds();
+      return [l.room_id];
+    }
+    function mlRangeOf(l) { const s = l.start_date, e = l.end_date || s; return [s, e <= s ? mlAdd(s, 1) : e]; }
+    function mlMakeRecord(rooms, s, eExcl) {
+      const all = rooms.length === AdminState.rooms.length;
+      return {
+        id: `lock_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        room_ids: rooms, room_id: all ? 'ALL' : rooms[0],
+        start_date: s, end_date: (mlAdd(s, 1) === eExcl) ? s : eExcl,
+        reason: 'Bilik Telah Ditempah', is_released: false, created_at: new Date().toISOString()
+      };
+    }
+    function mlMonthBounds(y = ML.year, m = ML.month) {
+      const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+      return [`${y}-${mlPad(m + 1)}-01`, `${y}-${mlPad(m + 1)}-${mlPad(last)}`];
+    }
+    function mlLockedRanges(roomId, from, to) {
+      const r = [];
+      for (let d = from; d <= to; d = mlAdd(d, 1)) {
+        if (!isRoomLockedOnSingleDate(d, roomId)) continue;
+        const last = r[r.length - 1];
+        if (last && mlAdd(last[1], 1) === d) last[1] = d; else r.push([d, d]);
       }
-
-      activeLocks.forEach(l => {
-        const div = document.createElement('div');
-        div.className = "p-3.5 rounded-xl bg-slate-50 border border-rose-200 flex items-center justify-between gap-3 text-xs";
-        
-        let roomsLabel = 'Semua Bilik (ALL)';
-        if (Array.isArray(l.room_ids) && l.room_ids.length > 0 && l.room_ids.length < 6) {
-          roomsLabel = l.room_ids.map(id => AdminState.rooms.find(r => r.id === id)?.name || id).join(', ');
-        }
-
-        div.innerHTML = `
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-rose-300"></span>
-              <strong class="text-slate-900">${roomsLabel}</strong>
-              <span class="text-[10px] px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">Bilik Telah Ditempah</span>
-            </div>
-            <p class="text-[11px] text-slate-500 font-mono mt-1">${l.start_date} hingga ${l.end_date}</p>
-          </div>
-          <button onclick="handleDeleteSingleLock('${l.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold transition flex items-center gap-1">
-            <i data-lucide="lock-open" class="w-3.5 h-3.5 text-emerald-600"></i>
-            <span>Buka Kunci (Hijau)</span>
-          </button>
-        `;
-        container.appendChild(div);
+      return r;
+    }
+    function mlMonthsWithLocks() { // {'2026-11': bilangan bilik-hari}
+      const map = {};
+      AdminState.adminLocks.forEach(l => {
+        if (l.is_released) return;
+        const [s, e] = mlRangeOf(l), n = mlRoomsOf(l).length;
+        for (let d = s; d < e; d = mlAdd(d, 1)) { const k = d.slice(0, 7); map[k] = (map[k] || 0) + n; }
       });
+      return map;
+    }
+
+    // Buka bilik `rooms` pada tarikh from..to (inklusif). Rekod yang merentas dipecah supaya bahagian lain kekal dikunci.
+    function mlPlanUnlock(rooms, from, to) {
+      const toExcl = mlAdd(to, 1), removeIds = [], add = [];
+      AdminState.adminLocks.forEach(l => {
+        if (l.is_released) return;
+        const lr = mlRoomsOf(l), [s, e] = mlRangeOf(l);
+        if (!lr.some(r => rooms.includes(r)) || e <= from || s >= toExcl) return;
+        removeIds.push(l.id);
+        const keep = lr.filter(r => !rooms.includes(r));
+        if (s < from) add.push(mlMakeRecord(lr, s, from));
+        const os = s > from ? s : from, oe = e < toExcl ? e : toExcl;
+        if (keep.length && os < oe) add.push(mlMakeRecord(keep, os, oe));
+        if (e > toExcl) add.push(mlMakeRecord(lr, toExcl, e));
+      });
+      return { removeIds, add };
+    }
+    function mlUnlock(rooms, from, to, msg) {
+      const { removeIds, add } = mlPlanUnlock(rooms, from, to);
+      if (!removeIds.length) { showToast('Tiada kunci untuk dibuka.', 'info'); return; }
+      const upd = {};
+      removeIds.forEach(id => { upd[id] = null; });
+      add.forEach(r => { upd[r.id] = r; });
+      AdminState.adminLocks = AdminState.adminLocks.filter(l => !removeIds.includes(l.id)).concat(add);
+      rooms.forEach(r => ML.selected.delete(r));
+      renderAdminLocksList(); renderAdminMainCalendar(); updateDashboardMetrics();
+      const done = () => showToast(msg, 'success');
+      if (rtdb) rtdb.ref('admin_locks').update(upd).then(done).catch(() => showToast('Gagal simpan ke Firebase. Sila cuba lagi.', 'error'));
+      else done();
+    }
+    function mlUnlockSelected() {
+      const rooms = [...ML.selected];
+      if (!rooms.length) { showToast('Sila tanda bilik yang hendak dibuka.', 'warning'); return; }
+      const [ms, me] = mlMonthBounds();
+      mlUnlock(rooms, ms, me, `${rooms.length === 6 ? 'Semua bilik' : rooms.map(mlRoomName).join(', ')} dibuka untuk ${malaysiaMonthNames[ML.month]} ${ML.year}.`);
+    }
+    function mlUnlockWholeMonth() {
+      const [ms, me] = mlMonthBounds();
+      if (!confirm(`Buka SEMUA bilik untuk ${malaysiaMonthNames[ML.month]} ${ML.year}?`)) return;
+      mlUnlock(mlAllRoomIds(), ms, me, `Semua bilik dibuka untuk ${malaysiaMonthNames[ML.month]} ${ML.year}.`);
+    }
+    function mlUnlockRange(roomId, from, to) {
+      mlUnlock([roomId], from, to, `${mlRoomName(roomId)} dibuka (${mlFmt(from)}${from === to ? '' : ' - ' + mlFmt(to)}).`);
+    }
+    function changeMonthLockView(step, y, m) {
+      if (y !== undefined) { ML.year = y; ML.month = m; }
+      else { ML.month += step; if (ML.month < 0) { ML.month = 11; ML.year--; } if (ML.month > 11) { ML.month = 0; ML.year++; } }
+      ML.selected = new Set();
+      renderAdminLocksList();
+    }
+    function mlSelectRooms(mode) {
+      const [ms, me] = mlMonthBounds();
+      ML.selected = new Set(mode === 'LOCKED' ? mlAllRoomIds().filter(id => mlLockedRanges(id, ms, me).length) : []);
+      renderAdminLocksList();
+    }
+    function mlToggleRoom(id) { ML.selected.has(id) ? ML.selected.delete(id) : ML.selected.add(id); renderAdminLocksList(); }
+
+    function renderAdminLocksList() {
+      const box = document.getElementById('mlRoomRows');
+      if (!box) return;
+      document.getElementById('mlMonthLabel').innerText = `${malaysiaMonthNames[ML.month]} ${ML.year}`;
+      const cur = `${ML.year}-${mlPad(ML.month + 1)}`, months = mlMonthsWithLocks();
+      const chips = Object.keys(months).sort();
+      document.getElementById('mlMonthChips').innerHTML = chips.length ? chips.map(k => {
+        const [y, m] = k.split('-').map(Number), on = k === cur;
+        return `<button type="button" onclick="changeMonthLockView(0, ${y}, ${m - 1})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${on ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">${malaysiaMonthNames[m - 1].slice(0, 3)} ${y}</button>`;
+      }).join('') : '<span class="text-[11px] text-slate-400 italic">Tiada kunci bilik aktif.</span>';
+      const [ms, me] = mlMonthBounds();
+      box.innerHTML = AdminState.rooms.map(r => {
+        const ranges = mlLockedRanges(r.id, ms, me), sel = ML.selected.has(r.id);
+        const tags = ranges.length ? ranges.map(([a, b]) => `<span class="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-semibold">${a === b ? mlFmt(a) : mlFmt(a) + ' - ' + mlFmt(b)}<button type="button" onclick="mlUnlockRange('${r.id}','${a}','${b}')" aria-label="Buka ${r.name} ${a}" class="px-1.5 rounded bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200">Buka</button></span>`).join('')
+          : '<span class="text-[11px] text-emerald-700 font-semibold">Tiada kunci (Belum Ditempah)</span>';
+        return `<div class="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-xl border ${sel ? 'border-rose-400 bg-rose-50/50' : 'border-slate-200 bg-white'}">
+            <label class="flex items-center gap-2 min-w-[140px] ${ranges.length ? 'cursor-pointer' : 'opacity-60'} select-none">
+              <input type="checkbox" ${sel ? 'checked' : ''} ${ranges.length ? '' : 'disabled'} onchange="mlToggleRoom('${r.id}')" class="w-4 h-4 accent-rose-500">
+              <span class="w-2 h-2 rounded-full ${ranges.length ? 'bg-rose-500' : 'bg-emerald-500'}"></span>
+              <span class="text-xs font-bold text-slate-900">${r.name}</span>
+            </label>
+            <div class="flex flex-wrap gap-1.5">${tags}</div>
+          </div>`;
+      }).join('');
       if (window.lucide) lucide.createIcons();
     }
+    window.changeMonthLockView = changeMonthLockView;
+    window.mlSelectRooms = mlSelectRooms;
+    window.mlToggleRoom = mlToggleRoom;
+    window.mlUnlockSelected = mlUnlockSelected;
+    window.mlUnlockWholeMonth = mlUnlockWholeMonth;
+    window.mlUnlockRange = mlUnlockRange;
 
     function handleDeleteSingleLock(lockId) {
       AdminState.adminLocks = AdminState.adminLocks.filter(l => l.id !== lockId);
