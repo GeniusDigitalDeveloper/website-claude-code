@@ -216,6 +216,8 @@
         .reader.open { display:block; animation:fadeIn .25s ease; }
         .article-body { font-size:1.05rem; line-height:1.15; color:#292524; }
         .article-body p { margin:0 0 1.15rem; }
+        .article-body a { color:#1d4ed8; text-decoration:underline; text-underline-offset:2px; overflow-wrap:anywhere; cursor:pointer; }
+        .article-body a:hover { color:#1e3a8a; }
         .article-body > p:last-child { margin-bottom:0; }
         .nfig { margin:0 0 1rem; max-width:100%; }
         .nfig img { width:100%; display:block; border-radius:10px; }
@@ -1303,6 +1305,32 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         const pad2 = n => String(n).padStart(2, '0');
 
         /* ---------- Teks berita kaya: hanya <b>, <i>, <u> dibenarkan; semua lain dibuang ---------- */
+        /* ---------- Pautan dalam berita: URL dalam teks boleh diklik + perkataan berpautan dari admin ---------- */
+        function safeHref(v) {
+            v = String(v || '').trim();
+            if (!v) return '';
+            if (!/^(https?:|mailto:|tel:)/i.test(v)) {
+                if (/^www\./i.test(v) || /^[a-z0-9-]+(\.[a-z0-9-]+)+([\/?#]|$)/i.test(v)) v = 'https://' + v; else return '';
+            }
+            try { const u = new URL(v); return /^(https?:|mailto:|tel:)$/.test(u.protocol) ? u.href : ''; } catch (e) { return ''; }
+        }
+        const pcA = (href, inner) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
+        const LINK_RE = /([a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})|((?:https?:\/\/|www\.)[^\s<>"]+)|(\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|org|net|my|gov|edu|asia|info|io)(?:\.my)?\b(?:\/[^\s<>"]*)?)/gi;
+        function linkify(t) {
+            t = String(t || '');
+            let out = '', last = 0, m;
+            LINK_RE.lastIndex = 0;
+            while ((m = LINK_RE.exec(t))) {
+                let u = m[0];
+                for (;;) { const c = u.slice(-1); if (/[.,;:!?'"»]/.test(c) || (c === ')' && !u.includes('('))) u = u.slice(0, -1); else break; }
+                const href = m[1] ? 'mailto:' + u : safeHref(u);
+                if (!u || !href) { LINK_RE.lastIndex = m.index + m[0].length; continue; }
+                out += esc(t.slice(last, m.index)) + pcA(href, esc(u));
+                last = m.index + u.length; LINK_RE.lastIndex = last;
+            }
+            return out + esc(t.slice(last));
+        }
+        window.pcLinkify = linkify;
         function safeRich(html, fallback) {
             const tpl = document.createElement('template');
             tpl.innerHTML = String(html || '');
@@ -1321,6 +1349,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                     if (tag === 'B' || tag === 'STRONG') s.b = true;
                     if (tag === 'I' || tag === 'EM') s.i = true;
                     if (tag === 'U') s.u = true;
+                    if (tag === 'A') { const h = safeHref(n.getAttribute('href')); if (h) s.h = h; }
                     if (tag === 'FONT') { const f = fkey(n.getAttribute('face')); if (f) s.f = f; const c = toHex(n.getAttribute('color')); if (c) s.c = c; }
                     const css = n.style;
                     if (css) {
@@ -1335,9 +1364,9 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 });
             };
             walk(tpl.content, {});
-            if (!runs.length) return esc(fallback);
-            return runs.map(r => {
-                let h = esc(r.t);
+            if (!runs.length) return linkify(fallback);
+            const parts = runs.map(r => {
+                let h = r.h ? esc(r.t) : linkify(r.t);
                 if (r.u) h = `<u>${h}</u>`;
                 if (r.i) h = `<i>${h}</i>`;
                 if (r.b) h = `<b>${h}</b>`;
@@ -1345,8 +1374,18 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 if (r.f) { loadFont(r.f); st.push('font-family:' + fontStack(r.f)); }
                 if (r.z) st.push('font-size:' + r.z + 'pt');
                 if (r.c) st.push('color:' + r.c);
-                return st.length ? `<span style="${st.join(';')}">${h}</span>` : h;
-            }).join('');
+                h = st.length ? `<span style="${st.join(';')}">${h}</span>` : h;
+                return { h, a: r.h || '' };
+            });
+            /* perkataan berpautan bersebelahan (pautan sama) = satu pautan */
+            let out = '';
+            for (let k = 0; k < parts.length;) {
+                if (!parts[k].a) { out += parts[k++].h; continue; }
+                const a = parts[k].a; let inner = '';
+                while (k < parts.length && parts[k].a === a) inner += parts[k++].h;
+                out += pcA(a, inner);
+            }
+            return out;
         }
 
         /* ---------- Fon (senarai sama dengan panel admin) ---------- */
@@ -2079,7 +2118,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 return ` style="${st.join(';')}"`;
             };
             const bodyHtml = paras.length
-                ? paras.map((t, i) => figHtml(byAnchor[i] || []) + `<p${pStyle(i)}>${useRich ? safeRich(rich[i], t) : esc(t)}</p>`).join('') + figHtml(byAnchor[paras.length] || [])
+                ? paras.map((t, i) => figHtml(byAnchor[i] || []) + `<p${pStyle(i)}>${useRich ? safeRich(rich[i], t) : linkify(t)}</p>`).join('') + figHtml(byAnchor[paras.length] || [])
                 : figHtml(byAnchor[0] || []) + '<p class="text-stone-400 italic">Tiada kandungan.</p>';
             const waUrl = `https://wa.me/${waNumber(s.contactWhatsapp || '017-9588575')}`;
 

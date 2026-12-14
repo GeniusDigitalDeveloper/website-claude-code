@@ -151,3 +151,6 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 - Gambar admin: SEMUA format diterima (2026-12-14). pcDecodeImage dalam admin.html: pelayar dahulu, kemudian HEIC/HEIF (/lib/heic-to.js, sandaran /lib/heic2any.min.js),
   TIFF (/lib/UTIF.js + /lib/pako_inflate.min.js), RAW kamera (pratonton JPEG terbenam). Semua ditukar jadi JPG. Lib dimuat hanya bila perlu (self-host hosting/public/lib/).
   Gagal 1 fail tidak hentikan yang lain; mesej "Gambar X tidak dapat dibaca".
+- Pautan dalam berita (2026-12-14): laman awam (openNews) menjadikan URL/www/domain/e-mel dalam teks berita boleh diklik (linkify, tab baharu)
+  dan memaparkan perkataan berpautan dari admin (<a> dalam bodyRich, href disaring safeHref: http(s)/mailto/tel sahaja).
+  Admin: butang Pautan (ikon rantai) dalam reben / Ctrl+K -> #linkPop (Letak / Buang pautan). readRich/runsToHtml simpan run.h.

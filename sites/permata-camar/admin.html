@@ -94,6 +94,8 @@
         #nfRibbon .colbar { position:absolute; left:7px; right:16px; bottom:3px; height:3px; border-radius:2px; background:#000; }
         .pop { position:fixed; z-index:400; background:#fff; border:1px solid #e2dccf; border-radius:12px; box-shadow:0 20px 40px -12px rgba(0,0,0,.35); padding:8px; display:none; }
         .pop.open { display:block; }
+        #nfBody a { color:#1d4ed8; text-decoration:underline; text-underline-offset:2px; }
+        #linkPop .inp { width:100%; }
         .pop .sw { width:24px; height:24px; border-radius:6px; border:1px solid rgba(0,0,0,.18); cursor:pointer; }
         .pop .sw:hover { transform:scale(1.12); }
         .pop .case-i { display:block; width:100%; text-align:left; padding:8px 14px; font-size:13px; border-radius:8px; color:#292524; }
@@ -828,6 +830,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 <button type="button" class="rb" data-pop="colPop" onmousedown="event.preventDefault()" onclick="rbPop('colPop', this)" aria-label="Warna teks" title="Warna teks"><b style="font-size:15px">A</b><span class="colbar" id="colBar"></span><i class="fa-solid fa-caret-down" style="font-size:9px;margin-left:6px"></i></button>
                 <button type="button" class="rb" data-pop="casePop" onmousedown="event.preventDefault()" onclick="rbPop('casePop', this)" aria-label="Tukar huruf besar atau kecil" title="Tukar huruf besar / kecil"><b style="font-size:13px">Aa</b><i class="fa-solid fa-caret-down" style="font-size:9px"></i></button>
                 <button type="button" class="rb" onmousedown="event.preventDefault()" onclick="rbClear()" aria-label="Buang format" title="Buang semua format"><i class="fa-solid fa-eraser"></i></button>
+                <button type="button" class="rb" data-pop="linkPop" id="rbLinkBtn" onmousedown="event.preventDefault()" onclick="rbLinkOpen(this)" aria-label="Letak pautan pada perkataan" title="Letak pautan (Ctrl+K)"><i class="fa-solid fa-link"></i></button>
                 <span class="sep"></span>
                 <button type="button" class="rb" data-al="left" onmousedown="event.preventDefault()" onclick="rbAlign('left')" aria-label="Rata kiri" title="Rata kiri"><i class="fa-solid fa-align-left"></i></button><button type="button" class="rb" data-al="center" onmousedown="event.preventDefault()" onclick="rbAlign('center')" aria-label="Tengah" title="Tengah"><i class="fa-solid fa-align-center"></i></button><button type="button" class="rb" data-al="right" onmousedown="event.preventDefault()" onclick="rbAlign('right')" aria-label="Rata kanan" title="Rata kanan"><i class="fa-solid fa-align-right"></i></button><button type="button" class="rb" data-al="justify" onmousedown="event.preventDefault()" onclick="rbAlign('justify')" aria-label="Justify" title="Justify"><i class="fa-solid fa-align-justify"></i></button>
                 <button type="button" class="rb" data-pop="lhPop" onmousedown="event.preventDefault()" onclick="rbPop('lhPop', this)" aria-label="Jarak antara baris" title="Jarak antara baris"><i class="fa-solid fa-arrows-up-down"></i><i class="fa-solid fa-caret-down" style="font-size:9px"></i></button>
@@ -912,6 +915,15 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         <hr style="margin:6px 0;border-color:#eee6d4">
         <button type="button" class="case-i" id="lhSB" onmousedown="event.preventDefault()" onclick="rbSpace('sb')"><i class="fa-solid fa-arrow-up-from-line" style="width:18px"></i> Tambah ruang sebelum perenggan</button>
         <button type="button" class="case-i" id="lhSA" onmousedown="event.preventDefault()" onclick="rbSpace('sa')"><i class="fa-solid fa-arrow-down-from-line" style="width:18px"></i> Buang ruang selepas perenggan</button>
+    </div>
+    <div id="linkPop" class="pop" style="width:300px;padding:12px" role="dialog" aria-label="Letak pautan">
+        <label for="linkUrl" class="block text-[12px] font-semibold text-stone-700 mb-1"><i class="fa-solid fa-link text-gold-600 mr-1"></i> Tampal pautan (URL)</label>
+        <input id="linkUrl" class="inp !py-2 text-sm" placeholder="https://contoh.com" autocomplete="off" inputmode="url" onkeydown="if(event.key==='Enter'){event.preventDefault();rbLinkApply();}">
+        <p id="linkWord" class="text-[11px] text-stone-500 mt-1.5 truncate"></p>
+        <div class="mt-3 flex items-center gap-2">
+            <button type="button" onclick="rbLinkApply()" class="btn btn-primary btn-sm flex-1"><i class="fa-solid fa-check"></i> Letak Pautan</button>
+            <button type="button" id="linkRemove" onclick="rbLinkRemove()" class="btn btn-soft btn-sm" aria-label="Buang pautan" title="Buang pautan"><i class="fa-solid fa-link-slash"></i></button>
+        </div>
     </div>
     <div id="casePop" class="pop" style="width:230px">
         <button type="button" class="case-i" onmousedown="event.preventDefault()" onclick="rbCase('sentence')">Sentence case.</button>
@@ -2035,8 +2047,20 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             m = /^rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(v);
             return m ? '#' + [m[1], m[2], m[3]].map(x => Math.min(255, Number(x)).toString(16).padStart(2, '0')).join('') : undefined;
         };
+        /* Pautan: hanya http(s), mailto, tel. 'www.x' / 'x.com' -> https:// */
+        function pcSafeHref(v) {
+            v = String(v || '').trim();
+            if (!v) return '';
+            if (!/^(https?:|mailto:|tel:)/i.test(v)) {
+                if (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)) v = 'mailto:' + v;
+                else if (/^\+?\d[\d\s-]{6,}$/.test(v)) v = 'tel:' + v.replace(/[\s-]/g, '');
+                else if (/^www\./i.test(v) || /^[a-z0-9-]+(\.[a-z0-9-]+)+([\/?#:]|$)/i.test(v)) v = 'https://' + v;
+                else return '';
+            }
+            try { const u = new URL(v); return /^(https?:|mailto:|tel:)$/.test(u.protocol) ? u.href : ''; } catch (e) { return ''; }
+        }
         function runsToHtml(runs) {
-            const same = (l, r) => !!l.b === !!r.b && !!l.i === !!r.i && !!l.u === !!r.u && l.f === r.f && l.z === r.z && l.c === r.c;
+            const same = (l, r) => !!l.b === !!r.b && !!l.i === !!r.i && !!l.u === !!r.u && l.f === r.f && l.z === r.z && l.c === r.c && (l.h || '') === (r.h || '');
             const m = [];
             runs.forEach(r => { const l = m[m.length - 1]; if (l && same(l, r)) l.t += r.t; else m.push({ ...r }); });
             return m.map(r => {
@@ -2048,7 +2072,8 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 if (r.f && FONT_STACKS[r.f]) st.push('font-family:' + FONT_STACKS[r.f]);
                 if (r.z) st.push('font-size:' + r.z + 'pt');
                 if (r.c) st.push('color:' + r.c);
-                return st.length ? `<span style="${st.join(';')}">${h}</span>` : h;
+                h = st.length ? `<span style="${st.join(';')}">${h}</span>` : h;
+                return r.h ? `<a href="${esc(r.h)}" target="_blank" rel="noopener noreferrer">${h}</a>` : h;
             }).join('');
         }
         // Berjalan pada pokok DOM: pulangkan senarai perenggan (runs) dan kedudukan gambar (anchor = bilangan perenggan sebelumnya).
@@ -2076,6 +2101,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                     if (tag === 'B' || tag === 'STRONG') s.b = true;
                     if (tag === 'I' || tag === 'EM') s.i = true;
                     if (tag === 'U') s.u = true;
+                    if (tag === 'A') { const hh = pcSafeHref(n.getAttribute('href')); if (hh) s.h = hh; }
                     if (tag === 'FONT') {
                         const face = fontKey(n.getAttribute('face')); if (face) s.f = face;
                         const col = toHex(n.getAttribute('color')); if (col) s.c = col;
@@ -2201,6 +2227,43 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         window.rbColor = c => { if (/^#[0-9a-f]{6}$/i.test(c)) { applyInline('color', c.toLowerCase()); $('colBar').style.background = c; closePops(); } };
         window.rbToggle = c => withSel(() => { document.execCommand('styleWithCSS', false, false); document.execCommand(c); });
         window.rbClear = () => withSel(() => { document.execCommand('removeFormat'); });
+        /* ---------- Pautan pada perkataan (seperti Word: pilih perkataan -> Pautan -> tampal URL) ---------- */
+        const linkAtRange = r => { if (!r) return null; let n = r.startContainer; n = n.nodeType === 3 ? n.parentNode : n; const a = n && n.closest ? n.closest('a') : null; return a && bodyEl().contains(a) ? a : null; };
+        window.rbLinkOpen = function (btn) {
+            if (!lastRange || !inEditor(lastRange.startContainer)) { window.showNotification('Pilih (blok) perkataan dalam berita dahulu.', 'warn'); return; }
+            const a = linkAtRange(lastRange);
+            if (lastRange.collapsed && !a) { window.showNotification('Pilih (blok) perkataan yang hendak diletakkan pautan dahulu.', 'warn'); return; }
+            if ($('linkPop').classList.contains('open')) { closePops(); return; }
+            window.rbPop('linkPop', btn || $('rbLinkBtn'));
+            const word = lastRange.collapsed && a ? a.textContent : lastRange.toString();
+            $('linkWord').textContent = word.trim() ? 'Perkataan: “' + word.trim().slice(0, 60) + '”' : '';
+            $('linkUrl').value = a ? a.getAttribute('href') : '';
+            $('linkRemove').classList.toggle('hidden', !a);
+            setTimeout(() => { $('linkUrl').focus(); $('linkUrl').select(); }, 0);
+        };
+        window.rbLinkApply = function () {
+            const href = pcSafeHref($('linkUrl').value);
+            if (!href) { window.showNotification('Pautan tidak sah. Contoh: https://permatacamar.org', 'warn'); $('linkUrl').focus(); return; }
+            closePops();
+            withSel(sel => {
+                const a = linkAtRange(sel.getRangeAt(0));
+                if (sel.isCollapsed && a) { a.setAttribute('href', href); return; }
+                document.execCommand('createLink', false, href);
+            });
+            window.showNotification('Pautan diletakkan. Tekan Simpan untuk menerbitkan.');
+        };
+        window.rbLinkRemove = function () {
+            closePops();
+            withSel(sel => {
+                const r = sel.getRangeAt(0), a = linkAtRange(r);
+                if (sel.isCollapsed && a) { const rr = document.createRange(); rr.selectNodeContents(a); sel.removeAllRanges(); sel.addRange(rr); }
+                document.execCommand('unlink');
+            });
+            window.showNotification('Pautan dibuang.');
+        };
+        document.addEventListener('keydown', e => {
+            if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'k' || e.key === 'K') && inEditor(e.target)) { e.preventDefault(); window.rbLinkOpen(); }
+        });
         window.rbCase = mode => {
             closePops();
             withSel(sel => {
