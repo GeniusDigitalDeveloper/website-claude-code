@@ -51,16 +51,23 @@
             var DB = 'https://permata-camar-default-rtdb.asia-southeast1.firebasedatabase.app';
             var PH = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
             var cache = window.pcMediaCache = window.pcMediaCache || {}, wait = {};
+            // Pemegang tempat bertanda (#pcm=<id>): bila gambar tiba, <img> yang sudah dipaparkan (cth. berita yang sedang dibuka) dikemas kini terus.
+            function tag(h) { return PH + '#pcm=' + h; }
+            window.pcFixUrl = function (u) { var m = typeof u === 'string' && /#pcm=([^#]+)$/.exec(u); return m && cache[m[1]] && cache[m[1]].indexOf('#pcm=') < 0 ? cache[m[1]] : u; };
+            window.pcHealDom = function () {
+                var ims = document.querySelectorAll('img[src*="#pcm="]');
+                for (var i = 0; i < ims.length; i++) { var s0 = ims[i].getAttribute('src'), s1 = window.pcFixUrl(s0); if (s1 !== s0) ims[i].src = s1; }
+            };
             function one(h) {
                 if (wait[h]) return wait[h];
                 return wait[h] = fetch(DB + '/media/' + encodeURIComponent(h) + '.json').then(function (r) { return r.json(); })
-                    .then(function (v) { cache[h] = (typeof v === 'string' && v.indexOf('data:image/') === 0) ? v : PH; })
-                    .catch(function () { cache[h] = PH; });
+                    .then(function (v) { cache[h] = (typeof v === 'string' && v.indexOf('data:image/') === 0) ? v : tag(h); })
+                    .catch(function () { cache[h] = tag(h); });
             }
             function walk(v, miss) {
                 if (typeof v === 'string') {
                     if (v.slice(0, 4) !== 'pcm:') return v;
-                    var h = v.slice(4); if (cache[h]) return cache[h]; miss[h] = 1; return PH;
+                    var h = v.slice(4); if (cache[h]) return cache[h]; miss[h] = 1; return tag(h);
                 }
                 if (Array.isArray(v)) return v.map(function (x) { return walk(x, miss); });
                 if (v && typeof v === 'object') { var o = {}; for (var k in v) o[k] = walk(v[k], miss); return o; }
@@ -73,7 +80,7 @@
             };
             window.pcApply = function (tree) {
                 window.__pcLast = tree;
-                var r = window.pcResolveMedia(tree, function () { window.pcApply(window.__pcLast); });
+                var r = window.pcResolveMedia(tree, function () { window.pcApply(window.__pcLast); window.pcHealDom(); });
                 window.applyAppData(r.out);
             };
         })();
@@ -2310,7 +2317,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             if (!list.length) return;
             window.lb.i = (window.lb.i + d + list.length) % list.length;
             const item = list[window.lb.i];
-            $('lbImg').src = item.url;
+            $('lbImg').src = window.pcFixUrl ? window.pcFixUrl(item.url) : item.url;
             $('lbImg').alt = item.caption || '';
             $('lbCap').textContent = item.caption || '';
             $('lbCap').classList.toggle('hidden', !item.caption);

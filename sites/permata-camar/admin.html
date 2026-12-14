@@ -2993,6 +2993,16 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
            Gambar lama sudah dipindah ke Firebase Hosting (pautan https biasa). */
         const PC_PH = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
         const pcCache = window.pcMediaCache = window.pcMediaCache || {};
+        // Pemegang tempat BERTANDA (#pcm=<id>): jika gambar belum sampai / gagal dimuat, rujukan asal tetap disimpan semula (gambar tidak hilang).
+        const pcTag = h => PC_PH + '#pcm=' + h;
+        const PC_TAG_RE = /^data:image\/gif;base64,R0lGODlhAQABAIAAAAAAAP[^#]*#pcm=([^#]+)$/;
+        const pcFixUrl = u => { const m = typeof u === 'string' && PC_TAG_RE.exec(u); return m && pcCache[m[1]] && !PC_TAG_RE.test(pcCache[m[1]]) ? pcCache[m[1]] : u; };
+        window.pcHealMedia = () => {
+            document.querySelectorAll('img[src*="#pcm="]').forEach(im => { const a = im.getAttribute('src'), b = pcFixUrl(a); if (a !== b) im.src = b; });
+            const d = window.newsDraft;
+            if (d && Array.isArray(d.photos)) d.photos.forEach(p => { if (p) p.url = pcFixUrl(p.url); });
+            if (d && d.image) d.image = pcFixUrl(d.image);
+        };
         const pcWritten = new Set(), pcWait = {};
         const pcHash = (str) => {   // cyrb53 x2: id ringkas dan stabil untuk kandungan yang sama
             const h = (seed) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
@@ -3005,11 +3015,11 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         const pcMap = (v, fn) => typeof v === 'string' ? fn(v) : Array.isArray(v) ? v.map(x => pcMap(x, fn))
             : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, pcMap(x, fn)])) : v;
         const pcLoad = (h) => pcWait[h] || (pcWait[h] = get(ref(db, 'media/' + h))
-            .then(s => { const v = s.val(); pcCache[h] = (typeof v === 'string' && v.startsWith('data:image/')) ? v : PC_PH; pcWritten.add(h); })
-            .catch(() => { pcCache[h] = PC_PH; }));
+            .then(s => { const v = s.val(); pcCache[h] = (typeof v === 'string' && v.startsWith('data:image/')) ? v : pcTag(h); pcWritten.add(h); })
+            .catch(() => { pcCache[h] = pcTag(h); }));
         const pcResolve = (tree, onReady) => {
             const miss = new Set();
-            const out = pcMap(tree, v => { if (!v.startsWith('pcm:')) return v; const h = v.slice(4); if (pcCache[h]) return pcCache[h]; miss.add(h); return PC_PH; });
+            const out = pcMap(tree, v => { if (!v.startsWith('pcm:')) return v; const h = v.slice(4); if (pcCache[h]) return pcCache[h]; miss.add(h); return pcTag(h); });
             if (miss.size && onReady) Promise.all([...miss].map(pcLoad)).then(onReady);
             return { out, pending: miss.size > 0 };
         };
@@ -3025,12 +3035,12 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 }
                 pcCache[h] = d;
             }
-            return pcMap(obj, v => found.has(v) ? 'pcm:' + found.get(v) : v);
+            return pcMap(obj, v => { if (found.has(v)) return 'pcm:' + found.get(v); const m = PC_TAG_RE.exec(v); return m ? 'pcm:' + m[1] : v; });
         };
 
         let pcMediaReady = false, pcLastRaw;
         const applyAppDataAdmin = (raw) => {
-            const r = pcResolve(raw, () => { if (pcLastRaw === raw) applyAppDataAdmin(raw); });
+            const r = pcResolve(raw, () => { if (pcLastRaw === raw) applyAppDataAdmin(raw); window.pcHealMedia(); });
             pcMediaReady = !r.pending;
             const val = r.out;
             if (val) {

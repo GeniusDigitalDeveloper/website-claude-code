@@ -154,3 +154,6 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 - Pautan dalam berita (2026-12-14): laman awam (openNews) menjadikan URL/www/domain/e-mel dalam teks berita boleh diklik (linkify, tab baharu)
   dan memaparkan perkataan berpautan dari admin (<a> dalam bodyRich, href disaring safeHref: http(s)/mailto/tel sahaja).
   Admin: butang Pautan (ikon rantai) dalam reben / Ctrl+K -> #linkPop (Letak / Buang pautan). readRich/runsToHtml simpan run.h.
+- Gambar pcm: lewat tiba (2026-12-14, dibetulkan): pemegang tempat kini BERTANDA `PH#pcm=<id>`. Laman awam: pcHealDom() kemas kini <img> yang
+  sudah dipaparkan (cth. berita dibuka terus /berita/<id>) + pcFixUrl untuk lightbox. Admin: pcHealMedia() (DOM + newsDraft.photos) dan
+  pcExtractMedia tukar pemegang bertanda kembali ke 'pcm:<id>' semasa simpan, jadi gambar TIDAK hilang walau editor dibuka sebelum gambar sampai.
