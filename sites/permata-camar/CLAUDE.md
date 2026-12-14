@@ -148,3 +148,6 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 - firebase.json: rewrite `/aset{,/**}` -> /aset/index.html (sebelum `**`), pengepala no-cache/immutable/noindex untuk /aset.
 - Firestore: blok ASET dalam rules = koleksi `aset_senarai` + `aset_tetapan` (admin sahaja, isAdmin()). Sumber rules:
   branch `claude/jolly-lamport-ia4w9c`, `sites/daftar-aset/firebase-rules/`.
+- Gambar admin: SEMUA format diterima (2026-12-14). pcDecodeImage dalam admin.html: pelayar dahulu, kemudian HEIC/HEIF (/lib/heic-to.js, sandaran /lib/heic2any.min.js),
+  TIFF (/lib/UTIF.js + /lib/pako_inflate.min.js), RAW kamera (pratonton JPEG terbenam). Semua ditukar jadi JPG. Lib dimuat hanya bila perlu (self-host hosting/public/lib/).
+  Gagal 1 fail tidak hentikan yang lain; mesej "Gambar X tidak dapat dibaca".

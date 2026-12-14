@@ -423,7 +423,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                                 <div class="w-28 h-28 rounded-full bg-stone-100 border overflow-hidden shrink-0"><img id="prevLogo" class="w-full h-full object-cover" alt=""></div>
                                 <div class="flex-1 min-w-0 space-y-3">
                                     <div><label class="lbl" for="editLogoUrl">URL Gambar</label><input type="text" id="editLogoUrl" oninput="previewFrom(this,'prevLogo')" placeholder="https://..." class="inp"></div>
-                                    <label class="btn btn-soft btn-sm"><i class="fa-solid fa-upload"></i> Muat Naik Dari Peranti<input type="file" accept="image/*" class="hidden" onchange="uploadTo(event,'editLogoUrl','prevLogo',400,400,.85)"></label>
+                                    <label class="btn btn-soft btn-sm"><i class="fa-solid fa-upload"></i> Muat Naik Dari Peranti<input type="file" accept="image/*,.heic,.heif,.hif,.tif,.tiff,.avif,.webp,.jxl,.dng" class="hidden" onchange="uploadTo(event,'editLogoUrl','prevLogo',400,400,.85)"></label>
                                 </div>
                             </div>
                         </div>
@@ -434,7 +434,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                                     <div class="w-28 h-28 rounded-2xl bg-stone-100 border overflow-hidden shrink-0 p-2"><img id="prevNadwah" class="w-full h-full object-contain" alt=""></div>
                                     <div class="flex-1 min-w-0 space-y-3">
                                         <div><label class="lbl" for="editNadwahLogoUrl">URL Logo Nadwah</label><input type="text" id="editNadwahLogoUrl" oninput="previewFrom(this,'prevNadwah')" placeholder="https://..." class="inp"></div>
-                                        <label class="btn btn-soft btn-sm"><i class="fa-solid fa-upload"></i> Muat Naik Dari Peranti<input type="file" accept="image/*" class="hidden" onchange="uploadTo(event,'editNadwahLogoUrl','prevNadwah',500,500,.85)"></label>
+                                        <label class="btn btn-soft btn-sm"><i class="fa-solid fa-upload"></i> Muat Naik Dari Peranti<input type="file" accept="image/*,.heic,.heif,.hif,.tif,.tiff,.avif,.webp,.jxl,.dng" class="hidden" onchange="uploadTo(event,'editNadwahLogoUrl','prevNadwah',500,500,.85)"></label>
                                     </div>
                                 </div>
                                 <div><label class="lbl" for="editNadwahLink">Pautan Butang CTA Logo Nadwah</label><input type="text" id="editNadwahLink" placeholder="https://nadwahpahang.org" class="inp"></div>
@@ -481,7 +481,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                                     <i class="fa-solid fa-cloud-arrow-up text-3xl text-gold-600"></i>
                                     <span class="block font-semibold text-stone-700 mt-3">Klik atau seret gambar ke sini</span>
                                     <span class="block text-xs text-stone-400 mt-1">Boleh pilih beberapa gambar sekaligus · dimampatkan automatik ke 1920×1080</span>
-                                    <input type="file" accept="image/*" multiple class="hidden" onchange="addBannerFiles(this.files); this.value=''">
+                                    <input type="file" accept="image/*,.heic,.heif,.hif,.tif,.tiff,.avif,.webp,.jxl,.dng" multiple class="hidden" onchange="addBannerFiles(this.files); this.value=''">
                                 </label>
                                 <div class="rounded-2xl border border-stone-200 p-5 flex flex-col justify-center gap-3">
                                     <label class="lbl !mb-0" for="newBannerUrl">Atau tambah melalui URL gambar</label>
@@ -513,7 +513,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                                 <div class="aspect-video rounded-xl bg-stone-100 border overflow-hidden"><img id="prevAjkUtama" class="w-full h-full object-contain" alt=""></div>
                                 <div><label class="lbl" for="editAjkUtamaDesc">Teks Pengenalan</label><input type="text" id="editAjkUtamaDesc" class="inp"></div>
                                 <div><label class="lbl" for="editAjkUtamaImage">URL Gambar</label><input type="text" id="editAjkUtamaImage" oninput="previewFrom(this,'prevAjkUtama')" placeholder="https://..." class="inp"></div>
-                                <label class="btn btn-soft btn-sm"><i class="fa-solid fa-upload"></i> Muat Naik<input type="file" accept="image/*" class="hidden" onchange="uploadTo(event,'editAjkUtamaImage','prevAjkUtama',1600,1600,.82)"></label>
+                                <label class="btn btn-soft btn-sm"><i class="fa-solid fa-upload"></i> Muat Naik<input type="file" accept="image/*,.heic,.heif,.hif,.tif,.tiff,.avif,.webp,.jxl,.dng" class="hidden" onchange="uploadTo(event,'editAjkUtamaImage','prevAjkUtama',1600,1600,.82)"></label>
                             </div>
                         </div>
                         <div class="card">
@@ -522,7 +522,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                                 <div class="aspect-video rounded-xl bg-stone-100 border overflow-hidden"><img id="prevAjkSemasa" class="w-full h-full object-contain" alt=""></div>
                                 <div><label class="lbl" for="editAjkSemasaDesc">Teks Pengenalan</label><input type="text" id="editAjkSemasaDesc" class="inp"></div>
                                 <div><label class="lbl" for="editAjkSemasaImage">URL Gambar</label><input type="text" id="editAjkSemasaImage" oninput="previewFrom(this,'prevAjkSemasa')" placeholder="https://..." class="inp"></div>
-                                <label class="btn btn-soft btn-sm"><i class="fa-solid fa-upload"></i> Muat Naik<input type="file" accept="image/*" class="hidden" onchange="uploadTo(event,'editAjkSemasaImage','prevAjkSemasa',1600,1600,.82)"></label>
+                                <label class="btn btn-soft btn-sm"><i class="fa-solid fa-upload"></i> Muat Naik<input type="file" accept="image/*,.heic,.heif,.hif,.tif,.tiff,.avif,.webp,.jxl,.dng" class="hidden" onchange="uploadTo(event,'editAjkSemasaImage','prevAjkSemasa',1600,1600,.82)"></label>
                             </div>
                         </div>
                         <div class="card">
@@ -530,7 +530,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                             <div class="card-body space-y-4">
                                 <div class="aspect-video rounded-xl bg-stone-100 border overflow-hidden"><img id="prevKetLogo" class="w-full h-full object-contain" alt=""></div>
                                 <div><label class="lbl" for="editKeteranganLogoImage">URL Gambar</label><input type="text" id="editKeteranganLogoImage" oninput="previewFrom(this,'prevKetLogo')" placeholder="https://..." class="inp"></div>
-                                <label class="btn btn-soft btn-sm"><i class="fa-solid fa-upload"></i> Muat Naik<input type="file" accept="image/*" class="hidden" onchange="uploadTo(event,'editKeteranganLogoImage','prevKetLogo',900,900,.85)"></label>
+                                <label class="btn btn-soft btn-sm"><i class="fa-solid fa-upload"></i> Muat Naik<input type="file" accept="image/*,.heic,.heif,.hif,.tif,.tiff,.avif,.webp,.jxl,.dng" class="hidden" onchange="uploadTo(event,'editKeteranganLogoImage','prevKetLogo',900,900,.85)"></label>
                             </div>
                         </div>
                     </div>
@@ -572,7 +572,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                                 <h4 class="font-semibold text-maroon-950">Tambah Gambar ke <span id="activeTerasLabel" class="badge ml-1">T1</span></h4>
                                 <div class="grid sm:grid-cols-2 gap-3">
                                     <div><label class="lbl" for="newTerasUrl">URL Gambar</label><input type="text" id="newTerasUrl" placeholder="https://..." class="inp"></div>
-                                    <div><label class="lbl" for="newTerasDeviceFile">Atau Fail Peranti</label><input type="file" accept="image/*" id="newTerasDeviceFile" onchange="previewTerasUpload(event)" class="block w-full text-xs file:mr-3 file:border-0 file:rounded-lg file:px-3 file:py-2 file:bg-stone-100"></div>
+                                    <div><label class="lbl" for="newTerasDeviceFile">Atau Fail Peranti</label><input type="file" accept="image/*,.heic,.heif,.hif,.tif,.tiff,.avif,.webp,.jxl,.dng" id="newTerasDeviceFile" onchange="previewTerasUpload(event)" class="block w-full text-xs file:mr-3 file:border-0 file:rounded-lg file:px-3 file:py-2 file:bg-stone-100"></div>
                                 </div>
                                 <div><label class="lbl" for="newTerasCaption">Kapsyen / Keterangan (pilihan)</label><input type="text" id="newTerasCaption" placeholder="Boleh dikosongkan" class="inp"></div>
                                 <button onclick="addTerasImageAdmin()" class="btn btn-success"><i class="fa-solid fa-plus"></i> Tambah Gambar</button>
@@ -681,7 +681,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                             <div class="card-body space-y-4">
                                 <div class="w-48 h-48 mx-auto rounded-2xl bg-stone-100 border overflow-hidden p-2"><img id="prevQr" class="w-full h-full object-contain" alt=""></div>
                                 <div><label class="lbl" for="editQrUrl">URL Gambar QR</label><input type="text" id="editQrUrl" oninput="previewFrom(this,'prevQr')" placeholder="https://..." class="inp"></div>
-                                <label class="btn btn-soft btn-sm"><i class="fa-solid fa-upload"></i> Muat Naik QR<input type="file" accept="image/*" class="hidden" onchange="uploadTo(event,'editQrUrl','prevQr',600,600,.9)"></label>
+                                <label class="btn btn-soft btn-sm"><i class="fa-solid fa-upload"></i> Muat Naik QR<input type="file" accept="image/*,.heic,.heif,.hif,.tif,.tiff,.avif,.webp,.jxl,.dng" class="hidden" onchange="uploadTo(event,'editQrUrl','prevQr',600,600,.9)"></label>
                             </div>
                         </div>
                         <div class="card lg:col-span-2">
@@ -844,7 +844,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                         <i class="fa-solid fa-images text-2xl text-gold-600"></i>
                         <span class="block font-semibold text-sm text-stone-700 mt-2">Tambah gambar ke folder</span>
                         <span class="block text-[11px] text-stone-400 mt-1">Klik atau seret · boleh pilih banyak gambar</span>
-                        <input type="file" accept="image/*" multiple class="hidden" onchange="addNewsFiles(this.files); this.value=''">
+                        <input type="file" accept="image/*,.heic,.heif,.hif,.tif,.tiff,.avif,.webp,.jxl,.dng" multiple class="hidden" onchange="addNewsFiles(this.files); this.value=''">
                     </label>
                     <div class="flex gap-2">
                         <input id="nfUrl" placeholder="atau tampal URL gambar" class="inp !py-2" aria-label="URL gambar">
@@ -1244,32 +1244,106 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
              () => window.selectAdminTeras(window.activeAdminTeras || 1)].forEach(run);
         };
 
-        /* ---------- Gambar: mampatan & pratonton ---------- */
-        function compressAndConvertImage(file, maxWidth = 1920, maxHeight = 1080, quality = 0.8) {
-            return new Promise((resolve, reject) => {
-                if (!file) return resolve('');
-                const reader = new FileReader();
-                reader.onload = (event) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        let { width, height } = img;
-                        if (width > maxWidth || height > maxHeight) {
-                            const ratio = Math.min(maxWidth / width, maxHeight / height);
-                            width = Math.round(width * ratio);
-                            height = Math.round(height * ratio);
-                        }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = width; canvas.height = height;
-                        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
-                    };
-                    img.onerror = reject;
-                    img.src = event.target.result;
-                };
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
+        /* ---------- Gambar: terima SEMUA format (JPG, PNG, HEIC/HEIF iPhone, WebP, AVIF, GIF, BMP, TIFF, SVG, RAW) ---------- */
+        const PC_IMG_EXT = /\.(jpe?g|jfif|pjpeg|pjp|png|apng|gif|webp|avif|bmp|dib|ico|cur|svgz?|tiff?|heic|heif|hif|jxl|jp2|j2k|jpx|dng|cr2|cr3|nef|nrw|arw|srf|sr2|orf|rw2|raf|pef|srw)$/i;
+        window.pcIsImageFile = f => {
+            if (!f) return false;
+            const t = (f.type || '').toLowerCase();
+            if (t.startsWith('image/') || PC_IMG_EXT.test(f.name || '')) return true;
+            return !t || t === 'application/octet-stream';   /* jenis tidak diketahui: cuba baca juga */
+        };
+        const pcScriptP = {};
+        function pcLoadScript(src) {
+            return pcScriptP[src] || (pcScriptP[src] = new Promise((res, rej) => {
+                const sc = document.createElement('script'); sc.src = src; sc.async = true;
+                sc.onload = res; sc.onerror = () => { delete pcScriptP[src]; rej(new Error('lib ' + src)); };
+                document.head.appendChild(sc);
+            }));
+        }
+        function pcLoadImg(blob) {
+            return new Promise((res, rej) => {
+                const u = URL.createObjectURL(blob), im = new Image();
+                im.onload = () => { const w = im.naturalWidth, h = im.naturalHeight; if (!w || !h) { URL.revokeObjectURL(u); return rej(new Error('kosong')); } res({ src: im, w, h, done: () => URL.revokeObjectURL(u) }); };
+                im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('decode')); };
+                im.src = u;
             });
         }
+        async function pcSniff(file) {
+            const b = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+            const a = String.fromCharCode(...b);
+            if (a.slice(4, 8) === 'ftyp') {
+                const brand = a.slice(8, 12).toLowerCase();
+                if (/^(heic|heix|hevc|hevx|heim|heis|hevm|hevs|mif1|msf1|mif2)$/.test(brand)) return 'heic';
+                if (/^avi[fs]$/.test(brand)) return 'avif';
+            }
+            if ((b[0] === 0x49 && b[1] === 0x49 && b[2] === 0x2a) || (b[0] === 0x4d && b[1] === 0x4d && b[3] === 0x2a)) return 'tiff';
+            if (b[0] === 0x3c || /svg/i.test(file.type || '') || /\.svgz?$/i.test(file.name || '')) return 'svg';
+            return '';
+        }
+        async function pcHeicToJpeg(file) {
+            try { await pcLoadScript('/lib/heic-to.js'); return await window.HeicTo({ blob: file, type: 'image/jpeg', quality: 0.92 }); }
+            catch (e1) {
+                await pcLoadScript('/lib/heic2any.min.js');
+                const r = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.92 });
+                return Array.isArray(r) ? r[0] : r;
+            }
+        }
+        async function pcTiff(file) {
+            await pcLoadScript('/lib/pako_inflate.min.js').catch(() => {});
+            await pcLoadScript('/lib/UTIF.js');
+            const buf = await file.arrayBuffer(), ifds = window.UTIF.decode(buf);
+            let best = null;
+            for (const ifd of ifds) { try { window.UTIF.decodeImage(buf, ifd); } catch (e) { continue; } if (ifd.width && ifd.height && (!best || ifd.width * ifd.height > best.width * best.height)) best = ifd; }
+            if (!best) throw new Error('tiff');
+            const rgba = window.UTIF.toRGBA8(best), c = document.createElement('canvas');
+            c.width = best.width; c.height = best.height;
+            c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, best.width * best.height * 4), best.width, best.height), 0, 0);
+            return { src: c, w: c.width, h: c.height, done: () => {} };
+        }
+        async function pcEmbeddedJpeg(file) {   /* RAW kamera dll.: ambil pratonton JPEG terbesar di dalam fail */
+            const u8 = new Uint8Array(await file.arrayBuffer());
+            let best = null, n = 0;
+            for (let k = 0; k < u8.length - 3 && n < 25; k++) {
+                if (u8[k] === 0xFF && u8[k + 1] === 0xD8 && u8[k + 2] === 0xFF) {
+                    n++;
+                    try { const r = await pcLoadImg(new Blob([u8.subarray(k)], { type: 'image/jpeg' })); if (!best || r.w * r.h > best.w * best.h) { best && best.done(); best = r; } else r.done(); } catch (e) {}
+                }
+            }
+            if (!best) throw new Error('raw');
+            return best;
+        }
+        async function pcDecodeImage(file) {
+            const kind = await pcSniff(file).catch(() => '');
+            const tries = [];
+            if (kind === 'svg' && !/svg/i.test(file.type || '')) tries.push(() => pcLoadImg(new Blob([file], { type: 'image/svg+xml' })));
+            tries.push(() => pcLoadImg(file));                                         /* format yang pelayar sokong terus */
+            if (kind === 'heic' || /hei[cf]|\.hif$/i.test((file.type || '') + ' ' + (file.name || ''))) tries.push(async () => pcLoadImg(await pcHeicToJpeg(file)));
+            if (kind === 'tiff' || /tiff?$/i.test(file.type || '') || /\.tiff?$/i.test(file.name || '')) tries.push(() => pcTiff(file));
+            tries.push(() => pcEmbeddedJpeg(file));
+            if (kind !== 'heic') tries.push(async () => pcLoadImg(await pcHeicToJpeg(file)));  /* cubaan terakhir */
+            for (const t of tries) { try { return await t(); } catch (e) {} }
+            throw new Error('Format gambar tidak dapat dibaca: ' + (file.name || ''));
+        }
+        window.pcDecodeImage = pcDecodeImage;
+
+        /* ---------- Gambar: mampatan & pratonton ---------- */
+        async function compressAndConvertImage(file, maxWidth = 1920, maxHeight = 1080, quality = 0.8) {
+            if (!file) return '';
+            const d = await pcDecodeImage(file);
+            try {
+                let width = d.w, height = d.h;
+                if (width > maxWidth || height > maxHeight) {
+                    const ratio = Math.min(maxWidth / width, maxHeight / height);
+                    width = Math.round(width * ratio);
+                    height = Math.round(height * ratio);
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = width; canvas.height = height;
+                canvas.getContext('2d').drawImage(d.src, 0, 0, width, height);
+                return canvas.toDataURL('image/jpeg', quality);
+            } finally { d.done(); }
+        }
+        const pcImgFail = f => window.showNotification(`Gambar "${(f && f.name) || ''}" tidak dapat dibaca. Cuba simpan semula sebagai JPG/PNG.`, 'error');
 
         window.previewFrom = function(input, imgId) { $(imgId).src = input.value.trim(); };
         window.uploadTo = async function(e, inputId, imgId, w, h, q) {
@@ -1281,7 +1355,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 $(imgId).src = data;
                 window.showNotification('Gambar sedia. Tekan butang Simpan untuk menerbitkan.');
             } catch (err) {
-                window.showNotification('Gagal memproses gambar.', 'error');
+                pcImgFail(file);
             }
             e.target.value = '';
         };
@@ -1336,23 +1410,27 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                     <div class="p-3 flex items-center gap-2">
                         <button onclick="moveBanner(${i},-1)" class="btn btn-soft btn-icon" ${i === 0 ? 'disabled style="opacity:.4"' : ''} aria-label="Ke kiri"><i class="fa-solid fa-arrow-left"></i></button>
                         <button onclick="moveBanner(${i},1)" class="btn btn-soft btn-icon" ${i === list.length - 1 ? 'disabled style="opacity:.4"' : ''} aria-label="Ke kanan"><i class="fa-solid fa-arrow-right"></i></button>
-                        <label class="btn btn-soft btn-sm flex-1"><i class="fa-solid fa-arrows-rotate"></i> Ganti<input type="file" accept="image/*" class="hidden" onchange="replaceBanner(event, ${i})"></label>
+                        <label class="btn btn-soft btn-sm flex-1"><i class="fa-solid fa-arrows-rotate"></i> Ganti<input type="file" accept="image/*,.heic,.heif,.hif,.tif,.tiff,.avif,.webp,.jxl,.dng" class="hidden" onchange="replaceBanner(event, ${i})"></label>
                         <button onclick="deleteBannerAdmin(${i})" class="btn btn-danger btn-icon" aria-label="Padam banner"><i class="fa-solid fa-trash"></i></button>
                     </div>
                 </div>`).join('')
                 : '<p class="col-span-full text-center text-stone-400 py-10">Belum ada banner. Muat naik gambar di atas.</p>';
         };
         window.addBannerFiles = async function(files) {
-            const list = Array.from(files || []).filter(f => f.type.startsWith('image/'));
+            const list = Array.from(files || []).filter(window.pcIsImageFile);
             if (!list.length) return;
             normalizeBanners();
             window.showNotification(`Memproses ${list.length} gambar…`);
+            let ok = 0;
             for (const [i, f] of list.entries()) {
-                const data = await compressAndConvertImage(f, 1920, 1080, 0.8);
-                window.appState.heroSlides.push({ id: Date.now() + i, image: data });
+                try {
+                    const data = await compressAndConvertImage(f, 1920, 1080, 0.8);
+                    window.appState.heroSlides.push({ id: Date.now() + i, image: data }); ok++;
+                } catch (err) { pcImgFail(f); }
             }
+            if (!ok) return;
             window.renderAdminBanners();
-            saveAndNotify(`${list.length} banner berjaya ditambah!`);
+            saveAndNotify(`${ok} banner berjaya ditambah!`);
         };
         window.addBannerUrl = function() {
             const url = getVal('newBannerUrl').trim();
@@ -1367,7 +1445,8 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             const file = e.target.files[0];
             if (!file) return;
             normalizeBanners();
-            window.appState.heroSlides[idx].image = await compressAndConvertImage(file, 1920, 1080, 0.8);
+            try { window.appState.heroSlides[idx].image = await compressAndConvertImage(file, 1920, 1080, 0.8); }
+            catch (err) { e.target.value = ''; return pcImgFail(file); }
             window.renderAdminBanners();
             saveAndNotify('Banner berjaya diganti!');
         };
@@ -1431,7 +1510,10 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             saveAndNotify('Maklumat teras berjaya dikemaskini!');
         };
         window.previewTerasUpload = async function(e) {
-            if (e.target.files[0]) window.tempBase64.teras = await compressAndConvertImage(e.target.files[0], 1200, 1200, 0.8);
+            const f = e.target.files[0];
+            if (!f) return;
+            try { window.tempBase64.teras = await compressAndConvertImage(f, 1200, 1200, 0.8); }
+            catch (err) { e.target.value = ''; pcImgFail(f); }
         };
         function terasList(t) {
             const g = window.appState.terasGalleries = (window.appState.terasGalleries && typeof window.appState.terasGalleries === 'object') ? window.appState.terasGalleries : {};
@@ -2577,19 +2659,17 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         })();
 
         window.addNewsFiles = async function(files) {
-            const list = Array.from(files || []).filter(f => f.type.startsWith('image/'));
+            const list = Array.from(files || []).filter(window.pcIsImageFile);
             if (!list.length || !window.newsDraft) return;
             $('nfBusy').classList.remove('hidden');
-            try {
-                for (const [i, f] of list.entries()) {
+            for (const [i, f] of list.entries()) {
+                try {
                     const url = await compressAndConvertImage(f, 1280, 1280, 0.78);
                     const id = Date.now() + i;
                     window.newsDraft.photos.push({ id, url, show: true, align: 'right', width: 44, anchor: 0 });
                     if (window.newsDraft.headerId == null) window.newsDraft.headerId = id;
-                }
-                newsDirty = true;
-            } catch (err) {
-                window.showNotification('Sebahagian gambar gagal diproses.', 'error');
+                    newsDirty = true;
+                } catch (err) { pcImgFail(f); }
             }
             $('nfBusy').classList.add('hidden');
             window.renderNewsFolder();
@@ -3057,7 +3137,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
 /* ===== Kemas kini automatik (tanpa Shift+F5): semak versi setiap 20 saat dan bila halaman/aplikasi dibuka semula.
    Versi baharu -> muat semula sendiri, kekal di bahagian yang sama. Ditangguh jika pengguna sedang mengisi borang. ===== */
 (function () {
-    var BUILD = '20261211074219';
+    var BUILD = '20261214041310';
     if (BUILD === '__PC_' + 'BUILD__' || location.protocol !== 'https:') return;   // salinan tempatan / ujian
     var pending = false, bar = null;
     function busy() { return typeof window.pcBusy === 'function' ? !!window.pcBusy() : false; }
