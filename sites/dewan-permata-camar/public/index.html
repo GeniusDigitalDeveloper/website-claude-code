@@ -9,13 +9,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Dewan Permata Camar | Keanggunan &amp; Kemewahan Majlis Anda">
 <meta property="og:description" content="Dewan serbaguna serba lengkap di Kuantan, Pahang. Abadikan majlis perkahwinan, acara persidangan, sukan dan keraian anda di sini.">
-<meta property="og:image" content="https://arleta.site/interactivelink/5719/dewan-1.png">
+<meta property="og:image" content="https://dewan-camar.web.app/assets/dewan-1.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Dewan Permata Camar | Keanggunan &amp; Kemewahan Majlis Anda">
 <meta name="twitter:description" content="Dewan serbaguna serba lengkap di Kuantan, Pahang. Abadikan majlis perkahwinan, acara persidangan, sukan dan keraian anda di sini.">
-<meta name="twitter:image" content="https://arleta.site/interactivelink/5719/dewan-1.png">
+<meta name="twitter:image" content="https://dewan-camar.web.app/assets/dewan-1.png">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1555,7 +1555,7 @@ function renderReviews() {
   const avg = list.reduce((a, r) => a + (Number(r.stars) || 0), 0) / list.length;
   const stars = n => [1, 2, 3, 4, 5].map(i => `<span class="${i <= Math.round(n) ? '' : 'off'}">${ic('star', 'fill')}</span>`).join('');
   sc.hidden = false; sc.innerHTML = `<b>${avg.toFixed(1)}</b><div><div class="stv">${stars(avg)}</div><small>${list.length} ulasan pelanggan</small></div>`;
-  feed.innerHTML = list.map(r => `<article class="rc"><div class="rc-h"><div class="av">${esc(String(r.name).trim().charAt(0).toUpperCase())}</div><div><b>${esc(r.name)}</b><small>${esc(r.createdAt ? ago(r.createdAt) : (r.time || ''))}</small></div><div class="stv">${stars(Number(r.stars) || 0)}</div></div><p>${esc(r.text)}</p>${safeUrl(r.img) ? imgTag(safeUrl(r.img), 'Gambar majlis oleh ' + r.name, 'image') : ''}</article>`).join('');
+  feed.innerHTML = list.map(r => `<article class="rc"><div class="rc-h"><div class="av">${esc(String(r.name).trim().charAt(0).toUpperCase())}</div><div><b>${esc(r.name)}</b><small>${esc(r.createdAt ? ago(r.createdAt) : (r.time && r.time !== 'Baru sahaja' ? r.time : ''))}</small></div><div class="stv">${stars(Number(r.stars) || 0)}</div></div><p>${esc(r.text)}</p>${safeUrl(r.img) ? imgTag(safeUrl(r.img), 'Gambar majlis oleh ' + r.name, 'image') : ''}</article>`).join('');
 }
 $('#review-form').addEventListener('submit', e => {
   e.preventDefault(); if ($('#rev-hp').value) return;
@@ -1814,7 +1814,17 @@ setTimeout(() => $$('.rv:not(.in)').forEach(e => e.classList.add('in')), 3500);
 
 /* ===================== Firebase (masa nyata) ===================== */
 const KEYS = { logo: 'brand', coopLogo: 'coop', coopLink: 'coop', coopName: 'coop', hero: 'hero', aboutUs: 'about', services: 'services', rates: 'rates', packages: 'packages', features: 'features', faq: 'faq', contact: 'contact', banners: 'banners', gallery: 'gallery', holidays: 'holidays', texts: 'texts' };
+/* Gambar lama di hosting "interactive link" (arleta.site) telah disalin ke Firebase Hosting (./assets/).
+   Paparan sahaja: URL lama ditukar ke salinan tempatan; data dalam Firebase TIDAK diubah. */
+const OLD_HOST = 'https://arleta.site/interactivelink/5719/', LOCAL_ASSETS = ['IMG_20260306_091617.jpg', 'NADWAH.png', 'dewan-1.png', 'dewan.png'];
+function localUrl(v) {
+  if (typeof v === 'string') { const f = v.startsWith(OLD_HOST) ? v.slice(OLD_HOST.length) : ''; return f && LOCAL_ASSETS.includes(f) ? './assets/' + f : v; }
+  if (Array.isArray(v)) return v.map(localUrl);
+  if (v && typeof v === 'object') { const o = {}; Object.keys(v).forEach(k => { o[k] = localUrl(v[k]); }); return o; }
+  return v;
+}
 function setRaw(k, v) {
+  v = localUrl(v);
   raw[k] = v == null ? null : v; gotLive = true;
   const g = KEYS[k]; mark(g); if (g === 'rates') mark('booking'); if (g === 'packages' || g === 'features') mark('booking'); if (g === 'features') mark('hero'); if (g === 'holidays') mark('booking'); saveCache();
 }
@@ -1844,7 +1854,9 @@ function countVisit() {
 function attach(api) {
   fb = api; const { db, ref, onValue } = api;
   let counted = false;
-  onValue(ref(db, '.info/serverTimeOffset'), s => { MY.setOffset(s.val()); renderCalendar(); renderVisitors(); if (!counted) { counted = true; countVisit(); } });
+  onValue(ref(db, '.info/serverTimeOffset'), s => { MY.setOffset(s.val()); renderCalendar(); renderVisitors(); if (!counted) { counted = true; setTimeout(countVisit, 0); } });
+  /* setTimeout: tulisan increment() dari DALAM callback onValue menyebabkan SDK Firebase menghantar tulisan dua kali
+     (kiraan pelawat jadi +2 dan ralat "removeWrite called with nonexistent writeId"). Ditangguh supaya tepat +1. */
   Object.keys(KEYS).forEach(k => onValue(ref(db, 'settings/' + k), s => setRaw(k, s.val()), err => console.warn('settings/' + k, err && err.message)));
   onValue(ref(db, 'lockedSlots'), s => { locked = s.val() || {}; lockedReady = true; renderCalendar(); renderSlots(); renderSummary(); }, err => { console.warn('lockedSlots', err && err.message); lockedTimeout = true; renderCalendar(); });
   onValue(ref(db, 'reviews'), s => { reviewsData = s.val() || {}; renderReviews(); }, err => console.warn('reviews', err && err.message));
@@ -1860,7 +1872,7 @@ MY.start((p, changed) => {
 compute(); renderStarsInput(); renderReviews();
 ['brand', 'coop', 'hero', 'about', 'features', 'services', 'banners', 'gallery', 'packages', 'faq', 'contact', 'holidays', 'texts', 'booking'].forEach(g => mark(g));
 flush(); observe();
-idb.get('settings_v2').then(c => { if (c && typeof c === 'object' && !gotLive) { raw = c; ['brand', 'coop', 'hero', 'about', 'features', 'services', 'banners', 'gallery', 'packages', 'faq', 'contact', 'rates', 'holidays', 'texts', 'booking'].forEach(g => mark(g)); } });
+idb.get('settings_v2').then(c => { if (c && typeof c === 'object' && !gotLive) { raw = localUrl(c); ['brand', 'coop', 'hero', 'about', 'features', 'services', 'banners', 'gallery', 'packages', 'faq', 'contact', 'rates', 'holidays', 'texts', 'booking'].forEach(g => mark(g)); } });
 setTimeout(() => { if (!lockedReady) { lockedTimeout = true; renderCalendar(); } }, 7000);
 window.DPC = { attach };
 })();

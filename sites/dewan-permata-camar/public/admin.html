@@ -10,13 +10,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Panel Pentadbir | Dewan Permata Camar">
 <meta property="og:description" content="Kawalan Pentadbir Dewan Permata Camar Kuantan, Pahang.">
-<meta property="og:image" content="https://arleta.site/interactivelink/5719/dewan.png">
+<meta property="og:image" content="https://dewan-camar.web.app/assets/dewan.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Panel Pentadbir | Dewan Permata Camar">
 <meta name="twitter:description" content="Kawalan Pentadbir Dewan Permata Camar Kuantan, Pahang.">
-<meta name="twitter:image" content="https://arleta.site/interactivelink/5719/dewan.png">
+<meta name="twitter:image" content="https://dewan-camar.web.app/assets/dewan.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -361,6 +361,14 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = u => { u = String(u || '').trim(); return /^(https?:\/\/|data:image\/|\/|\.\/)/i.test(u) ? u : ''; };
+/* Gambar lama di hosting "interactive link" (arleta.site) ada salinan di Firebase Hosting (./assets/).
+   Jika pautan lama gagal dimuat, pratonton admin beralih ke salinan itu. Data Firebase tidak diubah. */
+document.addEventListener('error', e => {
+  const im = e.target, OLD = 'https://arleta.site/interactivelink/5719/';
+  if (!im || im.tagName !== 'IMG' || im.dataset.fb || !String(im.src).startsWith(OLD)) return;
+  const f = im.src.slice(OLD.length);
+  if (['IMG_20260306_091617.jpg', 'NADWAH.png', 'dewan-1.png', 'dewan.png'].includes(f)) { im.dataset.fb = '1'; im.src = './assets/' + f; }
+}, true);
 const ic = (n, c = '', st = '') => `<svg class="ic ${c}" ${st ? `style="${st}"` : ''}><use href="#i-${n}"/></svg>`;
 const icDown = () => ic('up', '', 'transform:rotate(180deg)');
 const fmt = n => Number(n || 0).toLocaleString('en-MY');
@@ -853,8 +861,9 @@ function buildCalendar() {
   $('#c-days').addEventListener('click', e => { const b = e.target.closest('.dy'); if (b) { CAL.d = +b.dataset.d; renderCalendar(); } });
   $('#c-side').addEventListener('click', e => {
     const b = e.target.closest('[data-ca]'); if (!b) return; const key = `${CAL.y}-${CAL.m}-${CAL.d}`;
-    if (b.dataset.ca === 'full') write(toggleFull(CAL.cat, key), isFull(CAL.cat, key) ? 'Kunci hari dibuka.' : 'Hari dikunci sepenuhnya. Laman awam dikemas kini.');
-    if (b.dataset.ca === 'slot') write(toggleSlot(CAL.cat, key, b.dataset.v), slotList(CAL.cat, key).includes(b.dataset.v) ? 'Slot dibuka kunci.' : 'Slot dikunci. Laman awam dikemas kini.');
+    /* Keadaan dibaca SEBELUM togol: tulisan setempat Firebase mengemas kini data serta-merta, jadi mesej dahulu terbalik. */
+    if (b.dataset.ca === 'full') { const wasFull = isFull(CAL.cat, key); write(toggleFull(CAL.cat, key), wasFull ? 'Kunci hari dibuka.' : 'Hari dikunci sepenuhnya. Laman awam dikemas kini.'); }
+    if (b.dataset.ca === 'slot') { const wasLocked = slotList(CAL.cat, key).includes(b.dataset.v); write(toggleSlot(CAL.cat, key, b.dataset.v), wasLocked ? 'Slot dibuka kunci.' : 'Slot dikunci. Laman awam dikemas kini.'); }
     if (b.dataset.ca === 'bk') { const bk = bookings[b.dataset.id]; if (bk) lockBooking(bk); }
   });
 }
@@ -1034,7 +1043,7 @@ function renderReviews() {
   const box = $('#rev-list'); if (!box) return;
   const L = Object.keys(reviews || {}).map(id => Object.assign({ id }, reviews[id])).reverse();
   if (!L.length) { box.innerHTML = '<div class="empty">Tiada ulasan pelanggan diterima.</div>'; return; }
-  box.innerHTML = L.map(r => `<div class="rev" data-id="${esc(r.id)}"><div class="tx"><b>${esc(r.name)}</b> <small>${esc(r.createdAt ? fmtWhen(r.createdAt) : (r.time || ''))}</small><div class="stv">${[1, 2, 3, 4, 5].map(i => `<span class="${i <= (Number(r.stars) || 0) ? '' : 'off'}">${ic('star', 'fill')}</span>`).join('')}</div><p>${esc(r.text)}</p>${safeUrl(r.img) ? `<img src="${esc(r.img)}" alt="" loading="lazy">` : ''}</div><div class="acts">${safeUrl(r.img) ? `<button class="btn btn-sm btn-ghost" data-ra="noimg" type="button">${ic('image')} Buang gambar</button>` : ''}<button class="btn btn-sm btn-gold" data-ra="edit" type="button">${ic('pen')} Edit</button><button class="btn btn-sm btn-bad" data-ra="del" type="button">${ic('trash')} Padam</button></div></div>`).join('');
+  box.innerHTML = L.map(r => `<div class="rev" data-id="${esc(r.id)}"><div class="tx"><b>${esc(r.name)}</b> <small>${esc(r.createdAt ? fmtWhen(r.createdAt) : (r.time && r.time !== 'Baru sahaja' ? r.time : ''))}</small><div class="stv">${[1, 2, 3, 4, 5].map(i => `<span class="${i <= (Number(r.stars) || 0) ? '' : 'off'}">${ic('star', 'fill')}</span>`).join('')}</div><p>${esc(r.text)}</p>${safeUrl(r.img) ? `<img src="${esc(r.img)}" alt="" loading="lazy">` : ''}</div><div class="acts">${safeUrl(r.img) ? `<button class="btn btn-sm btn-ghost" data-ra="noimg" type="button">${ic('image')} Buang gambar</button>` : ''}<button class="btn btn-sm btn-gold" data-ra="edit" type="button">${ic('pen')} Edit</button><button class="btn btn-sm btn-bad" data-ra="del" type="button">${ic('trash')} Padam</button></div></div>`).join('');
 }
 function onRevClick(e) {
   const b = e.target.closest('[data-ra]'); if (!b) return; const id = b.closest('.rev').dataset.id, r = reviews[id]; if (!r) return;
