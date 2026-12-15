@@ -204,7 +204,7 @@
     .c-actions .inner { display: flex; gap: .6rem; width: 100%; margin-top: .75rem; }
     .c-actions .inner .btn:first-child { flex: 1; }
     .pmeta { display: block; margin-top: .3rem; font-size: .82rem; color: var(--muted); }
-    .pthumb { width: 80px; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 10px; background: var(--navy-900); border: 1px solid var(--line); }
+    .pthumb { width: 80px; height: auto; aspect-ratio: 1 / 1; object-fit: contain; background: transparent; border: 0; }
     .pname { font-family: var(--font-head); font-weight: 700; color: var(--head); word-break: break-word; }
     .pslug { direction: ltr; unicode-bidi: isolate; display: block; font-size: .78rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
     .pcat { font-size: .85rem; color: var(--accent); font-weight: 600; }
@@ -248,8 +248,8 @@
     .dlg.small h2 { font-size: 1.25rem; margin-bottom: .6rem; color: var(--head); } .dlg.small p { color: var(--muted); font-size: .95rem; }
 
     .thumb-field { display: grid; gap: .8rem; }
-    .thumb-preview { position: relative; aspect-ratio: 1 / 1; max-width: 360px; border-radius: 14px; overflow: hidden; background: var(--navy-900); border: 1px solid var(--line); }
-    .thumb-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb-preview { position: relative; aspect-ratio: 1 / 1; max-width: 360px; background: transparent; }
+    .thumb-preview img { width: 100%; height: 100%; object-fit: contain; }
     .thumb-preview .tag { position: absolute; inset-inline-start: .6rem; top: .6rem; padding: .2rem .6rem; border-radius: 999px; background: var(--glass-3); color: var(--head); font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-family: var(--font-head); }
     .thumb-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
     .thumb-actions .btn { flex: 1; min-width: 140px; }
@@ -1077,25 +1077,25 @@
     }
 
     /* =====================================================================
-       Bahagian 5: Pemprosesan imej — crop segi empat sama 1:1, BUANG LATAR PUTIH, simpan lutsinar (WebP/PNG)
+       Bahagian 5: Pemprosesan imej — crop segi empat sama 1:1, BUANG LATAR PUTIH, simpan PNG lutsinar
        Imej disimpan terus dalam dokumen Firestore (medan thumbnailURL), jadi
        ia mesti kecil. Had dokumen Firestore ialah 1 MiB; sasaran kami ≈ 100 KB.
        ===================================================================== */
     const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
     const MAX_INPUT_BYTES = 12 * 1024 * 1024;
     const MAX_THUMB_CHARS = 135000;                        // ≈ 100 KB (mesti ≤ had dalam firestore.rules: 150000)
-    const THUMB_SIZES = [[600, 600], [480, 480], [360, 360], [240, 240]];   // segi empat sama 1:1
-    const WEBP_QUALITIES = [0.9, 0.82, 0.72, 0.62, 0.52];
+    const PNG_SIZES = [600, 540, 480, 420, 360, 300, 240];   // cuba saiz terbesar yang muat had Firestore
 
-    // Latar putih yang BERSAMBUNG dengan tepi imej dijadikan lutsinar (isi putih di dalam logo kekal).
-    // Tepi dilembutkan & warna "dinyah-campur" daripada putih supaya tiada halo putih.
+    // Latar putih yang BERSAMBUNG dengan tepi imej dijadikan lutsinar; isi putih di dalam logo kekal.
+    // Tepi "dinyah-matte" (warna sebenar logo dianggar dari piksel dalam berdekatan) supaya tiada stroke/halo putih,
+    // bintik hingar JPEG di latar dibuang, dan bentuk asal logo (bulat/petak/bebas) dikekalkan.
     function removeWhiteBg(ctx, W, H) {
-      const HARD = 246, SOFT = 222, CHROMA = 30;
+      const HARD = 246, SOFT = 222, CHROMA = 30, BAND = 3, WIN = 4;
       const id = ctx.getImageData(0, 0, W, H), d = id.data, N = W * H;
-      const mnA = new Uint8Array(N), cand = new Uint8Array(N), seen = new Uint8Array(N), stack = new Int32Array(N);
+      const mn = new Uint8Array(N), cand = new Uint8Array(N), seen = new Uint8Array(N), stack = new Int32Array(N);
       for (let i = 0, j = 0; i < N; i++, j += 4) {
-        const r = d[j], g = d[j + 1], b = d[j + 2], mn = Math.min(r, g, b), mx = Math.max(r, g, b);
-        mnA[i] = mn; cand[i] = (d[j + 3] < 16 || (mn >= SOFT && mx - mn <= CHROMA)) ? 1 : 0;
+        const r = d[j], g = d[j + 1], b = d[j + 2], lo = Math.min(r, g, b), hi = Math.max(r, g, b);
+        mn[i] = lo; cand[i] = (d[j + 3] < 16 || (lo >= SOFT && hi - lo <= CHROMA)) ? 1 : 0;
       }
       let sp = 0, count = 0;
       const push = (i) => { if (cand[i] && !seen[i]) { seen[i] = 1; stack[sp++] = i; } };
@@ -1105,48 +1105,172 @@
         const i = stack[--sp], x = i % W; count++;
         if (x > 0) push(i - 1); if (x < W - 1) push(i + 1); if (i >= W) push(i - W); if (i < N - W) push(i + W);
       }
-      if (!count || count > N * 0.85) return;           // tiada latar putih / imej hampir semuanya putih: biarkan
-      for (let i = 0, j = 0; i < N; i++, j += 4) {
-        let t;
-        if (seen[i]) t = Math.min(1, Math.max(0, (HARD - mnA[i]) / (HARD - SOFT)));
-        else {
-          const x = i % W;
-          const ring = (x > 0 && seen[i - 1]) || (x < W - 1 && seen[i + 1]) || (i >= W && seen[i - W]) || (i < N - W && seen[i + W]);
-          if (!ring) continue;
-          t = Math.min(1, Math.max(0.35, (255 - mnA[i]) / 70));
+      if (!count || count > N * 0.85) return false;       // tiada latar putih / imej hampir semuanya putih: biarkan
+      // pulau kecil (bintik hingar) di dalam latar -> latar
+      const lab = new Uint8Array(N), speck = new Uint8Array(N);
+      for (let s0 = 0; s0 < N; s0++) {
+        if (seen[s0] || lab[s0]) continue;
+        let n = 0, sum = 0; sp = 0; stack[sp++] = s0; lab[s0] = 1; const comp = [];
+        while (sp) {
+          const i = stack[--sp], x = i % W; comp.push(i); n++; sum += mn[i];
+          const nb = [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i >= W ? i - W : -1, i < N - W ? i + W : -1];
+          for (const k of nb) if (k >= 0 && !seen[k] && !lab[k]) { lab[k] = 1; stack[sp++] = k; }
         }
-        if (t >= 1) continue;
-        const a = d[j + 3] * t;
-        if (a < 5) { d[j] = d[j + 1] = d[j + 2] = d[j + 3] = 0; continue; }
-        for (let k = 0; k < 3; k++) d[j + k] = Math.max(0, Math.min(255, Math.round((d[j + k] - 255 * (1 - t)) / t)));
-        d[j + 3] = Math.round(a);
+        if (n < 40 || sum / n > 200) for (const i of comp) { seen[i] = 1; speck[i] = 1; }
       }
-      ctx.putImageData(id, 0, 0);
+      // jarak (langkah 4-jiran, maks BAND+1) ke latar & ke logo
+      const dist = (src) => {
+        const D = new Uint8Array(N).fill(BAND + 1); let qh = 0, qt = 0;
+        for (let i = 0; i < N; i++) if (src(i)) { D[i] = 0; stack[qt++] = i; }
+        while (qh < qt) {
+          const i = stack[qh++], x = i % W, nd = D[i] + 1; if (nd > BAND) continue;
+          if (x > 0 && D[i - 1] > nd) { D[i - 1] = nd; stack[qt++] = i - 1; }
+          if (x < W - 1 && D[i + 1] > nd) { D[i + 1] = nd; stack[qt++] = i + 1; }
+          if (i >= W && D[i - W] > nd) { D[i - W] = nd; stack[qt++] = i - W; }
+          if (i < N - W && D[i + W] > nd) { D[i + W] = nd; stack[qt++] = i + W; }
+        }
+        return D;
+      };
+      const dBg = dist(i => seen[i]), dFg = dist(i => !seen[i]);
+      const alpha = new Float32Array(N).fill(1);
+      for (let i = 0; i < N; i++) if (seen[i]) alpha[i] = (speck[i] || dFg[i] > BAND) ? 0 : Math.min(1, Math.max(0, (HARD - mn[i]) / (HARD - SOFT)));
+      const out = new Uint8ClampedArray(d);
+      for (let i = 0; i < N; i++) {
+        const edge = seen[i] ? alpha[i] > 0 : dBg[i] <= BAND;
+        if (!edge) continue;
+        const x = i % W, y = (i / W) | 0; let fr = 0, fg = 0, fb = 0, fc = 0;
+        for (let yy = Math.max(0, y - WIN); yy <= Math.min(H - 1, y + WIN); yy++)
+          for (let xx = Math.max(0, x - WIN); xx <= Math.min(W - 1, x + WIN); xx++) {
+            const k = yy * W + xx; if (seen[k] || dBg[k] <= BAND) continue;
+            fr += d[k * 4]; fg += d[k * 4 + 1]; fb += d[k * 4 + 2]; fc++;
+          }
+        if (!fc) continue;
+        const F = [fr / fc, fg / fc, fb / fc]; let est = -1;
+        for (let c = 0; c < 3; c++) { const den = 255 - F[c]; if (den > 25) est = Math.max(est, (255 - d[i * 4 + c]) / den); }
+        if (est < 0) continue;                              // bahagian dalam memang putih: biarkan
+        est = Math.min(1, Math.max(0, est));
+        alpha[i] = seen[i] ? Math.min(alpha[i], est) : est;
+        if (alpha[i] > 0.02 && alpha[i] < 0.98) { out[i * 4] = F[0]; out[i * 4 + 1] = F[1]; out[i * 4 + 2] = F[2]; }
+      }
+      for (let i = 0, j = 0; i < N; i++, j += 4) {
+        const a = alpha[i] * d[j + 3];
+        if (a < 5) { out[j] = out[j + 1] = out[j + 2] = out[j + 3] = 0; } else out[j + 3] = Math.round(a);
+      }
+      d.set(out); ctx.putImageData(id, 0, 0);
+      return true;
     }
+
+    // ---- PNG palet 256 warna (dengan alfa) — supaya PNG lutsinar muat had Firestore tanpa perlu kecilkan sangat ----
+    const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+    function crc32(buf) { let c = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) c = CRC_T[(c ^ buf[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+    function pngChunk(type, data) {
+      const out = new Uint8Array(12 + data.length), dv = new DataView(out.buffer);
+      dv.setUint32(0, data.length); for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+      out.set(data, 8); dv.setUint32(8 + data.length, crc32(out.subarray(4, 8 + data.length))); return out;
+    }
+    async function zlib(bytes) {
+      const cs = new CompressionStream("deflate"), w = cs.writable.getWriter(); w.write(bytes); w.close();
+      return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+    }
+    // Median-cut atas warna unik (RGBA 5-5-5-4 bit), kemudian pemetaan dengan resapan ralat Floyd–Steinberg.
+    function quantize(d, W, H, maxColors = 256) {
+      const N = W * H, keyOf = (r, g, b, a) => ((r >> 3) << 14) | ((g >> 3) << 9) | ((b >> 3) << 4) | (a >> 4);
+      const hist = new Map();
+      for (let j = 0; j < N * 4; j += 4) {
+        const a = d[j + 3] < 8 ? 0 : d[j + 3], k = a ? keyOf(d[j], d[j + 1], d[j + 2], a) : -1;
+        let e = hist.get(k); if (!e) { e = [0, 0, 0, 0, 0]; hist.set(k, e); }
+        e[0] += a ? d[j] : 0; e[1] += a ? d[j + 1] : 0; e[2] += a ? d[j + 2] : 0; e[3] += a; e[4]++;
+      }
+      const transparent = hist.has(-1); hist.delete(-1);
+      const cols = [...hist.values()].map(e => [e[0] / e[4], e[1] / e[4], e[2] / e[4], e[3] / e[4], e[4]]);
+      let boxes = [cols];
+      const target = maxColors - (transparent ? 1 : 0);
+      while (boxes.length < target) {
+        let bi = -1, bestR = 0, bestC = 0;
+        boxes.forEach((bx, i) => {
+          if (bx.length < 2) return;
+          for (let c = 0; c < 4; c++) {
+            let lo = 1e9, hi = -1e9; for (const p of bx) { if (p[c] < lo) lo = p[c]; if (p[c] > hi) hi = p[c]; }
+            const r = (hi - lo) * (c === 3 ? 1.5 : 1) * Math.sqrt(bx.length);
+            if (r > bestR) { bestR = r; bi = i; bestC = c; }
+          }
+        });
+        if (bi < 0) break;
+        const bx = boxes[bi].sort((p, q) => p[bestC] - q[bestC]);
+        let tot = 0; for (const p of bx) tot += p[4];
+        let acc = 0, cut = 1; for (let i = 0; i < bx.length - 1; i++) { acc += bx[i][4]; if (acc >= tot / 2) { cut = i + 1; break; } }
+        boxes.splice(bi, 1, bx.slice(0, cut), bx.slice(cut));
+      }
+      const pal = boxes.map(bx => { let r = 0, g = 0, b = 0, a = 0, n = 0; for (const p of bx) { r += p[0] * p[4]; g += p[1] * p[4]; b += p[2] * p[4]; a += p[3] * p[4]; n += p[4]; } return [r / n, g / n, b / n, a / n]; });
+      if (transparent) pal.unshift([0, 0, 0, 0]);
+      const P = pal.map(c => c.map(v => Math.round(Math.min(255, Math.max(0, v)))));
+      const cache = new Map();
+      const nearest = (r, g, b, a) => {
+        const k = keyOf(r, g, b, a); let v = cache.get(k); if (v !== undefined) return v;
+        let best = 0, bd = Infinity;
+        for (let i = 0; i < P.length; i++) { const p = P[i], dr = p[0] - r, dg = p[1] - g, db = p[2] - b, da = p[3] - a; const dd = dr * dr + dg * dg + db * db + da * da * 2; if (dd < bd) { bd = dd; best = i; } }
+        cache.set(k, best); return best;
+      };
+      const idx = new Uint8Array(N), err = new Float32Array((W + 2) * 2 * 4);
+      for (let y = 0; y < H; y++) {
+        const cur = (y & 1) * (W + 2) * 4, nxt = ((y + 1) & 1) * (W + 2) * 4;
+        err.fill(0, nxt, nxt + (W + 2) * 4);
+        for (let x = 0; x < W; x++) {
+          const j = (y * W + x) * 4, e = cur + (x + 1) * 4;
+          if (d[j + 3] < 8 && transparent) { idx[y * W + x] = 0; continue; }
+          const v = [0, 1, 2, 3].map(c => Math.min(255, Math.max(0, d[j + c] + err[e + c])));
+          const pi = nearest(v[0] | 0, v[1] | 0, v[2] | 0, v[3] | 0), p = P[pi]; idx[y * W + x] = pi;
+          for (let c = 0; c < 4; c++) {
+            const q = v[c] - p[c];
+            err[e + 4 + c] += q * 7 / 16; err[nxt + x * 4 + c] += q * 3 / 16; err[nxt + (x + 1) * 4 + c] += q * 5 / 16; err[nxt + (x + 2) * 4 + c] += q / 16;
+          }
+        }
+      }
+      return { P, idx };
+    }
+    async function palettePNG(ctx, W, H) {
+      if (typeof CompressionStream !== "function") return "";
+      const d = ctx.getImageData(0, 0, W, H).data, { P, idx } = quantize(d, W, H);
+      const raw = new Uint8Array((W + 1) * H);
+      for (let y = 0; y < H; y++) { raw[y * (W + 1)] = 0; raw.set(idx.subarray(y * W, y * W + W), y * (W + 1) + 1); }
+      const ihdr = new Uint8Array(13), dv = new DataView(ihdr.buffer); dv.setUint32(0, W); dv.setUint32(4, H); ihdr[8] = 8; ihdr[9] = 3;
+      const plte = new Uint8Array(P.length * 3), trns = new Uint8Array(P.length);
+      P.forEach((p, i) => { plte[i * 3] = p[0]; plte[i * 3 + 1] = p[1]; plte[i * 3 + 2] = p[2]; trns[i] = p[3]; });
+      const parts = [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), pngChunk("IHDR", ihdr), pngChunk("PLTE", plte), pngChunk("tRNS", trns), pngChunk("IDAT", await zlib(raw)), pngChunk("IEND", new Uint8Array(0))];
+      const all = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
+      let bin = ""; for (let i = 0; i < all.length; i += 0x8000) bin += String.fromCharCode.apply(null, all.subarray(i, i + 0x8000));
+      return "data:image/png;base64," + btoa(bin);
+    }
+    // PNG lutsinar yang muat had: PNG penuh dahulu, kemudian PNG palet, pada saiz terbesar yang muat.
+    async function encodePNG(draw) {
+      for (const S of PNG_SIZES) {
+        const [w, h] = draw.size(S);
+        const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.imageSmoothingQuality = "high"; draw.paint(ctx, w, h); removeWhiteBg(ctx, w, h);
+        const full = canvas.toDataURL("image/png");
+        if (full.startsWith("data:image/png;base64,") && full.length <= MAX_THUMB_CHARS) return full;
+        const pal = await palettePNG(ctx, w, h);
+        if (pal && pal.length <= MAX_THUMB_CHARS) return pal;
+      }
+      throw new Error(t("img.complex"));
+    }
+    const loadImage = (url) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(t("img.read"))); i.src = url; });
 
     async function processImage(file) {
       if (!ALLOWED_TYPES.includes(file.type)) throw new Error(t("img.type"));
       if (file.size > MAX_INPUT_BYTES) throw new Error(t("img.size"));
       const url = URL.createObjectURL(file);
       try {
-        const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(t("img.read"))); i.src = url; });
-        for (const [W, H] of THUMB_SIZES) {
-          const canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
-          const ctx = canvas.getContext("2d", { willReadFrequently: true });
-          const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);   // "cover" (potong tengah)
-          const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
-          ctx.imageSmoothingQuality = "high";
-          ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
-          removeWhiteBg(ctx, W, H);
-          for (const q of WEBP_QUALITIES) {                 // WebP lutsinar (Chrome/Android/Edge/Firefox)
-            const dataURL = canvas.toDataURL("image/webp", q);
-            if (!dataURL.startsWith("data:image/webp;base64,")) break;   // pelayar tidak sokong WebP (cth. Safari) → PNG
-            if (dataURL.length <= MAX_THUMB_CHARS) return dataURL;
+        const img = await loadImage(url);
+        return await encodePNG({
+          size: (S) => [S, S],                                // segi empat sama 1:1
+          paint: (ctx, W, H) => {
+            const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);   // "cover" (potong tengah)
+            const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+            ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
           }
-          const png = canvas.toDataURL("image/png");
-          if (png.startsWith("data:image/png;base64,") && png.length <= MAX_THUMB_CHARS) return png;
-        }
-        throw new Error(t("img.complex"));
+        });
       } finally { URL.revokeObjectURL(url); }
     }
 
@@ -1685,21 +1809,16 @@
       } catch (err) { console.error(err); }
     }
 
-    async function processLogo(file) {   // kekalkan nisbah & kelutsinaran (PNG), buang latar putih, kecilkan hingga muat dalam had Firestore
+    async function processLogo(file) {   // kekalkan nisbah & bentuk asal, buang latar putih, simpan PNG lutsinar yang muat had Firestore
       if (!ALLOWED_TYPES.includes(file.type)) throw new Error(t("img.type"));
       if (file.size > MAX_INPUT_BYTES) throw new Error(t("img.size"));
       const url = URL.createObjectURL(file);
       try {
-        const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(t("img.read"))); i.src = url; });
-        for (const max of [320, 256, 192, 128]) {
-          const sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.max(1, Math.round(img.naturalWidth * sc)), h = Math.max(1, Math.round(img.naturalHeight * sc));
-          const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
-          const ctx = canvas.getContext("2d", { willReadFrequently: true }); ctx.imageSmoothingQuality = "high"; ctx.drawImage(img, 0, 0, w, h);
-          removeWhiteBg(ctx, w, h);                        // logo tanpa latar putih
-          const d = canvas.toDataURL("image/png");
-          if (d.length <= MAX_THUMB_CHARS) return d;
-        }
-        throw new Error(t("img.complex"));
+        const img = await loadImage(url);
+        return await encodePNG({
+          size: (S) => { const max = Math.min(S, 512), sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)); return [Math.max(1, Math.round(img.naturalWidth * sc)), Math.max(1, Math.round(img.naturalHeight * sc))]; },
+          paint: (ctx, w, h) => ctx.drawImage(img, 0, 0, w, h)
+        });
       } finally { URL.revokeObjectURL(url); }
     }
     $("#logoPick").addEventListener("click", () => $("#logoFile").click());
