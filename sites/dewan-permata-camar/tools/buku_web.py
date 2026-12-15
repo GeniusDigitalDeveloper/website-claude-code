@@ -133,12 +133,13 @@ footer{{padding:28px 0;color:var(--ink2);font-size:.88rem}}
 <p class="lead">Log masuk dengan akaun pentadbir Firebase. Semua perubahan disimpan ke Firebase dan terus muncul di laman awam.</p>
 <div class="two">
 <figure><img src="admin-login.jpg" alt="Skrin log masuk panel pentadbir" width="1280" height="800" loading="lazy"><figcaption>Skrin log masuk (live di dewancamar.com/admin.html)</figcaption></figure>
-<figure><img src="admin-dash.jpg" alt="Panel pentadbir, tab Pakej Perkahwinan" width="1440" height="900" loading="lazy"><figcaption>Dalam panel: tab Pakej Perkahwinan (diuji dengan akaun ujian)</figcaption></figure>
+<figure><img src="admin-dash.jpg" alt="Panel pentadbir, Dashboard dan Tempahan" width="1440" height="900" loading="lazy"><figcaption>Dalam panel: Dashboard &amp; Tempahan (diuji dengan akaun ujian, data salinan)</figcaption></figure>
 </div>
 <div class="facts">
+<div class="fact"><b>Rupa baru</b><span>Log masuk dua lajur dengan foto dewan, sidebar penuh tinggi dengan logo PCM, tajuk tab di bar atas</span></div>
 <div class="fact"><b>9 tab</b><span>Dashboard, Kunci Tarikh &amp; Slot, Teks &amp; Hubungi, Semua Teks, Fasiliti, Pakej, FAQ, Media, Komen</span></div>
-<div class="fact"><b>Teks baru</b><span>15 teks susun atur korporat boleh diubah dalam tab Semua Teks Laman</span></div>
-<div class="fact"><b>Domain baru</b><span>Pentadbir perlu log masuk semula sekali di dewancamar.com</span></div>
+<div class="fact"><b>Ujian</b><span>Log masuk, 9 tab, simpan teks dan kunci/buka slot lulus · tiada scroll mendatar pada 375 / 768 / 1440px</span></div>
+<div class="fact"><b>Carian Google</b><span>sitemap.xml dan robots.txt aktif; admin.html disekat daripada carian</span></div>
 </div>
 </div></section>
 <section id="rules"><div class="w">
