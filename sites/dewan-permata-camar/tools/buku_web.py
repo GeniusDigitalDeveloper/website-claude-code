@@ -120,6 +120,9 @@ footer{{padding:28px 0;color:var(--ink2);font-size:.88rem}}
 <div class="facts">
 <div class="fact"><b>Hero baru</b><span>Banner penuh lebar, gambar bertukar secara pudar dan zoom perlahan, Nadwah di kanan</span></div>
 <div class="fact"><b>Akses pantas</b><span>5 jubin perkhidmatan terapung di bawah banner</span></div>
+<div class="fact"><b>Logo PCM</b><span>Logo bulat baru di header, footer, ikon tab dan carian Google</span></div>
+<div class="fact"><b>Alamat bersih</b><span>dewancamar.com/galeri, /faq, /tempah-sekarang (tanpa #)</span></div>
+<div class="fact"><b>Animasi</b><span>Bar kemajuan skrol, tajuk meluncur, kad muncul satu-satu, banner parallax, bahagian menyala bila diklik</span></div>
 <div class="fact"><b>Ujian</b><span>0 ralat JS · tiada scroll mendatar pada 375 / 768 / 1440px</span></div>
 <div class="fact"><b>Data</b><span>Teks, pakej, galeri, komen dan kalendar dibaca terus dari Firebase</span></div>
 </div>
