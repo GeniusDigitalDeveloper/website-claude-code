@@ -1077,7 +1077,7 @@
     }
 
     /* =====================================================================
-       Bahagian 5: Pemprosesan imej — crop segi empat sama 1:1, mampat JPEG, jadikan data URL
+       Bahagian 5: Pemprosesan imej — crop segi empat sama 1:1, BUANG LATAR PUTIH, simpan lutsinar (WebP/PNG)
        Imej disimpan terus dalam dokumen Firestore (medan thumbnailURL), jadi
        ia mesti kecil. Had dokumen Firestore ialah 1 MiB; sasaran kami ≈ 100 KB.
        ===================================================================== */
@@ -1085,7 +1085,45 @@
     const MAX_INPUT_BYTES = 12 * 1024 * 1024;
     const MAX_THUMB_CHARS = 135000;                        // ≈ 100 KB (mesti ≤ had dalam firestore.rules: 150000)
     const THUMB_SIZES = [[600, 600], [480, 480], [360, 360], [240, 240]];   // segi empat sama 1:1
-    const THUMB_QUALITIES = [0.82, 0.72, 0.62, 0.52, 0.42];
+    const WEBP_QUALITIES = [0.9, 0.82, 0.72, 0.62, 0.52];
+
+    // Latar putih yang BERSAMBUNG dengan tepi imej dijadikan lutsinar (isi putih di dalam logo kekal).
+    // Tepi dilembutkan & warna "dinyah-campur" daripada putih supaya tiada halo putih.
+    function removeWhiteBg(ctx, W, H) {
+      const HARD = 246, SOFT = 222, CHROMA = 30;
+      const id = ctx.getImageData(0, 0, W, H), d = id.data, N = W * H;
+      const mnA = new Uint8Array(N), cand = new Uint8Array(N), seen = new Uint8Array(N), stack = new Int32Array(N);
+      for (let i = 0, j = 0; i < N; i++, j += 4) {
+        const r = d[j], g = d[j + 1], b = d[j + 2], mn = Math.min(r, g, b), mx = Math.max(r, g, b);
+        mnA[i] = mn; cand[i] = (d[j + 3] < 16 || (mn >= SOFT && mx - mn <= CHROMA)) ? 1 : 0;
+      }
+      let sp = 0, count = 0;
+      const push = (i) => { if (cand[i] && !seen[i]) { seen[i] = 1; stack[sp++] = i; } };
+      for (let x = 0; x < W; x++) { push(x); push((H - 1) * W + x); }
+      for (let y = 0; y < H; y++) { push(y * W); push(y * W + W - 1); }
+      while (sp) {
+        const i = stack[--sp], x = i % W; count++;
+        if (x > 0) push(i - 1); if (x < W - 1) push(i + 1); if (i >= W) push(i - W); if (i < N - W) push(i + W);
+      }
+      if (!count || count > N * 0.85) return;           // tiada latar putih / imej hampir semuanya putih: biarkan
+      for (let i = 0, j = 0; i < N; i++, j += 4) {
+        let t;
+        if (seen[i]) t = Math.min(1, Math.max(0, (HARD - mnA[i]) / (HARD - SOFT)));
+        else {
+          const x = i % W;
+          const ring = (x > 0 && seen[i - 1]) || (x < W - 1 && seen[i + 1]) || (i >= W && seen[i - W]) || (i < N - W && seen[i + W]);
+          if (!ring) continue;
+          t = Math.min(1, Math.max(0.35, (255 - mnA[i]) / 70));
+        }
+        if (t >= 1) continue;
+        const a = d[j + 3] * t;
+        if (a < 5) { d[j] = d[j + 1] = d[j + 2] = d[j + 3] = 0; continue; }
+        for (let k = 0; k < 3; k++) d[j + k] = Math.max(0, Math.min(255, Math.round((d[j + k] - 255 * (1 - t)) / t)));
+        d[j + 3] = Math.round(a);
+      }
+      ctx.putImageData(id, 0, 0);
+    }
+
     async function processImage(file) {
       if (!ALLOWED_TYPES.includes(file.type)) throw new Error(t("img.type"));
       if (file.size > MAX_INPUT_BYTES) throw new Error(t("img.size"));
@@ -1094,16 +1132,19 @@
         const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(t("img.read"))); i.src = url; });
         for (const [W, H] of THUMB_SIZES) {
           const canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
-          const ctx = canvas.getContext("2d");
-          ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
           const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);   // "cover" (potong tengah)
           const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
           ctx.imageSmoothingQuality = "high";
           ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
-          for (const q of THUMB_QUALITIES) {
-            const dataURL = canvas.toDataURL("image/jpeg", q);
-            if (dataURL.startsWith("data:image/jpeg;base64,") && dataURL.length <= MAX_THUMB_CHARS) return dataURL;
+          removeWhiteBg(ctx, W, H);
+          for (const q of WEBP_QUALITIES) {                 // WebP lutsinar (Chrome/Android/Edge/Firefox)
+            const dataURL = canvas.toDataURL("image/webp", q);
+            if (!dataURL.startsWith("data:image/webp;base64,")) break;   // pelayar tidak sokong WebP (cth. Safari) → PNG
+            if (dataURL.length <= MAX_THUMB_CHARS) return dataURL;
           }
+          const png = canvas.toDataURL("image/png");
+          if (png.startsWith("data:image/png;base64,") && png.length <= MAX_THUMB_CHARS) return png;
         }
         throw new Error(t("img.complex"));
       } finally { URL.revokeObjectURL(url); }
@@ -1644,7 +1685,7 @@
       } catch (err) { console.error(err); }
     }
 
-    async function processLogo(file) {   // kekalkan nisbah & kelutsinaran (PNG), kecilkan hingga muat dalam had Firestore
+    async function processLogo(file) {   // kekalkan nisbah & kelutsinaran (PNG), buang latar putih, kecilkan hingga muat dalam had Firestore
       if (!ALLOWED_TYPES.includes(file.type)) throw new Error(t("img.type"));
       if (file.size > MAX_INPUT_BYTES) throw new Error(t("img.size"));
       const url = URL.createObjectURL(file);
@@ -1653,7 +1694,8 @@
         for (const max of [320, 256, 192, 128]) {
           const sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.max(1, Math.round(img.naturalWidth * sc)), h = Math.max(1, Math.round(img.naturalHeight * sc));
           const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
-          const ctx = canvas.getContext("2d"); ctx.imageSmoothingQuality = "high"; ctx.drawImage(img, 0, 0, w, h);
+          const ctx = canvas.getContext("2d", { willReadFrequently: true }); ctx.imageSmoothingQuality = "high"; ctx.drawImage(img, 0, 0, w, h);
+          removeWhiteBg(ctx, w, h);                        // logo tanpa latar putih
           const d = canvas.toDataURL("image/png");
           if (d.length <= MAX_THUMB_CHARS) return d;
         }

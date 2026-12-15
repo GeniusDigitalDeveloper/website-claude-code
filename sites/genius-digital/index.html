@@ -255,11 +255,11 @@
     .ob { position: absolute; left: 50%; top: 50%; width: var(--s, 16cqw); height: var(--s, 16cqw); margin: calc(var(--s, 16cqw) / -2) 0 0 calc(var(--s, 16cqw) / -2);
       transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))); }
     .ob-in { width: 100%; height: 100%; transform: rotate(calc(var(--rot, 0) * var(--k, 1) * -1deg)); }   /* gambar kekal tegak */
-    .ob-btn { display: block; width: 100%; height: 100%; padding: 0; border: 3px solid #fff; border-radius: 50%; overflow: hidden; background: #fff; cursor: pointer;
+    .ob-btn { display: block; width: 100%; height: 100%; padding: 0; border: 3px solid rgba(150, 190, 255, .45); border-radius: 50%; overflow: hidden; background: #0F1E44; cursor: pointer;
       box-shadow: 0 8px 22px rgba(10, 31, 68, .22), 0 0 0 4px rgba(10, 102, 255, .12); animation: orbitBob 4.5s ease-in-out infinite; animation-delay: var(--bd, 0s); transition: box-shadow .2s ease, scale .2s ease; }
     .ob-btn:hover { scale: 1.12; box-shadow: 0 12px 28px rgba(10, 31, 68, .3), 0 0 0 5px rgba(0, 200, 245, .45); }
     .ob-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .orbit-core { position: absolute; left: 50%; top: 50%; width: 26cqw; height: 26cqw; transform: translate(-50%, -50%); border-radius: 50%; padding: 2.2cqw; background: #fff;
+    .orbit-core { position: absolute; left: 50%; top: 50%; width: 26cqw; height: 26cqw; transform: translate(-50%, -50%); border-radius: 50%; padding: 2.2cqw; background: #0F1E44;
       box-shadow: 0 14px 40px rgba(10, 102, 255, .28), 0 0 0 7px rgba(10, 102, 255, .08), 0 0 0 16px rgba(0, 200, 245, .06); z-index: 2;
       animation: coreIntro 1.3s cubic-bezier(.2, .8, .2, 1) both, corePulse 4s ease-in-out 1.3s infinite; }
     .orbit-core img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -345,10 +345,10 @@
       box-shadow: var(--shadow-sm); transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
     }
     .product-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-md); border-color: rgba(10, 102, 255, .35); }
-    .thumb { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: var(--navy-900); }
-    .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+    .thumb { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: transparent; }
+    .thumb img { width: 100%; height: 100%; object-fit: contain; padding: 7%; filter: drop-shadow(0 10px 18px rgba(4, 12, 40, .35)); transition: transform .8s cubic-bezier(.22, .61, .36, 1); }
     .product-card:hover .thumb img { transform: scale(1.06); }
-    .thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(6, 20, 48, .35)); pointer-events: none; }
+    .thumb::after { content: none; }
     .status-badge {
       position: absolute; top: .6rem; inset-inline-start: .6rem; z-index: 2; display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .6rem; border-radius: 999px;
       font-family: var(--font-head); font-weight: 700; font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; background: var(--glass-3); backdrop-filter: blur(6px); box-shadow: var(--shadow-sm);
@@ -489,7 +489,7 @@
     :root[data-theme="dark"] .hero { background: radial-gradient(900px 500px at 85% 0%, rgba(0, 200, 245, .12), transparent 60%), radial-gradient(700px 500px at 0% 20%, rgba(10, 102, 255, .18), transparent 60%), linear-gradient(180deg, var(--hero-top) 0%, var(--bg) 100%); }
     :root[data-theme="dark"] .hero::before { opacity: .35; }
     :root[data-theme="dark"] .tile.qr { background: linear-gradient(145deg, #0A1F44, #14346E); border: 1px solid rgba(160, 185, 235, .2); }
-    :root[data-theme="dark"] .thumb::after { background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, .3)); }
+    
     :root[data-theme="dark"] .btn-primary { box-shadow: 0 10px 24px rgba(10, 102, 255, .4); }
     :root[data-theme="dark"] .products::before { opacity: .6; }
     :root[data-theme="dark"] .status-badge.live { color: var(--ok); }
@@ -802,17 +802,16 @@
     .sc-ring.r2 { inset: -7%; border: 1px dashed rgba(185, 166, 255, .3); animation: spin 80s linear infinite reverse; }
     .sc-ring.r3 { inset: -13%; border: 1px solid rgba(245, 192, 74, .18); border-left-color: transparent; border-bottom-color: transparent; animation: spin 26s linear infinite; }
     .sc-ring.r3::before { content: ""; position: absolute; top: 14%; right: 14%; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 12px var(--gold); }
-    .sc-frame { touch-action: pan-y; position: absolute; inset: 10%; border-radius: 30px; overflow: hidden; background: linear-gradient(160deg, #0D1E4A, #06102A); isolation: isolate;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, .55), 0 0 0 1px rgba(170, 205, 255, .3), 0 0 50px rgba(59, 135, 255, .35); animation: scFloat 7s ease-in-out infinite; }
+    .sc-frame { touch-action: pan-y; position: absolute; inset: 10%; isolation: isolate; animation: scFloat 7s ease-in-out infinite; }
     @keyframes scFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
-    .sc-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .sc-frame img.in { animation: scIn 1.05s cubic-bezier(.16, .84, .3, 1) both; }
-    .sc-frame img.out { animation: scOut .7s ease both; z-index: -1; }
-    @keyframes scIn { from { clip-path: circle(0% at 50% 50%); transform: scale(1.14) rotate(-3deg); } to { clip-path: circle(75% at 50% 50%); transform: none; } }
-    @keyframes scOut { to { opacity: 0; transform: scale(.9); } }
-    .sc-frame::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, .42) 50%, transparent 68%); transform: translateX(-130%); }
-    .sc-frame.sheen::after { animation: sheen 1.15s ease .2s; }
-    @keyframes sheen { to { transform: translateX(130%); } }
+    .sc-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 26px 40px rgba(0, 0, 0, .45)) drop-shadow(0 0 30px rgba(59, 135, 255, .35)); }
+    .sc-frame img.in { animation: scIn 1.4s cubic-bezier(.22, .61, .36, 1) both; }
+    .sc-frame img.out { animation: scOut 1s cubic-bezier(.45, 0, .55, 1) both; z-index: -1; }
+    @keyframes scIn { from { clip-path: circle(0% at 50% 50%); opacity: 0; transform: scale(1.08) rotate(-2deg); } 35% { opacity: 1; } to { clip-path: circle(75% at 50% 50%); opacity: 1; transform: none; } }
+    @keyframes scOut { to { opacity: 0; transform: scale(.94); } }
+    .sc-frame::after { content: ""; position: absolute; inset: 8%; z-index: -2; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(90, 160, 255, .55), rgba(139, 108, 255, .22) 60%, transparent); opacity: .55; }
+    .sc-frame.sheen::after { animation: sheen 1.6s cubic-bezier(.45, 0, .55, 1); }
+    @keyframes sheen { 0%, 100% { opacity: .55; transform: none; } 45% { opacity: 1; transform: scale(1.12); } }
     .sc-frame .sc-empty-logo { position: absolute; inset: 28%; width: 44%; height: 44%; object-fit: contain; opacity: .85; animation: corePulse 2.4s ease-in-out infinite; }
     .sc-corner { position: absolute; width: 26px; height: 26px; border: 2px solid var(--gold); opacity: .85; pointer-events: none; }
     .sc-corner.tl { top: 6%; left: 6%; border-right: 0; border-bottom: 0; border-top-left-radius: 8px; }
@@ -820,8 +819,8 @@
     .sc-corner.bl { bottom: 6%; left: 6%; border-right: 0; border-top: 0; border-bottom-left-radius: 8px; }
     .sc-corner.br { bottom: 6%; right: 6%; border-left: 0; border-top: 0; border-bottom-right-radius: 8px; }
     /* Tukar produk: teks masuk berperingkat */
-    .sc-copy.swap .sc-title-wrap, .sc-copy.swap .sc-meta, .sc-copy.swap .sc-desc, .sc-copy.swap .sc-actions { animation: scText .8s cubic-bezier(.16, .84, .3, 1) both; }
-    .sc-copy.swap .sc-meta { animation-delay: .08s; } .sc-copy.swap .sc-desc { animation-delay: .14s; } .sc-copy.swap .sc-actions { animation-delay: .2s; }
+    .sc-copy.swap .sc-title-wrap, .sc-copy.swap .sc-meta, .sc-copy.swap .sc-desc, .sc-copy.swap .sc-actions { animation: scText 1.1s cubic-bezier(.22, .61, .36, 1) both; }
+    .sc-copy.swap .sc-meta { animation-delay: .1s; } .sc-copy.swap .sc-desc { animation-delay: .2s; } .sc-copy.swap .sc-actions { animation-delay: .3s; }
     @keyframes scText { from { opacity: 0; transform: translate3d(-28px, 0, 0); } to { opacity: 1; transform: none; } }
     [dir="rtl"] .sc-copy.swap .sc-title-wrap, [dir="rtl"] .sc-copy.swap .sc-meta, [dir="rtl"] .sc-copy.swap .sc-desc, [dir="rtl"] .sc-copy.swap .sc-actions { animation-name: scTextR; }
     @keyframes scTextR { from { opacity: 0; transform: translate3d(28px, 0, 0); } to { opacity: 1; transform: none; } }
@@ -867,21 +866,21 @@
     .stage .site-header::before { content: ""; position: absolute; inset: 0 0 -36px; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(244, 247, 252, .92), rgba(244, 247, 252, 0)); transition: opacity .5s ease; }
     .stage .site-header.on-dark::before, :root[data-theme="dark"].stage .site-header::before { background: linear-gradient(180deg, rgba(4, 9, 26, .85), rgba(4, 9, 26, 0)); }
     .stage .site-header .theme-toggle, .stage .site-header .lang-btn { background: var(--glass-1); }
-    .stage .slide { position: fixed; inset: 0; z-index: 1; display: flex; align-items: center; padding: calc(var(--header-h) + 1.5rem) 0 2.5rem; overflow: hidden; visibility: hidden; }
-    .stage .slide.active { visibility: visible; z-index: 3; }
-    .stage .slide.leaving { visibility: visible; z-index: 2; }
+    .stage .slide { position: fixed; inset: 0; z-index: 1; display: flex; align-items: center; padding: calc(var(--header-h) + 1.5rem) 0 2.5rem; overflow: hidden; visibility: hidden; opacity: 0; }
+    .stage .slide.active { visibility: visible; z-index: 3; opacity: 1; transition: opacity 1.2s cubic-bezier(.45, 0, .55, 1) .45s; }
+    .stage .slide.leaving { visibility: visible; z-index: 2; opacity: 0; transition: opacity 1.05s cubic-bezier(.45, 0, .55, 1); }
     .stage .slide > .container { width: min(100% - 7rem, var(--container)); }
     .stage .section { padding-block: calc(var(--header-h) + 1.5rem) 2.5rem; }
     /* Kandungan masuk/keluar */
-    .stage .slide .fx { opacity: 0; transform: translate3d(0, 40px, 0); }
-    .stage .slide[data-dir="up"] .fx { transform: translate3d(0, -40px, 0); }
-    .stage .slide.active .fx { opacity: 1; transform: none; transition: opacity .8s ease, transform 1.05s cubic-bezier(.16, .84, .3, 1); transition-delay: calc(.42s + var(--i, 0) * .07s); }
-    .stage .slide.leaving .fx { opacity: 0; transform: translate3d(0, -30px, 0); transition: opacity .38s ease, transform .5s ease; transition-delay: 0s; }
-    .stage .slide.leaving[data-dir="up"] .fx { transform: translate3d(0, 30px, 0); }
-    .stage.instant .slide .fx { transition: none !important; }
+    .stage .slide .fx { opacity: 0; transform: translate3d(0, 56px, 0); }
+    .stage .slide[data-dir="up"] .fx { transform: translate3d(0, -56px, 0); }
+    .stage .slide.active .fx { opacity: 1; transform: none; transition: opacity 1.1s cubic-bezier(.45, 0, .55, 1), transform 1.6s cubic-bezier(.22, .61, .36, 1); transition-delay: calc(.7s + var(--i, 0) * .12s); }
+    .stage .slide.leaving .fx { opacity: 0; transform: translate3d(0, -48px, 0); transition: opacity .8s cubic-bezier(.45, 0, .55, 1), transform 1.05s cubic-bezier(.45, 0, .55, 1); transition-delay: 0s; }
+    .stage .slide.leaving[data-dir="up"] .fx { transform: translate3d(0, 48px, 0); }
+    .stage.instant .slide, .stage.instant .slide .fx { transition: none !important; }
     .stage .slide:not(#catalog) .reveal { opacity: 1; transform: none; transition: none; }
     /* Tanpa WebGL: bahagian baru didedahkan dalam bulatan (pengganti peralihan shader) */
-    .stage:not(.gl) .slide.active.revealing { animation: slideReveal 1.1s cubic-bezier(.65, 0, .35, 1) both; }
+    .stage:not(.gl) .slide.active.revealing { animation: slideReveal 1.9s cubic-bezier(.45, 0, .55, 1) both; }
     @keyframes slideReveal { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(150% at 50% 50%); } }
     .stage:not(.gl) .slide:not([data-tone="dark"]) { background: linear-gradient(180deg, var(--bg), var(--bg-soft)); }
 
@@ -1998,10 +1997,10 @@ void main(){
     float n = fbm(q * 3.2 + uTime * .15);
     float v = d * .72 + n * .5;
     float t = uP * 1.5 - .12;
-    float mk = 1. - smoothstep(t - .07, t, v);
+    float mk = 1. - smoothstep(t - .14, t, v);
     col = mix(col, c1, mk);
-    float e = 1. - smoothstep(0., .05, abs(v - t));
-    col += e * mix(vec3(.25, .75, 1.), vec3(.78, .6, 1.), n) * 1.1 * (1. - uP * uP);
+    float e = 1. - smoothstep(0., .08, abs(v - t));
+    col += e * mix(vec3(.25, .75, 1.), vec3(.78, .6, 1.), n) * .6 * sin(uP * 3.14159);
   }
   if (uPulse > 0.) {
     float d = length(q - vec2(uPulseC.x * asp, uPulseC.y));
@@ -2034,8 +2033,8 @@ void main(){
       const pal = (i) => { const l = root.getAttribute("data-theme") !== "dark" && !isDarkSlide(i) && LIGHT[i]; return (l || DARK[i] || DARK[0]).map(v => typeof v === "string" ? hex(v) : v); };
       const setPal = (slot, i) => { const [a, b, c, d, s] = pal(i); gl.uniform3fv(U["uA" + slot], a); gl.uniform3fv(U["uB" + slot], b); gl.uniform3fv(U["uC" + slot], c); gl.uniform3fv(U["uD" + slot], d); gl.uniform1f(U["uS" + slot], s); };
       let from = 0, to = 0, p = 1, t0 = 0, pulseT = -1, pc = [.5, .5], raf = 0, idle = 0;
-      const mouse = [.5, .5], mt = [.5, .5], DUR = 1150;
-      const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      const mouse = [.5, .5], mt = [.5, .5], DUR = 2100;
+      const ease = (x) => -(Math.cos(Math.PI * x) - 1) / 2;   // sine in-out: mula & tamat perlahan, tiada lonjakan
       function resize() {
         const sc = innerWidth < 900 ? .5 : .7, w = Math.max(1, Math.round(innerWidth * sc)), h = Math.max(1, Math.round(innerHeight * sc));
         if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
@@ -2105,8 +2104,8 @@ void main(){
       stage.idx = i; stage.edgeAt = 0;
       bg.go(i, instant); setActiveNav(i); applyTone(i);
       if (from !== i) orbitSpin.add((i - from) * 70);
-      stage.lockUntil = performance.now() + (instant ? 0 : 1100);
-      stage.t = setTimeout(() => { slideEls.forEach(x => x.classList.remove("leaving", "revealing")); root.classList.remove("instant"); }, instant ? 30 : 1150);
+      stage.lockUntil = performance.now() + (instant ? 0 : 2000);
+      stage.t = setTimeout(() => { slideEls.forEach(x => x.classList.remove("leaving", "revealing")); root.classList.remove("instant"); }, instant ? 30 : 2200);
     }
     function navStep(d) {
       const i = stage.idx + d; if (i < 0 || i >= SLIDES.length) return;
@@ -2255,7 +2254,7 @@ void main(){
       $("#scActions").replaceChildren(cta, all);
       const img = thumbImage(p, t("thumb.alt", { name })); img.loading = "eager";
       if (animate) {
-        $$("img", scFrame).forEach(o => { o.classList.remove("in"); o.classList.add("out"); setTimeout(() => o.remove(), 700); });
+        $$("img", scFrame).forEach(o => { o.classList.remove("in"); o.classList.add("out"); setTimeout(() => o.remove(), 1000); });
         img.classList.add("in"); scFrame.append(img);
         scFrame.classList.remove("sheen"); void scFrame.offsetWidth; scFrame.classList.add("sheen");
         scCopy.classList.remove("swap"); void scCopy.offsetWidth; scCopy.classList.add("swap");
