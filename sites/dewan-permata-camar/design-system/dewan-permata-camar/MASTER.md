@@ -59,3 +59,10 @@ Ganti hasil auto `search.py` (gelap/hijau "Vibrant & Block-based") kerana tidak 
 ## Semakan sebelum serah
 - Kontras ≥ 4.5:1, ikon SVG, `aria-label` pada butang ikon, fokus kelihatan.
 - 375 / 768 / 1440px tanpa scroll mendatar. Tiada ralat JS.
+
+## Panel Admin (admin.html)
+
+- Log masuk dua lajur: foto bangunan dewan (lapisan lilac lembut) + logo PCM & teks di kiri; borang di kanan. Telefon: borang sahaja.
+- Kerangka: sidebar putih penuh tinggi 272px (logo PCM, navigasi tab dengan penanda kiri navy, e-mel di bawah) + bar atas putih (tajuk tab semasa dalam EB Garamond).
+- ≤980px: sidebar jadi bar atas melekit dengan jalur tab mendatar; tab aktif navy + teks putih.
+- Token, font dan radius sama dengan laman awam (EB Garamond + Lato, kad 10px, butang 6px, butang utama navy pejal).
