@@ -132,51 +132,55 @@ html.js .rv.in{opacity:1;transform:none}
 .ph .ic{width:2.4rem;height:2.4rem;position:relative;stroke-width:1.3}
 .ph span{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:.66rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-dk)}
 
-/* Slider + Nadwah (kanan) */
-.hero{position:relative;padding:28px 0 0;background:linear-gradient(180deg,var(--bg-tint) 0%,var(--bg-soft) 100%)}
-.stage{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px;align-items:stretch;position:relative}
-@media (max-width:960px){.stage{grid-template-columns:1fr}}
-.cf{position:relative;height:clamp(260px,34vw,430px);perspective:1500px;overflow-x:clip;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.cf-track{position:absolute;inset:0;transform-style:preserve-3d}
-.cf-slide{position:absolute;left:50%;top:50%;width:min(66%,600px);aspect-ratio:16/10;border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .9s cubic-bezier(.22,.8,.2,1),opacity .6s,filter .6s;will-change:transform;background:#ece6f7;border:4px solid #fff;box-shadow:0 26px 44px -26px rgba(59,31,128,.6)}
-.cf-slide img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
-.cf-slide.on{box-shadow:0 34px 56px -26px rgba(59,31,128,.7)}
-.cf-nav{position:absolute;top:calc(50% - 22px);z-index:5;width:44px;height:44px;border-radius:6px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);color:var(--navy);box-shadow:var(--sh1);transition:.2s;font-size:1.1rem}
-.cf-nav:hover{background:var(--navy);color:#fff}
-.cf-nav.p{left:4px}.cf-nav.n{right:4px}
-@media (max-width:640px){.cf-slide{width:80%}.cf-nav{width:40px;height:40px}}
-.coop{padding:24px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:var(--r);box-shadow:var(--sh1);margin:18px 0}
+/* HERO sinematik: banner penuh lebar (fade + zoom perlahan), teks atas banner, Nadwah kanan */
+.hero{position:relative;min-height:clamp(540px,80vh,740px);display:flex;align-items:stretch;overflow:hidden;background:var(--bg-tint);isolation:isolate}
+.cf{position:absolute;inset:0;z-index:-2;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.cf-track{position:absolute;inset:0}
+.cf-slide{position:absolute;inset:0;opacity:0;transition:opacity 1.3s ease;background:#ece6f7;pointer-events:none}
+.cf-slide.on{opacity:1;pointer-events:auto}
+.cf-slide img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;transform:scale(1.08);transition:transform 7s cubic-bezier(.2,.6,.2,1)}
+.cf-slide.on img{transform:scale(1)}
+.hero-veil{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(247,243,253,.97) 0%,rgba(247,243,253,.93) 30%,rgba(247,243,253,.55) 50%,rgba(247,243,253,0) 68%),linear-gradient(0deg,var(--bg-soft) 0,rgba(247,243,253,0) 26%)}
+.hero-in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:32px;align-items:center;padding-top:clamp(48px,7vw,96px);padding-bottom:clamp(110px,12vw,150px)}
+.hero-c{max-width:560px}
+.loc{display:inline-flex;align-items:center;gap:12px;font-size:.74rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-dk)}
+.loc::before{content:"";width:28px;height:2px;background:var(--gold)}
+.h1{font-family:var(--f-disp);font-weight:600;font-size:clamp(2.7rem,6.2vw,5rem);line-height:1;letter-spacing:-.015em;margin:18px 0 0;color:var(--navy);text-wrap:balance}
+.sub{font-family:var(--f-disp);font-style:italic;font-weight:500;font-size:clamp(1.25rem,2.4vw,1.75rem);color:var(--tx2);margin:16px 0 0}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.cf-ctl{display:flex;gap:10px;margin-top:34px}
+.cf-nav{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line);color:var(--navy);box-shadow:var(--sh1);transition:background .2s,color .2s,transform .2s;font-size:1.1rem}
+.cf-nav:hover{background:var(--navy);color:#fff;transform:translateY(-2px)}
+.coop{align-self:end;padding:26px 22px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);border-radius:14px;box-shadow:0 30px 60px -30px rgba(59,31,128,.55)}
 .coop small{font-size:.68rem;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-dk)}
-.coop h4{margin:0;font-family:var(--f-disp);font-weight:600;font-size:1.35rem;line-height:1.2;color:var(--navy);text-wrap:balance}
-.coop-logo{position:relative;width:118px;height:118px;display:grid;place-items:center;transition:transform .3s}
+.coop h4{margin:0;font-family:var(--f-disp);font-weight:600;font-size:1.3rem;line-height:1.2;color:var(--navy);text-wrap:balance}
+.coop-logo{position:relative;width:110px;height:110px;display:grid;place-items:center;transition:transform .3s}
 .coop-logo:hover{transform:scale(1.04)}
 .coop-logo>span{width:100%;height:100%;border-radius:50%;background:#fff;padding:12px;display:grid;place-items:center;border:1px solid var(--line);box-shadow:0 14px 30px -18px rgba(59,31,128,.55);overflow:hidden;color:var(--gold-dk)}
 .coop-logo img{width:100%;height:100%;object-fit:contain}
 .coop-go{font-size:.74rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--navy);display:inline-flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:2px solid var(--gold-lt)}
 .coop-go:hover{color:var(--gold-dk);border-color:var(--gold)}
-@media (max-width:960px){.coop{flex-direction:row;flex-wrap:wrap;text-align:left;margin:0 0 4px;padding:16px 18px;gap:10px 16px;justify-content:flex-start}.coop small{width:100%}.coop-logo{width:76px;height:76px}.coop-logo>span{padding:8px}.coop h4{flex:1;min-width:150px;font-size:1.15rem}}
+@media (max-width:860px){
+  .hero{display:block;min-height:0;background:var(--bg-soft)}
+  .cf{position:relative;inset:auto;z-index:0;height:clamp(230px,62vw,420px)}
+  .hero-veil{bottom:auto;height:clamp(230px,62vw,420px);background:linear-gradient(0deg,var(--bg-soft) 0,rgba(247,243,253,0) 34%)}
+  .hero-in{grid-template-columns:1fr;gap:22px;padding-top:6px;padding-bottom:84px}
+  .cf-ctl{position:absolute;top:-70px;right:20px;margin:0}
+  .cf-nav{width:40px;height:40px}
+  .coop{align-self:auto;flex-direction:row;flex-wrap:wrap;text-align:left;padding:16px 18px;gap:10px 16px;justify-content:flex-start}
+  .coop small{width:100%}.coop-logo{width:74px;height:74px}.coop-logo>span{padding:8px}.coop h4{flex:1;min-width:150px;font-size:1.15rem}
+}
 
-/* Pengenalan + akses pantas */
-.intro{background:var(--bg-soft);padding:clamp(40px,6vw,72px) 0 clamp(64px,8vw,104px)}
-.intro-g{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(32px,5vw,72px);align-items:start}
-@media (max-width:960px){.intro-g{grid-template-columns:1fr}}
-.loc{display:inline-flex;align-items:center;gap:12px;font-size:.74rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-dk)}
-.loc::before{content:"";width:28px;height:2px;background:var(--gold)}
-.h1{font-family:var(--f-disp);font-weight:600;font-size:clamp(2.6rem,6vw,4.4rem);line-height:1.02;letter-spacing:-.01em;margin:16px 0 0;color:var(--navy);text-wrap:balance}
-.sub{font-family:var(--f-disp);font-style:italic;font-weight:500;font-size:clamp(1.25rem,2.4vw,1.7rem);color:var(--tx2);margin:16px 0 0}
-.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-top:32px;border-top:1px solid var(--line)}
-.chip{display:flex;align-items:center;gap:10px;padding:14px 4px;font-size:.9rem;font-weight:700;color:var(--tx2);border-bottom:1px solid var(--line)}
-.chip:nth-child(odd){padding-right:14px}
-.chip .ic{color:var(--gold);font-size:1.1rem}
-.quick{display:grid;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh2);overflow:hidden}
-.qk{display:flex;align-items:center;gap:16px;padding:18px 22px;border-bottom:1px solid var(--line2);transition:background .2s}
-.qk:last-child{border-bottom:0}
+/* Jubin perkhidmatan terapung + ciri */
+.intro{background:var(--bg-soft);padding:0 0 clamp(56px,7vw,96px)}
+.quick{position:relative;z-index:3;margin-top:-84px;display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 40px 70px -40px rgba(59,31,128,.5);overflow:hidden}
+.qk{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:26px 24px 24px;border-right:1px solid var(--line2);transition:background .2s}
+.qk:last-child{border-right:0}
 .qk:hover{background:var(--bg-soft)}
-.qk-i{width:48px;height:48px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--bg-tint);color:var(--gold-dk);font-size:1.3rem}
+.qk-i{width:50px;height:50px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--bg-tint);color:var(--gold-dk);font-size:1.35rem}
 .qk-t{flex:1;min-width:0}
-.qk-t b{display:block;font-family:var(--f-disp);font-size:1.25rem;font-weight:600;color:var(--navy);line-height:1.2}
-.qk-t small{display:block;font-size:.84rem;color:var(--mut);margin-top:2px}
+.qk-t b{display:block;font-family:var(--f-disp);font-size:1.3rem;font-weight:600;color:var(--navy);line-height:1.2}
+.qk-t small{display:block;font-size:.84rem;color:var(--mut);margin-top:4px}
 .qk-a{color:var(--gold);transition:transform .25s}
 .qk:hover .qk-a{transform:translateX(4px)}
 .qk-cal{background:var(--navy)}
@@ -184,6 +188,12 @@ html.js .rv.in{opacity:1;transform:none}
 .qk-cal .qk-i{background:rgba(255,255,255,.14);color:#fff}
 .qk-cal .qk-t b,.qk-cal .qk-a{color:#fff}
 .qk-cal .qk-t small{color:#e4d9fb}
+@media (max-width:860px){.quick{margin-top:-56px;grid-template-columns:1fr}.qk{flex-direction:row;align-items:center;padding:16px 18px;border-right:0;border-bottom:1px solid var(--line2)}.qk:last-child{border-bottom:0}.qk-t b{font-size:1.15rem}}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:36px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.chip{display:flex;align-items:center;justify-content:center;gap:10px;padding:18px 10px;font-size:.92rem;font-weight:700;color:var(--tx2);border-right:1px solid var(--line);text-align:center}
+.chip:last-child{border-right:0}
+.chip .ic{color:var(--gold);font-size:1.15rem;flex:none}
+@media (max-width:860px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.chip{justify-content:flex-start;text-align:left}.chip:nth-child(2n){border-right:0}.chip:nth-child(-n+2){border-bottom:1px solid var(--line)}}
 
 /* Mengenai Kami */
 .about{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(28px,6vw,88px);align-items:start}
@@ -629,30 +639,13 @@ noscript{display:block;padding:14px;text-align:center;background:#9f1d33;color:#
 </header>
 
 <main id="top">
-<!-- ===== SLIDER: banner auto-slide (kiri) + Logo Nadwah (kanan) ===== -->
-<section class="hero" aria-label="Banner dewan">
-  <div class="wrap">
-    <div class="stage rv">
-      <div class="cf" id="cf" role="region" aria-roledescription="carousel" aria-label="Banner dewan">
-        <div class="cf-track" id="cf-track"></div>
-        <button class="cf-nav p" id="cf-prev" type="button" aria-label="Sebelum"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
-        <button class="cf-nav n" id="cf-next" type="button" aria-label="Seterusnya"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
-      </div>
-      <aside class="coop" aria-label="Kerjasama">
-        <small data-t="coop_label">Dengan Kerjasama</small>
-        <a id="dom-coop-link" class="coop-logo" href="#" target="_blank" rel="noopener" title="Buka pautan Nadwah">
-          <span id="coop-logo"><svg class="ic" style="width:2.6rem;height:2.6rem"><use href="#i-moon"/></svg></span>
-        </a>
-        <h4 id="coop-name">Badan Nadwah Islamiah Pahang</h4>
-        <a class="coop-go" id="coop-go" href="#" target="_blank" rel="noopener"><span data-t="coop_go">Lawati Laman</span> <svg class="ic"><use href="#i-arrow"/></svg></a>
-      </aside>
-    </div>
+<!-- ===== HERO: banner auto-slide penuh lebar + teks + Logo Nadwah (kanan) ===== -->
+<section class="hero" id="hero" aria-labelledby="hero-title">
+  <div class="cf" id="cf" role="region" aria-roledescription="carousel" aria-label="Banner dewan">
+    <div class="cf-track" id="cf-track"></div>
   </div>
-</section>
-
-<!-- ===== PENGENALAN + AKSES PANTAS ===== -->
-<section class="intro" aria-labelledby="hero-title">
-  <div class="wrap intro-g">
+  <div class="hero-veil" aria-hidden="true"></div>
+  <div class="wrap hero-in">
     <div class="hero-c rv">
       <span class="loc"><span id="hero-eyebrow">Kuantan, Pahang</span></span>
       <h1 class="h1" id="hero-title">Dewan Permata Camar</h1>
@@ -661,15 +654,33 @@ noscript{display:block;padding:14px;text-align:center;background:#9f1d33;color:#
         <a class="btn btn-gold" href="#tempah-sekarang"><svg class="ic"><use href="#i-calendar"/></svg> <span data-t="hero_cta1">Lihat Pakej &amp; Kalendar</span></a>
         <a class="btn btn-ghost" href="#perkhidmatan"><svg class="ic"><use href="#i-building"/></svg> <span data-t="hero_cta2">Fasiliti Dewan</span></a>
       </div>
-      <div class="chips" id="hero-chips"></div>
+      <div class="cf-ctl">
+        <button class="cf-nav p" id="cf-prev" type="button" aria-label="Banner sebelum"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+        <button class="cf-nav n" id="cf-next" type="button" aria-label="Banner seterusnya"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+      </div>
     </div>
-    <nav class="quick rv" style="--d:.1s" aria-label="Akses pantas perkhidmatan">
+    <aside class="coop rv" style="--d:.15s" aria-label="Kerjasama">
+        <small data-t="coop_label">Dengan Kerjasama</small>
+        <a id="dom-coop-link" class="coop-logo" href="#" target="_blank" rel="noopener" title="Buka pautan Nadwah">
+          <span id="coop-logo"><svg class="ic" style="width:2.6rem;height:2.6rem"><use href="#i-moon"/></svg></span>
+        </a>
+        <h4 id="coop-name">Badan Nadwah Islamiah Pahang</h4>
+        <a class="coop-go" id="coop-go" href="#" target="_blank" rel="noopener"><span data-t="coop_go">Lawati Laman</span> <svg class="ic"><use href="#i-arrow"/></svg></a>
+      </aside>
+  </div>
+</section>
+
+<!-- ===== AKSES PANTAS (terapung) + CIRI ===== -->
+<section class="intro" aria-label="Akses pantas">
+  <div class="wrap">
+    <nav class="quick" aria-label="Akses pantas perkhidmatan">
       <a class="qk" href="#perkahwinan"><span class="qk-i"><svg class="ic"><use href="#i-heart"/></svg></span><span class="qk-t"><b data-t="nav_kahwin">Perkahwinan</b><small data-t="qk_kahwin">Pakej majlis lengkap dengan katering</small></span><svg class="ic qk-a"><use href="#i-arrow"/></svg></a>
       <a class="qk" href="#badminton"><span class="qk-i"><svg class="ic"><use href="#i-trophy"/></svg></span><span class="qk-t"><b data-t="nav_badminton">Badminton</b><small data-t="qk_badminton">Sewaan gelanggang mengikut jam</small></span><svg class="ic qk-a"><use href="#i-arrow"/></svg></a>
       <a class="qk" href="#seminar"><span class="qk-i"><svg class="ic"><use href="#i-present"/></svg></span><span class="qk-t"><b data-t="nav_seminar">Seminar</b><small data-t="qk_seminar">Ruang mesyuarat, kursus &amp; latihan</small></span><svg class="ic qk-a"><use href="#i-arrow"/></svg></a>
       <a class="qk" href="#graduasi"><span class="qk-i"><svg class="ic"><use href="#i-grad"/></svg></span><span class="qk-t"><b data-t="nav_utama">Dewan Utama / Graduasi</b><small data-t="qk_utama">Majlis graduasi &amp; acara berskala besar</small></span><svg class="ic qk-a"><use href="#i-arrow"/></svg></a>
       <a class="qk qk-cal" href="#tempah-sekarang"><span class="qk-i"><svg class="ic"><use href="#i-calendar"/></svg></span><span class="qk-t"><b data-t="qk_cal_t">Semak Kekosongan</b><small data-t="qk_cal">Kalendar tempahan masa nyata</small></span><svg class="ic qk-a"><use href="#i-arrow"/></svg></a>
     </nav>
+    <div class="chips" id="hero-chips"></div>
   </div>
 </section>
 
@@ -1355,7 +1366,7 @@ function renderContact() {
   $('#soc').innerHTML = soc.map(x => `<a href="${esc(safeUrl(x[1]))}" target="_blank" rel="noopener" aria-label="${x[2]} Dewan Permata Camar">${ic(x[0])}</a>`).join('');
 }
 
-/* ===================== Banner coverflow ===================== */
+/* ===================== Banner hero (fade) ===================== */
 const CF = { n: 0, i: 0, sig: '' };
 const cfEl = $('#cf'), cfTrack = $('#cf-track');
 function renderBanners() {
@@ -1369,20 +1380,11 @@ function renderBanners() {
     <div class="mm" style="position:absolute;inset:0">${safeUrl(b.url) ? imgTag(safeUrl(b.url), b.title || 'Banner', 'gem', false) : ph(b.icon || 'gem', '')}</div>
   </div>`).join('');
   cfEl.classList.toggle('single', CF.n < 2);
-  $('#cf-prev').style.display = $('#cf-next').style.display = CF.n < 2 ? 'none' : '';
+  $('.cf-ctl').style.display = CF.n < 2 ? 'none' : '';
   cfLayout();
 }
 function cfLayout() {
-  const n = CF.n, mob = cfEl.clientWidth < 640, step = mob ? 42 : 50, maxV = n >= 6 ? 2 : 1;
-  $$('.cf-slide', cfTrack).forEach((s, i) => {
-    let d = i - CF.i; if (n > 1) { d = ((d % n) + n) % n; if (d > n / 2) d -= n; }
-    const a = Math.abs(d);
-    s.style.transform = `translate(-50%,-50%) translateX(${d * step}%) translateZ(${-a * 170}px) rotateY(${-d * 30}deg) scale(${1 - a * .07})`;
-    s.style.opacity = a > maxV ? 0 : (a === 2 ? .35 : (a === 1 ? .78 : 1));
-    s.style.filter = a ? `blur(${a * 1.2}px) saturate(.85)` : 'none';
-    s.style.zIndex = 10 - a; s.style.pointerEvents = a > maxV ? 'none' : 'auto';
-    s.classList.toggle('on', a === 0); s.setAttribute('aria-hidden', a !== 0);
-  });
+  $$('.cf-slide', cfTrack).forEach((s, i) => { const on = i === CF.i; s.classList.toggle('on', on); s.setAttribute('aria-hidden', !on); });
   cfRestart();
 }
 /* autoplay ringkas (tanpa bar kemajuan / nombor / titik) */
@@ -1397,11 +1399,12 @@ cfEl.addEventListener('pointerdown', e => { if (e.target.closest('.cf-nav')) ret
 cfEl.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 45) { moved = true; cfGo(dx < 0 ? 1 : -1); } });
 cfEl.addEventListener('pointercancel', () => { sx = null; });
 cfEl.addEventListener('click', e => { if (moved) { moved = false; return; } const s = e.target.closest('.cf-slide'); if (s && !s.classList.contains('on')) cfTo(+s.dataset.i); });
-['mouseenter', 'focusin'].forEach(ev => cfEl.addEventListener(ev, () => cfEl.classList.add('paused')));
-['mouseleave', 'focusout'].forEach(ev => cfEl.addEventListener(ev, () => cfEl.classList.remove('paused')));
+const heroEl = $('#hero');
+['mouseenter', 'focusin'].forEach(ev => heroEl.addEventListener(ev, () => cfEl.classList.add('paused')));
+['mouseleave', 'focusout'].forEach(ev => heroEl.addEventListener(ev, () => cfEl.classList.remove('paused')));
 document.addEventListener('visibilitychange', () => cfEl.classList.toggle('paused', document.hidden));
 addEventListener('resize', () => { if (CF.n) cfLayout(); }, { passive: true });
-cfEl.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') cfGo(-1); if (e.key === 'ArrowRight') cfGo(1); });
+heroEl.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') cfGo(-1); if (e.key === 'ArrowRight') cfGo(1); });
 
 /* ===================== Galeri ===================== */
 let galFilter = 'Semua', galList = [], lbIdx = 0;
