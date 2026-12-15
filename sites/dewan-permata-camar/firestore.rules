@@ -1,0 +1,99 @@
+rules_version = '2';
+
+// Dewan Permata Camar - Cloud Firestore
+// Koleksi "visitors" menyimpan salinan masa nyata statistik pelawat (selari dengan Realtime Database).
+//   - Awam : BACA statistik; tambah kiraan pelawat tepat +1 sahaja; hantar tempahan & ulasan baharu.
+//   - Admin: sesiapa yang ditambah dalam Firebase Authentication > Users (log masuk e-mel/kata laluan). Tiada UID / senarai admin.
+//   Hanya akaun jenis Email/Password diterima (Google dll ditolak). Matikan Google di Sign-in method dan matikan 'Enable create (sign-up)' di Settings > User actions.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+
+    function validVisitorId(id) {
+      return id.matches('daily_20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])')
+        || id.matches('monthly_20[0-9]{2}-(0[1-9]|1[0-2])')
+        || id == 'total';
+    }
+
+    function validBooking() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['name', 'phone', 'category', 'date', 'slot', 'status', 'submittedAt'])
+        && d.keys().hasOnly(['source', 'name', 'phone', 'category', 'date', 'dateKey', 'slot', 'package', 'amount', 'status', 'submittedAt'])
+        && d.name is string && d.name.size() >= 2 && d.name.size() <= 80
+        && d.phone is string && d.phone.matches('^[0-9+\\-\\s()]{7,20}$')
+        && d.category in ['perkahwinan', 'badminton', 'seminar', 'graduasi']
+        && d.date is string && d.date.size() <= 40
+        && d.slot is string && d.slot.size() <= 120
+        && d.status == 'Permohonan baharu - menunggu pengesahan admin'
+        && d.submittedAt is string && d.submittedAt.size() <= 40
+        && (!('amount' in d) || (d.amount is number && d.amount >= 0 && d.amount <= 1000000))
+        && (!('package' in d) || (d.package is string && d.package.size() <= 120))
+        && (!('source' in d) || (d.source is string && d.source.size() <= 80))
+        && (!('dateKey' in d) || (d.dateKey is string && d.dateKey.size() <= 12));
+    }
+
+    function validReview() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['name', 'text', 'stars'])
+        && d.keys().hasOnly(['name', 'text', 'stars', 'img', 'time', 'createdAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 60
+        && d.text is string && d.text.size() > 0 && d.text.size() <= 600
+        && d.stars is number && d.stars >= 1 && d.stars <= 5
+        && (!('img' in d) || (d.img is string && d.img.size() <= 480000))
+        && (!('time' in d) || (d.time is string && d.time.size() <= 40))
+        && (!('createdAt' in d) || d.createdAt is number);
+    }
+
+    // Statistik pelawat (hari / bulan / keseluruhan). Kunci hari mengikut tarikh Malaysia, jadi hari baharu bermula dari 0.
+    match /visitors/{id} {
+      allow read: if true;
+      allow create: if isAdmin()
+        || (validVisitorId(id)
+            && request.resource.data.keys().hasOnly(['type', 'date', 'count'])
+            && request.resource.data.count == 1);
+      allow update: if isAdmin()
+        || (validVisitorId(id)
+            && request.resource.data.count == resource.data.count + 1
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count']));
+      allow delete: if isAdmin();
+    }
+
+    // Kandungan laman (logo, banner, galeri, fasiliti, pakej, FAQ, cuti, hubungi...): awam baca, admin sahaja tulis.
+    match /settings/{doc=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Salinan kandungan laman yang besar (gambar): satu dokumen bagi setiap item. Awam baca, admin sahaja tulis.
+    match /services/{doc} { allow read: if true; allow write: if isAdmin(); }
+    match /banners/{doc} { allow read: if true; allow write: if isAdmin(); }
+    match /gallery/{doc} { allow read: if true; allow write: if isAdmin(); }
+
+    // Kunci tarikh & slot kalendar: awam baca, admin sahaja tulis.
+    match /lockedSlots/{doc=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Ulasan: awam baca & hantar baharu; hanya admin boleh ubah/padam.
+    match /reviews/{id} {
+      allow read: if true;
+      allow create: if validReview();
+      allow update, delete: if isAdmin();
+    }
+
+    // Tempahan: awam hanya boleh HANTAR (create). Data pelanggan hanya boleh dibaca admin.
+    match /bookings/{id} {
+      allow create: if validBooking();
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Selain itu: tutup sepenuhnya.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

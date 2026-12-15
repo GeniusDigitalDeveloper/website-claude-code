@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Pentadbir | Dewan Permata Camar</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Panel Pentadbir Dewan Permata Camar - pengurusan tempahan, kalendar, kandungan laman dan media.">
+<meta name="theme-color" content="#f6f1fd">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Panel Pentadbir | Dewan Permata Camar">
+<meta property="og:description" content="Kawalan Pentadbir Dewan Permata Camar Kuantan, Pahang.">
+<meta property="og:image" content="https://arleta.site/interactivelink/5719/dewan.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Panel Pentadbir | Dewan Permata Camar">
+<meta name="twitter:description" content="Kawalan Pentadbir Dewan Permata Camar Kuantan, Pahang.">
+<meta name="twitter:image" content="https://arleta.site/interactivelink/5719/dewan.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3edfc; --card:#ffffff; --tint:#f1eafc;
+  --tx:#2a1850; --tx2:#4b3b78; --mut:#6b608f; --line:rgba(61,32,133,.12); --line2:rgba(61,32,133,.07);
+  --navy:#3b1f80; --sap:#6a3fc8;
+  --gold:#8a5cf0; --gold-dk:#5a32b4; --gold-lt:#d9c8fb; --gold-bg:rgba(124,77,214,.13);
+  --grad-gold:linear-gradient(120deg,#7b4bdc 0%,#5a32b4 55%,#3f2088 100%);
+  --ok:#17a34a; --bad:#d6334a; --warn:#e08a00; --info:#6a3fc8;
+  --sh1:0 1px 2px rgba(61,32,133,.05),0 10px 28px -18px rgba(61,32,133,.28);
+  --f-brand:'Cinzel','Cormorant Garamond',serif; --f-disp:'Cormorant Garamond',Georgia,serif; --f-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;font-family:var(--f-body);background:var(--bg);color:var(--tx);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input,textarea,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--sap);outline-offset:2px;border-radius:6px}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(61,32,133,.22);border-radius:8px}
+.ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.2em}
+.ic.fill{fill:currentColor;stroke-width:1}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;padding:.78em 1.3em;border-radius:12px;font-weight:700;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;transition:transform .2s,box-shadow .25s,background .25s,filter .2s;white-space:nowrap;position:relative}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn-gold{background:var(--grad-gold);color:#fff;box-shadow:0 10px 24px -12px rgba(74,40,150,.85)}
+.btn-ghost{border:1px solid var(--line);background:#fff;color:var(--navy)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold-dk)}
+.btn-ok{background:linear-gradient(135deg,#1e9e52,#0b7a3b);color:#fff}
+.btn-bad{background:linear-gradient(135deg,#d63a52,#a8203c);color:#fff}
+.btn-sm{padding:.55em .9em;font-size:.64rem;border-radius:10px}
+.btn-block{width:100%}
+.ibtn{width:34px;height:34px;border-radius:10px;display:inline-grid;place-items:center;border:1px solid var(--line);color:var(--navy);background:#fff;transition:.2s}
+.ibtn:hover{background:var(--navy);color:#fff}
+.ibtn.bad:hover{background:var(--bad);color:#fff;border-color:var(--bad)}
+.ibtn:disabled{opacity:.3;pointer-events:none}
+.ibtn.arm{background:var(--bad);color:#fff;border-color:var(--bad);width:auto;padding:0 12px;font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+
+.lb{display:block;font-size:.64rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-dk);margin-bottom:6px}
+.in{width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(61,32,133,.18);background:#fff;color:var(--tx);transition:.2s;font-size:.88rem}
+.in::placeholder{color:rgba(61,32,133,.35)}
+.in:focus{outline:none;border-color:var(--sap);box-shadow:0 0 0 3px rgba(124,77,214,.15)}
+textarea.in{resize:vertical;min-height:86px;line-height:1.5}
+select.in{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d6513' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:16px;padding-right:34px}
+.fld{margin-bottom:14px;min-width:0}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.full{grid-column:1/-1}
+small.hn,.hn{display:block;color:var(--mut);font-size:.74rem;margin-top:5px}
+
+.login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:radial-gradient(60% 50% at 50% 0%,#ece4fb,transparent 70%),var(--bg);overflow:auto}
+.login-c{width:min(420px,100%);padding:34px 30px;border-radius:26px;background:#fff;border:1px solid var(--line);box-shadow:0 40px 80px -36px rgba(61,32,133,.5);text-align:center}
+.seal{width:76px;height:76px;margin:0 auto 18px;border-radius:50%;padding:3px;background:var(--grad-gold);box-shadow:0 14px 30px -10px rgba(74,40,150,.7)}
+.seal span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fff;color:var(--gold-dk);font-size:2rem}
+.login h1{font-family:var(--f-brand);font-size:1.2rem;letter-spacing:.2em;color:var(--navy);margin:0;text-transform:uppercase}
+.login p.s{margin:6px 0 24px;color:var(--mut);font-size:.8rem}
+.login form{text-align:left}
+.pw{position:relative}.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;color:var(--gold-dk)}
+.err{display:none;margin:12px 0 0;padding:12px 14px;border-radius:12px;background:rgba(214,51,74,.08);border:1px solid rgba(214,51,74,.4);color:#a11d33;font-size:.82rem;text-align:left;overflow-wrap:anywhere}
+.err.on{display:block}
+
+.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;padding:12px clamp(14px,3vw,32px);background:rgba(243,237,252,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .logo{width:42px;height:42px;border-radius:50%;padding:2px;background:var(--grad-gold);flex:none}
+.top .logo span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fff;overflow:hidden;color:var(--gold-dk)}
+.top .logo img{width:100%;height:100%;object-fit:cover}
+.top h1{margin:0;font-family:var(--f-brand);font-size:.9rem;letter-spacing:.14em;color:var(--navy);text-transform:uppercase;line-height:1.2}
+.top small{display:block;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.top .sp{flex:1}
+.who{font-size:.72rem;color:var(--mut);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:640px){.who{display:none}.top small{display:none}}
+.shell{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;width:min(1320px,100%);margin:0 auto;padding:24px clamp(14px,3vw,32px) 80px}
+@media (max-width:980px){.shell{grid-template-columns:1fr;gap:16px}}
+.side{position:sticky;top:84px;align-self:start;padding:14px;border-radius:22px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh1);display:grid;gap:4px}
+@media (max-width:980px){.side{position:static;display:flex;overflow-x:auto;gap:8px;padding:10px;border-radius:18px;scrollbar-width:thin}}
+.side h6{margin:10px 10px 6px;font-size:.58rem;letter-spacing:.26em;text-transform:uppercase;color:var(--mut)}
+@media (max-width:980px){.side h6{display:none}}
+.tab{display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:12px;font-size:.76rem;font-weight:600;color:var(--tx2);transition:.2s;text-align:left;white-space:nowrap}
+.tab:hover{background:var(--gold-bg);color:var(--gold-dk)}
+.tab.on{background:var(--navy);color:#fff;font-weight:700;box-shadow:0 12px 24px -14px rgba(61,32,133,.8)}
+.tab .n{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:11px;display:grid;place-items:center;font-size:.64rem;font-weight:800;background:var(--bad);color:#fff}
+.pane{display:none;gap:20px}.pane.on{display:grid;animation:up .3s ease}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{padding:clamp(18px,2.4vw,28px);border-radius:22px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh1);min-width:0}
+.card-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line2)}
+.card-h h2{margin:0;font-family:var(--f-disp);font-size:1.55rem;font-weight:600;color:var(--tx);display:flex;align-items:center;gap:10px;line-height:1.1}
+.card-h h2 .ic{color:var(--gold)}
+.card-h p{margin:4px 0 0;font-size:.78rem;color:var(--mut);font-family:var(--f-body);max-width:70ch}
+.sub{margin:22px 0 12px;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-dk);display:flex;align-items:center;gap:10px;font-weight:700}
+.sub::after{content:"";flex:1;height:1px;background:var(--line2)}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:.62rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.tag.new{background:rgba(224,138,0,.14);color:#9a5d00}.tag.ok{background:rgba(23,163,74,.13);color:#0f7a37}.tag.bad{background:rgba(214,51,74,.12);color:#a11d33}.tag.info{background:rgba(124,77,214,.12);color:#5a32b4}
+.dirty{display:none;align-items:center;gap:6px;font-size:.7rem;color:var(--warn)}
+.dirty.on{display:inline-flex}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{padding:18px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh1)}
+.stat small{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.stat b{display:block;font-family:var(--f-disp);font-size:2.4rem;line-height:1.1;color:var(--navy);font-weight:700}
+.vis-chips{display:flex;gap:8px;flex-wrap:wrap}
+.vis-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:700px){.vis-g{grid-template-columns:1fr}}
+.vstat{padding:20px;border-radius:18px;background:linear-gradient(160deg,#faf6ff,#efe5fd);border:1px solid rgba(124,77,214,.4)}
+.vstat small{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-dk);font-weight:700}
+.vstat b{display:block;font-family:var(--f-disp);font-size:3rem;line-height:1.05;color:var(--navy);font-weight:700;font-variant-numeric:tabular-nums}
+.vstat em{font-style:normal;font-size:.72rem;color:var(--mut)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:130px;padding:6px 2px 0}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
+.bcol i{display:block;width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#b9a2f3,#7c4dd6);position:relative;min-height:4px}
+.bcol.now i{background:var(--grad-gold)}
+.bcol i b{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:.62rem;color:var(--tx2);font-weight:700}
+.bcol span{font-size:.62rem;color:var(--mut)}
+.mths{display:flex;gap:8px;flex-wrap:wrap}
+.dotl{display:inline-flex;align-items:center;gap:7px;font-size:.78rem}
+
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tools .in{width:auto;min-width:130px;padding:9px 12px;font-size:.78rem}
+.tw{overflow-x:auto;border-radius:16px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:920px}
+th{text-align:left;padding:13px 14px;background:var(--tint);color:var(--gold-dk);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+td{padding:13px 14px;border-top:1px solid var(--line2);vertical-align:top}
+tr:hover td{background:#f8f4fe}
+td b{color:var(--tx)}td small{display:block;color:var(--mut);font-size:.72rem;margin-top:2px}
+td .st{padding:7px 28px 7px 10px;font-size:.72rem;border-radius:10px;min-width:210px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.empty{padding:34px 16px;text-align:center;color:var(--mut);font-size:.88rem}
+
+.cl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+@media (max-width:900px){.cl{grid-template-columns:1fr}}
+.cal-w,.cal-d{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-w div{text-align:center;font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-dk);padding-bottom:4px}
+.cal-m{text-align:center;font-family:var(--f-brand);letter-spacing:.2em;font-size:.9rem;color:var(--navy);font-weight:700}
+.cal-n{display:flex;gap:8px}
+.clock{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;font-size:.8rem;font-weight:600;color:var(--tx2);margin:12px 0 4px;font-variant-numeric:tabular-nums}
+.clock .live{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite}
+.clock em{font-style:normal;color:var(--mut);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(23,163,74,.5)}70%{box-shadow:0 0 0 8px rgba(23,163,74,0)}100%{box-shadow:0 0 0 0 rgba(23,163,74,0)}}
+.dy{aspect-ratio:1;border-radius:12px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.84rem;font-weight:600;border:1px solid var(--line2);background:var(--tint);color:var(--tx);transition:.2s}
+.dy:hover{background:var(--gold-bg);border-color:var(--gold)}
+.dy.we{color:var(--gold-dk)}
+.dy.today{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.dy.sel,.dy.sel:hover{background:linear-gradient(145deg,#7c4dd6,#4a2896);border-color:#d9c8fb;color:#fff!important;box-shadow:0 0 0 3px rgba(124,77,214,.4),0 12px 22px -8px rgba(124,77,214,.7);z-index:2}
+.dy.sel>span:first-child{color:#fff;font-weight:900;font-size:1rem;text-shadow:0 0 10px rgba(255,255,255,.9),0 1px 2px rgba(0,0,0,.5)}
+.dy.part{background:#fff3d6;border-color:rgba(224,138,0,.6)}
+.dy.lk{background:repeating-linear-gradient(135deg,rgba(214,51,74,.22) 0 5px,rgba(214,51,74,.09) 5px 10px);border-color:rgba(214,51,74,.6);color:#a11d33}
+.dy .ic{position:absolute;bottom:3px;font-size:.62rem}
+.dy .bk{position:absolute;top:4px;left:5px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--info);color:#fff;font-size:.58rem;font-weight:800;display:grid;place-items:center}
+.h{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
+.dy .hd{position:absolute;top:5px;right:6px;display:flex;gap:2px}
+.dy .hd .h{width:6px;height:6px}
+.h.n{background:#e5484d}.h.p{background:#2f7bff}.h.s{background:#f59e0b}.h.g{background:#d6489b}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line2);font-size:.7rem;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}.legend i.sq{border-radius:3px}
+.hols{list-style:none;margin:14px 0 0;padding:14px 0 0;border-top:1px solid var(--line2);display:grid;gap:9px;font-size:.78rem}
+.hols li{display:flex;gap:10px;align-items:flex-start;color:var(--tx2)}.hols li .h{margin-top:.55em}
+.hols li b{min-width:66px;color:var(--navy)}.hols li small{display:block;color:var(--mut);font-size:.66rem}.hols .none{color:var(--mut)}
+.slotrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:12px;background:var(--tint);border:1px solid var(--line2);font-size:.82rem;font-weight:600}
+.slotrow.lk{background:rgba(214,51,74,.07);border-color:rgba(214,51,74,.4)}
+.slotrow span{min-width:0}
+.mini{display:grid;gap:8px}
+.mb{padding:11px 13px;border-radius:12px;background:rgba(124,77,214,.07);border:1px solid rgba(124,77,214,.3);font-size:.8rem;display:flex;gap:10px;justify-content:space-between;align-items:center}
+.mb small{display:block;color:var(--mut)}
+
+.li{padding:16px;border-radius:16px;background:var(--tint);border:1px solid var(--line2);margin-bottom:12px}
+.li-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.li-h b{font-family:var(--f-disp);font-size:1.2rem;color:var(--tx)}
+.li-h div{display:flex;gap:6px}
+
+.imgf-row{display:flex;gap:14px;align-items:flex-start}
+.imgf-pv{width:110px;aspect-ratio:4/3;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff;flex:none;display:grid;place-items:center;color:var(--mut)}
+.imgf-pv img{width:100%;height:100%;object-fit:cover}
+.imgf-c{flex:1;min-width:0}
+.imgf-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.imgf-b label{cursor:pointer}
+.imgf [data-info]{display:block;margin-top:6px;font-size:.7rem;color:var(--mut)}
+@media (max-width:520px){.imgf-row{flex-direction:column}.imgf-pv{width:100%}}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.mi{border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:var(--sh1);display:flex;flex-direction:column}
+.mi .pv{aspect-ratio:16/10;background:#eee8f8;display:grid;place-items:center;color:var(--mut);overflow:hidden}
+.mi .pv img{width:100%;height:100%;object-fit:cover}
+.mi .bd{padding:12px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.mi b{font-size:.84rem;color:var(--tx);overflow-wrap:anywhere}
+.mi small{color:var(--gold-dk);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.mi .ac{display:flex;gap:6px;margin-top:auto}
+
+.rev{padding:16px 18px;border-radius:16px;background:var(--tint);border:1px solid var(--line2);display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.rev .tx{flex:1;min-width:220px}
+.rev .stv{color:#f2a20c;display:flex;gap:2px;font-size:.8rem;margin:4px 0 8px}.rev .stv .off{color:#ddd3ef}
+.rev p{margin:0;font-size:.86rem;color:var(--tx2);overflow-wrap:anywhere}
+.rev img{margin-top:10px;max-height:110px;border-radius:10px;border:1px solid var(--line)}
+.rev small{color:var(--mut)}
+
+.mod{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(30,16,60,.55);backdrop-filter:blur(6px)}
+.mod.on{display:flex;animation:up .25s}
+.mod-c{width:min(520px,100%);max-height:92vh;overflow:auto;border-radius:22px;background:#fff;border:1px solid var(--line);padding:24px;box-shadow:0 60px 120px -30px rgba(30,16,60,.6)}
+.mod-c h3{margin:0 0 16px;font-family:var(--f-disp);font-size:1.6rem;color:var(--tx);font-weight:600}
+.mod-f{display:flex;justify-content:flex-end;gap:10px;margin-top:8px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;z-index:99;display:flex;align-items:center;gap:12px;padding:13px 22px;border-radius:999px;background:var(--navy);color:#fff;font-size:.84rem;font-weight:600;box-shadow:0 24px 50px -14px rgba(30,16,60,.7);pointer-events:none;transition:.35s;max-width:calc(100vw - 32px)}
+.toast.on{transform:translate(-50%,0);opacity:1}.toast .ic{color:var(--gold-lt);font-size:1.2rem}.toast.bad{background:#9f1d33}.toast.bad .ic{color:#fff}
+.hint{padding:14px 16px;border-radius:14px;background:rgba(124,77,214,.07);border:1px solid rgba(124,77,214,.28);font-size:.8rem;color:var(--tx2)}
+.hint b{color:var(--tx)}
+@media (max-width:560px){.lbl{display:none}.top{gap:10px}.top h1{font-size:.76rem;letter-spacing:.1em}}
+.top>div{min-width:0}
+
+.dy.sel,.dy.sel:hover{background:linear-gradient(145deg,#7c4dd6,#4a2896)!important;border-color:#d9c8fb!important;color:#fff!important}
+
+.fx-ring{position:fixed;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid rgba(124,77,214,.85);pointer-events:none;z-index:300;animation:fxr .6s ease-out forwards}
+@keyframes fxr{to{transform:scale(5.5);opacity:0}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+<symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3 8 9l4 13 4-13-3-6M2 9h20"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+<symbol id="i-parking" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></symbol>
+<symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M4.9 7l14.2 10M19.1 7 4.9 17M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></symbol>
+<symbol id="i-sofa" viewBox="0 0 24 24"><path d="M4 11V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3"/><path d="M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2zM5 18v2M19 18v2"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15v4M17 17h4"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+<symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1.2 1.2C7.8 18.8 7 20 7 22M14 14.7V17c0 .6.5 1 1.2 1.2 1 .6 1.8 1.8 1.8 2.8M18 2H6v7a6 6 0 0 0 12 0z"/></symbol>
+<symbol id="i-present" viewBox="0 0 24 24"><path d="M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3M12 16v5M8 21h8"/></symbol>
+<symbol id="i-grad" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5M22 10v6"/></symbol>
+<symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+<symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h2a2 2 0 0 0 2-2V2M6 2v20M19 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2zm0 0v7"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0M12 20h.01"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10a7 7 0 0 1-14 0M12 17v5"/></symbol>
+<symbol id="i-whatsapp" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
+<symbol id="i-facebook" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></symbol>
+<symbol id="i-instagram" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.4a4 4 0 1 1-7.9 1.2 4 4 0 0 1 7.9-1.2zM17.5 6.5h.01"/></symbol>
+<symbol id="i-tiktok" viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 4 4V3c.5 2.5 2.3 4.2 5 4.5"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-5 3 3 5-7"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 8V5M2 13v3M22 13v3M9 13h.01M15 13h.01M9.5 16.5h5"/><circle cx="12" cy="4" r="1"/></symbol>
+<symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></symbol>
+</defs>
+</svg>
+<!-- ===== LOG MASUK (Firebase Authentication) ===== -->
+<div class="login" id="login">
+  <div class="login-c">
+    <div class="seal"><span><svg class="ic"><use href="#i-shield"/></svg></span></div>
+    <h1>Panel Pentadbir</h1>
+    <p class="s">Dewan Permata Camar Kuantan</p>
+    <form id="login-form" autocomplete="on">
+      <div class="fld"><label class="lb" for="a-email">E-mel pentadbir</label><input class="in" type="email" id="a-email" required autocomplete="username" placeholder="admin@contoh.com"></div>
+      <div class="fld"><label class="lb" for="a-pass">Kata laluan</label><div class="pw"><input class="in" type="password" id="a-pass" required autocomplete="current-password" placeholder="••••••••" style="padding-right:46px"><button type="button" id="a-eye" aria-label="Tunjuk atau sembunyi kata laluan"><svg class="ic"><use href="#i-eye"/></svg></button></div></div>
+      <button type="submit" class="btn btn-gold btn-block" id="a-go" style="padding:1em">Log Masuk Dashboard</button>
+      <div class="err" id="a-err" role="alert"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== PANEL UTAMA ===== -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="logo"><span id="top-logo"><svg class="ic"><use href="#i-settings"/></svg></span></div>
+    <div><h1>Panel Pentadbir</h1><small>Dewan Permata Camar</small></div>
+    <div class="sp"></div>
+    <button class="ibtn" type="button" data-snd aria-label="Bunyi klik" aria-pressed="true"><svg class="ic"><use href="#i-volume"/></svg></button>
+    <span class="who" id="who"></span>
+    <a class="btn btn-ghost btn-sm" id="open-site" href="index.html" target="_blank" rel="noopener"><svg class="ic"><use href="#i-external"/></svg> <span class="lbl">Lihat Laman</span></a>
+    <button class="btn btn-bad btn-sm" id="logout" type="button"><svg class="ic"><use href="#i-logout"/></svg> <span class="lbl">Log Keluar</span></button>
+  </header>
+  <div class="shell">
+    <aside class="side" id="side" aria-label="Navigasi seksyen">
+      <h6>Tempahan</h6>
+      <button class="tab on" data-tab="dashboard" type="button"><svg class="ic"><use href="#i-chart"/></svg> Dashboard &amp; Tempahan <span class="n" id="n-new" hidden>0</span></button>
+      <button class="tab" data-tab="calendar" type="button"><svg class="ic"><use href="#i-calendar"/></svg> Kunci Tarikh &amp; Slot</button>
+      <h6>Kandungan Laman</h6>
+      <button class="tab" data-tab="teks" type="button"><svg class="ic"><use href="#i-pen"/></svg> Teks &amp; Hubungi</button>
+      <button class="tab" data-tab="teksall" type="button"><svg class="ic"><use href="#i-list"/></svg> Semua Teks Laman</button>
+      <button class="tab" data-tab="fasiliti" type="button"><svg class="ic"><use href="#i-building"/></svg> Fasiliti &amp; Kadar</button>
+      <button class="tab" data-tab="pakej" type="button"><svg class="ic"><use href="#i-heart"/></svg> Pakej Perkahwinan</button>
+      <button class="tab" data-tab="faq" type="button"><svg class="ic"><use href="#i-help"/></svg> Soalan Lazim (FAQ)</button>
+      <button class="tab" data-tab="media" type="button"><svg class="ic"><use href="#i-image"/></svg> Gambar &amp; Media</button>
+      <h6>Pelanggan</h6>
+      <button class="tab" data-tab="komen" type="button"><svg class="ic"><use href="#i-message"/></svg> Komen Pelanggan</button>
+    </aside>
+    <main id="main">
+      <section class="pane on" id="p-dashboard"></section>
+      <section class="pane" id="p-calendar"></section>
+      <section class="pane" id="p-teks"></section>
+      <section class="pane" id="p-teksall"></section>
+      <section class="pane" id="p-fasiliti"></section>
+      <section class="pane" id="p-pakej"></section>
+      <section class="pane" id="p-faq"></section>
+      <section class="pane" id="p-media"></section>
+      <section class="pane" id="p-komen"></section>
+    </main>
+  </div>
+</div>
+
+<div class="mod" id="m-edit" role="dialog" aria-modal="true"><div class="mod-c" id="m-edit-c"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><svg class="ic"><use href="#i-check"/></svg><span id="toast-msg"></span></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = u => { u = String(u || '').trim(); return /^(https?:\/\/|data:image\/|\/|\.\/)/i.test(u) ? u : ''; };
+const ic = (n, c = '', st = '') => `<svg class="ic ${c}" ${st ? `style="${st}"` : ''}><use href="#i-${n}"/></svg>`;
+const icDown = () => ic('up', '', 'transform:rotate(180deg)');
+const fmt = n => Number(n || 0).toLocaleString('en-MY');
+const num = (s, f) => { const m = String(s ?? '').replace(/,/g, '').match(/\d+(\.\d+)?/); return m ? Number(m[0]) : f; };
+const arr = v => Array.isArray(v) ? v.filter(x => x != null) : (v && typeof v === 'object' ? Object.values(v).filter(x => x != null) : []);
+const clone = v => v == null ? v : JSON.parse(JSON.stringify(v));
+const MONTHS = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+const mergeDef = (def, val) => { const o = Array.isArray(def) ? def.slice() : Object.assign({}, def); if (val && typeof val === 'object') Object.keys(val).forEach(k => { const v = val[k]; if (v !== '' && v != null) o[k] = v; }); return o; };
+
+
+/* ===================== Kandungan lalai (teks asal laman) ===================== */
+const DEF = {
+  hero: { eyebrow: 'Kuantan, Pahang', title: 'Dewan Permata Camar', subtitle: 'Serbaguna untuk acara dan majlis' },
+  coopName: 'Badan Nadwah Islamiah Pahang',
+  aboutUs: {
+    p1: 'Dewan Permata Camar merupakan sebuah dewan serbaguna yang dibangunkan sebagai inisiatif di bawah Kompleks Anak Yatim Permata Camar, Kuantan, Pahang. Selain menyediakan ruang yang berkualiti untuk pelbagai majlis dan acara, dewan ini juga berperanan sebagai sumber pendapatan utama yang menyokong kelangsungan operasi pengurusan serta pembangunan pendidikan, kebajikan dan sahsiah anak-anak di bawah jagaan Kompleks Anak Yatim Permata Camar.',
+    p2: 'Setiap tempahan kewangan, serba sedikit secara tidak langsung menjadi sebahagian daripada usaha membina masa depan yang lebih baik untuk generasi anak-anak di Kompleks Permata Camar.'
+  },
+  services: {
+    perkahwinan: { badge: 'Majlis Berprestij', title: 'Sajian Kasih: Pakej Perkahwinan', desc: 'Abadikan cinta abadi anda dalam dewan berhawa dingin sepenuhnya dengan pelamin gah, pencahayaan romantis, serta ruang jamuan selesa yang mampu memuatkan sehingga 1,000 jemputan.', list: ['Bilik Persediaan Pengantin (Khas)', 'Set Meja Bulat & Kerusi', 'Slot Siang & Slot Malam (Diskaun RM1,000)'] },
+    badminton: { badge: 'Gaya Hidup Sihat', title: 'Gelanggang Badminton Permata', desc: 'Sesuai untuk aktiviti riadah komuniti, kejohanan tertutup mahupun latihan mingguan. Kami menyediakan gelanggang berkualiti tinggi dengan lantai bergetah.', list: null },
+    seminar: { badge: 'Profesional & Korporat', title: 'Dewan Seminar', rate: 'RM100/JAM', rateNote: 'Dewan sahaja berhawa dingin', list: ['Kapasiti teater 80 orang', 'Add on meja+kerusi 50 orang'] },
+    graduasi: { badge: 'Momen Bersejarah', title: 'Sewaan Dewan Utama Permata Camar', rate: 'RM150/JAM', rateNote: 'Dewan sahaja berhawa dingin', list: ['Kapasiti teater 750 orang', 'Kenduri/Perkahwinan 208 orang'] }
+  },
+  rates: { badmintonDay: 15, badmintonNight: 20, nightDiscount: 1000 },
+  features: [
+    { icon: 'users', title: 'Kapasiti Tinggi', desc: 'Selesa memuatkan sehingga 1,000 jemputan bagi gaya teater mahupun jamuan berpusing.' },
+    { icon: 'parking', title: 'Parkir Luas & Selamat', desc: 'Kawasan parkir kenderaan berturap yang luas dengan kawalan sekuriti bertugas.' },
+    { icon: 'snow', title: 'Berhawa Dingin Sepenuhnya', desc: 'Suhu optimum sepanjang masa bagi menjamin keselesaan maksimum seluruh tetamu.' },
+    { icon: 'sofa', title: '2 Unit Bilik VIP', desc: 'Sebagai kemudahan pengantin, ahli keluarga, serta tetamu kehormat untuk berehat.' },
+    { icon: 'home', title: '2 Unit Homestay Selesa', desc: 'Homestay yang terletak berdekatan dengan dewan di dalam Kompleks Permata Camar.' },
+    { icon: 'moon', title: 'Kemudahan Surau An-Nadwah', desc: 'Surau berdekatan untuk kemudahan solat tetamu dan ahli keluarga sepanjang majlis.' }
+  ],
+  packages: [
+    { id: 1, name: 'Pakej 1 (Terlaris)', pax: 1000, price: 24000, badge: 'Terlaris', features: ['Pelamin & Busana Lengkap', 'Katering & Live Kompang', 'Percuma: Homestay & Bilik VIP'],
+      pelamin: 'Pelamin dewan standard, deko meja beradab, busana pengantin, bilik bersolek, permaidani merah dan pintu gerbang.',
+      tempat: 'Dewan berhawa dingin (5 jam), set meja bulat, kerusi bersarung, dan stesen bufet.',
+      percuma: 'Floor manager, pakir luas, surau kompleks, bilik VIP, 2 set dome VIP, meja kek, PA system, DJ, 1 unit Homestay 3 Bilik, stand hantaran, live kompang, rela dan candy wall.',
+      menu: 'Nasi minyak/jagung, nasi putih, lauk daging gulai kawah/opor, ayam goreng berempah/masak merah, dalca sayur/acar mentah, papadom, sambal belacan, buah-buahan, air kordial dan bubur manis.' },
+    { id: 2, name: 'Pakej 2', pax: 800, price: 21700, badge: '', features: ['Pelamin & Busana Lengkap', 'Katering & Live Kompang', 'Percuma: Homestay & PA System'],
+      pelamin: 'Pelamin dewan standard, deko meja beradab, busana pengantin, bilik bersolek, dan permaidani merah.',
+      tempat: 'Dewan berhawa dingin (5 jam), set meja bulat, kerusi bersarung, dan stesen bufet.',
+      percuma: 'Floor manager, pakir luas, surau kompleks, bilik VIP, 2 set dome VIP, PA system, DJ, dan 1 unit Homestay 3 Bilik.',
+      menu: 'Nasi minyak, nasi putih, lauk daging gulai kawah, ayam goreng berempah, acar mentah, papadom, buah-buahan, dan air kordial.' },
+    { id: 3, name: 'Pakej 3', pax: 500, price: 16850, badge: '', features: ['Pelamin & Busana Lengkap', 'Katering Standard', 'Percuma: PA System & DJ'],
+      pelamin: 'Pelamin dewan standard, deko meja beradab, busana pengantin, dan bilik bersolek.',
+      tempat: 'Dewan berhawa dingin (5 jam), set meja bulat, kerusi bersarung, dan stesen bufet.',
+      percuma: 'Pakir luas, surau kompleks, bilik VIP, PA system, dan DJ.',
+      menu: 'Nasi minyak, nasi putih, lauk daging gulai kawah, ayam goreng berempah, acar mentah, buah-buahan, dan air kordial.' },
+    { id: 4, name: 'Pakej 4 (Ekonomi)', pax: 300, price: 13800, badge: '', features: ['Pelamin Standard', 'Katering Ringkas', 'Percuma: PA System Basic'],
+      pelamin: 'Pelamin dewan standard dan deko ringkas meja beradab.',
+      tempat: 'Dewan berhawa dingin (5 jam), set meja bulat, kerusi bersarung, dan stesen bufet.',
+      percuma: 'Pakir luas, surau kompleks, bilik VIP, dan PA system asas.',
+      menu: 'Nasi minyak, nasi putih, ayam goreng berempah, acar mentah, buah-buahan, dan air kordial.' }
+  ],
+  faq: [
+    { q: 'Bagaimanakah cara pengiraan diskaun slot malam bagi Pakej Perkahwinan?', a: 'Bagi sebarang tempahan Pakej Perkahwinan yang memilih slot masa malam (8:00 malam - 11:00 malam), diskaun bernilai RM1,000 akan ditolak secara automatik daripada harga penuh pakej anda.' },
+    { q: 'Adakah sewaan dewan ini menyokong kebajikan anak yatim?', a: 'Ya. Dewan Permata Camar dibina di bawah tadbiran Kompleks Anak Yatim Nadwah Permata Camar. Setiap ringgit keuntungan bersih daripada sewaan dewan disalurkan terus bagi menyokong pembiayaan anak-anak yatim di kompleks ini.' },
+    { q: 'Bolehkah saya menyewa dewan secara harian/jam untuk seminar?', a: 'Bagi sewaan Dewan Seminar ialah RM100/JAM (dewan sahaja berhawa dingin). Hubungi admin melalui butang seminar bagi membincangkan kelengkapan add-on meja, kerusi atau keperluan katering.' }
+  ],
+  contact: { whatsapp: '60109349015', phone: '010-9349015', name: 'KOMPLEKS ANAK YATIM DAN MISKIN PERMATA CAMAR', address: 'LOT 9015, LORONG CEMPAKA 1, KG. SRI CEMPAKA, 26060, KUANTAN, PAHANG.', facebook: 'https://www.facebook.com/share/1DDBG5dLwt/', instagram: 'https://www.instagram.com/dewanpermatacamar_', tiktok: 'https://www.tiktok.com/@dewancamar.official' }
+};
+const FALLBACK_BANNERS = [
+  { title: 'Majlis Perkahwinan', icon: 'heart' }, { title: 'Gelanggang Badminton', icon: 'trophy' },
+  { title: 'Dewan Seminar', icon: 'present' }, { title: 'Graduasi & Event Besar', icon: 'grad' }
+];
+const CATS = {
+  perkahwinan: { label: 'Perkahwinan', icon: 'heart', slots: ['11:00 Pagi - 04:00 Petang (Slot Siang)', '08:00 Malam - 11:00 Malam (Slot Malam)'] },
+  badminton: { label: 'Badminton', icon: 'trophy', slots: ['08:00 Pagi - 10:00 Pagi (Siang)', '10:00 Pagi - 12:00 Tengah Hari (Siang)', '02:00 Petang - 04:00 Petang (Siang)', '04:00 Petang - 06:00 Petang (Siang)', '08:00 Malam - 10:00 Malam (Malam)', '10:00 Malam - 12:00 Tengah Malam (Malam)'] },
+  seminar: { label: 'Seminar', icon: 'present', slots: ['08:00 Pagi - 12:00 Tengah Hari (4 Jam Sesi Pagi)', '02:00 Petang - 06:00 Petang (4 Jam Sesi Petang)', 'Masa Bebas (Tertakluk Rundingan Admin)'] },
+  graduasi: { label: 'Dewan Utama', icon: 'grad', slots: ['08:00 Pagi - 02:00 Petang (Sesi Siang)', '05:00 Petang - 11:00 Malam (Sesi Malam)', 'Sepanjang Hari (Tertakluk Rundingan Admin)'] }
+};
+
+/* ===================== Kalendar Malaysia (Pahang) - dikongsi laman awam & admin ===================== */
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
+const DAYS_SHORT = ['Aha', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'];
+const HOL_TYPES = { n: 'Cuti Umum Persekutuan', p: 'Cuti Negeri Pahang', s: 'Cuti Sekolah (KPM Kumpulan B)', g: 'Cuti Ganti' };
+
+/* Waktu Malaysia (Asia/Kuala_Lumpur, GMT+8). Dilaraskan dengan masa pelayan Firebase (.info/serverTimeOffset)
+   supaya hari/tarikh sentiasa betul walaupun jam peranti pengguna salah. Pahang: hujung minggu Sabtu & Ahad. */
+const MY = (() => {
+  let off = 0;
+  const f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23', weekday: 'short' });
+  const WD = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  const pad = n => String(n).padStart(2, '0');
+  const parts = (t) => { const o = {}; f.formatToParts(new Date(t == null ? Date.now() + off : t)).forEach(p => { o[p.type] = p.value; }); return { y: +o.year, m: +o.month - 1, d: +o.day, h: +o.hour, mi: +o.minute, s: +o.second, dow: WD[o.weekday] }; };
+  const api = {
+    setOffset(ms) { off = Number(ms) || 0; },
+    parts,
+    dayKey(p) { p = p || parts(); return `${p.y}-${pad(p.m + 1)}-${pad(p.d)}`; },
+    monthKey(p) { p = p || parts(); return `${p.y}-${pad(p.m + 1)}`; },
+    isPast(y, m, d) { const t = parts(); return y < t.y || (y === t.y && (m < t.m || (m === t.m && d < t.d))); },
+    isToday(y, m, d) { const t = parts(); return y === t.y && m === t.m && d === t.d; },
+    clock(p) { p = p || parts(); return `${DAYS_SHORT[p.dow]}, ${p.d} ${MONTHS_SHORT[p.m]} ${p.y} • ${pad(p.h)}:${pad(p.mi)}:${pad(p.s)}`; },
+    start(cb) { let last = api.dayKey(); const tick = () => { const p = parts(), k = api.dayKey(p); const changed = k !== last; last = k; cb(p, changed); }; tick(); return setInterval(tick, 1000); }
+  };
+  return api;
+})();
+
+/* Cuti umum persekutuan + negeri Pahang. Sumber: senarai cuti umum 2026/2027 (ecentral.my merujuk kabinet.gov.my).
+   Cuti ganti belum disertakan kerana belum diwartakan; tambah/ubah/sembunyi melalui Panel Admin (disegerakkan ke laman awam). */
+const HOL_BASE = [
+  ['2026-01-01', 'Tahun Baharu', 'n'], ['2026-02-17', 'Tahun Baharu Cina', 'n'], ['2026-02-18', 'Tahun Baharu Cina (Hari Kedua)', 'n'],
+  ['2026-03-07', 'Nuzul Al-Quran', 'n'], ['2026-03-21', 'Hari Raya Aidilfitri', 'n'], ['2026-03-22', 'Hari Raya Aidilfitri (Hari Kedua)', 'n'],
+  ['2026-05-01', 'Hari Pekerja', 'n'], ['2026-05-22', 'Hari Hol Almarhum Sultan Ahmad Shah', 'p'], ['2026-05-27', 'Hari Raya Aidiladha', 'n'],
+  ['2026-05-31', 'Hari Wesak', 'n'], ['2026-06-01', 'Hari Keputeraan Yang di-Pertuan Agong', 'n'], ['2026-06-17', 'Awal Muharram', 'n'],
+  ['2026-07-31', 'Hari Keputeraan Sultan Pahang', 'p'], ['2026-08-25', 'Maulidur Rasul', 'n'], ['2026-08-31', 'Hari Kebangsaan', 'n'],
+  ['2026-09-16', 'Hari Malaysia', 'n'], ['2026-11-08', 'Deepavali', 'n'], ['2026-12-25', 'Hari Krismas', 'n'],
+  ['2027-01-01', 'Tahun Baharu', 'n'], ['2027-02-06', 'Tahun Baharu Cina', 'n'], ['2027-02-07', 'Tahun Baharu Cina (Hari Kedua)', 'n'],
+  ['2027-02-24', 'Nuzul Al-Quran', 'n'], ['2027-03-10', 'Hari Raya Aidilfitri', 'n'], ['2027-03-11', 'Hari Raya Aidilfitri (Hari Kedua)', 'n'],
+  ['2027-05-01', 'Hari Pekerja', 'n'], ['2027-05-17', 'Hari Raya Aidiladha', 'n'], ['2027-05-20', 'Hari Wesak', 'n'],
+  ['2027-05-22', 'Hari Hol Almarhum Sultan Ahmad Shah', 'p'], ['2027-06-06', 'Awal Muharram', 'n'], ['2027-06-07', 'Hari Keputeraan Yang di-Pertuan Agong', 'n'],
+  ['2027-07-30', 'Hari Keputeraan Sultan Pahang', 'p'], ['2027-08-15', 'Maulidur Rasul', 'n'], ['2027-08-31', 'Hari Kebangsaan', 'n'],
+  ['2027-09-16', 'Hari Malaysia', 'n'], ['2027-10-28', 'Deepavali', 'n'], ['2027-12-25', 'Hari Krismas', 'n']
+];
+/* Cuti sekolah KPM, Kumpulan B (Pahang). [mula, akhir, nama] */
+const HOL_SCHOOL = [
+  ['2026-03-21', '2026-03-29', 'Cuti Penggal 1'], ['2026-05-23', '2026-06-07', 'Cuti Pertengahan Tahun'], ['2026-08-29', '2026-09-06', 'Cuti Penggal 2'], ['2026-12-05', '2026-12-31', 'Cuti Akhir Persekolahan'],
+  ['2027-03-06', '2027-03-14', 'Cuti Penggal 1'], ['2027-05-22', '2027-06-06', 'Cuti Pertengahan Tahun'], ['2027-08-28', '2027-09-05', 'Cuti Penggal 2'], ['2027-12-04', '2027-12-31', 'Cuti Akhir Persekolahan']
+];
+
+const HOL = (() => {
+  let map = {}, custom = [];
+  const parse = s => { const a = String(s).split('-').map(Number); return a.length === 3 && !a.some(isNaN) ? a : null; };
+  const eachDay = (a, b, fn) => { const s = parse(a), e = parse(b || a); if (!s || !e) return; let t = Date.UTC(s[0], s[1] - 1, s[2]); const end = Date.UTC(e[0], e[1] - 1, e[2]); for (let n = 0; t <= end && n < 400; n++, t += 864e5) { const d = new Date(t); fn(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); } };
+  const add = (a, b, name, type) => eachDay(a, b, (y, m, d) => { const k = `${y}-${m}-${d}`; (map[k] = map[k] || []).push({ t: type, n: name }); });
+  const removedSet = () => new Set(custom.filter(c => c && c.remove).map(c => (c.type || 'n') + '|' + c.date));
+  function build() {
+    map = {}; const rm = removedSet();
+    HOL_BASE.forEach(h => { if (!rm.has(h[2] + '|' + h[0])) add(h[0], h[0], h[1], h[2]); });
+    HOL_SCHOOL.forEach(h => { if (!rm.has('s|' + h[0])) add(h[0], h[1], h[2], 's'); });
+    custom.filter(c => c && !c.remove && c.date).forEach(c => add(c.date, c.end || c.date, c.name || 'Cuti', c.type || 'n'));
+  }
+  build();
+  return {
+    setCustom(list) { custom = arr(list); build(); },
+    on(y, m, d) { return map[`${y}-${m}-${d}`] || []; },
+    /* ringkasan cuti sebulan: [{from,to,name,t}] (hari berturutan bernama sama digabungkan) */
+    month(y, m) {
+      const days = new Date(y, m + 1, 0).getDate(), out = [];
+      for (let d = 1; d <= days; d++) (map[`${y}-${m}-${d}`] || []).forEach(h => { const l = out.find(o => o.name === h.n && o.t === h.t && o.to === d - 1); if (l) l.to = d; else out.push({ from: d, to: d, name: h.n, t: h.t }); });
+      return out.sort((a, b) => a.from - b.from);
+    },
+    /* senarai penuh untuk editor admin: asal (dengan status disembunyikan) + tambahan */
+    all() {
+      const rm = removedSet(), out = [];
+      HOL_BASE.forEach(h => out.push({ date: h[0], end: '', name: h[1], type: h[2], builtin: true, hidden: rm.has(h[2] + '|' + h[0]) }));
+      HOL_SCHOOL.forEach(h => out.push({ date: h[0], end: h[1], name: h[2], type: 's', builtin: true, hidden: rm.has('s|' + h[0]) }));
+      custom.forEach((c, i) => { if (c && !c.remove && c.date) out.push({ date: c.date, end: c.end || '', name: c.name || 'Cuti', type: c.type || 'n', builtin: false, idx: i }); });
+      return out.sort((a, b) => a.date.localeCompare(b.date));
+    },
+    custom: () => custom.slice()
+  };
+})();
+
+/* ===================== Senarai teks laman awam yang boleh diubah dari Panel Admin =====================
+   Format: [kumpulan, [[kunci, teks asal, label], ...]]. Tanda *kata* = huruf condong emas pada tajuk. {tahun} = tahun semasa. */
+const TEXTS = [
+  ['Menu & Navigasi', [
+    ['nav_svc', 'Perkhidmatan', 'Menu: Perkhidmatan'], ['nav_kahwin', 'Perkahwinan', 'Submenu: Perkahwinan'], ['nav_badminton', 'Badminton', 'Submenu: Badminton'],
+    ['nav_seminar', 'Seminar', 'Submenu: Seminar'], ['nav_utama', 'Dewan Utama / Graduasi', 'Submenu: Dewan Utama'], ['nav_about', 'Mengenai Kami', 'Menu: Mengenai Kami'],
+    ['nav_gallery', 'Galeri', 'Menu: Galeri'], ['nav_book', 'Tempah', 'Menu: Tempah'], ['nav_review', 'Komen', 'Menu: Komen'], ['nav_faq', 'FAQ', 'Menu: FAQ'],
+    ['nav_book_full', 'Tempah Sekarang', 'Butang header: Tempah Sekarang'], ['nav_cta2', 'Semak Tarikh & Tempah', 'Butang menu telefon']]],
+  ['Bahagian Utama & Kerjasama', [
+    ['hero_cta1', 'Lihat Pakej & Kalendar', 'Butang utama 1'], ['hero_cta2', 'Fasiliti Dewan', 'Butang utama 2'],
+    ['coop_label', 'Dengan Kerjasama', 'Label kerjasama'], ['coop_go', 'Lawati Laman', 'Pautan kerjasama']]],
+  ['Mengenai Kami', [
+    ['about_eyebrow', 'Menyemai Kasih • Meraikan Kejayaan', 'Label atas tajuk'], ['about_h2', 'Berkhidmat untuk *kebajikan* & ummah', 'Tajuk'],
+    ['quote_t', 'Satu Sewaan, Seribu Pahala', 'Kad petikan: tajuk'], ['quote_p', 'Majlis indah anda membawa keberkatan yang amat bermakna bagi masa depan anak-anak permata ini.', 'Kad petikan: teks']]],
+  ['Perkhidmatan & Galeri', [
+    ['svc_eyebrow', 'Fasiliti & Pilihan Sewaan', 'Perkhidmatan: label'], ['svc_h2', 'Satu dewan, *seribu* kegunaan', 'Perkhidmatan: tajuk'],
+    ['gal_eyebrow', 'Galeri Majlis & Sukan', 'Galeri: label'], ['gal_h2', 'Momen indah di *Permata Camar*', 'Galeri: tajuk'], ['gal_hint', 'Skrol untuk melihat lebih banyak foto', 'Galeri: petunjuk skrol']]],
+  ['Sistem Tempahan', [
+    ['bk_eyebrow', 'Sistem Tempahan Pintar', 'Label'], ['bk_h2', 'Semak tarikh & *urus tempahan*', 'Tajuk'],
+    ['bk_lead', 'Pilih jenis sewaan, tarikh dan slot. Tarikh yang dikunci pentadbir dikemas kini serta-merta di kalendar ini.', 'Ayat pengenalan'],
+    ['bk_pk_h', 'Pilih pakej perkahwinan idaman', 'Tajuk pakej'], ['bk_cal_t', 'Kalendar Kekosongan', 'Tajuk kalendar'], ['bk_slot_t', 'Pilih slot waktu', 'Tajuk slot'],
+    ['bk_sum_t', 'Ringkasan tempahan', 'Tajuk ringkasan'], ['bk_submit', 'Sahkan & Hantar Tempahan', 'Butang hantar'], ['bk_note', 'Permohonan tertakluk kepada pengesahan pihak dewan.', 'Nota bawah butang'],
+    ['mb_t', 'Maklumat Tempahan', 'Popup borang: tajuk'], ['mb_sub', 'Sila lengkapkan borang permohonan', 'Popup borang: sub-tajuk'], ['mp_pick', 'Pilih Pakej Ini', 'Popup pakej: butang']]],
+  ['Komen & FAQ', [
+    ['rv_eyebrow', 'Komen & Maklum Balas', 'Komen: label'], ['rv_h2', 'Apa kata *pelanggan* kami', 'Komen: tajuk'], ['rv_form_t', 'Tulis komen anda', 'Borang komen: tajuk'], ['rv_submit', 'Hantar Ulasan', 'Borang komen: butang'],
+    ['faq_eyebrow', 'FAQ', 'FAQ: label'], ['faq_h2', 'Soalan *lazim*', 'FAQ: tajuk']]],
+  ['Footer', [
+    ['ft_brand', 'Dewan Permata Camar', 'Nama'], ['ft_desc', 'Kemudahan dewan premium pelbagai fungsi bertempat di Kuantan, Pahang. Diuruskan sepenuhnya oleh pengurusan Kompleks Anak Yatim Nadwah Permata Camar untuk kelestarian kebajikan bersama.', 'Penerangan'],
+    ['ft_links_t', 'Pautan Pantas', 'Tajuk pautan'], ['ft_contact_t', 'Hubungi & Lokasi', 'Tajuk hubungi'], ['ft_copy', 'Hakcipta Terpelihara © {tahun} Dewan Permata Camar.', 'Hak cipta ({tahun} = tahun semasa)'],
+    ['ft_vis_day', 'Hari ini', 'Statistik: hari ini'], ['ft_vis_month', 'Bulan ini', 'Statistik: bulan ini'], ['ft_vis_total', 'Keseluruhan', 'Statistik: keseluruhan']]],
+  ['Pembantu (Bot)', [
+    ['bot_caption', 'Apa yang boleh saya bantu?', 'Kapsyen butang bot'], ['bot_title', 'Pembantu Dewan Permata Camar', 'Tajuk sembang'], ['bot_sub', 'Jawab soalan tentang laman ini', 'Sub-tajuk sembang'],
+    ['bot_hello', 'Hai! Selamat datang ke Dewan Permata Camar. Saya pembantu automatik laman ini.', 'Mesej alu-aluan 1'],
+    ['bot_hello2', 'Tanya tentang pakej, harga, fasiliti, lokasi atau semak tarikh, contohnya: "25 Disember kosong tak?".', 'Mesej alu-aluan 2'],
+    ['bot_fallback', 'Maaf, saya belum jumpa jawapan untuk soalan itu dalam laman ini. Cuba salah satu topik di bawah, atau tekan "Chat Admin" untuk berhubung terus di WhatsApp.', 'Mesej bila tidak faham']]]
+];
+const TEXT_DEF = {}; TEXTS.forEach(g => g[1].forEach(t => { TEXT_DEF[t[0]] = t[1]; }));
+const emHTML = s => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
+/* ===================== Bunyi & kesan klik (semua butang) ===================== */
+const FX = (() => {
+  let ctx = null, on = true; try { on = localStorage.getItem('dpc_snd') !== 'off'; } catch (e) { /* tiada storan */ }
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const play = kind => {
+    if (!on) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume();
+      const t0 = ctx.currentTime;
+      const note = (f, st, du, vol) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, t0 + st); g.gain.setValueAtTime(.0001, t0 + st); g.gain.exponentialRampToValueAtTime(vol, t0 + st + .008); g.gain.exponentialRampToValueAtTime(.0001, t0 + st + du); o.connect(g); g.connect(ctx.destination); o.start(t0 + st); o.stop(t0 + st + du + .03); };
+      if (kind === 'primary') { note(784, 0, .12, .07); note(1175, .07, .16, .06); }
+      else if (kind === 'ok') { note(880, 0, .1, .07); note(1319, .08, .2, .06); }
+      else if (kind === 'close') { note(520, 0, .08, .05); note(392, .05, .1, .04); }
+      else if (kind === 'bot') { note(1040, 0, .06, .04); note(1396, .05, .08, .035); }
+      else note(900, 0, .05, .05);
+    } catch (e) { /* audio tidak disokong */ }
+  };
+  const ring = (x, y) => { const r = document.createElement('i'); r.className = 'fx-ring'; r.style.left = x + 'px'; r.style.top = y + 'px'; document.body.appendChild(r); setTimeout(() => r.remove(), 620); };
+  const SEL = 'button,a.btn,[role="button"],a.nav-a,.dd-m a,.drawer a,.cat,.dy,.slot,.pkg,.fl,.gi,.tab,.ibtn,.soc a,.fq>button,.qr button,.mi';
+  document.addEventListener('pointerdown', e => {
+    const el = e.target.closest && e.target.closest(SEL); if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+    const kind = el.matches('.btn-gold,.btn-ok') ? 'primary' : el.matches('[data-close],.x,.lb-x,.btn-bad,.ibtn.bad,#logout') ? 'close' : 'soft';
+    play(kind); if (!calm) ring(e.clientX, e.clientY);
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (x) { /* abaikan */ }
+  }, { capture: true, passive: true });
+  const api = { play, get on() { return on; }, set(v) { on = !!v; try { localStorage.setItem('dpc_snd', on ? 'on' : 'off'); } catch (e) { /* */ } paint(); } };
+  function paint() { document.querySelectorAll('[data-snd]').forEach(b => { b.setAttribute('aria-pressed', on); b.title = on ? 'Bunyi klik: HIDUP' : 'Bunyi klik: MATI'; const u = b.querySelector('use'); if (u) u.setAttribute('href', on ? '#i-volume' : '#i-mute'); }); }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-snd]'); if (b) { api.set(!on); if (on) play('ok'); } });
+  addEventListener('DOMContentLoaded', paint); paint();
+  return api;
+})();
+
+
+const ICONS = { users: 'Orang ramai', parking: 'Parkir', snow: 'Hawa dingin', sofa: 'Bilik VIP / sofa', home: 'Homestay', moon: 'Surau', gem: 'Permata', heart: 'Hati', shield: 'Keselamatan', wifi: 'Wi-Fi', mic: 'PA System', utensils: 'Katering', gift: 'Hadiah', star: 'Bintang', sparkles: 'Berkilau', building: 'Bangunan', clock: 'Jam', phone: 'Telefon', pin: 'Lokasi', trophy: 'Trofi', present: 'Pembentangan', grad: 'Graduasi' };
+const SERVICES = ['perkahwinan', 'badminton', 'seminar', 'graduasi'];
+const SVC_LABEL = { perkahwinan: 'Pakej Perkahwinan', badminton: 'Gelanggang Badminton', seminar: 'Dewan Seminar', graduasi: 'Dewan Utama / Graduasi' };
+const KEYS = ['logo', 'coopLogo', 'coopLink', 'coopName', 'hero', 'aboutUs', 'services', 'rates', 'packages', 'features', 'faq', 'contact', 'banners', 'gallery', 'holidays', 'texts'];
+const NEW_STATUS = 'Permohonan baharu - menunggu pengesahan admin';
+
+let A = null, user = null, started = false;
+let raw = {}, loaded = new Set(), bookings = {}, locked = {}, reviews = {};
+const dirty = {}, IMG = {}, LST = {};
+
+/* ---------- toast ---------- */
+let tT = 0;
+function toast(msg, bad) { const t = $('#toast'); $('#toast-msg').textContent = msg; t.classList.toggle('bad', !!bad); $('use', t).setAttribute('href', bad ? '#i-info' : '#i-check'); t.classList.add('on'); FX.play(bad ? 'close' : 'ok'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 3600); }
+function errMsg(e) {
+  const c = (e && (e.code || e.message)) || '';
+  if (/PERMISSION_DENIED|permission/i.test(c)) return 'Ditolak oleh rules. Pastikan akaun ini didaftarkan dalam nod "admins" dan rules telah disiarkan.';
+  if (/network/i.test(c)) return 'Rangkaian bermasalah. Cuba lagi.';
+  return 'Tindakan gagal: ' + (e && e.message ? e.message : c);
+}
+function write(p, ok) { return Promise.resolve(p).then(r => { if (ok) toast(ok); return r; }).catch(e => { console.error(e); toast(errMsg(e), true); throw e; }); }
+function armed(btn, fn) {
+  if (btn.dataset.arm) { clearTimeout(+btn.dataset.arm); delete btn.dataset.arm; btn.innerHTML = btn.dataset.html; btn.classList.remove('arm'); return fn(); }
+  btn.dataset.html = btn.innerHTML; btn.innerHTML = 'Pasti?'; btn.classList.add('arm');
+  btn.dataset.arm = setTimeout(() => { delete btn.dataset.arm; btn.innerHTML = btn.dataset.html; btn.classList.remove('arm'); }, 3000);
+}
+
+/* ---------- imej ---------- */
+function compress(file, max, q, png) {
+  return new Promise((res, rej) => {
+    if (!file || !/^image\//.test(file.type)) return rej(new Error('Fail bukan gambar'));
+    const fr = new FileReader(); fr.onerror = () => rej(new Error('Gagal membaca fail'));
+    fr.onload = () => {
+      const im = new Image(); im.onerror = () => rej(new Error('Gambar tidak sah'));
+      im.onload = () => {
+        const r = Math.min(1, max / Math.max(im.width, im.height));
+        const c = document.createElement('canvas'); c.width = Math.round(im.width * r); c.height = Math.round(im.height * r);
+        const g = c.getContext('2d'); if (!png) { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
+        g.drawImage(im, 0, 0, c.width, c.height);
+        res(png ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', q));
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+const LIMIT = 480000; // aksara base64 maksimum yang dibenarkan rules untuk satu gambar
+function imgField(key, label, opt = {}) {
+  return `<div class="imgf fld" data-img="${key}" data-max="${opt.max || 1400}" ${opt.png ? 'data-png="1"' : ''}><label class="lb">${label}</label><div class="imgf-row"><div class="imgf-pv" data-pv></div><div class="imgf-c"><input class="in" data-url type="text" placeholder="Tampal pautan gambar (https://...) atau muat naik" autocomplete="off"><div class="imgf-b"><label class="btn btn-ghost btn-sm">${ic('plus')} Muat naik dari peranti<input type="file" accept="image/*" hidden data-file></label><button type="button" class="btn btn-ghost btn-sm" data-clr>${ic('x')} Buang</button></div><small data-info></small></div></div></div>`;
+}
+function setImgField(key, val) { IMG[key] = val || ''; refreshImg(key); }
+function refreshImg(key) {
+  const el = $(`[data-img="${key}"]`); if (!el) return; const v = IMG[key] || '';
+  $('[data-pv]', el).innerHTML = safeUrl(v) ? `<img src="${esc(v)}" alt="">` : ic('image');
+  $('[data-url]', el).value = /^https?:/i.test(v) ? v : '';
+  $('[data-info]', el).textContent = !v ? 'Tiada gambar' : (v.startsWith('data:') ? `Gambar tersimpan dalam pangkalan data (${Math.round(v.length * .75 / 1024)} KB)` : 'Pautan luar');
+}
+document.addEventListener('input', e => { const u = e.target.closest('[data-url]'); if (u) { const k = u.closest('[data-img]').dataset.img; IMG[k] = u.value.trim(); const el = u.closest('[data-img]'); $('[data-pv]', el).innerHTML = safeUrl(IMG[k]) ? `<img src="${esc(IMG[k])}" alt="">` : ic('image'); $('[data-info]', el).textContent = IMG[k] ? 'Pautan luar' : 'Tiada gambar'; markDirtyFrom(u); } });
+document.addEventListener('change', async e => {
+  const f = e.target.closest('[data-file]'); if (!f || !f.files[0]) return;
+  const el = f.closest('[data-img]'), k = el.dataset.img, max = +el.dataset.max || 1400, png = !!el.dataset.png;
+  try {
+    let d; if (png) { d = await compress(f.files[0], max, 0, true); if (d.length > LIMIT) d = await compress(f.files[0], 300, .9, false); }
+    else { d = await compress(f.files[0], max, .8, false); if (d.length > LIMIT) d = await compress(f.files[0], Math.min(max, 1100), .68, false); if (d.length > LIMIT) d = await compress(f.files[0], 900, .58, false); }
+    if (d.length > LIMIT) throw new Error('Gambar terlalu besar walaupun selepas dimampatkan. Guna pautan URL.');
+    IMG[k] = d; refreshImg(k); markDirtyFrom(el); toast('Gambar sedia. Tekan Simpan untuk menyiarkan.');
+  } catch (err) { toast(err.message, true); }
+  f.value = '';
+});
+document.addEventListener('click', e => { const c = e.target.closest('[data-clr]'); if (c) { const el = c.closest('[data-img]'); IMG[el.dataset.img] = ''; refreshImg(el.dataset.img); markDirtyFrom(el); } });
+
+/* ---------- dirty ---------- */
+function markDirtyFrom(el) { const c = el.closest('[data-sec]'); if (!c) return; dirty[c.dataset.sec] = true; const d = $(`[data-dirty="${c.dataset.sec}"]`); if (d) d.classList.add('on'); }
+function clean(sec) { dirty[sec] = false; const d = $(`[data-dirty="${sec}"]`); if (d) d.classList.remove('on'); }
+$('#main').addEventListener('input', e => { if (e.target.closest('[data-sec]') && !e.target.matches('[data-url]')) markDirtyFrom(e.target); });
+$('#main').addEventListener('change', e => { if (e.target.closest('[data-sec]') && !e.target.matches('[data-file]')) markDirtyFrom(e.target); });
+const card = (sec, title, desc, body, extra = '') => `<div class="card" data-sec="${sec}"><div class="card-h"><div><h2>${title}</h2>${desc ? `<p>${desc}</p>` : ''}</div><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${extra}<span class="dirty" data-dirty="${sec}">${ic('info')} Belum disimpan</span><button class="btn btn-gold" data-save="${sec}" type="button">${ic('save')} Simpan</button></div></div>${body}</div>`;
+const fld = (id, label, val, o = {}) => `<div class="fld ${o.full ? 'full' : ''}"><label class="lb" for="${id}">${label}</label>${o.area ? `<textarea class="in" id="${id}" rows="${o.rows || 3}" placeholder="${esc(o.ph || '')}"></textarea>` : `<input class="in" id="${id}" type="${o.type || 'text'}" placeholder="${esc(o.ph || '')}" ${o.max ? `maxlength="${o.max}"` : ''}>`}${o.h ? `<small class="hn">${o.h}</small>` : ''}</div>`;
+const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v == null ? '' : v; };
+const getV = id => (document.getElementById(id) || {}).value || '';
+const needs = (...k) => { const miss = k.filter(x => !loaded.has(x)); if (miss.length) { toast('Data belum dimuat sepenuhnya. Tunggu sebentar.', true); return false; } return true; };
+const setOrRemove = (path, v) => v ? A.set(A.ref(A.db, path), v) : A.remove(A.ref(A.db, path));
+
+/* ---------- navigasi ---------- */
+function tab(name) {
+  $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + name));
+  if (name === 'calendar') renderCalendar();
+  scrollTo({ top: 0, behavior: 'smooth' });
+}
+$('#side').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) tab(b.dataset.tab); });
+
+/* ================= TEMPAHAN ================= */
+const bkStatusClass = s => /baharu/i.test(s) ? 'new' : /batal/i.test(s) ? 'bad' : 'ok';
+function bkParts(b) {
+  if (b.dateKey) { const p = String(b.dateKey).split('-').map(Number); if (p.length === 3 && !p.some(isNaN)) return { y: p[0], m: p[1], d: p[2] }; }
+  const m = String(b.date || '').match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+  if (m) { const mi = MONTHS.findIndex(x => x.toLowerCase() === m[2].toLowerCase()); if (mi >= 0) return { y: +m[3], m: mi, d: +m[1] }; }
+  return null;
+}
+const keyOf = p => p ? `${p.y}-${p.m}-${p.d}` : null;
+const lockVal = (cat, key) => (locked[cat] || {})[key];
+const isFull = (cat, key) => { const v = lockVal(cat, key); return !!(v && v.fullDay === true); };
+const slotList = (cat, key) => { const v = lockVal(cat, key); return (!v || v.fullDay === true) ? [] : arr(v).filter(x => typeof x === 'string'); };
+const writeLock = (cat, key, val) => { const r = A.ref(A.db, `lockedSlots/${cat}/${key}`); return val == null ? A.remove(r) : A.set(r, val); };
+const toggleSlot = (cat, key, slot) => { const l = slotList(cat, key), i = l.indexOf(slot); if (i >= 0) l.splice(i, 1); else l.push(slot); return writeLock(cat, key, l.length ? l : null); };
+const toggleFull = (cat, key) => writeLock(cat, key, isFull(cat, key) ? null : { fullDay: true });
+function bkLockState(b) {
+  const key = keyOf(bkParts(b)), cat = b.category; if (!key || !CATS[cat]) return 'na';
+  if (isFull(cat, key)) return 'locked';
+  if (CATS[cat].slots.includes(b.slot)) return slotList(cat, key).includes(b.slot) ? 'locked' : 'free';
+  return 'free';
+}
+function lockBooking(b) {
+  const key = keyOf(bkParts(b)), cat = b.category; if (!key || !CATS[cat]) return toast('Tarikh / kategori tempahan ini tidak dapat dibaca.', true);
+  if (bkLockState(b) === 'locked') { // buka kunci
+    if (isFull(cat, key)) return write(toggleFull(cat, key), 'Kunci hari dibuka.');
+    return write(toggleSlot(cat, key, b.slot), 'Slot dibuka kunci.');
+  }
+  if (CATS[cat].slots.includes(b.slot)) return write(toggleSlot(cat, key, b.slot), 'Slot dikunci. Laman awam dikemas kini serta-merta.');
+  return write(writeLock(cat, key, { fullDay: true }), 'Satu hari dikunci. Laman awam dikemas kini serta-merta.');
+}
+const waLink = p => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '6' + d; return 'https://wa.me/' + d; };
+const fmtWhen = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleString('ms-MY', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+
+function buildDashboard() {
+  $('#p-dashboard').innerHTML = `<div class="card" id="vis-card"><div class="card-h"><div><h2>${ic('users')} Statistik Pelawat</h2><p>Pelawat unik laman awam (seorang sehari bagi setiap peranti). Disimpan masa nyata dalam Realtime Database dan Firestore. Kiraan hari ini dimulakan semula pada 12 tengah malam waktu Malaysia.</p></div><div class="vis-chips" id="vis-chips"></div></div>
+  <div class="vis-g"><div class="vstat"><small>Hari ini</small><b id="vs-day">0</b><em id="vs-dayl"></em></div><div class="vstat"><small>Bulan ini</small><b id="vs-mon">0</b><em id="vs-monl"></em></div><div class="vstat"><small>Keseluruhan</small><b id="vs-tot">0</b><em>Semua bulan terkumpul</em></div></div>
+  <div class="sub">14 hari terakhir</div><div class="bars" id="vs-bars"></div>
+  <div class="sub">Bulan terdahulu</div><div class="mths" id="vs-mths"></div>
+  <div class="sub">Laraskan jumlah keseluruhan</div><div class="tools"><input class="in" id="v-adj" type="number" min="0" placeholder="Cth: bilangan pelawat sebelum ini" style="min-width:260px"><button class="btn btn-ghost btn-sm" id="v-adj-b" type="button">${ic('save')} Tetapkan jumlah</button></div><small class="hn">Berguna jika anda mahu menyambung kiraan daripada kaunter lama.</small></div>
+  <div class="stats" id="stats"></div>
+  <div class="card"><div class="card-h"><div><h2>${ic('list')} Senarai Tempahan Pelanggan</h2><p>Permohonan yang dihantar dari laman awam. Tukar status, kunci slot yang sudah ditempah atau eksport laporan.</p></div>
+  <div class="tools"><select class="in" id="f-year"></select><select class="in" id="f-month"><option value="ALL">Semua Bulan</option>${MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('')}</select>
+  <select class="in" id="f-cat"><option value="ALL">Semua Kategori</option>${Object.keys(CATS).map(k => `<option value="${k}">${CATS[k].label}</option>`).join('')}</select>
+  <select class="in" id="f-status"><option value="ALL">Semua Status</option><option value="new">Baharu</option><option value="ok">Disahkan / Selesai</option><option value="bad">Dibatalkan</option></select>
+  <input class="in" id="f-q" type="search" placeholder="Cari nama / telefon..." style="min-width:170px">
+  <button class="btn btn-ok btn-sm" id="b-export" type="button">${ic('download')} Eksport CSV</button></div></div>
+  <div class="tw"><table><thead><tr><th>Pelanggan</th><th>Kategori &amp; Sesi</th><th>Tarikh Majlis</th><th>Status</th><th>Tindakan</th></tr></thead><tbody id="bk-body"></tbody></table></div></div>`;
+  $('#p-dashboard').addEventListener('input', e => { if (e.target.id && e.target.id.startsWith('f-')) renderBookings(); });
+  $('#b-export').addEventListener('click', exportCsv);
+  $('#v-adj-b').addEventListener('click', adjustTotal);
+  $('#bk-body').addEventListener('change', e => { const s = e.target.closest('[data-act="status"]'); if (s) write(A.update(A.ref(A.db, 'bookings/' + s.closest('tr').dataset.id), { status: s.value }), 'Status dikemas kini.'); });
+  $('#bk-body').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return; const id = b.closest('tr').dataset.id, bk = bookings[id]; if (!bk) return;
+    if (b.dataset.act === 'lock') lockBooking(bk);
+    if (b.dataset.act === 'del') armed(b, () => write(A.remove(A.ref(A.db, 'bookings/' + id)), 'Tempahan dipadam.'));
+  });
+}
+const bkList = () => Object.keys(bookings || {}).map(id => Object.assign({ id }, bookings[id])).reverse();
+function filteredBookings() {
+  const y = getV('f-year') || 'ALL', m = getV('f-month') || 'ALL', c = getV('f-cat') || 'ALL', st = getV('f-status') || 'ALL', q = getV('f-q').trim().toLowerCase();
+  return bkList().filter(b => {
+    const p = bkParts(b);
+    if (y !== 'ALL' && (!p || String(p.y) !== y)) return false;
+    if (m !== 'ALL' && (!p || String(p.m) !== m)) return false;
+    if (c !== 'ALL' && b.category !== c) return false;
+    if (st !== 'ALL' && bkStatusClass(b.status || '') !== st) return false;
+    if (q && !(String(b.name || '') + ' ' + String(b.phone || '')).toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+function renderBookings() {
+  const body = $('#bk-body'); if (!body) return;
+  const all = bkList(), ys = Array.from(new Set(all.map(b => (bkParts(b) || {}).y).filter(Boolean).concat([new Date().getFullYear()]))).sort();
+  const ySel = $('#f-year'), cur = ySel.value || String(new Date().getFullYear());
+  ySel.innerHTML = '<option value="ALL">Semua Tahun</option>' + ys.map(y => `<option value="${y}">Tahun ${y}</option>`).join(''); ySel.value = ys.map(String).includes(cur) || cur === 'ALL' ? cur : 'ALL';
+  const list = filteredBookings();
+  const lockedDays = Object.keys(locked || {}).reduce((a, c) => a + Object.keys(locked[c] || {}).length, 0);
+  const nNew = all.filter(b => bkStatusClass(b.status || '') === 'new').length;
+  $('#stats').innerHTML = [['Jumlah tempahan', all.length], ['Menunggu pengesahan', nNew], ['Disahkan / selesai', all.filter(b => bkStatusClass(b.status || '') === 'ok').length], ['Tarikh dikunci', lockedDays]].map(s => `<div class="stat"><small>${s[0]}</small><b>${s[1]}</b></div>`).join('');
+  const nb = $('#n-new'); nb.textContent = nNew; nb.hidden = !nNew;
+  if (!list.length) { body.innerHTML = `<tr><td colspan="5" class="empty">${all.length ? 'Tiada tempahan sepadan dengan penapis.' : 'Tiada tempahan direkodkan.'}</td></tr>`; return; }
+  body.innerHTML = list.map(b => {
+    const st = b.status || NEW_STATUS, opts = [NEW_STATUS, 'Disahkan', 'Selesai', 'Dibatalkan']; if (!opts.includes(st)) opts.push(st);
+    const ls = bkLockState(b), lab = c => c === NEW_STATUS ? 'Baharu (menunggu pengesahan)' : c;
+    return `<tr data-id="${esc(b.id)}"><td><b>${esc(b.name)}</b><small>${esc(b.phone)}</small><small>${esc(fmtWhen(b.submittedAt))}</small></td>
+    <td><span class="tag info">${esc((CATS[b.category] || {}).label || b.category)}</span><small>${esc(b.slot || '')}</small><small>${esc(b.package || '')}${b.amount ? ' • RM' + fmt(b.amount) : ''}</small></td>
+    <td><b>${esc(b.date)}</b></td>
+    <td><select class="in st" data-act="status" aria-label="Status">${opts.map(o => `<option value="${esc(o)}" ${o === st ? 'selected' : ''}>${esc(lab(o))}</option>`).join('')}</select></td>
+    <td><div class="acts">${ls === 'na' ? '' : `<button class="btn btn-sm ${ls === 'locked' ? 'btn-ok' : 'btn-ghost'}" data-act="lock" type="button">${ic(ls === 'locked' ? 'lock' : 'unlock')} ${ls === 'locked' ? 'Dikunci' : 'Kunci slot'}</button>`}<a class="btn btn-sm btn-ghost" href="${esc(waLink(b.phone))}" target="_blank" rel="noopener">${ic('whatsapp')}</a><button class="ibtn bad" data-act="del" type="button" aria-label="Padam">${ic('trash')}</button></div></td></tr>`;
+  }).join('');
+}
+function exportCsv() {
+  const list = filteredBookings(); if (!list.length) return toast('Tiada data untuk dieksport.', true);
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const rows = [['Nama', 'Telefon', 'Kategori', 'Tarikh', 'Slot', 'Pakej/Kadar', 'Jumlah', 'Status', 'Dihantar']].concat(list.map(b => [b.name, b.phone, (CATS[b.category] || {}).label || b.category, b.date, b.slot, b.package, b.amount, b.status, b.submittedAt]));
+  const blob = new Blob(['﻿' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Laporan_Tempahan_${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove(); toast('Laporan CSV dimuat turun. Boleh dibuka dengan Excel.');
+}
+
+/* ================= STATISTIK PELAWAT ================= */
+let VIS = {}, FS = null;
+const nf = n => Number(n || 0).toLocaleString('en-MY');
+const pad2 = n => String(n).padStart(2, '0');
+function recentDays(n) { const p = MY.parts(), out = []; const t = Date.UTC(p.y, p.m, p.d); for (let i = n - 1; i >= 0; i--) { const d = new Date(t - i * 864e5); out.push(`${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`); } return out; }
+function renderVisitors() {
+  const box = $('#vis-card'); if (!box) return;
+  const p = MY.parts(), dk = MY.dayKey(p), mk = MY.monthKey(p), V = VIS || {};
+  const day = (V.days || {})[dk] || 0, mon = (V.months || {})[mk] || 0, tot = V.total || 0;
+  $('#vs-day').textContent = nf(day); $('#vs-mon').textContent = nf(mon); $('#vs-tot').textContent = nf(tot);
+  $('#vs-dayl').textContent = `${p.d} ${MONTHS[p.m]} ${p.y}`; $('#vs-monl').textContent = `${MONTHS[p.m]} ${p.y}`;
+  let fsChip;
+  if (!FS) fsChip = '<span class="tag info">Firestore: menyemak...</span>';
+  else if (!FS.ok) fsChip = `<span class="tag bad" title="Cipta pangkalan data Firestore dan siarkan firestore.rules">Firestore: belum aktif</span>`;
+  else { const same = (FS.daily[dk] || 0) === day && (FS.monthly[mk] || 0) === mon && (FS.total || 0) === tot; fsChip = same ? '<span class="tag ok">Firestore: selaras</span>' : `<span class="tag new">Firestore: ${nf(FS.daily[dk])} / ${nf(FS.monthly[mk])} / ${nf(FS.total)}</span>`; }
+  $('#vis-chips').innerHTML = `<span class="tag ok">Realtime Database: langsung</span>${fsChip}`;
+  const days = recentDays(14), vals = days.map(k => (V.days || {})[k] || 0), mx = Math.max(1, ...vals);
+  $('#vs-bars').innerHTML = days.map((k, i) => `<div class="bcol ${k === dk ? 'now' : ''}" title="${k}: ${vals[i]}"><i style="height:${Math.max(4, vals[i] / mx * 100)}%"><b>${vals[i] || ''}</b></i><span>${+k.slice(8)}</span></div>`).join('');
+  const ms = Object.keys(V.months || {}).sort().reverse().slice(0, 6);
+  $('#vs-mths').innerHTML = ms.length ? ms.map(k => `<span class="tag info">${MONTHS[+k.slice(5) - 1]} ${k.slice(0, 4)}: <b>${nf(V.months[k])}</b></span>`).join('') : '<span class="hn">Belum ada data bulanan.</span>';
+}
+function adjustTotal() {
+  const n = parseInt(getV('v-adj'), 10); if (isNaN(n) || n < 0) return toast('Masukkan nombor jumlah yang sah.', true);
+  write(Promise.all([A.set(A.ref(A.db, 'stats/visitors/total'), n), A.fsSet ? A.fsSet('total', { type: 'total', date: 'all', count: n }).catch(() => null) : null]), 'Jumlah keseluruhan ditetapkan.');
+}
+
+/* ================= CUTI MALAYSIA & PAHANG (editor) ================= */
+function buildHolCard() {
+  const y = MY.parts().y;
+  $('#hol-card').innerHTML = `<div class="card-h"><div><h2>${ic('calendar')} Cuti Malaysia &amp; Pahang</h2><p>Disegerakkan ke kalendar laman awam serta-merta. Tambah cuti ganti / cuti khas, atau sembunyikan entri yang tidak tepat. Cuti Sekolah ikut Kumpulan B (Pahang).</p></div>
+  <div class="tools"><select class="in" id="hol-year">${[y, y + 1, y + 2].map(v => `<option value="${v}">Tahun ${v}</option>`).join('')}</select></div></div>
+  <div class="grid g4"><div class="fld"><label class="lb" for="h-date">Tarikh mula</label><input class="in" id="h-date" type="date"></div><div class="fld"><label class="lb" for="h-end">Tarikh akhir (pilihan)</label><input class="in" id="h-end" type="date"></div><div class="fld"><label class="lb" for="h-type">Jenis</label><select class="in" id="h-type">${Object.keys(HOL_TYPES).map(k => `<option value="${k}">${HOL_TYPES[k]}</option>`).join('')}</select></div><div class="fld"><label class="lb" for="h-name">Nama cuti</label><input class="in" id="h-name" maxlength="80" placeholder="Cth: Cuti Ganti Deepavali"></div></div>
+  <button class="btn btn-gold" id="h-add" type="button">${ic('plus')} Tambah cuti</button>
+  <div class="tw" style="margin-top:18px"><table style="min-width:640px"><thead><tr><th>Tarikh</th><th>Nama</th><th>Jenis</th><th>Sumber</th><th></th></tr></thead><tbody id="hol-list"></tbody></table></div>`;
+  $('#hol-year').addEventListener('change', renderHolEditor);
+  $('#h-add').addEventListener('click', () => {
+    if (!needs('holidays')) return; const date = getV('h-date'), end = getV('h-end'), name = getV('h-name').trim();
+    if (!date || !name) return toast('Isi tarikh dan nama cuti.', true); if (end && end < date) return toast('Tarikh akhir mesti selepas tarikh mula.', true);
+    const L = HOL.custom(); const it = { date, name, type: getV('h-type') }; if (end && end !== date) it.end = end; L.push(it);
+    saveHol(L, 'Cuti ditambah. Kalendar laman awam dikemas kini.').then(() => { setV('h-name', ''); setV('h-date', ''); setV('h-end', ''); });
+  });
+  $('#hol-list').addEventListener('click', e => {
+    const b = e.target.closest('[data-h]'); if (!b || !needs('holidays')) return; const L = HOL.custom(), tr = b.closest('tr');
+    if (b.dataset.h === 'del') return armed(b, () => { L.splice(+tr.dataset.idx, 1); saveHol(L, 'Cuti dipadam.'); });
+    if (b.dataset.h === 'hide') { L.push({ date: tr.dataset.date, type: tr.dataset.type, remove: true }); return saveHol(L, 'Cuti disembunyikan dari kalendar.'); }
+    if (b.dataset.h === 'show') { saveHol(L.filter(c => !(c && c.remove && c.date === tr.dataset.date && (c.type || 'n') === tr.dataset.type)), 'Cuti dipulihkan.'); }
+  });
+}
+const saveHol = (L, msg) => write(L.length ? A.set(A.ref(A.db, 'settings/holidays'), L) : A.remove(A.ref(A.db, 'settings/holidays')), msg);
+function renderHolEditor() {
+  const body = $('#hol-list'); if (!body) return; const y = $('#hol-year').value || String(MY.parts().y);
+  const L = HOL.all().filter(h => h.date.startsWith(y) || (h.end || '').startsWith(y));
+  const fd = h => { const f = s => { const a = s.split('-'); return `${+a[2]} ${MONTHS_SHORT[+a[1] - 1]}`; }; return h.end && h.end !== h.date ? `${f(h.date)} - ${f(h.end)}` : f(h.date); };
+  body.innerHTML = L.length ? L.map(h => `<tr data-idx="${h.idx ?? ''}" data-date="${esc(h.date)}" data-type="${h.type}" style="${h.hidden ? 'opacity:.5' : ''}"><td><b>${esc(fd(h))}</b></td><td>${esc(h.name)}${h.hidden ? ' <small>(disembunyikan)</small>' : ''}</td><td><span class="dotl"><i class="h ${h.type}"></i>${HOL_TYPES[h.type]}</span></td><td><span class="tag ${h.builtin ? 'info' : 'ok'}">${h.builtin ? 'Asal' : 'Tambahan'}</span></td><td>${h.builtin ? (h.hidden ? '<button class="btn btn-sm btn-ghost" data-h="show" type="button">Pulihkan</button>' : '<button class="btn btn-sm btn-ghost" data-h="hide" type="button">Sembunyi</button>') : `<button class="ibtn bad" data-h="del" type="button" aria-label="Padam">${ic('trash')}</button>`}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">Tiada cuti untuk tahun ini.</td></tr>';
+}
+
+/* ================= KALENDAR KUNCI ================= */
+const T0 = MY.parts();
+const CAL = { cat: 'perkahwinan', y: T0.y, m: T0.m, d: T0.d };
+function buildCalendar() {
+  $('#p-calendar').innerHTML = `<div class="card"><div class="card-h"><div><h2>${ic('calendar')} Kunci Tarikh &amp; Slot</h2><p>Kunci yang dibuat di sini dipaparkan <b>serta-merta</b> pada kalendar laman awam dan menghalang pemilihan tarikh/slot itu.</p></div>
+  <div class="tools"><label class="lb" for="c-cat" style="margin:0">Perkhidmatan</label><select class="in" id="c-cat">${Object.keys(CATS).map(k => `<option value="${k}">${CATS[k].label}</option>`).join('')}</select></div></div>
+  <div class="cl"><div><div style="display:flex;justify-content:space-between;align-items:center"><div class="cal-m" id="c-title" style="margin:0"></div><div class="cal-n"><button class="ibtn" id="c-prev" type="button" aria-label="Bulan sebelum">${ic('chevron-left')}</button><button class="ibtn" id="c-next" type="button" aria-label="Bulan selepas">${ic('chevron-right')}</button></div></div>
+  <div class="cal-w" style="margin-top:14px"><div>Aha</div><div>Isn</div><div>Sel</div><div>Rab</div><div>Kha</div><div>Jum</div><div>Sab</div></div><div class="cal-d" id="c-days"></div>
+  <div class="clock"><span class="live"></span><span id="my-clock">--</span><em>Waktu Malaysia &bull; Pahang</em></div>
+  <div class="legend"><span><i class="sq" style="background:rgba(214,51,74,.5)"></i>Penuh dikunci</span><span><i class="sq" style="background:rgba(224,138,0,.5)"></i>Sebahagian dikunci</span><span><i class="h n"></i>Cuti Umum</span><span><i class="h p"></i>Cuti Pahang</span><span><i class="h s"></i>Cuti Sekolah</span><span><i class="h g"></i>Cuti Ganti</span></div>
+  <ul class="hols" id="c-hols"></ul></div>
+  <div id="c-side"></div></div></div>
+  <div class="card" id="hol-card"></div>`;
+  $('#c-cat').addEventListener('change', e => { CAL.cat = e.target.value; renderCalendar(); });
+  $('#c-prev').addEventListener('click', () => { CAL.m--; if (CAL.m < 0) { CAL.m = 11; CAL.y--; } CAL.d = 1; renderCalendar(); });
+  $('#c-next').addEventListener('click', () => { CAL.m++; if (CAL.m > 11) { CAL.m = 0; CAL.y++; } CAL.d = 1; renderCalendar(); });
+  $('#c-days').addEventListener('click', e => { const b = e.target.closest('.dy'); if (b) { CAL.d = +b.dataset.d; renderCalendar(); } });
+  $('#c-side').addEventListener('click', e => {
+    const b = e.target.closest('[data-ca]'); if (!b) return; const key = `${CAL.y}-${CAL.m}-${CAL.d}`;
+    if (b.dataset.ca === 'full') write(toggleFull(CAL.cat, key), isFull(CAL.cat, key) ? 'Kunci hari dibuka.' : 'Hari dikunci sepenuhnya. Laman awam dikemas kini.');
+    if (b.dataset.ca === 'slot') write(toggleSlot(CAL.cat, key, b.dataset.v), slotList(CAL.cat, key).includes(b.dataset.v) ? 'Slot dibuka kunci.' : 'Slot dikunci. Laman awam dikemas kini.');
+    if (b.dataset.ca === 'bk') { const bk = bookings[b.dataset.id]; if (bk) lockBooking(bk); }
+  });
+}
+function renderCalendar() {
+  const days = $('#c-days'); if (!days) return;
+  $('#c-cat').value = CAL.cat; $('#c-title').textContent = `${MONTHS[CAL.m].toUpperCase()} ${CAL.y}`;
+  const first = new Date(CAL.y, CAL.m, 1).getDay(), total = new Date(CAL.y, CAL.m + 1, 0).getDate();
+  const cnt = {}; bkList().forEach(b => { if (b.category !== CAL.cat) return; const k = keyOf(bkParts(b)); if (k) cnt[k] = (cnt[k] || 0) + 1; });
+  let h = ''; for (let i = 0; i < first; i++) h += '<div></div>';
+  for (let d = 1; d <= total; d++) {
+    const k = `${CAL.y}-${CAL.m}-${d}`, full = isFull(CAL.cat, k), part = slotList(CAL.cat, k).length > 0, hs = HOL.on(CAL.y, CAL.m, d), dow = new Date(CAL.y, CAL.m, d).getDay();
+    const cl = ['dy']; if (full) cl.push('lk'); else if (part) cl.push('part'); if (d === CAL.d) cl.push('sel'); if (dow === 0 || dow === 6) cl.push('we'); if (MY.isToday(CAL.y, CAL.m, d)) cl.push('today');
+    const nm = hs.map(x => x.n).join(', ');
+    h += `<button type="button" class="${cl.join(' ')}" data-d="${d}" title="${esc(nm)}" aria-label="${d} ${MONTHS[CAL.m]}${nm ? ', ' + esc(nm) : ''}${full ? ', dikunci' : ''}">${cnt[k] ? `<span class="bk">${cnt[k]}</span>` : ''}<span>${d}</span><span class="hd">${Array.from(new Set(hs.map(x => x.t))).map(t => `<i class="h ${t}"></i>`).join('')}</span>${full || part ? ic('lock') : ''}</button>`;
+  }
+  days.innerHTML = h;
+  const hl = HOL.month(CAL.y, CAL.m); $('#c-hols').innerHTML = hl.length ? hl.map(o => `<li><i class="h ${o.t}"></i><b>${o.from === o.to ? o.from : o.from + '-' + o.to} ${MONTHS_SHORT[CAL.m]}</b><span>${esc(o.name)}<small>${HOL_TYPES[o.t]}</small></span></li>`).join('') : '<li class="none">Tiada cuti bulan ini.</li>';
+  const key = `${CAL.y}-${CAL.m}-${CAL.d}`, full = isFull(CAL.cat, key), sl = slotList(CAL.cat, key);
+  const bks = bkList().filter(b => b.category === CAL.cat && keyOf(bkParts(b)) === key);
+  const hsel = HOL.on(CAL.y, CAL.m, CAL.d);
+  $('#c-side').innerHTML = `<div class="sub" style="margin-top:0">${CAL.d} ${MONTHS[CAL.m]} ${CAL.y}</div>${hsel.length ? `<div class="hint" style="margin-bottom:12px">${hsel.map(x => `<b>${esc(x.n)}</b> (${HOL_TYPES[x.t]})`).join('<br>')}</div>` : ''}
+  <button class="btn ${full ? 'btn-ok' : 'btn-bad'} btn-block" data-ca="full" type="button">${full ? ic('unlock') + ' Buka kunci hari ini' : ic('lock') + ' Kunci semua slot hari ini'}</button>
+  <div class="sub">Slot waktu</div>
+  ${full ? `<div class="hint">Keseluruhan hari ini dikunci. Tekan butang hijau di atas untuk membuka semula.</div>` : `<div class="mini">${CATS[CAL.cat].slots.map(v => { const lk = sl.includes(v); return `<div class="slotrow ${lk ? 'lk' : ''}"><span>${esc(v)}</span><button class="btn btn-sm ${lk ? 'btn-ok' : 'btn-bad'}" data-ca="slot" data-v="${esc(v)}" type="button">${lk ? 'Buka kunci' : 'Kunci'}</button></div>`; }).join('')}</div>`}
+  <div class="sub">Tempahan pada tarikh ini (${bks.length})</div>
+  ${bks.length ? `<div class="mini">${bks.map(b => `<div class="mb"><span><b>${esc(b.name)}</b> • ${esc(b.phone)}<small>${esc(b.slot || '')} • ${esc(b.status || '')}</small></span><button class="btn btn-sm btn-ghost" data-ca="bk" data-id="${esc(b.id)}" type="button">${bkLockState(b) === 'locked' ? 'Dikunci' : 'Kunci slot'}</button></div>`).join('')}</div>` : '<div class="empty" style="padding:14px">Tiada tempahan pada tarikh ini.</div>'}`;
+}
+
+/* ================= LIST EDITOR ================= */
+const fldHTML = (f, v, i) => {
+  const id = `l-${f.k}-${i}`, lab = `<label class="lb" for="${id}">${f.l}</label>`, cls = `fld ${f.full ? 'full' : ''}`;
+  if (f.t === 'area') return `<div class="${cls}">${lab}<textarea class="in" id="${id}" data-f="${f.k}" rows="${f.rows || 3}">${esc(v ?? '')}</textarea></div>`;
+  if (f.t === 'lines') return `<div class="${cls}">${lab}<textarea class="in" id="${id}" data-f="${f.k}" data-t="lines" rows="${f.rows || 4}">${esc(arr(v).join('\n'))}</textarea>${f.h ? `<small class="hn">${f.h}</small>` : ''}</div>`;
+  if (f.t === 'icon') return `<div class="${cls}">${lab}<select class="in" id="${id}" data-f="${f.k}">${Object.keys(ICONS).map(k => `<option value="${k}" ${k === v ? 'selected' : ''}>${ICONS[k]}</option>`).join('')}</select></div>`;
+  return `<div class="${cls}">${lab}<input class="in" id="${id}" data-f="${f.k}" ${f.t === 'num' ? 'data-t="num" inputmode="numeric"' : ''} value="${esc(v ?? '')}"></div>`;
+};
+const LF = {
+  features: { title: 'Ciri', label: it => it.title, fields: [{ k: 'icon', t: 'icon', l: 'Ikon' }, { k: 'title', t: 'text', l: 'Tajuk' }, { k: 'desc', t: 'area', l: 'Penerangan', rows: 2, full: 1 }], mk: () => ({ icon: 'gem', title: '', desc: '' }) },
+  packages: { title: 'Pakej', label: it => it.name, fields: [{ k: 'name', t: 'text', l: 'Nama pakej (cth: Pakej 1 (Terlaris))' }, { k: 'badge', t: 'text', l: 'Lencana (cth: Terlaris, kosongkan jika tiada)' }, { k: 'pax', t: 'num', l: 'Kapasiti (pax)' }, { k: 'price', t: 'num', l: 'Harga (RM)' }, { k: 'features', t: 'lines', l: 'Ringkasan pada kad (satu baris satu perkara)', rows: 3, full: 1 }, { k: 'pelamin', t: 'area', l: 'Kelengkapan pelamin & busana', full: 1 }, { k: 'tempat', t: 'area', l: 'Ruang & dewan', full: 1 }, { k: 'percuma', t: 'area', l: 'Keistimewaan percuma', full: 1 }, { k: 'menu', t: 'area', l: 'Menu hidangan katering', full: 1 }], mk: () => ({ id: Math.max(0, ...(LST.packages || []).map(p => +p.id || 0)) + 1, name: 'Pakej Baharu', badge: '', pax: 300, price: 10000, features: [], pelamin: '', tempat: '', percuma: '', menu: '' }) },
+  faq: { title: 'Soalan', label: it => it.q, fields: [{ k: 'q', t: 'text', l: 'Soalan', full: 1 }, { k: 'a', t: 'area', l: 'Jawapan', rows: 3, full: 1 }], mk: () => ({ q: '', a: '' }) }
+};
+function renderList(key) {
+  const sp = LF[key], box = $('#list-' + key); if (!box) return;
+  const L = LST[key] || [];
+  box.innerHTML = L.map((it, i) => `<div class="li" data-list="${key}" data-i="${i}"><div class="li-h"><b>${sp.title} ${i + 1}${sp.label(it) ? ' • ' + esc(String(sp.label(it)).slice(0, 48)) : ''}</b><div><button class="ibtn" data-la="up" type="button" ${i === 0 ? 'disabled' : ''} aria-label="Naik">${ic('up')}</button><button class="ibtn" data-la="down" type="button" ${i === L.length - 1 ? 'disabled' : ''} aria-label="Turun">${icDown()}</button><button class="ibtn bad" data-la="del" type="button" aria-label="Padam">${ic('trash')}</button></div></div><div class="grid g2">${sp.fields.map(f => fldHTML(f, it[f.k], i)).join('')}</div></div>`).join('') + `<button class="btn btn-ghost" data-la="add" data-list="${key}" type="button">${ic('plus')} Tambah ${sp.title.toLowerCase()}</button>`;
+}
+document.addEventListener('input', e => {
+  const t = e.target, f = t.dataset && t.dataset.f, li = t.closest('[data-list]'); if (!f || !li) return;
+  const L = LST[li.dataset.list], it = L[+li.dataset.i]; if (!it) return;
+  it[f] = t.dataset.t === 'num' ? num(t.value, 0) : t.dataset.t === 'lines' ? t.value.split('\n').map(x => x.trim()).filter(Boolean) : t.value;
+});
+document.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.f && t.tagName === 'SELECT') { const li = t.closest('[data-list]'); if (li) LST[li.dataset.list][+li.dataset.i][t.dataset.f] = t.value; } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-la]'); if (!b) return; const li = b.closest('[data-list]'), key = li.dataset.list, L = LST[key], i = +li.dataset.i || 0, act = b.dataset.la;
+  if (act === 'add') { L.push(LF[key].mk()); }
+  else if (act === 'up' && i > 0) { [L[i - 1], L[i]] = [L[i], L[i - 1]]; }
+  else if (act === 'down' && i < L.length - 1) { [L[i + 1], L[i]] = [L[i], L[i + 1]]; }
+  else if (act === 'del') { return armed(b, () => { L.splice(i, 1); renderList(key); markDirtyFrom($('#list-' + key)); }); }
+  renderList(key); markDirtyFrom($('#list-' + key));
+});
+
+/* ================= TEKS & HUBUNGI ================= */
+function buildTeks() {
+  $('#p-teks').innerHTML =
+    card('hero', `${ic('sparkles')} Bahagian Utama (Hero)`, 'Teks besar di bahagian atas laman awam.', `<div class="grid g2">${fld('hero-eyebrow', 'Label atas', '', { ph: 'Kuantan, Pahang' })}${fld('hero-title', 'Tajuk utama', '', {})}${fld('hero-sub', 'Sub-tajuk', '', { full: 1 })}</div>`) +
+    card('about', `${ic('pen')} Mengenai Kami`, 'Dua perenggan di seksyen Mengenai Kami.', `${fld('about-p1', 'Perenggan 1', '', { area: 1, rows: 5 })}${fld('about-p2', 'Perenggan 2', '', { area: 1, rows: 3 })}`) +
+    card('features', `${ic('gem')} Ciri-ciri Dewan`, 'Kad ciri di Mengenai Kami. Empat ciri pertama turut dipaparkan sebagai label di bahagian utama.', '<div id="list-features"></div>') +
+    card('contact', `${ic('phone')} Hubungi, Lokasi &amp; Media Sosial`, 'Dipaparkan di footer dan digunakan oleh semua butang WhatsApp.', `<div class="grid g2">${fld('ct-wa', 'No. WhatsApp (format antarabangsa)', '', { ph: '60109349015', h: 'Digit sahaja, bermula 60. Contoh: 60109349015' })}${fld('ct-phone', 'No. telefon dipaparkan', '', { ph: '010-9349015' })}${fld('ct-name', 'Nama kompleks', '', { full: 1 })}${fld('ct-addr', 'Alamat', '', { area: 1, rows: 2, full: 1 })}${fld('ct-fb', 'Pautan Facebook', '', { ph: 'https://' })}${fld('ct-ig', 'Pautan Instagram', '', { ph: 'https://' })}${fld('ct-tt', 'Pautan TikTok', '', { ph: 'https://' })}</div>`);
+}
+const POP = {
+  hero() { const h = mergeDef(DEF.hero, raw.hero); setV('hero-eyebrow', h.eyebrow); setV('hero-title', h.title); setV('hero-sub', h.subtitle); },
+  about() { const a = mergeDef(DEF.aboutUs, raw.aboutUs); setV('about-p1', a.p1); setV('about-p2', a.p2); },
+  features() { LST.features = clone(arr(raw.features).length ? arr(raw.features) : DEF.features); renderList('features'); },
+  contact() { const c = mergeDef(DEF.contact, raw.contact); setV('ct-wa', c.whatsapp); setV('ct-phone', c.phone); setV('ct-name', c.name); setV('ct-addr', c.address); setV('ct-fb', c.facebook); setV('ct-ig', c.instagram); setV('ct-tt', c.tiktok); },
+  packages() { LST.packages = clone(arr(raw.packages).length ? arr(raw.packages) : DEF.packages); LST.packages.forEach((p, i) => { p.features = arr(p.features); if (p.id == null) p.id = i + 1; }); renderList('packages'); },
+  faq() { LST.faq = clone(arr(raw.faq).length ? arr(raw.faq) : DEF.faq); renderList('faq'); },
+  rates() { const r = mergeDef(DEF.rates, raw.rates); setV('rt-day', r.badmintonDay); setV('rt-night', r.badmintonNight); setV('rt-disc', r.nightDiscount); },
+  services() { SERVICES.forEach(k => { const m = svcEff(k); setV(`sv-${k}-badge`, m.badge); setV(`sv-${k}-title`, m.title); setV(`sv-${k}-desc`, m.desc); setV(`sv-${k}-rate`, m.rate); setV(`sv-${k}-rateNote`, m.rateNote); setV(`sv-${k}-list`, arr(m.list).join('\n')); setImgField('svc-' + k, ((raw.services || {})[k] || {}).img); }); },
+  brand() { setImgField('logo', raw.logo); setImgField('coopLogo', raw.coopLogo); setV('br-link', raw.coopLink); setV('br-name', raw.coopName || DEF.coopName); }
+};
+function rateLines() { const r = mergeDef(DEF.rates, raw.rates); return [`Kadar Siang: RM${num(r.badmintonDay, 15)} / Jam`, `Kadar Malam: RM${num(r.badmintonNight, 20)} / Jam`, 'Had Waktu Sewaan sehingga 12:00 Tengah Malam']; }
+function svcEff(k) { const sv = (raw.services || {})[k] || {}, m = mergeDef(DEF.services[k], sv), l = arr(sv.list); m.list = l.length ? l : (DEF.services[k].list || rateLines()); return m; }
+const SAVE = {
+  hero() { if (!needs('hero')) return; clean('hero'); write(A.set(A.ref(A.db, 'settings/hero'), { eyebrow: getV('hero-eyebrow').trim(), title: getV('hero-title').trim(), subtitle: getV('hero-sub').trim() }), 'Bahagian utama disimpan. Laman awam dikemas kini.'); },
+  about() { if (!needs('aboutUs')) return; clean('about'); write(A.set(A.ref(A.db, 'settings/aboutUs'), { p1: getV('about-p1').trim(), p2: getV('about-p2').trim() }), 'Mengenai Kami disimpan.'); },
+  features() { if (!needs('features')) return; const L = LST.features.filter(x => x.title || x.desc); if (!L.length) return toast('Sekurang-kurangnya satu ciri diperlukan.', true); clean('features'); write(A.set(A.ref(A.db, 'settings/features'), JSON.parse(JSON.stringify(L))), 'Ciri-ciri dewan disimpan.'); },
+  contact() {
+    if (!needs('contact')) return; const wa = getV('ct-wa').replace(/\D/g, ''); if (wa.length < 9) return toast('No. WhatsApp tidak sah. Guna format 60109349015.', true);
+    clean('contact'); write(A.set(A.ref(A.db, 'settings/contact'), { whatsapp: wa, phone: getV('ct-phone').trim(), name: getV('ct-name').trim(), address: getV('ct-addr').trim(), facebook: getV('ct-fb').trim(), instagram: getV('ct-ig').trim(), tiktok: getV('ct-tt').trim() }), 'Maklumat hubungan disimpan.');
+  },
+  packages() {
+    if (!needs('packages')) return; const L = LST.packages.filter(p => p.name); if (!L.length) return toast('Sekurang-kurangnya satu pakej diperlukan.', true);
+    const used = new Set(); const out = L.map((p, i) => { let id = +p.id || i + 1; while (used.has(id)) id++; used.add(id); return { id, name: p.name, badge: p.badge || '', pax: num(p.pax, 0), price: num(p.price, 0), features: arr(p.features), pelamin: p.pelamin || '', tempat: p.tempat || '', percuma: p.percuma || '', menu: p.menu || '' }; });
+    clean('packages'); write(A.set(A.ref(A.db, 'settings/packages'), out), 'Pakej perkahwinan disimpan.');
+  },
+  faq() { if (!needs('faq')) return; const L = LST.faq.filter(x => x.q && x.a); if (!L.length) return toast('Sekurang-kurangnya satu soalan lengkap diperlukan.', true); clean('faq'); write(A.set(A.ref(A.db, 'settings/faq'), JSON.parse(JSON.stringify(L))), 'Soalan lazim disimpan.'); },
+  rates() { if (!needs('rates')) return; clean('rates'); write(A.set(A.ref(A.db, 'settings/rates'), { badmintonDay: num(getV('rt-day'), 15), badmintonNight: num(getV('rt-night'), 20), nightDiscount: num(getV('rt-disc'), 1000) }), 'Kadar disimpan. Laman awam dikemas kini.'); },
+  services() {
+    if (!needs('services', 'rates')) return; const out = {};
+    SERVICES.forEach(k => {
+      const o = { badge: getV(`sv-${k}-badge`).trim(), title: getV(`sv-${k}-title`).trim() };
+      if (k === 'perkahwinan' || k === 'badminton') o.desc = getV(`sv-${k}-desc`).trim(); else { o.rate = getV(`sv-${k}-rate`).trim(); o.rateNote = getV(`sv-${k}-rateNote`).trim(); }
+      const list = getV(`sv-${k}-list`).split('\n').map(x => x.trim()).filter(Boolean);
+      if (!(k === 'badminton' && list.join('|') === rateLines().join('|')) && list.length) o.list = list;
+      if (IMG['svc-' + k]) o.img = IMG['svc-' + k];
+      out[k] = o;
+    });
+    clean('services'); write(A.set(A.ref(A.db, 'settings/services'), out), 'Fasiliti & pilihan sewaan disimpan.');
+  },
+  brand() {
+    if (!needs('logo', 'coopLogo', 'coopLink', 'coopName')) return; clean('brand');
+    write(Promise.all([setOrRemove('settings/logo', IMG.logo), setOrRemove('settings/coopLogo', IMG.coopLogo), setOrRemove('settings/coopLink', getV('br-link').trim()), setOrRemove('settings/coopName', getV('br-name').trim())]), 'Logo & pautan Nadwah disimpan.');
+  }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-save]'); if (b && SAVE[b.dataset.save]) SAVE[b.dataset.save](); });
+
+/* ================= FASILITI ================= */
+function buildFasiliti() {
+  const svc = SERVICES.map((k, i) => `<div class="li"><div class="li-h"><b>${i + 1}. ${SVC_LABEL[k]}</b></div><div class="grid g2">${fld(`sv-${k}-badge`, 'Lencana', '')}${fld(`sv-${k}-title`, 'Tajuk kad', '')}
+    ${(k === 'perkahwinan' || k === 'badminton') ? fld(`sv-${k}-desc`, 'Penerangan ringkas', '', { area: 1, rows: 3, full: 1 }) : `${fld(`sv-${k}-rate`, 'Harga / kadar', '', { ph: 'RM100/JAM' })}${fld(`sv-${k}-rateNote`, 'Nota kadar', '')}`}
+    ${fld(`sv-${k}-list`, 'Senarai ciri (satu baris satu perkara)', '', { area: 1, rows: 4, full: 1 })}</div>${imgField('svc-' + k, 'Gambar kad', { max: 1200 })}</div>`).join('');
+  $('#p-fasiliti').innerHTML = card('services', `${ic('building')} Fasiliti &amp; Pilihan Sewaan`, 'Kad perkhidmatan di laman awam. Gambar boleh dimuat naik atau diletakkan melalui pautan.', svc) +
+    card('rates', `${ic('list')} Kadar Tempahan`, 'Digunakan oleh kalendar, ringkasan tempahan dan sembang pintar.', `<div class="grid g3">${fld('rt-day', 'Badminton siang (RM/jam)', '', { type: 'number' })}${fld('rt-night', 'Badminton malam (RM/jam)', '', { type: 'number' })}${fld('rt-disc', 'Diskaun slot malam perkahwinan (RM)', '', { type: 'number' })}</div>`);
+}
+function buildPakej() { $('#p-pakej').innerHTML = card('packages', `${ic('heart')} Pakej Perkahwinan`, 'Kad pakej, butiran (Details) dan harga yang dipilih pelanggan di sistem tempahan.', '<div id="list-packages"></div>'); }
+function buildFaq() { $('#p-faq').innerHTML = card('faq', `${ic('help')} Soalan Lazim`, 'Tambah, ubah, susun atau padam soalan di seksyen FAQ.', '<div id="list-faq"></div>'); }
+
+/* ================= MEDIA ================= */
+function buildMedia() {
+  $('#p-media').innerHTML =
+    card('brand', `${ic('gem')} Logo Dewan &amp; Nadwah`, 'Logo di header dan kad kerjasama (sebelah kanan banner).', `<div class="grid g2">${imgField('logo', 'Logo Dewan Permata Camar', { max: 420, png: 1 })}${imgField('coopLogo', 'Logo Badan Nadwah Islamiah Pahang', { max: 420, png: 1 })}${fld('br-name', 'Nama kerjasama', '', {})}${fld('br-link', 'Pautan Nadwah (apabila logo diklik)', '', { ph: 'https://...' })}</div>`) +
+    `<div class="card"><div class="card-h"><div><h2>${ic('image')} Banner Auto-Slide</h2><p>Slaid di bahagian utama. Susunan di sini ialah susunan paparan.</p></div></div>
+    <div class="li"><div class="grid g2">${fld('nb-title', 'Tajuk banner', '', { ph: 'Cth: Majlis Perkahwinan' })}<div></div></div>${imgField('ban-new', 'Gambar banner baharu', { max: 1400 })}<button class="btn btn-gold" id="nb-add" type="button">${ic('plus')} Tambah banner</button></div>
+    <div class="mgrid" id="ban-list"></div></div>
+    <div class="card"><div class="card-h"><div><h2>${ic('image')} Galeri Foto</h2><p>Foto majlis dan acara di seksyen Galeri.</p></div></div>
+    <div class="li"><div class="grid g2">${fld('ng-title', 'Tajuk foto', '', { ph: 'Cth: Pelamin Sandaran Kasih' })}<div class="fld"><label class="lb" for="ng-cat">Kategori</label><input class="in" id="ng-cat" list="gal-cats" value="Perkahwinan"><datalist id="gal-cats"></datalist></div></div>${imgField('gal-new', 'Gambar baharu', { max: 1200 })}<button class="btn btn-gold" id="ng-add" type="button">${ic('plus')} Tambah foto</button></div>
+    <div class="mgrid" id="gal-list"></div></div>`;
+  $('#nb-add').addEventListener('click', () => addItem('banners', { title: getV('nb-title').trim() || 'Banner Slide' }, 'ban-new', 'nb-title'));
+  $('#ng-add').addEventListener('click', () => addItem('gallery', { title: getV('ng-title').trim() || 'Foto Galeri', category: getV('ng-cat').trim() || 'Galeri' }, 'gal-new', 'ng-title'));
+  $('#ban-list').addEventListener('click', e => mediaAct(e, 'banners'));
+  $('#gal-list').addEventListener('click', e => mediaAct(e, 'gallery'));
+}
+const mediaArr = key => arr(raw[key]).map((x, i) => Object.assign({ id: (key === 'banners' ? 'ban-' : 'gal-') + 'i' + i }, x));
+function addItem(key, extra, imgKey, titleId) {
+  if (!needs(key)) return; const url = IMG[imgKey]; if (!url) return toast('Sila muat naik gambar atau letak pautan URL.', true);
+  const L = mediaArr(key); L.push(Object.assign({ id: (key === 'banners' ? 'ban-' : 'gal-') + Date.now() }, extra, { url }));
+  write(A.set(A.ref(A.db, 'settings/' + key), L), key === 'banners' ? 'Banner baharu ditambah.' : 'Foto galeri ditambah.').then(() => { setImgField(imgKey, ''); setV(titleId, ''); });
+}
+function mediaAct(e, key) {
+  const b = e.target.closest('[data-ma]'); if (!b) return; const i = +b.dataset.i, L = mediaArr(key); if (!L[i]) return;
+  const save = (m) => write(A.set(A.ref(A.db, 'settings/' + key), L), m);
+  if (b.dataset.ma === 'up' && i > 0) { [L[i - 1], L[i]] = [L[i], L[i - 1]]; save('Susunan dikemas kini.'); }
+  else if (b.dataset.ma === 'down' && i < L.length - 1) { [L[i + 1], L[i]] = [L[i], L[i + 1]]; save('Susunan dikemas kini.'); }
+  else if (b.dataset.ma === 'del') armed(b, () => { L.splice(i, 1); write(L.length ? A.set(A.ref(A.db, 'settings/' + key), L) : A.remove(A.ref(A.db, 'settings/' + key)), 'Berjaya dipadam.'); });
+  else if (b.dataset.ma === 'edit') {
+    const it = L[i], isGal = key === 'gallery';
+    openEdit(isGal ? 'Kemaskini foto galeri' : 'Kemaskini banner', `<div class="fld"><label class="lb" for="e-title">Tajuk</label><input class="in" id="e-title"></div>${isGal ? '<div class="fld"><label class="lb" for="e-cat">Kategori</label><input class="in" id="e-cat" list="gal-cats"></div>' : ''}${imgField('e-img', 'Gambar', { max: 1300 })}`, () => {
+      const url = IMG['e-img']; if (!url) return toast('Gambar diperlukan.', true);
+      L[i] = Object.assign({}, it, { title: getV('e-title').trim() || it.title, url }); if (isGal) L[i].category = getV('e-cat').trim() || 'Galeri';
+      closeEdit(); save('Berjaya dikemas kini.');
+    });
+    setV('e-title', it.title); if (isGal) setV('e-cat', it.category || ''); setImgField('e-img', it.url);
+  }
+}
+function renderMedia() {
+  const cats = Array.from(new Set(arr(raw.gallery).map(g => g.category).filter(Boolean).concat(['Perkahwinan', 'Sukan', 'Seminar', 'Event Besar'])));
+  const dl = $('#gal-cats'); if (dl) dl.innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
+  const mk = (key, L, empty) => !L.length ? `<div class="empty full" style="grid-column:1/-1">${empty}</div>` : L.map((x, i) => `<div class="mi"><div class="pv">${safeUrl(x.url) ? `<img src="${esc(x.url)}" alt="" loading="lazy">` : ic('image')}</div><div class="bd">${x.category ? `<small>${esc(x.category)}</small>` : ''}<b>${esc(x.title || '')}</b><div class="ac"><button class="ibtn" data-ma="up" data-i="${i}" type="button" ${i === 0 ? 'disabled' : ''} aria-label="Naik">${ic('up')}</button><button class="ibtn" data-ma="down" data-i="${i}" type="button" ${i === L.length - 1 ? 'disabled' : ''} aria-label="Turun">${icDown()}</button><button class="ibtn" data-ma="edit" data-i="${i}" type="button" aria-label="Edit">${ic('pen')}</button><button class="ibtn bad" data-ma="del" data-i="${i}" type="button" aria-label="Padam">${ic('trash')}</button></div></div></div>`).join('');
+  const bl = $('#ban-list'), gl = $('#gal-list');
+  if (bl) bl.innerHTML = loaded.has('banners') ? mk('banners', mediaArr('banners'), 'Tiada banner. Laman awam memaparkan slaid ringkas sehingga anda menambah gambar.') : '<div class="empty" style="grid-column:1/-1">Memuatkan...</div>';
+  if (gl) gl.innerHTML = loaded.has('gallery') ? mk('gallery', mediaArr('gallery'), 'Tiada foto galeri.') : '<div class="empty" style="grid-column:1/-1">Memuatkan...</div>';
+}
+
+/* ================= KOMEN ================= */
+function buildKomen() { $('#p-komen').innerHTML = `<div class="card"><div class="card-h"><div><h2>${ic('message')} Komen &amp; Ulasan Pelanggan</h2><p>Edit atau padam ulasan yang dihantar pelawat. Perubahan serta-merta di laman awam.</p></div></div><div class="grid" id="rev-list"></div></div>`; $('#rev-list').addEventListener('click', onRevClick); }
+function renderReviews() {
+  const box = $('#rev-list'); if (!box) return;
+  const L = Object.keys(reviews || {}).map(id => Object.assign({ id }, reviews[id])).reverse();
+  if (!L.length) { box.innerHTML = '<div class="empty">Tiada ulasan pelanggan diterima.</div>'; return; }
+  box.innerHTML = L.map(r => `<div class="rev" data-id="${esc(r.id)}"><div class="tx"><b>${esc(r.name)}</b> <small>${esc(r.createdAt ? fmtWhen(r.createdAt) : (r.time || ''))}</small><div class="stv">${[1, 2, 3, 4, 5].map(i => `<span class="${i <= (Number(r.stars) || 0) ? '' : 'off'}">${ic('star', 'fill')}</span>`).join('')}</div><p>${esc(r.text)}</p>${safeUrl(r.img) ? `<img src="${esc(r.img)}" alt="" loading="lazy">` : ''}</div><div class="acts">${safeUrl(r.img) ? `<button class="btn btn-sm btn-ghost" data-ra="noimg" type="button">${ic('image')} Buang gambar</button>` : ''}<button class="btn btn-sm btn-gold" data-ra="edit" type="button">${ic('pen')} Edit</button><button class="btn btn-sm btn-bad" data-ra="del" type="button">${ic('trash')} Padam</button></div></div>`).join('');
+}
+function onRevClick(e) {
+  const b = e.target.closest('[data-ra]'); if (!b) return; const id = b.closest('.rev').dataset.id, r = reviews[id]; if (!r) return;
+  if (b.dataset.ra === 'del') return armed(b, () => write(A.remove(A.ref(A.db, 'reviews/' + id)), 'Ulasan dipadam.'));
+  if (b.dataset.ra === 'noimg') return write(A.update(A.ref(A.db, 'reviews/' + id), { img: '' }), 'Gambar ulasan dibuang.');
+  openEdit('Kemaskini ulasan pelanggan', `<div class="fld"><label class="lb" for="e-name">Nama pelanggan</label><input class="in" id="e-name" maxlength="60"></div><div class="fld"><label class="lb" for="e-stars">Rating bintang (1-5)</label><input class="in" id="e-stars" type="number" min="1" max="5"></div><div class="fld"><label class="lb" for="e-text">Teks ulasan</label><textarea class="in" id="e-text" rows="4" maxlength="600"></textarea></div>`, () => {
+    const name = getV('e-name').trim(), text = getV('e-text').trim(), stars = Math.min(5, Math.max(1, parseInt(getV('e-stars'), 10) || 5));
+    if (!name || !text) return toast('Sila lengkapkan nama dan teks ulasan.', true);
+    closeEdit(); write(A.update(A.ref(A.db, 'reviews/' + id), { name, stars, text }), 'Ulasan dikemas kini.');
+  });
+  setV('e-name', r.name); setV('e-stars', r.stars); setV('e-text', r.text);
+}
+function openEdit(title, body, onSave) {
+  $('#m-edit-c').innerHTML = `<h3>${title}</h3>${body}<div class="mod-f"><button class="btn btn-ghost" type="button" id="e-cancel">Batal</button><button class="btn btn-gold" type="button" id="e-save">${ic('save')} Simpan perubahan</button></div>`;
+  $('#e-cancel').onclick = closeEdit; $('#e-save').onclick = onSave; $('#m-edit').classList.add('on');
+}
+const closeEdit = () => $('#m-edit').classList.remove('on');
+$('#m-edit').addEventListener('click', e => { if (e.target.id === 'm-edit') closeEdit(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeEdit(); });
+
+/* ================= Data masa nyata ================= */
+const KEY_SEC = { texts: 'texts', logo: 'brand', coopLogo: 'brand', coopLink: 'brand', coopName: 'brand', hero: 'hero', aboutUs: 'about', features: 'features', contact: 'contact', packages: 'packages', faq: 'faq', rates: 'rates', services: 'services' };
+function onRaw(k) {
+  if (k === 'holidays') { HOL.setCustom(raw.holidays); renderCalendar(); renderHolEditor(); return; }
+  if (k === 'banners' || k === 'gallery') return renderMedia();
+  const sec = KEY_SEC[k]; if (!sec) return;
+  const need = { brand: ['logo', 'coopLogo', 'coopLink', 'coopName'], hero: ['hero'], about: ['aboutUs'], features: ['features'], contact: ['contact'], packages: ['packages'], faq: ['faq'], rates: ['rates'], services: ['services', 'rates'], texts: ['texts'] }[sec];
+  if (!need.every(x => loaded.has(x))) return;
+  if (!dirty[sec]) POP[sec]();
+  if (k === 'rates' && !dirty.services) POP.services();
+  if (k === 'logo') $('#top-logo').innerHTML = safeUrl(raw.logo) ? `<img src="${esc(raw.logo)}" alt="">` : ic('settings');
+}
+function permErr(what, e) { console.warn(what, e && e.message); toast(`Tidak dapat membaca "${what}". Semak rules & pendaftaran admin.`, true); }
+function subscribe() {
+  const { db, ref, onValue } = A;
+  onValue(ref(db, 'stats/visitors'), s => { VIS = s.val() || {}; renderVisitors(); }, e => permErr('stats', e));
+  if (A.fsListen) A.fsListen(snap => { FS = { daily: {}, monthly: {}, total: null, ok: true }; snap.docs.forEach(d => { const x = d.data() || {}, id = d.id; if (id.startsWith('daily_')) FS.daily[id.slice(6)] = x.count; else if (id.startsWith('monthly_')) FS.monthly[id.slice(8)] = x.count; else if (id === 'total') FS.total = x.count; }); renderVisitors(); }, err => { FS = { ok: false, err: (err && err.code) || 'ralat' }; renderVisitors(); });
+  onValue(ref(db, 'bookings'), s => { bookings = s.val() || {}; renderBookings(); renderCalendar(); }, e => permErr('bookings', e));
+  onValue(ref(db, 'lockedSlots'), s => { locked = s.val() || {}; renderBookings(); renderCalendar(); }, e => permErr('lockedSlots', e));
+  onValue(ref(db, 'reviews'), s => { reviews = s.val() || {}; renderReviews(); }, e => permErr('reviews', e));
+  KEYS.forEach(k => onValue(ref(db, 'settings/' + k), s => { raw[k] = s.val(); loaded.add(k); onRaw(k); }, e => permErr('settings/' + k, e)));
+}
+
+/* ================= Log masuk (Firebase Auth) ================= */
+function setErr(msg, uid) { const e = $('#a-err'); e.classList.toggle('on', !!msg); e.innerHTML = msg ? esc(msg) + (uid ? `<br>UID akaun ini (salin dan daftarkan dalam Realtime Database):<code>${esc(uid)}</code>` : '') : ''; }
+function authMsg(e) {
+  const c = (e && e.code) || '';
+  if (/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)) return 'E-mel atau kata laluan salah.';
+  if (/too-many/.test(c)) return 'Terlalu banyak percubaan. Cuba lagi sebentar.';
+  if (/network/.test(c)) return 'Tiada sambungan rangkaian.';
+  if (/operation-not-allowed/.test(c)) return 'Log masuk E-mel/Kata laluan belum diaktifkan di Firebase Console (Authentication > Sign-in method).';
+  return 'Log masuk gagal: ' + (c || (e && e.message) || 'ralat tidak diketahui');
+}
+function showLogin() { $('#login').hidden = false; $('#app').hidden = true; }
+function enter() { $('#login').hidden = true; $('#app').hidden = false; $('#who').textContent = user.email || ''; setErr(''); if (!started) { started = true; subscribe(); } }
+$('#login-form').addEventListener('submit', async e => {
+  e.preventDefault(); setErr(''); const b = $('#a-go'); b.disabled = true;
+  try { await A.signIn($('#a-email').value.trim(), $('#a-pass').value); } catch (err) { setErr(authMsg(err)); }
+  b.disabled = false;
+});
+$('#a-eye').addEventListener('click', () => { const i = $('#a-pass'); i.type = i.type === 'password' ? 'text' : 'password'; });
+$('#logout').addEventListener('click', () => { A.signOut(); $('#a-pass').value = ''; });
+/* Sesiapa yang ditambah dalam Firebase Authentication > Users boleh terus masuk mod admin (tiada UID / senarai admin). */
+function onAuth(u) {
+  if (!u) { user = null; showLogin(); return; }
+  user = u; enter();
+}
+
+/* ================= SEMUA TEKS LAMAN AWAM ================= */
+function buildTexts() {
+  const body = TEXTS.map(g => `<div class="sub">${esc(g[0])}</div><div class="grid g2">${g[1].map(t => { const long = t[1].length > 64; return `<div class="fld ${long ? 'full' : ''}"><label class="lb" for="tx-${t[0]}">${esc(t[2] || t[0])}</label>${long ? `<textarea class="in" id="tx-${t[0]}" rows="${t[1].length > 140 ? 3 : 2}" placeholder="${esc(t[1])}"></textarea>` : `<input class="in" id="tx-${t[0]}" type="text" placeholder="${esc(t[1])}">`}${t[1].includes('*') ? '<small class="hn">Tanda *kata* menjadikan perkataan itu condong emas.</small>' : ''}</div>`; }).join('')}</div>`).join('');
+  $('#p-teksall').innerHTML = card('texts', `${ic('list')} Semua Teks Laman Awam`, 'Ubah mana-mana tulisan di laman awam (menu, butang, tajuk, footer, pembantu bot). Kosongkan sebuah kotak untuk kembali ke teks asal. Hero, Mengenai Kami, pakej, FAQ dan hubungi diubah di tab masing-masing.', body, `<button class="btn btn-ghost btn-sm" id="tx-reset" type="button">Pulihkan semua teks asal</button>`);
+  $('#tx-reset').addEventListener('click', () => { TEXTS.forEach(g => g[1].forEach(t => setV('tx-' + t[0], t[1]))); dirty.texts = true; const d = $('[data-dirty="texts"]'); if (d) d.classList.add('on'); toast('Semua kotak dipulihkan. Tekan Simpan untuk menyiarkan.'); });
+}
+POP.texts = () => { const o = raw.texts && typeof raw.texts === 'object' ? raw.texts : {}; TEXTS.forEach(g => g[1].forEach(t => setV('tx-' + t[0], typeof o[t[0]] === 'string' && o[t[0]].trim() ? o[t[0]] : t[1]))); };
+SAVE.texts = () => {
+  if (!needs('texts')) return; const out = {};
+  TEXTS.forEach(g => g[1].forEach(t => { const v = getV('tx-' + t[0]).trim(); if (v && v !== t[1]) out[t[0]] = v; }));
+  clean('texts'); write(Object.keys(out).length ? A.set(A.ref(A.db, 'settings/texts'), out) : A.remove(A.ref(A.db, 'settings/texts')), 'Teks laman disimpan. Laman awam dikemas kini serta-merta.');
+};
+
+/* ---------- mula ---------- */
+buildDashboard(); buildCalendar(); buildHolCard(); buildTexts(); buildTeks(); buildFasiliti(); buildPakej(); buildFaq(); buildMedia(); buildKomen();
+['logo', 'coopLogo', 'svc-perkahwinan', 'svc-badminton', 'svc-seminar', 'svc-graduasi', 'ban-new', 'gal-new'].forEach(k => refreshImg(k));
+renderMedia(); renderReviews(); renderBookings(); renderCalendar(); renderHolEditor(); renderVisitors();
+MY.start((p, changed) => { const c = $('#my-clock'); if (c) c.textContent = MY.clock(p); if (changed) { renderCalendar(); renderVisitors(); } });
+window.ADM = { attach(api) { A = api; A.onValue(A.ref(A.db, '.info/serverTimeOffset'), s => { MY.setOffset(s.val()); renderCalendar(); renderVisitors(); }); A.onAuth(onAuth); } };
+})();
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getDatabase, ref, onValue, get, set, update, remove } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+// Konfigurasi projek Firebase DEWAN CAMAR (sama seperti sebelum ini, tidak diubah)
+const firebaseConfig = {
+  apiKey: "AIzaSyAFLnoZCJ1VbjuPRLy0c4TvUMQHr4JsNaQ",
+  authDomain: "dewan-camar.firebaseapp.com",
+  databaseURL: "https://dewan-camar-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "dewan-camar",
+  storageBucket: "dewan-camar.firebasestorage.app",
+  messagingSenderId: "403033052091",
+  appId: "1:403033052091:web:dc40ebe0894b57424b2a9e",
+  measurementId: "G-YCEM90YBHG"
+};
+
+try {
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const auth = getAuth(app);
+  let fs = null;
+  try { fs = getFirestore(app); } catch (e) { console.warn("Firestore belum diaktifkan:", e); }
+
+  /* Setiap perubahan admin ditulis ke Realtime Database (sumber bacaan masa nyata laman awam)
+     dan disalin serentak ke Firestore (settings, services, banners, gallery, lockedSlots, reviews, bookings). */
+  const jc = v => JSON.parse(JSON.stringify(v === undefined ? null : v));
+  async function mirror(path, kind, val) {
+    if (!fs) return;
+    const seg = path.split("/").filter(Boolean);
+    try {
+      if (seg[0] === "settings" && seg.length === 2) {
+        const key = seg[1];
+        if (key === "services") {
+          const o = kind === "remove" ? {} : (jc(val) || {});
+          await Promise.all(Object.keys(o).map(k => setDoc(doc(fs, "services", k), o[k])));
+          return;
+        }
+        if (key === "banners" || key === "gallery") {
+          const raw = kind === "remove" ? [] : (jc(val) || []), list = Array.isArray(raw) ? raw : Object.values(raw), keep = new Set();
+          await Promise.all(list.map((it, i) => { const id = String(it.id || ("i" + i)); keep.add(id); return setDoc(doc(fs, key, id), Object.assign({}, it, { id, order: i })); }));
+          const snap = await getDocs(collection(fs, key));
+          await Promise.all(snap.docs.filter(d => !keep.has(d.id)).map(d => deleteDoc(doc(fs, key, d.id))));
+          return;
+        }
+        if (kind === "remove") return await deleteDoc(doc(fs, "settings", key));
+        return await setDoc(doc(fs, "settings", key), { v: jc(val), updatedAt: Date.now() });
+      }
+      if (seg[0] === "lockedSlots" && seg.length === 3) {
+        const id = seg[1] + "__" + seg[2];
+        if (kind === "remove") return await deleteDoc(doc(fs, "lockedSlots", id));
+        const full = !!(val && val.fullDay === true), slots = Array.isArray(val) ? val : (val && !full ? Object.values(val) : []);
+        return await setDoc(doc(fs, "lockedSlots", id), { category: seg[1], dateKey: seg[2], fullDay: full, slots: jc(slots) });
+      }
+      if ((seg[0] === "reviews" || seg[0] === "bookings") && seg.length === 2) {
+        const d = doc(fs, seg[0], seg[1]);
+        if (kind === "remove") return await deleteDoc(d);
+        if (kind === "update") { const snap = await get(ref(db, path)); return await setDoc(d, jc(snap.val())); }
+        return await setDoc(d, jc(val));
+      }
+    } catch (e) { console.warn("Salinan Firestore gagal (" + path + "):", e && e.message); }
+  }
+  const mref = (d, p) => { const r = ref(d, p); try { r.__p = p; } catch (e) { /* abaikan */ } return r; };
+  const pathOf = r => r.__p != null ? r.__p : (r.path || "");
+
+  window.ADM.attach({
+    db, ref: mref, onValue, get,
+    set: (r, v) => set(r, v).then(x => { mirror(pathOf(r), "set", v); return x; }),
+    update: (r, o) => update(r, o).then(x => { mirror(pathOf(r), "update", o); return x; }),
+    remove: r => remove(r).then(x => { mirror(pathOf(r), "remove"); return x; }),
+    fsListen: fs ? (ok, fail) => onSnapshot(collection(fs, "visitors"), ok, fail) : null,
+    fsSet: fs ? (id, data) => setDoc(doc(fs, "visitors", id), data) : null,
+    signIn: (email, pass) => signInWithEmailAndPassword(auth, email, pass),
+    signOut: () => signOut(auth),
+    onAuth: cb => onAuthStateChanged(auth, cb)
+  });
+} catch (e) {
+  console.error("Firebase tidak dapat dihubungi:", e);
+  const el = document.getElementById("a-err");
+  if (el) { el.classList.add("on"); el.textContent = "Tidak dapat menyambung ke Firebase. Semak sambungan internet."; }
+}
+</script>
+</body>
+</html>
