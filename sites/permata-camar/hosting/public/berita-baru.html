@@ -512,6 +512,28 @@
 :root .kp-green::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:2px solid rgba(74,222,128,.9);opacity:0;animation:fpxRing 1.8s ease-out infinite;pointer-events:none}
 @keyframes fpxGlow{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.55),0 10px 22px -12px rgba(22,163,74,.9);filter:brightness(1)}50%{box-shadow:0 0 22px 6px rgba(74,222,128,.75),0 10px 22px -12px rgba(22,163,74,.9);filter:brightness(1.12)}}
 @keyframes fpxRing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.08,1.35)}}
+/* Butang "Sumbang Sekarang" (header): hijau, tulisan putih berkelip, terus ke FPX */
+:root .pc-sumbang{background:#15803d;color:#fff;border:0;overflow:visible;position:relative;animation:fpxGlow 1.8s ease-in-out infinite}
+:root .pc-sumbang:hover{background:#166534;color:#fff;transform:translateY(-1px)}
+:root .pc-sumbang::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:2px solid rgba(74,222,128,.9);opacity:0;animation:fpxRing 1.8s ease-out infinite;pointer-events:none}
+:root .pc-sumbang .pc-blink{animation:pcBlink 1s steps(1,end) infinite}
+:root .pc-sumbang[hidden]{display:none!important}
+@keyframes pcBlink{0%,60%{opacity:1}61%,100%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){:root .pc-sumbang,:root .pc-sumbang::after,:root .pc-sumbang .pc-blink{animation:none}}
+/* Header muat 2 butang (Sumbang + Borang) tanpa skrol mendatar */
+:root #siteHeader .wrap{max-width:1600px}
+@media (min-width:640px) and (max-width:1599px){
+  :root #siteHeader > .wrap{gap:14px}
+  :root #siteHeader > .wrap > div.shrink-0{gap:8px}
+  :root #ctaSumbangDesktop,:root #ctaBorangKemasukanDesktop{padding:.55rem .95rem!important;font-size:12px!important;gap:.45rem}
+}
+@media (min-width:1280px) and (max-width:1599px){
+  :root #siteHeader nav[aria-label="Navigasi utama"]{gap:15px}
+  :root #siteHeader .nav-link{font-size:.7rem;letter-spacing:.03em}
+}
+@media (min-width:640px) and (max-width:767px),(min-width:1280px) and (max-width:1439px){
+  :root #siteHeader > .wrap > a > span.leading-tight{display:none}
+}
 :root .kp-green:hover{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){:root .kp-green,:root .kp-green::after{animation:none}}
 /* Nota resit FPX: merah berkelip di bawah butang FPX (hanya bila FPX aktif) */
@@ -673,6 +695,9 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             </nav>
 
             <div class="flex items-center gap-3 shrink-0">
+                <a href="https://pay.chip-in.asia/OM2dMuQArFfQd0ShWr" target="_blank" rel="noopener noreferrer" id="ctaSumbangDesktop" hidden class="js-sumbang-fpx pc-sumbang hidden sm:inline-flex btn !py-2.5 !px-5 !text-[13px]" aria-label="Sumbang sekarang melalui FPX">
+                    <i class="fa-solid fa-hand-holding-heart pc-blink" aria-hidden="true"></i><span class="pc-blink">Sumbang Sekarang</span>
+                </a>
                 <a href="/borang" target="_blank" rel="noopener noreferrer" id="ctaBorangKemasukanDesktop" class="js-borang-link hidden sm:inline-flex btn btn-gold !py-2.5 !px-5 !text-[13px]">
                     <i class="fa-solid fa-file-signature"></i> Borang Kemasukan
                 </a>
@@ -726,7 +751,10 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                     </div>
                 </div>
             </div>
-            <div class="p-5 border-t border-white/10">
+            <div class="p-5 border-t border-white/10 grid gap-3">
+                <a href="https://pay.chip-in.asia/OM2dMuQArFfQd0ShWr" target="_blank" rel="noopener noreferrer" id="ctaSumbangMobile" hidden class="js-sumbang-fpx pc-sumbang btn w-full" aria-label="Sumbang sekarang melalui FPX">
+                    <i class="fa-solid fa-hand-holding-heart pc-blink" aria-hidden="true"></i><span class="pc-blink">Sumbang Sekarang</span>
+                </a>
                 <a href="/borang" target="_blank" rel="noopener noreferrer" id="ctaBorangKemasukanMobile" class="js-borang-link btn btn-gold w-full">
                     <i class="fa-solid fa-file-signature"></i> Borang Kemasukan
                 </a>
@@ -1551,7 +1579,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             [
                 window.applyFonts, window.renderBarangan,
                 window.renderSiteName, window.renderHeroHeaderTexts, window.renderHeroSlider, window.renderLogoImage,
-                window.renderNadwahDetails, window.renderQrCodeImage, window.renderAjkImages, window.renderBankAccounts,
+                window.renderNadwahDetails, window.renderQrCodeImage, window.renderAjkImages, window.renderBankAccounts, window.pcSyncSumbang,
                 window.renderAlumniVideos, window.renderTeras, window.renderNews, window.renderSequentialGallery,
                 window.renderKos, window.renderContact, window.renderSocials, window.checkNewsDeepLink
             ].forEach(fn => { try { fn(); } catch (err) { console.error(err); } });
@@ -1954,6 +1982,10 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         window.pcBankLogoOk = window.pcBankLogoOk || {};
         // Suis admin (Akaun Bank & QR > Pembayaran FPX). Lalai: TUTUP selagi admin belum mengaktifkannya.
         window.pcFpxOn = function() { return (window.appState || {}).fpxEnabled === true; };
+        window.pcSyncSumbang = function() {
+            const on = window.pcFpxOn(), url = window.pcFpxUrl();
+            document.querySelectorAll('.js-sumbang-fpx').forEach(a => { a.hidden = !on; a.href = url; });
+        };
         window.pcFpxUrl = function() { const u = String((window.appState || {}).fpxUrl || '').trim(); return /^https?:\/\//i.test(u) ? u : 'https://pay.chip-in.asia/OM2dMuQArFfQd0ShWr'; };
         window.pcMapsUrl = function() { const u = (window.appState || {}).googleMapsUrl || ''; return /^https?:\/\//i.test(u) && !/ApQmDpPC9U7h6mxi6/.test(u) ? u : 'https://maps.app.goo.gl/4KKB2YzNM3j1bEJg8'; };
         window.renderContact = function() {
@@ -2800,7 +2832,7 @@ window.pcBusy = function () {
 /* ===== Kemas kini automatik (tanpa Shift+F5): semak versi setiap 20 saat dan bila halaman/aplikasi dibuka semula.
    Versi baharu -> muat semula sendiri, kekal di bahagian yang sama. Ditangguh jika pengguna sedang mengisi borang. ===== */
 (function () {
-    var BUILD = '20261214062053';
+    var BUILD = '20261217062545';
     if (BUILD === '__PC_' + 'BUILD__' || location.protocol !== 'https:') return;   // salinan tempatan / ujian
     var pending = false, bar = null;
     function busy() { return typeof window.pcBusy === 'function' ? !!window.pcBusy() : false; }

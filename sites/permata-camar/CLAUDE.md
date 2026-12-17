@@ -80,7 +80,7 @@ terus deploy `only: hosting` dari folder `hosting/`, semak link live, kemudian h
   Lencana "FPX" teks sementara: ganti dengan logo FPX rasmi bila ustaz beri fail.
 - Pautan FPX (CHIP): https://pay.chip-in.asia/OM2dMuQArFfQd0ShWr = lalai (window.pcFpxUrl; admin fpxUrl menggantikan jika diisi).
   (1) Kewangan: baris "Bayar melalui FPX" = TERUS ke link (tab baharu). (2) Popup Peralatan/Makanan > Maklumat FPX > butang "Sumbangan FPX" HIJAU (#16a34a, tab baharu). rel="noopener noreferrer".
-  JANGAN buat butang "Derma Sekarang" (arahan ustaz). Tiada API key/secret dalam kod.
+  Butang "Derma Sekarang" lama tidak dibuat; TETAPI ustaz minta (2026-12-17) butang header "Sumbang Sekarang" (lihat bawah). Tiada API key/secret dalam kod.
 
 ## Sumbangan = POPUP SAHAJA (2026-12-02)
 - Seksyen #kos-operasi DIBUANG dari laman. /sumbangan & /sumbangan/kewangan -> popup kewanganModal (kiri: Kos Operasi jubin
@@ -157,3 +157,7 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 - Gambar pcm: lewat tiba (2026-12-14, dibetulkan): pemegang tempat kini BERTANDA `PH#pcm=<id>`. Laman awam: pcHealDom() kemas kini <img> yang
   sudah dipaparkan (cth. berita dibuka terus /berita/<id>) + pcFixUrl untuk lightbox. Admin: pcHealMedia() (DOM + newsDraft.photos) dan
   pcExtractMedia tukar pemegang bertanda kembali ke 'pcm:<id>' semasa simpan, jadi gambar TIDAK hilang walau editor dibuka sebelum gambar sampai.
+- Butang header "Sumbang Sekarang" (2026-12-17, arahan ustaz): hijau #15803d, tulisan putih berkelip (.pc-sumbang/.pc-blink + fpxGlow/fpxRing),
+  di KIRI "Borang Kemasukan" (#ctaSumbangDesktop, >=640px) + dalam menu telefon (#ctaSumbangMobile). Pautan = pcFpxUrl() (tab baharu);
+  disembunyikan bila FPX OFF (pcSyncSumbang dalam renderAllComponents). Header dipadatkan 640-1599px supaya tiada skrol mendatar;
+  nama "PERMATA CAMAR" sebelah logo disembunyikan pada 640-767px dan 1280-1439px (ruang tidak cukup). Diuji 375..1920px.
