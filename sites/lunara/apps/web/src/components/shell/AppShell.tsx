@@ -1,6 +1,7 @@
 "use client";
 import { MusicBackdrop } from "@/components/fx/MusicBackdrop";
 import { NowPlayingSync } from "@/components/fx/NowPlayingSync";
+import { NativeMedia } from "@/components/fx/NativeMedia";
 import { setupInstall } from "@/lib/install";
 import { ChevronsLeft, ChevronsRight, LayoutGrid, LogIn } from "lucide-react";
 import Link from "next/link";
@@ -340,6 +341,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <>
       <MusicBackdrop className="fixed inset-0 z-0" />
       <NowPlayingSync />
+      <NativeMedia />
       <div className="bg-orbs" aria-hidden>
         <span
           style={{

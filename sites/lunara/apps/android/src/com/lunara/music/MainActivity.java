@@ -34,6 +34,7 @@ public class MainActivity extends Activity {
     private View fullscreen;
     private WebChromeClient.CustomViewCallback fullscreenDone;
     private ValueCallback<Uri[]> filePicked;
+    private MediaBridge media;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -56,6 +57,9 @@ public class MainActivity extends Activity {
         s.setSupportMultipleWindows(false);
         s.setJavaScriptCanOpenWindowsAutomatically(true);
         s.setUserAgentString(s.getUserAgentString() + " LunaraApp/1.0");
+        // system media controls (Control Center, notification, lock screen)
+        media = new MediaBridge(this, web);
+        web.addJavascriptInterface(media, "LunaraNative");
         CookieManager.getInstance().setAcceptCookie(true);
         if (Build.VERSION.SDK_INT >= 21) CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
 
@@ -172,6 +176,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (media != null) media.release();
         root.removeAllViews();
         web.destroy();
         super.onDestroy();
