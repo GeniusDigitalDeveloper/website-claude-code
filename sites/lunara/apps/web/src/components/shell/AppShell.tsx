@@ -1,6 +1,7 @@
 "use client";
 import { MusicBackdrop } from "@/components/fx/MusicBackdrop";
 import { NowPlayingSync } from "@/components/fx/NowPlayingSync";
+import { setupInstall } from "@/lib/install";
 import { ChevronsLeft, ChevronsRight, LayoutGrid, LogIn } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -210,6 +211,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   // phone "Menu": everything not in the bottom bar, except TV mode and Admin (not needed on phones)
   const moreLinks = links.filter((n) => !("mobile" in n && n.mobile) && n.href !== "/tv" && n.href !== "/admin");
   const [moreOpen, setMoreOpen] = useState(false);
+  useEffect(() => setupInstall(), []);
   // header height as a CSS variable, so things that stick under it (e.g. Settings tabs) line up exactly
   const headerRef = useRef<HTMLElement>(null);
   useEffect(() => {

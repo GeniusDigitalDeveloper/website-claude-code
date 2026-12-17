@@ -18,6 +18,7 @@ import { BRAND, Mark } from "@/components/shell/Logo";
 import { ThemePicker } from "@/components/ThemePicker";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { ApiKeyCard } from "@/components/ApiKeyCard";
+import { InstallApp } from "@/components/InstallApp";
 
 const TabCtx = createContext("account");
 
@@ -437,11 +438,7 @@ export default function SettingsPage() {
           label="Pemberitahuan"
           desc="Keluaran baharu daripada artis kegemaran (memerlukan Firebase Cloud Messaging)."
         />
-        <Row label="Aplikasi Windows" desc="Pasang LUNARA MUSIC pada PC/laptop Windows. Sentiasa versi terkini secara automatik, tiada butang kemas kini.">
-          <Btn href="https://github.com/GeniusDigitalDeveloper/website-claude-code/raw/claude/auralyqo-music-streaming-5bpqap/sites/lunara/downloads/LUNARA-MUSIC-Setup.exe">
-            <Download className="h-4 w-4" /> Muat turun .exe
-          </Btn>
-        </Row>
+        <InstallApp />
         <Row label="Kosongkan cache" desc="Buang cache katalog dan imej. Muzik peranti dan playlist tidak terjejas.">
           <Btn
             variant="ghost"

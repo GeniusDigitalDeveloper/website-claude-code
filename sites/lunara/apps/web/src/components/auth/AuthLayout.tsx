@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -31,6 +32,15 @@ export function AuthLayout({ title, sub, children }: { title: string; sub: strin
 }
 
 export function GoogleButton({ onClick, busy, label = "Teruskan dengan Google" }: { onClick: () => void; busy?: boolean; label?: string }) {
+  // Google does not allow its sign-in inside app windows (the Android/Huawei APK): e-mail sign-in there
+  const [inApp, setInApp] = useState(false);
+  useEffect(() => setInApp(/LunaraApp/.test(navigator.userAgent)), []);
+  if (inApp)
+    return (
+      <p className="rounded-2xl bg-card px-4 py-3 text-center text-xs text-muted ring-1 ring-line">
+        Log masuk Google tidak dibenarkan oleh Google di dalam app ini. Gunakan e-mel dan kata laluan di bawah. Akaun Google anda boleh tambah kata laluan di Tetapan → Akaun (melalui browser).
+      </p>
+    );
   return (
     <button type="button" onClick={onClick} disabled={busy} className="flex w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-white px-5 py-3 text-sm font-semibold text-[#1f1f1f] shadow ring-1 ring-black/10 transition hover:bg-gray-50 disabled:opacity-60">
       <svg viewBox="0 0 48 48" className="h-5 w-5" aria-hidden>
