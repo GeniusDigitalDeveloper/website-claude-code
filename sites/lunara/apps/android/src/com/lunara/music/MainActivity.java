@@ -110,6 +110,8 @@ public class MainActivity extends Activity {
             }
         });
 
+        new Updater(this).check(); // new versions of the Android app itself
+
         Uri link = getIntent() != null ? getIntent().getData() : null;
         if (saved != null) web.restoreState(saved);
         else web.loadUrl(link != null ? link.toString() : HOME);
