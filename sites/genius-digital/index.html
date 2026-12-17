@@ -249,7 +249,8 @@
     .orbit-track { position: absolute; left: 50%; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); border: 1.5px dashed rgba(10, 102, 255, .22); pointer-events: none; }
     .orbit-track.t1 { width: 60%; height: 60%; }
     .orbit-track.t2 { width: 92%; height: 92%; border-color: rgba(0, 200, 245, .25); }
-    .orbit-ring { position: absolute; inset: 0; z-index: 1; transform: rotate(calc(var(--rot, 0) * var(--k, 1) * 1deg)); }
+    .orbit-ring { position: absolute; inset: 0; z-index: 1; pointer-events: none; transform: rotate(calc(var(--rot, 0) * var(--k, 1) * 1deg)); }   /* lapisan cincin tidak halang klik; hanya logo boleh diklik */
+    .ob-btn { pointer-events: auto; }
     .orbit-ring.r1 { --k: 1; --r: 30cqw; }
     .orbit-ring.r2 { --k: -1.35; --r: 46cqw; }
     .ob { position: absolute; left: 50%; top: 50%; width: var(--s, 16cqw); height: var(--s, 16cqw); margin: calc(var(--s, 16cqw) / -2) 0 0 calc(var(--s, 16cqw) / -2);
