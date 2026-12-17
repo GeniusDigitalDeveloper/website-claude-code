@@ -7,8 +7,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 OUT=build; rm -rf "$OUT"; mkdir -p "$OUT/res" "$OUT/gen" "$OUT/classes"
 "$SDK_BT/aapt2" compile --dir res -o "$OUT/res/compiled.zip"
-"$SDK_BT/aapt2" link -o "$OUT/base.apk" -I "$ANDROID_JAR" --manifest AndroidManifest.xml \
-  --java "$OUT/gen" --min-sdk-version 21 --target-sdk-version 34 --version-code 1 --version-name 1.0 \
+"$SDK_BT/aapt2" link -o "$OUT/base.apk" -I "$ANDROID_JAR" --manifest AndroidManifest.xml -A assets \
+  --java "$OUT/gen" --min-sdk-version 21 --target-sdk-version 34 --version-code 2 --version-name 1.1 \
   "$OUT/res/compiled.zip" --auto-add-overlay
 javac --release 8 -g -nowarn -encoding UTF-8 -classpath "$ANDROID_JAR" -d "$OUT/classes" \
   $(find src "$OUT/gen" -name '*.java') 2>&1 | grep -v "warning: \[options\]" || true

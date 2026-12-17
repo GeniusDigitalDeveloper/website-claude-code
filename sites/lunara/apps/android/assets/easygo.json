@@ -1,0 +1,28 @@
+{
+  "easyGoVersion": "1.0",
+  "client": "com.lunara.music",
+  "logicEntities": [
+    {
+      "head": {
+        "function": "magicwindow",
+        "required": "true"
+      },
+      "body": {
+        "mode": "1",
+        "activityPairs": [
+          { "from": "com.lunara.music.MainActivity", "to": "*" }
+        ],
+        "transActivities": [],
+        "Activities": [
+          { "name": "com.lunara.music.MainActivity", "defaultFullScreen": "true" }
+        ],
+        "UX": {
+          "supportRotationUxCompat": "true",
+          "isDraggable": "true",
+          "supportVideoFullscreen": "true",
+          "supportDraggingToFullScreen": "ALL"
+        }
+      }
+    }
+  ]
+}
