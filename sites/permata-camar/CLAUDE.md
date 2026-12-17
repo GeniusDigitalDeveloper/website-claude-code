@@ -172,3 +172,13 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 - YouTube "klik untuk main" (window.pcYtFacade): gambar kecil i.ytimg.com + butang main; iframe dimuat bila diklik (Alumni + Album Video).
 - Animasi cahaya (Sumbang header, WhatsApp, pusat 6T) = pseudo-elemen opacity/transform sahaja (bukan box-shadow beranimasi).
 - Ujian iPad (emulasi, CPU x4): muat turun ~24 MB -> ~6 MB, HTML 1.35 MB -> 0.31 MB.
+
+## Komen Pelanggan (2026-12-18, arahan ustaz)
+- Laman awam: seksyen #komen (sebelum Hubungi) = /khidmat-pelanggan/komen; sub-menu "Komen Pelanggan" bawah Khidmat Pelanggan (desktop + telefon).
+  Butang "Tulis Komen" -> popup komenModal (/khidmat-pelanggan/tulis-komen): Nama, Komen (maks 600), tanda setuju dipaparkan.
+- Hantar = rekod `inquiries` jenis 'komen' (rules sedia ada; TIADA terus ke laman). Laman awam papar HANYA userComments dengan show === true
+  (renderKomen; 6 dahulu + "Lihat semua"). Tiada komen dipapar -> mesej kosong + butang Tulis Komen.
+- Admin > Komen Awam: kotak kuning "Komen baharu menunggu semakan" (+ lencana nav #komenBadge): Papar di Laman / Simpan, Jangan Papar / Padam.
+  Diterima -> userComments {id,name,comment,date,show,fromInq}. Suis hijau Dipaparkan/Disembunyikan setiap komen (fastSaveKey userComments, terus).
+- 2 komen lama ("Hj. Ahmad Razali", "Siti Aminah", Ogos 2026) = CONTOH TEMPLAT dalam kod admin, bukan pelanggan sebenar. Tiada medan show
+  -> DISEMBUNYIKAN. Jangan paparkan sebagai komen sebenar; cadang ustaz padam.

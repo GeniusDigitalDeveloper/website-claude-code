@@ -535,6 +535,24 @@
 :root .kp-green::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:2px solid rgba(74,222,128,.9);opacity:0;animation:fpxRing 1.8s ease-out infinite;pointer-events:none}
 @keyframes fpxGlow{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.55),0 10px 22px -12px rgba(22,163,74,.9);filter:brightness(1)}50%{box-shadow:0 0 22px 6px rgba(74,222,128,.75),0 10px 22px -12px rgba(22,163,74,.9);filter:brightness(1.12)}}
 @keyframes fpxRing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.08,1.35)}}
+/* Komen Pelanggan */
+:root .pc-km-sec{padding:5rem 0 1rem}
+@media (min-width:1024px){:root .pc-km-sec{padding-top:7rem}}
+:root .pc-km-lead{margin-top:1rem;color:#57534e;font-size:.95rem;line-height:1.7}
+:root .pc-km-grid{margin-top:2.5rem;display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),380px));justify-content:center}
+:root .pc-km-card{position:relative;background:#fff;border:1px solid #efe6d6;border-radius:22px;padding:1.6rem 1.5rem 1.4rem;box-shadow:0 18px 40px -28px rgba(74,0,10,.35);display:flex;flex-direction:column;gap:1rem}
+:root .pc-km-q{position:absolute;top:1.1rem;right:1.3rem;font-size:1.6rem;color:#e8d39a}
+:root .pc-km-txt{padding-right:1.9rem;color:#292524;font-size:.95rem;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere}
+:root .pc-km-who{display:flex;align-items:center;gap:.8rem;margin-top:auto;padding-top:.9rem;border-top:1px dashed #eadfcb}
+:root .pc-km-av{width:42px;height:42px;border-radius:999px;background:#7a0010;color:#f3d77a;display:grid;place-items:center;font-weight:700;flex:none}
+:root .pc-km-nm{display:block;font-weight:700;color:#4a000a;font-size:.92rem}
+:root .pc-km-dt{display:block;font-size:.75rem;color:#78716c}
+:root .pc-km-empty{grid-column:1/-1;text-align:center;color:#78716c;padding:2rem 1rem;border:1.5px dashed #e7dfd3;border-radius:22px;background:#fcfaf6}
+:root .pc-km-cta{margin-top:2rem;display:flex;justify-content:center}
+:root .pc-km-more{margin-top:1.25rem;display:flex;justify-content:center}
+:root .pc-km-count{display:block;text-align:right;font-size:.72rem;color:#78716c;margin-top:.3rem}
+:root .pc-km-agree{display:flex;gap:.6rem;align-items:flex-start;font-size:.82rem;color:#44403c;line-height:1.5;cursor:pointer}
+:root .pc-km-agree input{width:18px;height:18px;margin-top:2px;accent-color:#7a0010;flex:none}
 /* YouTube klik-untuk-main */
 :root .pc-yt{position:relative;display:block;padding:0;border:0;background:#000;cursor:pointer;overflow:hidden}
 :root .pc-yt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92;transition:opacity .2s}
@@ -734,6 +752,9 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                             <button onclick="openModal('pertanyaanModal'); closeMenuDropdown();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-ivory-100 text-left">
                                 <i class="fa-solid fa-comment-dots w-5 text-gold-600"></i><span class="text-sm font-medium text-stone-700">Borang Pertanyaan</span>
                             </button>
+                            <a href="/khidmat-pelanggan/komen" onclick="closeMenuDropdown();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-ivory-100 text-left">
+                                <i class="fa-solid fa-comments w-5 text-gold-600"></i><span class="text-sm font-medium text-stone-700">Komen Pelanggan</span>
+                            </a>
                             <a href="/khidmat-pelanggan/hubungi" onclick="closeMenuDropdown();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-ivory-100 text-left">
                                 <i class="fa-solid fa-headset w-5 text-gold-600"></i><span class="text-sm font-medium text-stone-700">Hubungi</span>
                             </a>
@@ -786,6 +807,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                     <div class="grid gap-1 text-sm">
                         <button onclick="toggleDrawer(false); openModal('lawatanModal')" class="text-left px-3 py-2.5 rounded-lg hover:bg-white/5"><i class="fa-solid fa-calendar-check w-6 text-gold-500"></i>Borang Lawatan</button>
                         <button onclick="toggleDrawer(false); openModal('pertanyaanModal')" class="text-left px-3 py-2.5 rounded-lg hover:bg-white/5"><i class="fa-solid fa-comment-dots w-6 text-gold-500"></i>Borang Pertanyaan</button>
+                        <a href="/khidmat-pelanggan/komen" onclick="toggleDrawer(false)" class="px-3 py-2.5 rounded-lg hover:bg-white/5"><i class="fa-solid fa-comments w-6 text-gold-500"></i>Komen Pelanggan</a>
                         <a href="/khidmat-pelanggan/hubungi" onclick="toggleDrawer(false)" class="px-3 py-2.5 rounded-lg hover:bg-white/5"><i class="fa-solid fa-headset w-6 text-gold-500"></i>Hubungi</a>
                     </div>
                 </div>
@@ -979,6 +1001,21 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
 
     <!-- KOS OPERASI & SUMBANGAN -->
 
+    <!-- KOMEN PELANGGAN: hanya komen yang admin pilih untuk dipaparkan -->
+    <section id="komen" class="pc-km-sec" aria-labelledby="komenTitle">
+        <div class="wrap">
+            <div class="text-center max-w-2xl mx-auto reveal">
+                <span class="eyebrow center">Khidmat Pelanggan</span>
+                <h2 id="komenTitle" class="h-section mt-4">Komen Pelanggan</h2>
+                <p class="pc-km-lead">Kata-kata pelawat, penyumbang dan sahabat Permata Camar. Kongsikan pengalaman anda bersama kami.</p>
+            </div>
+            <div id="komenList" class="pc-km-grid" aria-live="polite"></div>
+            <div class="pc-km-cta">
+                <button type="button" class="btn btn-maroon" onclick="openModal('komenModal')"><i class="fa-solid fa-pen-to-square"></i> Tulis Komen</button>
+            </div>
+        </div>
+    </section>
+
     <!-- HUBUNGI -->
     <section id="hubungi" class="py-20 lg:py-28">
         <div class="wrap">
@@ -1156,6 +1193,24 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 <div class="kp-f"><label class="kp-l" for="pqIsi">Kandungan Pertanyaan<span class="req" aria-hidden="true">*</span></label><textarea id="pqIsi" class="kp-i" rows="4" data-req="1" aria-required="true" placeholder="Tuliskan pertanyaan anda..."></textarea></div>
                 <button type="submit" class="btn btn-wa kp-submit"><i class="fa-brands fa-whatsapp text-lg"></i> Hantar Pertanyaan</button>
                 <p class="kp-foot"><i class="fa-solid fa-lock mr-1"></i> Maklumat anda hanya digunakan untuk urusan pertanyaan.</p>
+            </form>
+        </div>
+    </div>
+
+    <!-- POPUP: TULIS KOMEN (masuk ke admin untuk disemak; tidak terus dipaparkan) -->
+    <div id="komenModal" class="modal ios" role="dialog" aria-modal="true" aria-labelledby="komenModalTitle">
+        <div class="modal-backdrop" data-close="komenModal"></div>
+        <div class="modal-panel kp-panel">
+            <div class="kp-head">
+                <div class="min-w-0"><span class="eyebrow">Khidmat Pelanggan</span><h3 id="komenModalTitle" class="kp-title">Tulis Komen</h3><p class="kp-sub">Kongsikan pengalaman atau ucapan anda. Komen akan dipaparkan selepas disemak oleh admin.</p></div>
+                <button type="button" class="kp-x" data-close="komenModal" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form class="kp-body" id="komenForm" onsubmit="kmSubmit(event)" novalidate>
+                <div class="kp-f"><label class="kp-l" for="kmNama">Nama<span class="req" aria-hidden="true">*</span></label><input id="kmNama" class="kp-i" aria-required="true" type="text" autocomplete="name" maxlength="60" placeholder="Nama yang akan dipaparkan"></div>
+                <div class="kp-f"><label class="kp-l" for="kmIsi">Komen<span class="req" aria-hidden="true">*</span></label><textarea id="kmIsi" class="kp-i" rows="4" aria-required="true" maxlength="600" placeholder="Tuliskan komen anda..."></textarea><span class="pc-km-count" id="kmCount">0 / 600</span></div>
+                <label class="pc-km-agree"><input type="checkbox" id="kmSetuju"> <span>Saya setuju nama dan komen ini dipaparkan di laman Permata Camar.</span></label>
+                <button type="submit" class="btn btn-maroon kp-submit" id="kmBtn"><i class="fa-solid fa-paper-plane"></i> Hantar Komen</button>
+                <p class="kp-foot"><i class="fa-solid fa-shield-halved mr-1"></i> Komen disemak oleh admin sebelum dipaparkan.</p>
             </form>
         </div>
     </div>
@@ -1629,9 +1684,42 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 window.renderSiteName, window.renderHeroHeaderTexts, window.renderHeroSlider, window.renderLogoImage,
                 window.renderNadwahDetails, window.renderQrCodeImage, window.renderAjkImages, window.renderBankAccounts, window.pcSyncSumbang,
                 window.renderAlumniVideos, window.renderTeras, window.renderNews, window.renderSequentialGallery,
-                window.renderKos, window.renderContact, window.renderSocials, window.checkNewsDeepLink
+                window.renderKos, window.renderContact, window.renderSocials, window.renderKomen, window.checkNewsDeepLink
             ].forEach(fn => { try { fn(); } catch (err) { console.error(err); } });
         };
+
+        /* ---------- Komen Pelanggan: hanya komen yang admin tanda "Papar" (show === true) ---------- */
+        let komenAll = false;
+        window.renderKomen = function() {
+            const box = $('komenList'); if (!box) return;
+            const list = arr(window.appState.userComments).filter(c => c && c.show === true && String(c.comment || '').trim())
+                .sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+            if (!list.length) { box.innerHTML = '<p class="pc-km-empty"><i class="fa-regular fa-comments mr-2"></i>Belum ada komen dipaparkan. Jadilah yang pertama berkongsi pengalaman anda.</p>'; return; }
+            const max = komenAll ? list.length : 6;
+            box.innerHTML = list.slice(0, max).map(c => {
+                const nm = String(c.name || 'Tanpa Nama').trim() || 'Tanpa Nama';
+                return `<figure class="pc-km-card"><i class="fa-solid fa-quote-right pc-km-q" aria-hidden="true"></i>
+                    <blockquote class="pc-km-txt">${esc(c.comment)}</blockquote>
+                    <figcaption class="pc-km-who"><span class="pc-km-av" aria-hidden="true">${esc(nm.charAt(0).toUpperCase())}</span>
+                    <span><span class="pc-km-nm">${esc(nm)}</span>${c.date ? `<span class="pc-km-dt">${esc(c.date)}</span>` : ''}</span></figcaption></figure>`;
+            }).join('') + (list.length > max ? `<div class="pc-km-more" style="grid-column:1/-1"><button type="button" class="btn btn-line" onclick="pcKomenAll()">Lihat semua komen (${list.length})</button></div>` : '');
+        };
+        window.pcKomenAll = function() { komenAll = true; window.renderKomen(); };
+        window.kmSubmit = function(e) {
+            e.preventDefault();
+            const nm = $('kmNama').value.trim(), isi = $('kmIsi').value.trim(), ok = $('kmSetuju').checked;
+            const warn = (m, el) => { window.showCustomToast(m, 'Perhatian', 'fa-solid fa-triangle-exclamation'); if (el) el.focus(); };
+            if (!nm) return warn('Sila isi nama anda.', $('kmNama'));
+            if (isi.length < 5) return warn('Sila tulis komen anda.', $('kmIsi'));
+            if (!ok) return warn('Sila tanda persetujuan untuk komen dipaparkan.', $('kmSetuju'));
+            const btn = $('kmBtn'); btn.disabled = true;
+            if (typeof window.saveInquiryToFirebase !== 'function') { btn.disabled = false; return warn('Sistem belum sedia. Sila cuba sebentar lagi.'); }
+            window.saveInquiryToFirebase({ type: 'komen', subject: 'Komen Pelanggan', name: nm.slice(0, 60), comment: isi.slice(0, 600), email: '', phone: '', source: 'web' },
+                'Terima kasih! Komen anda akan dipaparkan selepas disemak oleh admin.');
+            $('komenForm').reset(); $('kmCount').textContent = '0 / 600';
+            setTimeout(() => { btn.disabled = false; window.closeModal('komenModal'); }, 600);
+        };
+        document.addEventListener('input', e => { if (e.target && e.target.id === 'kmIsi') $('kmCount').textContent = e.target.value.length + ' / 600'; });
 
         window.renderSiteName = function() {
             const top = window.appState.siteNameTop || 'KOMPLEKS ANAK YATIM';
@@ -2890,7 +2978,7 @@ window.pcBusy = function () {
     var a = document.activeElement;
     if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
     var open = window.modalStack || [];
-    if (['lawatanModal', 'pertanyaanModal', 'sumbanganModal'].some(function (m) { return open.indexOf(m) >= 0; })) return true;
+    if (['lawatanModal', 'pertanyaanModal', 'sumbanganModal', 'komenModal'].some(function (m) { return open.indexOf(m) >= 0; })) return true;
     return [].some.call(document.querySelectorAll('.kp-i'), function (el) { return el.tagName !== 'SELECT' && String(el.value || '').trim(); });
 };
 </script>
@@ -2939,13 +3027,13 @@ window.pcBusy = function () {
    Firebase Hosting menghantar semua laluan ke index.html; skrip ini memaparkan bahagian/popup yang betul. ===== */
 (function () {
     var SEC = { 'utama': '/utama', 'mengenai': '/mengenai-kami', 'bidang-teras': '/bidang-teras', 'jejak-kejayaan': '/alumni',
-                'berita': '/berita', 'galeri': '/galeri', 'hubungi': '/khidmat-pelanggan/hubungi' };
+                'berita': '/berita', 'galeri': '/galeri', 'komen': '/khidmat-pelanggan/komen', 'hubungi': '/khidmat-pelanggan/hubungi' };
     var ALIAS = { '/hubungi': '/khidmat-pelanggan/hubungi', '/khidmat-pelanggan': '/khidmat-pelanggan/hubungi', '/sumbangan': '/sumbangan/kewangan' };
     var P2S = { '/': 'utama' }; for (var k in SEC) P2S[SEC[k]] = k;
     var MODAL = { sejarahPenubuhanModal: '/mengenai-kami/sejarah-penubuhan', ajkUtamaModal: '/mengenai-kami/ahli-jawatankuasa',
                   ajkSemasaModal: '/mengenai-kami/carta-organisasi', keteranganLogoModal: '/mengenai-kami/keterangan-logo',
-                  lawatanModal: '/khidmat-pelanggan/borang-lawatan', pertanyaanModal: '/khidmat-pelanggan/borang-pertanyaan', sumbanganModal: '/sumbangan/peralatan-makanan', kewanganModal: '/sumbangan/kewangan' };
-    var PARENT = { lawatanModal: '/', pertanyaanModal: '/', sumbanganModal: '/', kewanganModal: '/' }, UNDER = { sumbanganModal: '', kewanganModal: '', lawatanModal: '', pertanyaanModal: '' };
+                  lawatanModal: '/khidmat-pelanggan/borang-lawatan', pertanyaanModal: '/khidmat-pelanggan/borang-pertanyaan', komenModal: '/khidmat-pelanggan/tulis-komen', sumbanganModal: '/sumbangan/peralatan-makanan', kewanganModal: '/sumbangan/kewangan' };
+    var PARENT = { lawatanModal: '/', pertanyaanModal: '/', komenModal: '/khidmat-pelanggan/komen', sumbanganModal: '/', kewanganModal: '/' }, UNDER = { sumbanganModal: '', kewanganModal: '', lawatanModal: '', pertanyaanModal: '', komenModal: 'komen' };
     var P2M = {}; for (var m in MODAL) P2M[MODAL[m]] = m;
     var DON = {};
     var BORANG_ASAL = 'https://itd.interactivelink.site/borangcamar';
