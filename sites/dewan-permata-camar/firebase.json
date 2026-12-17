@@ -32,6 +32,13 @@
         "regex": "^/(mengenai-kami|perkhidmatan|perkahwinan|badminton|seminar|graduasi|galeri|tempah-sekarang|komen-pelanggan|faq|hubungi)$",
         "destination": "/index.html"
       }
+    ],
+    "redirects": [
+      {
+        "source": "/index.html",
+        "destination": "/",
+        "type": 301
+      }
     ]
   }
 }
