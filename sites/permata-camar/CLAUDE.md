@@ -158,6 +158,7 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
   sudah dipaparkan (cth. berita dibuka terus /berita/<id>) + pcFixUrl untuk lightbox. Admin: pcHealMedia() (DOM + newsDraft.photos) dan
   pcExtractMedia tukar pemegang bertanda kembali ke 'pcm:<id>' semasa simpan, jadi gambar TIDAK hilang walau editor dibuka sebelum gambar sampai.
 - Butang header "Sumbang Sekarang" (2026-12-17, arahan ustaz): hijau #15803d, tulisan putih berkelip (.pc-sumbang/.pc-blink + fpxGlow/fpxRing),
+  kelipan LEMBUT (pcSumbangGlow + pcBlink 2.6s ease-in-out, tiada cincin; 2026-12-17 ustaz minta), butang header 36px tinggi, 11.5px.
   di KIRI "Borang Kemasukan" (#ctaSumbangDesktop, >=640px) + dalam menu telefon (#ctaSumbangMobile). Pautan = pcFpxUrl() (tab baharu);
   disembunyikan bila FPX OFF (pcSyncSumbang dalam renderAllComponents). Header dipadatkan 640-1599px supaya tiada skrol mendatar;
   nama "PERMATA CAMAR" sebelah logo disembunyikan pada 640-767px dan 1280-1439px (ruang tidak cukup). Diuji 375..1920px.
