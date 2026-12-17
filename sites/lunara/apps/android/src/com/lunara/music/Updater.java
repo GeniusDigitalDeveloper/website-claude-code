@@ -41,7 +41,12 @@ final class Updater {
         this.prefs = act.getSharedPreferences("lunara-updater", Context.MODE_PRIVATE);
     }
 
+    private long lastCheck = 0;
+
+    /** Checks on start and whenever the app comes back to the screen (at most every 10 minutes). */
     void check() {
+        if (System.currentTimeMillis() - lastCheck < 10 * 60_000L) return;
+        lastCheck = System.currentTimeMillis();
         new Thread(() -> {
             try {
                 HttpURLConnection c = (HttpURLConnection) new URL(INFO + "?t=" + System.currentTimeMillis()).openConnection();

@@ -31,7 +31,7 @@ import java.net.URL;
  */
 final class MediaBridge {
     private static final String CHANNEL = "lunara_playback";
-    private static final int NOTIF_ID = 1001;
+    private static final int NOTIF_ID = PlaybackService.NOTIF_ID;
     private static final String ACTION = "com.lunara.music.MEDIA";
 
     private final Activity act;
@@ -42,6 +42,7 @@ final class MediaBridge {
     private Bitmap art;
     private String lastJson = "";
     private boolean askedPermission = false;
+    private boolean servicePlaying = false;
 
     private final BroadcastReceiver buttons = new BroadcastReceiver() {
         @Override
@@ -61,6 +62,7 @@ final class MediaBridge {
             nm.createNotificationChannel(ch);
         }
         session = new MediaSession(act, "LUNARA MUSIC");
+        session.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
         session.setCallback(new MediaSession.Callback() {
             @Override public void onPlay() { js("play", -1); }
             @Override public void onPause() { js("pause", -1); }
@@ -174,13 +176,25 @@ final class MediaBridge {
                 : new Notification.Action.Builder(android.R.drawable.ic_media_play, "Main", button("play", 2)).build())
             .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_next, "Seterusnya", button("next", 3)).build())
             .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0, 1, 2));
+        Notification n = b.build();
+        PlaybackService.current = n;
         try {
-            nm.notify(NOTIF_ID, b.build());
+            nm.notify(NOTIF_ID, n);
         } catch (SecurityException ignored) { }
+        // while playing, run as the official media playback service (Control Center media card)
+        if (playing != servicePlaying) {
+            servicePlaying = playing;
+            try {
+                Intent svc = new Intent(act, PlaybackService.class).putExtra("playing", playing);
+                if (playing && Build.VERSION.SDK_INT >= 26) act.startForegroundService(svc);
+                else act.startService(svc);
+            } catch (Exception ignored) { }
+        }
     }
 
     void release() {
         try { act.unregisterReceiver(buttons); } catch (Exception ignored) { }
+        try { act.stopService(new Intent(act, PlaybackService.class)); } catch (Exception ignored) { }
         nm.cancel(NOTIF_ID);
         session.release();
     }

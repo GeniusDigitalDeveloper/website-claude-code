@@ -10,7 +10,11 @@ export function InstallApp() {
   const prompt = useInstall((s) => s.prompt);
   const installed = useInstall((s) => s.installed);
   const [pf, setPf] = useState<Platform>("other");
-  useEffect(() => setPf(detectPlatform()), []);
+  const [appVer, setAppVer] = useState<string | null>(null);
+  useEffect(() => {
+    setPf(detectPlatform());
+    setAppVer(/LunaraApp\/(\S+)/.exec(navigator.userAgent)?.[1] ?? null);
+  }, []);
 
   const steps: Record<Platform, string[]> = {
     huawei: [
@@ -41,6 +45,7 @@ export function InstallApp() {
           </Btn>
         ) : null}
       </div>
+      {appVer && <p className="text-xs text-muted">App Android/Huawei dipasang: versi {appVer === "1.0" ? "1.0–1.3" : appVer}. Versi baharu dipasang sendiri melalui mesej "Kemas kini LUNARA".</p>}
       {!installed && (
         <ol className="list-decimal space-y-1 rounded-xl bg-card p-3 pl-7 text-xs text-muted ring-1 ring-line">
           {steps[pf].map((s) => (

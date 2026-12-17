@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
     private WebChromeClient.CustomViewCallback fullscreenDone;
     private ValueCallback<Uri[]> filePicked;
     private MediaBridge media;
+    private Updater updater;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -56,7 +57,9 @@ public class MainActivity extends Activity {
         s.setUseWideViewPort(true);
         s.setSupportMultipleWindows(false);
         s.setJavaScriptCanOpenWindowsAutomatically(true);
-        s.setUserAgentString(s.getUserAgentString() + " LunaraApp/1.0");
+        String ver = "1";
+        try { ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) { }
+        s.setUserAgentString(s.getUserAgentString() + " LunaraApp/" + ver);
         // system media controls (Control Center, notification, lock screen)
         media = new MediaBridge(this, web);
         web.addJavascriptInterface(media, "LunaraNative");
@@ -114,7 +117,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        new Updater(this).check(); // new versions of the Android app itself
+        updater = new Updater(this); // new versions of the Android app itself (checked in onResume)
 
         Uri link = getIntent() != null ? getIntent().getData() : null;
         if (saved != null) web.restoreState(saved);
@@ -166,6 +169,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+        if (updater != null) updater.check();
     }
 
     @Override
