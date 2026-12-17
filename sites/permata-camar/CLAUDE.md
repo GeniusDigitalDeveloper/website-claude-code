@@ -161,4 +161,14 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
   kelipan LEMBUT (pcSumbangGlow + pcBlink 2.6s ease-in-out, tiada cincin; 2026-12-17 ustaz minta), butang header 36px tinggi, 11.5px.
   di KIRI "Borang Kemasukan" (#ctaSumbangDesktop, >=640px) + dalam menu telefon (#ctaSumbangMobile). Pautan = pcFpxUrl() (tab baharu);
   disembunyikan bila FPX OFF (pcSyncSumbang dalam renderAllComponents). Header dipadatkan 640-1599px supaya tiada skrol mendatar;
-  nama "PERMATA CAMAR" sebelah logo disembunyikan pada 640-767px dan 1280-1439px (ruang tidak cukup). Diuji 375..1920px.
+  nama "KOMPLEKS ANAK YATIM / PERMATA CAMAR" SENTIASA dipapar (2026-12-17 ustaz tegur tiada di tablet): pada 640-767px & 1280-1439px
+  logo 48px + nama 16px/8.5px dipadatkan. Diuji 375..1920px. JANGAN sembunyikan nama lagi.
+
+## Kelajuan iPad/telefon (2026-12-17, ustaz: iPad "loading")
+- build_seo.py (deploy.sh & CI) menjana /media-map.json (no-cache, CORS *): pcm:<id> -> /m/<sha>.jpg, dan gambar LUAR yang besar
+  -> salinan kecil /m/x-<sha(url)>.png|jpg (maks 1600px; perlu Pillow; tanpa Pillow guna fail sedia ada dalam git).
+  Cth. QR DuitNow arleta.site/.../qr.png 6250x6250 / 9.7 MB -> 1600px / 665 KB (disahkan jsQR). URL QR baharu = salinan baharu automatik.
+- index.html: resolver baca peta dahulu (tunggu maks 4 s) sebelum paparan pertama; tiada lagi data URL 5.8 MB / QR 10 MB.
+- YouTube "klik untuk main" (window.pcYtFacade): gambar kecil i.ytimg.com + butang main; iframe dimuat bila diklik (Alumni + Album Video).
+- Animasi cahaya (Sumbang header, WhatsApp, pusat 6T) = pseudo-elemen opacity/transform sahaja (bukan box-shadow beranimasi).
+- Ujian iPad (emulasi, CPU x4): muat turun ~24 MB -> ~6 MB, HTML 1.35 MB -> 0.31 MB.

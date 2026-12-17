@@ -51,8 +51,15 @@
                     .then(function (v) { cache[h] = (typeof v === 'string' && v.indexOf('data:image/') === 0) ? v : tag(h); })
                     .catch(function () { cache[h] = tag(h); });
             }
+            // Peta gambar (/media-map.json, dijana semasa deploy): pcm:<id> & gambar luar yang besar -> fail kecil /m/ di CDN.
+            // Elak muat turun data URL besar / QR 10 MB pada iPad & telefon. Rujukan yang tiada dalam peta guna cara lama.
+            var MAPB = window.PC_EMBED ? 'https://permatacamar.org' : '', map = null, mapWait = [];
+            function mapDone(m) { if (map) return; map = (m && typeof m === 'object') ? m : {}; var w = mapWait; mapWait = []; w.forEach(function (f) { f(); }); }
+            try { fetch(MAPB + '/media-map.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).then(mapDone, function () { mapDone({}); }); } catch (e) { mapDone({}); }
+            setTimeout(function () { mapDone({}); }, 4000);
             function walk(v, miss) {
                 if (typeof v === 'string') {
+                    if (map && map[v]) return MAPB + map[v];
                     if (v.slice(0, 4) !== 'pcm:') return v;
                     var h = v.slice(4); if (cache[h]) return cache[h]; miss[h] = 1; return tag(h);
                 }
@@ -67,6 +74,7 @@
             };
             window.pcApply = function (tree) {
                 window.__pcLast = tree;
+                if (!map) { if (!mapWait.length) mapWait.push(function () { window.pcApply(window.__pcLast); }); return; }
                 var r = window.pcResolveMedia(tree, function () { window.pcApply(window.__pcLast); window.pcHealDom(); });
                 window.applyAppData(r.out);
             };
@@ -239,10 +247,11 @@
         }
         .sheet-grab { width:42px; height:5px; border-radius:99px; background:#d6d3d1; margin:0 auto .9rem; }
         @keyframes drawLine { from { stroke-dashoffset:60; opacity:0; } to { stroke-dashoffset:0; opacity:.85; } }
-        @keyframes ringPulse { 0%,100% { box-shadow:0 0 0 8px rgba(212,175,55,.14),0 20px 50px -20px rgba(74,0,10,.7); } 50% { box-shadow:0 0 0 18px rgba(212,175,55,.06),0 20px 50px -20px rgba(74,0,10,.7); } }
+        @keyframes ringPulse { 0%,100% { transform:scale(1); opacity:1; } 50% { transform:scale(1.07); opacity:.45; } }
+        .mm-center::before { content:""; position:absolute; inset:-12px; border-radius:999px; background:rgba(212,175,55,.12); z-index:-1; pointer-events:none; animation:ringPulse 3.5s ease-in-out infinite; }
         .mm { position:relative; width:100%; aspect-ratio:1/1; }
         .mm-line { stroke:#d4af37; stroke-width:1.6; stroke-dasharray:4 4; vector-effect:non-scaling-stroke; animation:drawLine 1s ease both; }
-        .mm-center { position:absolute; left:50%; top:50%; width:27%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:999px; background:radial-gradient(circle at 30% 25%,#a30000,#4a000a 70%); border:4px solid #d4af37; display:grid; place-items:center; text-align:center; color:#fff; z-index:2; animation:ringPulse 3.5s ease-in-out infinite; }
+        .mm-center { position:absolute; left:50%; top:50%; width:27%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:999px; background:radial-gradient(circle at 30% 25%,#a30000,#4a000a 70%); border:4px solid #d4af37; display:grid; place-items:center; text-align:center; color:#fff; z-index:2; box-shadow:0 0 0 8px rgba(212,175,55,.14),0 20px 50px -20px rgba(74,0,10,.7); }
         .mm-node { position:absolute; width:30%; max-width:210px; transform:translate(-50%,-50%); z-index:3; background:#fff; border:1.5px solid #e6d9b5; border-radius:18px; padding:.65rem .5rem; text-align:center; box-shadow:0 14px 30px -18px rgba(74,0,10,.45); transition:transform .3s cubic-bezier(.32,.72,0,1), box-shadow .3s, border-color .3s; cursor:pointer; }
         .mm-node:hover, .mm-node:focus-visible { transform:translate(-50%,-50%) scale(1.07); border-color:#b08d24; box-shadow:0 22px 40px -18px rgba(74,0,10,.55); }
         .mm-node:active { transform:translate(-50%,-50%) scale(.97); }
@@ -259,8 +268,9 @@
         .chip.on .tick { display:inline; color:#e6c862; }
         @keyframes fadeIn { from { opacity:0; } }
         @keyframes riseIn { from { opacity:0; transform:translateY(16px); } }
-        @keyframes pulseWa { 0%,100% { box-shadow:0 0 0 0 rgba(37,211,102,.6); } 50% { box-shadow:0 0 0 14px rgba(37,211,102,0); } }
-        .pulse-whatsapp { animation:pulseWa 2s infinite; }
+        @keyframes pulseWa { 0% { transform:scale(1); opacity:.85; } 60%,100% { transform:scale(1.18,1.6); opacity:0; } }
+        .pulse-whatsapp { overflow:visible !important; }
+        .pulse-whatsapp::after { content:""; position:absolute; inset:0; border-radius:inherit; border:3px solid rgba(37,211,102,.7); pointer-events:none; animation:pulseWa 2s ease-out infinite; }
 
         .vid-frame { position:relative; aspect-ratio:4/3; container-type:size; border-radius:1rem; overflow:hidden; background:#1c1917; box-shadow:0 1px 2px rgba(0,0,0,.06); transition:transform .5s cubic-bezier(.22,1,.36,1), box-shadow .5s ease; }
         .vid-card:hover .vid-frame { transform:translateY(-4px) scale(1.012); box-shadow:0 22px 40px -22px rgba(45,0,5,.55); }
@@ -512,15 +522,23 @@
 :root .kp-green::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:2px solid rgba(74,222,128,.9);opacity:0;animation:fpxRing 1.8s ease-out infinite;pointer-events:none}
 @keyframes fpxGlow{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.55),0 10px 22px -12px rgba(22,163,74,.9);filter:brightness(1)}50%{box-shadow:0 0 22px 6px rgba(74,222,128,.75),0 10px 22px -12px rgba(22,163,74,.9);filter:brightness(1.12)}}
 @keyframes fpxRing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.08,1.35)}}
+/* YouTube klik-untuk-main */
+:root .pc-yt{position:relative;display:block;padding:0;border:0;background:#000;cursor:pointer;overflow:hidden}
+:root .pc-yt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92;transition:opacity .2s}
+:root .pc-yt:hover img{opacity:1}
+:root .pc-yt-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 6px rgba(0,0,0,.45));transition:transform .2s}
+:root .pc-yt:hover .pc-yt-play{transform:translate(-50%,-50%) scale(1.08)}
+:root .pc-yt:focus-visible{outline:3px solid #d4a017;outline-offset:2px}
 /* Butang "Sumbang Sekarang" (header): hijau, tulisan putih berkelip, terus ke FPX */
-:root .pc-sumbang{background:#15803d;color:#fff;border:0;overflow:visible;position:relative;animation:pcSumbangGlow 2.6s ease-in-out infinite}
+:root .pc-sumbang{background:#15803d;color:#fff;border:0;overflow:visible;position:relative;box-shadow:0 8px 18px -12px rgba(21,128,61,.9)}
+:root .pc-sumbang::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 14px 3px rgba(74,222,128,.55);opacity:0;pointer-events:none;animation:pcSumbangGlow 2.6s ease-in-out infinite;will-change:opacity}
 :root .pc-sumbang:hover{background:#166534;color:#fff;transform:translateY(-1px)}
 :root .pc-sumbang .pc-blink{animation:pcBlink 2.6s ease-in-out infinite}
 :root .pc-sumbang[hidden]{display:none!important}
 /* Kelipan LEMBUT: cahaya hijau dan tulisan pudar masuk-keluar perlahan (tiada lompatan) */
-@keyframes pcSumbangGlow{0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,0),0 8px 18px -12px rgba(21,128,61,.9)}50%{box-shadow:0 0 14px 3px rgba(74,222,128,.55),0 8px 18px -12px rgba(21,128,61,.9)}}
+@keyframes pcSumbangGlow{0%,100%{opacity:0}50%{opacity:1}}
 @keyframes pcBlink{0%,100%{opacity:1}50%{opacity:.55}}
-@media (prefers-reduced-motion:reduce){:root .pc-sumbang,:root .pc-sumbang .pc-blink{animation:none}}
+@media (prefers-reduced-motion:reduce){:root .pc-sumbang::before,:root .pc-sumbang .pc-blink{animation:none}}
 /* Header muat 2 butang (Sumbang + Borang) tanpa skrol mendatar */
 :root #siteHeader .wrap{max-width:1600px}
 @media (min-width:640px) and (max-width:1599px){
@@ -535,8 +553,21 @@
   :root #siteHeader nav[aria-label="Navigasi utama"]{gap:15px}
   :root #siteHeader .nav-link{font-size:.7rem;letter-spacing:.03em}
 }
+/* Nama "KOMPLEKS ANAK YATIM / PERMATA CAMAR" SENTIASA dipapar (tablet/iPad termasuk): dipadatkan bila ruang sempit */
 @media (min-width:640px) and (max-width:767px),(min-width:1280px) and (max-width:1439px){
-  :root #siteHeader > .wrap > a > span.leading-tight{display:none}
+  :root #siteHeader > .wrap > a{gap:8px}
+  :root #siteHeader .pc-hlogo{width:48px;height:48px}
+  :root #siteNameTop{font-size:8.5px;letter-spacing:.16em}
+  :root #siteNameBottom{font-size:16px;letter-spacing:.02em}
+}
+@media (min-width:1280px) and (max-width:1439px){
+  :root #siteHeader nav[aria-label="Navigasi utama"]{gap:13px}
+  :root #siteHeader > .wrap{gap:12px}
+}
+@media (min-width:640px) and (max-width:767px){
+  :root #siteHeader > .wrap{gap:8px}
+  :root #siteHeader > .wrap > div.shrink-0{gap:6px}
+  :root #ctaSumbangDesktop,:root #ctaBorangKemasukanDesktop{padding:.4rem .6rem!important;font-size:11px!important}
 }
 :root .kp-green:hover{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){:root .kp-green,:root .kp-green::after{animation:none}}
@@ -1749,10 +1780,35 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             if (shape === 'portrait') out.ratio = 9 / 16; else if (shape === 'landscape') out.ratio = 16 / 9;
             return out;
         };
+        /* YouTube "klik untuk main": papar gambar kecil dahulu, pemain YouTube (~1 MB setiap satu) dimuat hanya bila diklik.
+           Laman jadi jauh lebih ringan pada iPad/telefon. */
+        window.pcYtFacade = function(url, title, attr, cls) {
+            const m = String(url || '').match(/youtube(?:-nocookie)?\.com\/embed\/([\w-]{11})/i);
+            if (!m) return '';
+            const t = String(title || 'Video').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+            const u = String(url).replace(/"/g, '&quot;');
+            return `<button type="button" class="pc-yt${cls ? ' ' + cls : ''}" data-src="${u}" data-title="${t}" aria-label="Main video: ${t}" ${attr || ''}>`
+                + `<img src="https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg" alt="" loading="lazy" decoding="async">`
+                + `<span class="pc-yt-play" aria-hidden="true"><svg viewBox="0 0 68 48" width="68" height="48"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3S12.7.3 7.5 1.7a8.5 8.5 0 0 0-6 6C.1 12.9.1 24 .1 24s0 11.1 1.4 16.3a8.5 8.5 0 0 0 6 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35.1 67.9 24 67.9 24s0-11.1-1.4-16.3z" fill="#f00"/><path d="M45 24 27 14v20z" fill="#fff"/></svg></span></button>`;
+        };
+        document.addEventListener('click', function (e) {
+            const b = e.target.closest && e.target.closest('button.pc-yt');
+            if (!b) return;
+            const f = document.createElement('iframe');
+            f.src = b.dataset.src + (b.dataset.src.indexOf('?') < 0 ? '?' : '&') + 'autoplay=1&playsinline=1';
+            f.title = b.dataset.title || 'Video';
+            f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+            f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
+            f.setAttribute('style', b.getAttribute('style') || ''); f.className = b.className.replace(/\bpc-yt\b/, '').trim();
+            f.style.border = '0';
+            b.replaceWith(f);
+        });
         window.videoMediaHtml = function(info, title) {
             const R = info.ratio.toFixed(4), st = `width:min(100cqw,calc(100cqh * ${R}));height:min(100cqh,calc(100cqw / ${R}))`;
             const t = String(title || 'Video').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
             const u = String(info.url).replace(/"/g, '&quot;');
+            const yt = !info.direct && window.pcYtFacade(info.url, title, `style="${st}"`);
+            if (yt) return yt;
             return info.direct
                 ? `<video src="${u}" controls playsinline preload="metadata" style="${st}"></video>`
                 : `<iframe src="${u}" style="${st}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" title="${t}"></iframe>`;
@@ -1765,6 +1821,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 const url = window.formatVideoEmbedUrl(raw);
                 let media;
                 if (isDirect) media = `<video src="${esc(url)}" controls playsinline preload="metadata" class="w-full h-full object-cover"></video>`;
+                else if (url && /youtube(?:-nocookie)?\.com\/embed\//i.test(url)) media = window.pcYtFacade(url, video.title || 'Video Alumni', '', 'w-full h-full');
                 else if (url) media = `<iframe src="${esc(url)}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy" title="${esc(video.title || 'Video Alumni')}"></iframe>`;
                 else media = `<div class="w-full h-full grid place-items-center text-center p-6 text-stone-400"><div><i class="fa-solid fa-circle-play text-4xl text-gold-500/60"></i><p class="text-xs mt-3">Video sedang disediakan</p></div></div>`;
                 return `<article class="w-full max-w-[250px] mx-auto rounded-2xl overflow-hidden bg-white border border-gold-200 shadow-sm hover:shadow-lg transition reveal in">
@@ -2836,7 +2893,7 @@ window.pcBusy = function () {
 /* ===== Kemas kini automatik (tanpa Shift+F5): semak versi setiap 20 saat dan bila halaman/aplikasi dibuka semula.
    Versi baharu -> muat semula sendiri, kekal di bahagian yang sama. Ditangguh jika pengguna sedang mengisi borang. ===== */
 (function () {
-    var BUILD = '20261217092420';
+    var BUILD = '20261217120441';
     if (BUILD === '__PC_' + 'BUILD__' || location.protocol !== 'https:') return;   // salinan tempatan / ujian
     var pending = false, bar = null;
     function busy() { return typeof window.pcBusy === 'function' ? !!window.pcBusy() : false; }

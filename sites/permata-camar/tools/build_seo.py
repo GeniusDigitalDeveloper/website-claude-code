@@ -230,4 +230,57 @@ rows = [u(SITE + '/', today, 'weekly', '1.0'), u(SITE + '/berita', latest, 'dail
 rows += [u(SITE + '/berita/' + n['id'], n['date'], 'monthly', '0.8') for n in news]
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s\n</urlset>\n' % '\n'.join(rows))
 print('SEO: %d berita, %d gambar galeri, sitemap %d alamat' % (len(news), len(gallery), len(rows)))
+
+# 7) Peta gambar untuk laman awam (kelajuan iPad/telefon): /media-map.json
+#    - pcm:<id> -> /m/<sha>.jpg (fail CDN, bukan data URL besar dalam JavaScript)
+#    - gambar luar yang terlalu besar (cth. QR 6250x6250 / 10 MB) -> salinan kecil /m/x-<sha>.<ext>
+#    Laman membaca peta ini sebelum memaparkan gambar; rujukan yang tiada dalam peta guna cara lama.
+IMG_EXT = re.compile(r'^https?://[^\s"<>]+\.(?:png|jpe?g|webp|gif)(?:\?[^\s"<>]*)?$', re.I)
+OWN = re.compile(r'^https?://(?:www\.)?(?:permatacamar\.org|permata-camar\.web\.app|permata-camar\.firebaseapp\.com)/', re.I)
+MAX_SIDE = 1600
+
+def small_copy(url):
+    """Salinan kecil gambar luar. Tanpa Pillow (cth. CI), guna fail yang sudah ada dalam git sahaja."""
+    key = hashlib.sha256(url.encode('utf-8')).hexdigest()[:16]
+    have = glob.glob(os.path.join(PUB, 'm', 'x-' + key + '.*'))
+    if have: return '/m/' + os.path.basename(have[0])
+    try:
+        from PIL import Image
+        import io
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (permatacamar build)'})
+        with urllib.request.urlopen(req, timeout=90) as r: raw = r.read(40 * 1024 * 1024)
+        im = Image.open(io.BytesIO(raw)); im.load()
+        if max(im.size) <= MAX_SIDE and len(raw) <= 400 * 1024: return ''   # sudah kecil: biar
+        alpha = im.mode in ('RGBA', 'LA', 'P')
+        im.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
+        buf = io.BytesIO()
+        if alpha:
+            im = im.convert('RGBA'); im.save(buf, 'PNG', optimize=True); ext = 'png'
+        else:
+            im.convert('RGB').save(buf, 'JPEG', quality=86, optimize=True, progressive=True); ext = 'jpg'
+        name = 'x-%s.%s' % (key, ext)
+        os.makedirs(os.path.join(PUB, 'm'), exist_ok=True)
+        open(os.path.join(PUB, 'm', name), 'wb').write(buf.getvalue())
+        print('Gambar luar dikecilkan: %s (%d KB -> %d KB)' % (url[:70], len(raw) // 1024, len(buf.getvalue()) // 1024))
+        return '/m/' + name
+    except Exception as e:
+        print('Amaran: gambar luar %s tidak dikecilkan (%s)' % (url[:70], e), file=sys.stderr)
+        return ''
+
+media_map = {}
+def scan(v):
+    if isinstance(v, str):
+        if v.startswith('pcm:') and v not in media_map:
+            f = media_file(v)
+            if f: media_map[v] = f.replace(SITE, '', 1)
+        elif IMG_EXT.match(v) and not OWN.match(v) and v not in media_map:
+            f = small_copy(v)
+            if f: media_map[v] = f
+    elif isinstance(v, list):
+        for x in v: scan(x)
+    elif isinstance(v, dict):
+        for x in v.values(): scan(x)
+scan(data)
+write('media-map.json', json.dumps(media_map, ensure_ascii=False, sort_keys=True))
+print('Peta gambar: %d rujukan' % len(media_map))
 write('seo-sig.txt', SIG + '\n')
