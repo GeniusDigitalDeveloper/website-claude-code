@@ -19,6 +19,7 @@ jpg(a_m, 'awam-mobile.jpg', 750)
 jpg(a_f, 'awam-penuh.jpg', 720)
 jpg(ad_l, 'admin-login.jpg', 1280)
 jpg(ad_d, 'admin-dash.jpg', 1440)
+jpg(os.path.join(root, 'public', 'assets', 'og-dewancamar.jpg'), 'thumbnail.jpg', 1200)
 
 rtdb = open(os.path.join(root, 'database.rules.json'), encoding='utf-8').read()
 fs = open(os.path.join(root, 'firestore.rules'), encoding='utf-8').read()
@@ -124,8 +125,10 @@ footer{{padding:28px 0;color:var(--ink2);font-size:.88rem}}
 <div class="fact"><b>Alamat bersih</b><span>dewancamar.com/galeri, /faq, /tempah-sekarang (tanpa #)</span></div>
 <div class="fact"><b>Animasi</b><span>Bar kemajuan skrol, tajuk meluncur, kad muncul satu-satu, banner parallax, bahagian menyala bila diklik</span></div>
 <div class="fact"><b>Ujian</b><span>0 ralat JS · tiada scroll mendatar pada 375 / 768 / 1440px</span></div>
+<div class="fact"><b>Thumbnail share</b><span>Foto dron dewan (grading hangat) keluar bila link dikongsi di WhatsApp / Facebook</span></div>
 <div class="fact"><b>Data</b><span>Teks, pakej, galeri, komen dan kalendar dibaca terus dari Firebase</span></div>
 </div>
+<figure class="full"><img src="thumbnail.jpg" alt="Thumbnail share dewancamar.com: foto dron Dewan Permata Camar" width="1200" height="630" loading="lazy"><figcaption>Thumbnail bila link dikongsi (1200×630)</figcaption></figure>
 <figure class="full"><img src="awam-penuh.jpg" alt="Keseluruhan laman awam dari atas hingga footer" loading="lazy"><figcaption>Keseluruhan halaman (skrol dalam kotak ini)</figcaption></figure>
 </div></section>
 <section id="admin-html"><div class="w">
