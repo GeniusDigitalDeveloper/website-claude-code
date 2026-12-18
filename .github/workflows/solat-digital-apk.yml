@@ -1,0 +1,70 @@
+name: Solat Digital - bina aplikasi Android (APK)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "sites/solat-digital/android/**"
+      - ".github/workflows/solat-digital-apk.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [tv, pengurus, admin]
+    defaults:
+      run:
+        working-directory: sites/solat-digital/android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Kunci tandatangan (kekal melalui cache supaya APK boleh naik taraf)
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/ks
+          key: solat-digital-keystore-${{ matrix.app }}
+      - name: Sediakan kunci
+        run: |
+          mkdir -p "$RUNNER_TEMP/ks"
+          if [ ! -f "$RUNNER_TEMP/ks/solat.keystore" ]; then
+            P=$(openssl rand -hex 16); echo "$P" > "$RUNNER_TEMP/ks/pass"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/ks/solat.keystore" -storepass "$P" -keypass "$P" -alias solat -keyalg RSA -keysize 2048 -validity 36500 -dname "CN=Solat Digital"
+          fi
+      - run: npm install
+      - run: node prepare.mjs ${{ matrix.app }}
+      - run: npx cap add android
+      - run: npx cap sync android
+      - name: Tampal projek Android
+        run: KSPASS=$(cat "$RUNNER_TEMP/ks/pass") KSFILE="$RUNNER_TEMP/ks/solat.keystore" RUN=${{ github.run_number }} python3 patch.py
+      - run: ./gradlew assembleRelease
+        working-directory: sites/solat-digital/android/android
+      - run: cp android/app/build/outputs/apk/release/app-release.apk SolatDigital-${{ matrix.app == 'tv' && 'TV' || matrix.app == 'pengurus' && 'Pengurus' || 'Admin' }}-Android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ matrix.app }}
+          path: sites/solat-digital/android/SolatDigital-*-Android.apk
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: apks
+          pattern: apk-*
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: solat-digital-latest
+          files: apks/*.apk
