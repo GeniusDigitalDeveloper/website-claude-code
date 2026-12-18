@@ -22,11 +22,11 @@ import org.json.JSONObject;
 
 /** Widget waktu solat: kecil, boleh dilaras saiz, ambil waktu terus dari JAKIM. */
 public class SdWidget extends AppWidgetProvider {
-  static final String[] KEYS = {"fajr", "syuruk", "dhuhr", "asr", "maghrib", "isha"};
-  static final String[] NAMES = {"Subuh", "Syuruk", "Zuhur", "Asar", "Maghrib", "Isyak"};
-  static final int[] IDN = {R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4, R.id.n5};
-  static final int[] IDT = {R.id.t0, R.id.t1, R.id.t2, R.id.t3, R.id.t4, R.id.t5};
-  static final int[] IDC = {R.id.c0, R.id.c1, R.id.c2, R.id.c3, R.id.c4, R.id.c5};
+  static final String[] KEYS = {"imsak", "fajr", "syuruk", "dhuhr", "asr", "maghrib", "isha"};
+  static final String[] NAMES = {"Imsak", "Subuh", "Syuruk", "Zuhur", "Asar", "Maghrib", "Isyak"};
+  static final int[] IDN = {R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4, R.id.n5, R.id.n6};
+  static final int[] IDT = {R.id.t0, R.id.t1, R.id.t2, R.id.t3, R.id.t4, R.id.t5, R.id.t6};
+  static final int[] IDC = {R.id.c0, R.id.c1, R.id.c2, R.id.c3, R.id.c4, R.id.c5, R.id.c6};
 
   @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { refresh(c, goAsync()); }
   @Override public void onEnabled(Context c) { schedule(c); }
@@ -91,12 +91,12 @@ public class SdWidget extends AppWidgetProvider {
     JSONObject t = times(c, day);
     int cur = now.get(Calendar.HOUR_OF_DAY) * 3600 + now.get(Calendar.MINUTE) * 60;
     int next = -1;
-    for (int i = 0; i < 6; i++) { if (i == 1) continue; int s = secs(t.optString(KEYS[i], "")); if (s > cur) { next = i; break; } }
+    for (int i = 0; i < 7; i++) { if (i == 0 || i == 2) continue; int s = secs(t.optString(KEYS[i], "")); if (s > cur) { next = i; break; } }
     SharedPreferences sp = c.getSharedPreferences("sdw", 0);
     String hij = day.equals(sp.getString("hijriDay", "")) ? sp.getString("hijri", "") : "";
     RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.sd_widget);
     v.setTextViewText(R.id.date, df.format(now.getTime()) + (hij.length() > 0 ? "  ·  " + hij : ""));
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 7; i++) {
       String s = t.optString(KEYS[i], "--:--"); if (s.length() >= 5) s = s.substring(0, 5);
       v.setTextViewText(IDN[i], NAMES[i]); v.setTextViewText(IDT[i], s);
       boolean on = i == next;
