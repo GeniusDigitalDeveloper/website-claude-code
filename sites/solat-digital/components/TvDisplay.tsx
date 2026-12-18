@@ -151,6 +151,12 @@ export default function TvDisplay({ m, mid, azanLib, extra, slideImgs = {}, defs
   const clock = new Intl.DateTimeFormat("ms-MY", { timeZone: "Asia/Kuala_Lumpur", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).format(d);
   const date = new Intl.DateTimeFormat("ms-MY", { timeZone: "Asia/Kuala_Lumpur", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(d);
   const hijri = feat.hijri && times ? hijriText(klDay(d), klSec(d), secOf(times.maghrib), defs?.hijriMode ?? "jakim") : "";
+  // Aplikasi Android: beri zon dan tarikh Hijrah kepada widget skrin utama
+  useEffect(() => {
+    if (preview) return;
+    const dr = (window as unknown as { SdDroid?: { push: (z: string, h: string, d: string) => void } }).SdDroid;
+    dr?.push(zone, hijri, klDay(klNow()));
+  }, [preview, zone, hijri]);
   const mmss = (n: number) => `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
   const popDone = (() => { try { return !!popKey && !!localStorage.getItem(popKey); } catch { return false; } })();
   const memoSlides: SlideItem[] = (m.memos ?? []).filter((x) => x.on && x.body.trim()).map((x) => ({ id: "memo-" + x.id, kind: "umum", title: x.title, text: x.body, on: true }));
