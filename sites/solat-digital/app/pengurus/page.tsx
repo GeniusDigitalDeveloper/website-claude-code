@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { EmailAuthProvider, GoogleAuthProvider, createUserWithEmailAndPassword, reauthenticateWithCredential, sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, updatePassword, updateProfile, verifyBeforeUpdateEmail, type User } from "firebase/auth";
+import { EmailAuthProvider, GoogleAuthProvider, createUserWithEmailAndPassword, reauthenticateWithCredential, sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential, signOut, updatePassword, updateProfile, verifyBeforeUpdateEmail, type User } from "firebase/auth";
 import { onValue, ref as dbRef } from "firebase/database";
 import { addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, orderBy, query, setDoc, updateDoc } from "firebase/firestore";
 import { Bell, Building2, CheckCircle2, Copy, Download, Eye, Heart, ImagePlus, Info, LayoutDashboard, Layers, LogOut, Mail, Megaphone, MonitorPlay, Palette, Plus, Radio, Save, Settings, StickyNote, Trash2, User as UserIc, Wallpaper, Lock, Wifi } from "lucide-react";
@@ -32,6 +32,7 @@ import { RINGS, playRing, type Ring } from "@/lib/ringtone";
 import DateBadge from "@/components/DateBadge";
 import { chatSfx } from "@/lib/sfx";
 
+const AUTH_HOST = "solat-digital-my.firebaseapp.com", APP_ORIGIN = "https://solat-digital-my.web.app";
 /** Kod pembelian daripada pautan ?langgan=… disimpan sementara sehingga pengguna log masuk. */
 function purchaseCode(): string {
   try { const q = new URLSearchParams(location.search).get("langgan"); if (q) { localStorage.setItem("sd_buy", q.slice(0, 60)); history.replaceState(null, "", location.pathname); } return localStorage.getItem("sd_buy") ?? ""; } catch { return ""; }
@@ -77,7 +78,31 @@ function AuthForm() {
     } catch (x) { const cd = (x as { code?: string }).code; setErr(cd === "x-name" ? "Sila isi nama penuh pentadbir." : cd === "x-pw" ? "Kata laluan dan pengesahan tidak sama." : authMsg(x)); }
     setBusy(false);
   };
-  const google = async () => { setErr(""); try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (x) { const c = (x as { code?: string }).code ?? ""; if (!c.includes("popup-closed") && !c.includes("cancelled")) setErr(c.includes("operation-not-allowed") ? "Log masuk Google belum diaktifkan oleh pentadbir sistem." : authMsg(x)); } };
+  // Log masuk Google: Chrome Android menyekat storan merentas domain (web.app -> firebaseapp.com), jadi log masuk dibuat
+  // di domain auth sendiri, kemudian token Google diserahkan semula ke web.app dan dipakai di sini.
+  useEffect(() => {
+    const m = location.hash.match(/gcred=([^&]+)/);
+    if (m) { history.replaceState(null, "", location.pathname + location.search); setBusy(true); signInWithCredential(auth, GoogleAuthProvider.credential(decodeURIComponent(m[1]))).catch(() => setErr("Log masuk Google tidak berjaya. Sila cuba sekali lagi.")).finally(() => setBusy(false)); return; }
+    if (location.hostname !== AUTH_HOST) return;
+    const g = new URLSearchParams(location.search).get("gsign");
+    if (!g) return;
+    setBusy(true);
+    (async () => {
+      try {
+        const r = await getRedirectResult(auth);
+        const c = r ? GoogleAuthProvider.credentialFromResult(r) : null;
+        if (r) await signOut(auth);
+        if (c?.idToken) { location.replace(`${APP_ORIGIN}/pengurus/#gcred=${encodeURIComponent(c.idToken)}`); return; }
+        if (g === "1") { history.replaceState(null, "", location.pathname + "?gsign=2"); await signInWithRedirect(auth, new GoogleAuthProvider()); return; }
+        location.replace(`${APP_ORIGIN}/pengurus/`); // dibatalkan
+      } catch (x) { setErr(authMsg(x)); setBusy(false); }
+    })();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const google = async () => {
+    setErr("");
+    if ("SdDroid" in window) return setErr("Google tidak membenarkan log masuk Google di dalam aplikasi. Sila log masuk dengan emel dan kata laluan.");
+    if (location.hostname !== AUTH_HOST && location.hostname !== "localhost") { location.href = `https://${AUTH_HOST}/pengurus/?gsign=1`; return; }
+    try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (x) { const c = (x as { code?: string }).code ?? ""; if (!c.includes("popup-closed") && !c.includes("cancelled")) setErr(c.includes("operation-not-allowed") ? "Log masuk Google belum diaktifkan oleh pentadbir sistem." : authMsg(x)); } };
   const reset = async () => { if (!f.email) return setErr("Isi emel dahulu."); try { await sendPasswordResetEmail(auth, f.email.trim()); setInfo("Pautan tetapan semula kata laluan telah dihantar ke emel anda."); } catch (x) { setErr(authMsg(x)); } };
   const Fld = ({ id, label, icon, children }: { id: string; label: string; icon: React.ReactNode; children: React.ReactNode }) => (<div><L id={id}>{label}</L><div className="relative"><span className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-sub">{icon}</span>{children}</div></div>);
   return (
