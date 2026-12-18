@@ -1,9 +1,10 @@
 "use client";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { collection, doc, onSnapshot, orderBy, query } from "firebase/firestore";
 import TvDisplay from "@/components/TvDisplay";
-import { db } from "@/lib/firebase";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth, db } from "@/lib/firebase";
 import { DEMO_TV, type TvDoc } from "@/lib/types";
 import { useDefaults } from "@/lib/useDefaults";
 import { useAzanLibrary } from "@/lib/useAzan";
@@ -14,6 +15,12 @@ function Inner() {
   const [mid, setMid] = useState(q);
   const [booted, setBooted] = useState(false); const [loaded, setLoaded] = useState(false);
   useEffect(() => { try { if (q) localStorage.setItem("sd_last_m", q); else { const l = localStorage.getItem("sd_last_m"); if (l) setMid(l); } } catch {} setBooted(true); }, [q]);
+  const triedAuth = useRef(false);
+  // Aplikasi TV (exe/Android) dibuka tanpa pautan ?m=: jika pengurus sudah log masuk pada peranti ini, terus papar masjidnya
+  useEffect(() => {
+    if (q || mid || triedAuth.current) return;
+    return onAuthStateChanged(auth, (u) => { if (u && !u.isAnonymous && !triedAuth.current) { triedAuth.current = true; try { localStorage.setItem("sd_last_m", u.uid); } catch {} setMid(u.uid); } });
+  }, [q, mid]);
   const [cfg, setCfg] = useState<TvDoc>(DEMO_TV);
   const [extra, setExtra] = useState<string[]>([]);
   const [slideImgs, setSlideImgs] = useState<Record<string, string>>({});
