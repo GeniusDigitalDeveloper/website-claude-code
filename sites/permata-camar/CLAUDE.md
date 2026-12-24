@@ -181,7 +181,7 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 - Admin > Komen Awam: kotak kuning "Komen baharu menunggu semakan" (+ lencana nav #komenBadge): Papar di Laman / Simpan, Jangan Papar / Padam.
   Diterima -> userComments {id,name,comment,date,show,fromInq}. Suis hijau Dipaparkan/Disembunyikan setiap komen (fastSaveKey userComments, terus).
 - 2 komen lama ("Hj. Ahmad Razali", "Siti Aminah", Ogos 2026) = CONTOH TEMPLAT dalam kod admin, bukan pelanggan sebenar. Tiada medan show
-  -> DISEMBUNYIKAN. Jangan paparkan sebagai komen sebenar; cadang ustaz padam.
+  -> DIPADAM 2026-12-24 atas arahan ustaz (kod lalai admin = [], appData/userComments dibuang; sandaran backup/userComments-20261224.json).
 
 ## Thumbnail Google & banner laman (2026-12-24, arahan ustaz)
 - Gambar dron kompleks (Drive ustaz, 8000x4500, EXIF/GPS DIBUANG) dicerahkan + nada emas, logo strok putih, khat Jawi PUTIH, nama Lora emas.
