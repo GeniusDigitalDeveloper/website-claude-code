@@ -1,4 +1,19 @@
 {
+ "banner-laman-1920.jpg": {
+  "url": "/_blob/f6ce57aea1b5c8300e6fef36343e8261",
+  "name": "Banner-PermataCamar-1920x1080.png",
+  "size": "1920×1080"
+ },
+ "thumb-google-16x9.jpg": {
+  "url": "/_blob/cb9d13386ef488d5e057e1e526933112",
+  "name": "Thumbnail-Google-PermataCamar-16x9.jpg",
+  "size": "1200×675"
+ },
+ "thumb-google-1x1.jpg": {
+  "url": "/_blob/7d78ac27219e3c9d3c8579f7c7368d28",
+  "name": "Thumbnail-Google-PermataCamar-1x1.jpg",
+  "size": "1200×1200"
+ },
  "poster-fpx-aktif.jpg": {
   "url": "/_blob/80b5262e2a910b93891dd3261327bead",
   "name": "Poster-FPX-Aktif-PermataCamar-1x1.png",

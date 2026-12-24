@@ -143,6 +143,9 @@ def fill(s, top=''):
 
 def meta(s, url, title, desc, image=None, otype='website', ld=None):
     t, d = esc(title), esc(desc)
+    if url != SITE + '/':
+        # Nod WebPage (gambar utama laman utama) hanya untuk laman utama; halaman lain guna gambar sendiri
+        s = re.sub(r'\{"@type": "WebPage", "@id": "https://permatacamar\.org/#webpage".*?"image": \[[^\]]*\]\}, ', '', s, count=1)
     s = re.sub(r'<title>.*?</title>', '<title>%s</title>' % t, s, count=1, flags=re.S)
     s = re.sub(r'(<meta name="description" content=")[^"]*', r'\g<1>' + d.replace('\\', '\\\\'), s, count=1)
     for k in ('og:title', 'twitter:title'):
@@ -153,6 +156,7 @@ def meta(s, url, title, desc, image=None, otype='website', ld=None):
     s = rep(s, '<meta property="og:url" content="https://permatacamar.org/">', '<meta property="og:url" content="%s">' % esc(url))
     s = rep(s, '<meta property="og:type" content="website">', '<meta property="og:type" content="%s">' % otype)
     if image:
+        s = re.sub(r'(<link rel="image_src" href=")[^"]*', r'\g<1>' + esc(image), s, count=1)
         for k in ('og:image', 'og:image:secure_url', 'twitter:image'):
             s = re.sub(r'(<meta (?:property|name)="%s" content=")[^"]*' % re.escape(k), r'\g<1>' + esc(image), s, count=1)
         s = re.sub(r'\s*<meta property="og:image:(?:type|width|height)" content="[^"]*">', '', s)
@@ -204,11 +208,13 @@ spa = rep(fill(base), '<link rel="canonical" href="https://permatacamar.org/">',
           '<script>(function(){var p=(location.pathname.replace(/\\/+$/,"")||"/"),ok=/^\\/(berita(\\/[\\w-]+)?|galeri)$/.test(p),l=document.createElement("link");'
           'l.rel="canonical";l.href="https://permatacamar.org"+(ok?p:"/");document.head.appendChild(l);'
           'var u=document.querySelector(\'meta[property="og:url"]\');if(u)u.setAttribute("content",l.href);})();</script>')
+spa = re.sub(r'\{"@type": "WebPage", "@id": "https://permatacamar\.org/#webpage".*?"image": \[[^\]]*\]\}, ', '', spa, count=1)
 write('spa.html', spa)
 
 # 4b) berita yang belum dijana (ditambah selepas deploy terakhir): /berita/** -> berita-baru.html
 #     Arahan ustaz: link berita JANGAN papar thumbnail laman web; jika tiada gambar berita, biar tiada gambar.
 nb = re.sub(r'\s*<meta (?:property|name)="(?:og:image[^"]*|twitter:image)" content="[^"]*">', '', spa)
+nb = re.sub(r'\s*<link rel="image_src"[^>]*>', '', nb)
 nb = re.sub(r'<title>.*?</title>', '<title>Berita | %s</title>' % ORG, nb, count=1, flags=re.S)
 nb = re.sub(r'\s*<link rel="(?:icon|apple-touch-icon)"[^>]*>', '', nb)   # WhatsApp guna ikon sebagai ganti gambar: buang
 nb = re.sub(r'\s*"logo":\s*"[^"]*",?', '', nb)
@@ -216,7 +222,7 @@ for k in ('og:title', 'twitter:title'):
     nb = re.sub(r'(<meta (?:property|name)="%s" content=")[^"]*' % k, r'\g<1>Berita | Permata Camar', nb, count=1)
 nb = nb.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">', 1)
 nb = nb.replace('<meta name="twitter:card" content="summary_large_image">', '<meta name="twitter:card" content="summary">', 1)
-assert 'og:image' not in nb and 'twitter:image' not in nb
+assert 'og:image' not in nb and 'twitter:image' not in nb and 'image_src' not in nb
 write('berita-baru.html', nb)
 
 # 5) laman utama: pautan berita + galeri untuk robot

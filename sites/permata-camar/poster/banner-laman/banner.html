@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@700&family=Poppins:wght@600;700&display=block" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{width:100vw;height:100vh;overflow:hidden;background:#1a0004}
+.bg{position:absolute;inset:0;background:url(bg.jpg) center/cover;transform:scale(1.04)}
+/* cahaya: matahari keemasan dari atas kanan + vignet maroon */
+.sun{position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 88% 4%,rgba(255,214,120,.7),rgba(255,180,80,.25) 40%,transparent 70%);mix-blend-mode:screen}
+.leak{position:absolute;inset:0;background:radial-gradient(ellipse 45% 40% at 6% 100%,rgba(255,170,90,.30),transparent 70%);mix-blend-mode:screen}
+.veil{position:absolute;inset:0;background:radial-gradient(ellipse 58% 62% at 50% 52%,rgba(40,0,6,.82) 0%,rgba(55,0,8,.62) 45%,rgba(30,0,4,.18) 78%,rgba(20,0,3,.42) 100%)}
+.edge{position:absolute;inset:0;box-shadow:inset 0 0 18vmin rgba(10,0,2,.65)}
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2.2vmin;padding:4vmin}
+.logo{width:30vmin;height:auto;filter:drop-shadow(0 1.4vmin 2.6vmin rgba(0,0,0,.55)) drop-shadow(0 0 3vmin rgba(255,215,130,.35))}
+.khat{width:min(78vw,96vmin);height:auto;filter:drop-shadow(0 .5vmin .9vmin rgba(0,0,0,.6)) drop-shadow(0 0 2.4vmin rgba(255,206,110,.55))}
+.rule{display:flex;align-items:center;gap:2vmin;color:#f3d27a;font:700 2.3vmin/1 Poppins,sans-serif;letter-spacing:.55em;text-transform:uppercase;text-shadow:0 .3vmin .8vmin rgba(0,0,0,.6);padding-left:.55em}
+.rule::before,.rule::after{content:"";width:8vmin;height:.25vmin;background:linear-gradient(90deg,transparent,#f3d27a)}
+.rule::after{background:linear-gradient(90deg,#f3d27a,transparent)}
+.name{font:700 7.6vmin/1.02 Lora,serif;color:#fff;letter-spacing:.02em;text-shadow:0 .5vmin 1.6vmin rgba(0,0,0,.65)}
+.name b{display:block;font-size:1.18em;background:linear-gradient(180deg,#fff8d8 0%,#f7d77c 45%,#e0ad45 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .5vmin 1vmin rgba(0,0,0,.6))}
+.loc{margin-top:.6vmin;color:#fff;font:600 2.5vmin/1 Poppins,sans-serif;letter-spacing:.12em;opacity:.95;text-shadow:0 .3vmin .8vmin rgba(0,0,0,.7)}
+</style></head><body>
+<div class="bg"></div><div class="sun"></div><div class="leak"></div><div class="veil"></div><div class="edge"></div>
+<div class="wrap">
+  <img class="logo" src="logo.png" alt="">
+  <img class="khat" src="khat-putih.png" alt="">
+  <div class="rule">Laman Rasmi</div>
+  <div class="name">Kompleks Anak Yatim<b>Permata Camar</b></div>
+  <div class="loc">KUANTAN · PAHANG DARUL MAKMUR</div>
+</div></body></html>

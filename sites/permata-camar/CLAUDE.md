@@ -182,3 +182,12 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
   Diterima -> userComments {id,name,comment,date,show,fromInq}. Suis hijau Dipaparkan/Disembunyikan setiap komen (fastSaveKey userComments, terus).
 - 2 komen lama ("Hj. Ahmad Razali", "Siti Aminah", Ogos 2026) = CONTOH TEMPLAT dalam kod admin, bukan pelanggan sebenar. Tiada medan show
   -> DISEMBUNYIKAN. Jangan paparkan sebagai komen sebenar; cadang ustaz padam.
+
+## Thumbnail Google & banner laman (2026-12-24, arahan ustaz)
+- Gambar dron kompleks (Drive ustaz, 8000x4500, EXIF/GPS DIBUANG) dicerahkan + nada emas, logo strok putih, khat Jawi PUTIH, nama Lora emas.
+  Sumber reka letak: poster/banner-laman/banner.html (latar bg.jpg tidak disimpan dalam git; render semula dari gambar asal jika perlu).
+- hosting/public/og/permata-camar-16x9.jpg (1200x675) = og:image, twitter:image, image_src laman utama.
+  JSON-LD laman utama: NGO.image = 16x9/4x3/1x1 + nod WebPage (#webpage) primaryImageOfPage. build_seo.py buang nod WebPage
+  dari halaman berita/galeri/spa supaya halaman itu guna gambar sendiri.
+- Banner 1920x1080: poster/banner-laman/Banner-PermataCamar-1920x1080.png (buku preview: Muat turun).
+- Google kemas kini thumbnail ikut jadual sendiri; boleh minta cepat melalui Search Console > Pemeriksaan URL > Minta Pengindeksan.
