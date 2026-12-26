@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, orderBy, query, setDoc, updateDoc } from "firebase/firestore";
 import { onValue, ref } from "firebase/database";
-import { Bell, Building2, Copy, Download, LayoutDashboard, LogOut, MapPin, Megaphone, Music, Pencil, Plus, Radio, Search, Settings, ShieldCheck, Trash2, Users } from "lucide-react";
+import { Bell, Bot, Building2, Copy, Download, LayoutDashboard, LogOut, MapPin, Megaphone, Music, Pencil, Plus, Radio, Search, Settings, ShieldCheck, Trash2, Users } from "lucide-react";
 import { auth, db, rtdb } from "@/lib/firebase";
 import { ZONES } from "@/lib/zones";
 import { ARABIC_FONTS, FONTS, KIND_LABEL, PRAYER_OPTS, uid, type AzanDoc, type ChatMeta, type CustomFont, type Defaults, type PanelSettings, type Registry, type SlideItem, type TvDoc, type TvSettings } from "@/lib/types";
@@ -21,9 +21,12 @@ import VideoAdder from "@/components/VideoAdder";
 import { deleteVideo } from "@/lib/media";
 import { chatSfx } from "@/lib/sfx";
 import { useDefaults } from "@/lib/useDefaults";
+import { useAzanLibrary } from "@/lib/useAzan";
+import { isMainOwner, useAgentSync } from "@/lib/agentFeed";
+import AgentApiPanel from "@/components/AgentApiPanel";
 
 type Row = Registry & { id: string; plan: "demo" | "full" };
-type Sec = "dash" | "negeri" | "senarai" | "live" | "notif" | "hadis" | "latar" | "azan" | "sumbangan" | "jualan" | "tetapan" | "profil";
+type Sec = "dash" | "negeri" | "senarai" | "live" | "notif" | "hadis" | "latar" | "azan" | "sumbangan" | "jualan" | "tetapan" | "profil" | "agent";
 const L = ({ id, children }: { id: string; children: React.ReactNode }) => <label htmlFor={id} className="lbl">{children}</label>;
 const Stat = ({ icon, label, v }: { icon: React.ReactNode; label: string; v: number | string }) => <div className="card"><div className="flex items-center gap-2 text-sm text-sub">{icon}{label}</div><div className="mt-2 text-3xl font-extrabold tabular-nums">{v}</div></div>;
 const Switch = ({ on, set, label }: { on: boolean; set: (v: boolean) => void; label: string }) => <div className="flex items-center justify-between gap-3 rounded-xl bg-muted p-3"><span className="font-semibold">{label}</span><button type="button" className="switch" role="switch" aria-checked={on} aria-label={label} onClick={() => set(!on)} /></div>;
@@ -251,6 +254,7 @@ function Dashboard() {
     const u4 = onSnapshot(collection(db, "chats"), (s) => { const m = Object.fromEntries(s.docs.map((d) => [d.id, d.data() as ChatMeta])); setMetas(m); const un = Object.values(m).reduce((n, x) => n + (x.unreadOwner || 0), 0); if (un > prevUn.current) { const top = Object.entries(m).filter(([, x]) => x.lastFrom === "masjid").sort((a, b) => b[1].lastAt - a[1].lastAt)[0]; if (top && !(st.current.sec === "notif" && st.current.openId === top[0])) { setNt({ id: top[0], name: top[1].name }); chatSfx("recv"); } } prevUn.current = un; }, () => {});
     const t = setInterval(() => setNow(Date.now()), 30000); return () => { u1(); u2(); u3(); u4(); clearInterval(t); };
   }, []);
+  const azanLib = useAzanLibrary(); const mainOwner = isMainOwner(auth.currentUser); const agentCfg = useAgentSync(auth.currentUser, tv, reg, azanLib);
   const rows: Row[] = useMemo(() => Object.entries(reg).map(([id, r]) => ({ ...r, id, plan: tv[id]?.plan ?? "demo" })), [reg, tv]);
   const online = (id: string) => pres[id] && now - pres[id].t < 180000;
   const shown = rows.filter((r) => `${r.name} ${r.state} ${r.email} ${r.zone} ${r.city} ${r.managerName}`.toLowerCase().includes(q.toLowerCase()));
@@ -262,9 +266,9 @@ function Dashboard() {
     { title: "Utama", items: [{ id: "dash", label: "Dashboard", icon: <LayoutDashboard size={19} /> }] },
     { title: "Pengurusan masjid", items: [{ id: "negeri", label: "Mengikut negeri", icon: <MapPin size={19} /> }, { id: "senarai", label: "Senarai masjid", icon: <Building2 size={19} /> }, { id: "live", label: "Siaran Kuliah (Live)", icon: <Radio size={19} /> }, { id: "notif", label: "Notifikasi", icon: <Bell size={19} />, badge: unread }] },
     { title: "Kandungan sistem", items: [{ id: "hadis", label: "Pustaka Hadis & Kategori", icon: <Megaphone size={19} /> }, { id: "latar", label: "Latar Belakang (Pilihan Pantas)", icon: <Radio size={19} /> }, { id: "azan", label: "Perpustakaan azan", icon: <Music size={19} /> }] },
-    { title: "Konfigurasi", items: [{ id: "tetapan", label: "Tetapan sistem dan font", icon: <Settings size={19} /> }, { id: "jualan", label: "Pautan Jualan (Auto Aktif)", icon: <Copy size={19} /> }, { id: "sumbangan", label: "Sumbangan", icon: <Users size={19} /> }, { id: "profil", label: "Profil Owner", icon: <ShieldCheck size={19} /> }] },
+    { title: "Konfigurasi", items: [{ id: "tetapan", label: "Tetapan sistem dan font", icon: <Settings size={19} /> }, { id: "jualan", label: "Pautan Jualan (Auto Aktif)", icon: <Copy size={19} /> }, { id: "sumbangan", label: "Sumbangan", icon: <Users size={19} /> }, { id: "profil", label: "Profil Owner", icon: <ShieldCheck size={19} /> }, ...(mainOwner ? [{ id: "agent", label: "TV Solat AI Office (API)", icon: <Bot size={19} /> }] : [])] },
   ];
-  const titles: Record<Sec, string> = { dash: "Dashboard Owner", negeri: "Mengikut negeri dan daerah", senarai: "Senarai masjid", live: "Siaran Kuliah (Live)", notif: "Notifikasi", hadis: "Pustaka Hadis & Kategori", latar: "Latar Belakang (Pilihan Pantas)", azan: "Perpustakaan azan", sumbangan: "Sumbangan", jualan: "Pautan Jualan (Auto Aktif)", tetapan: "Tetapan sistem dan font", profil: "Profil Owner" };
+  const titles: Record<Sec, string> = { dash: "Dashboard Owner", negeri: "Mengikut negeri dan daerah", senarai: "Senarai masjid", live: "Siaran Kuliah (Live)", notif: "Notifikasi", hadis: "Pustaka Hadis & Kategori", latar: "Latar Belakang (Pilihan Pantas)", azan: "Perpustakaan azan", sumbangan: "Sumbangan", jualan: "Pautan Jualan (Auto Aktif)", tetapan: "Tetapan sistem dan font", agent: "TV Solat untuk AI Office (API)", profil: "Profil Owner" };
   const stRows = (st: string) => rows.filter((r) => r.state === st);
   const zones = ZONES.filter((z) => z[1] === selSt);
   return (
@@ -305,6 +309,7 @@ function Dashboard() {
           {sec === "latar" && <QuickBgEditor />}
           {sec === "sumbangan" && <DonationEditor />}
           {sec === "jualan" && <SalesLink />}
+          {sec === "agent" && mainOwner && <AgentApiPanel cfg={agentCfg} tv={tv} reg={reg} lib={azanLib} flash={flash} />}
           {sec === "notif" && <Notif rows={rows} sel={openId} setSel={setOpenId} />}
           {sec === "azan" && <AzanManager />}
           {sec === "tetapan" && (<><div className="flex gap-1 rounded-full bg-muted p-1 w-fit" role="tablist">{([["tv", "TV"], ["panel", "Panel Admin Masjid"]] as const).map(([k, lb]) => <button key={k} type="button" role="tab" aria-selected={sub === k} className={`rounded-full px-4 py-1.5 text-sm font-bold ${sub === k ? "bg-card shadow" : "text-sub"}`} onClick={() => setSub(k)}>{lb}</button>)}</div><Tetapan rows={rows} sub={sub} /></>)}

@@ -36,6 +36,8 @@ service cloud.firestore {
     // Penanda admin besar: hanya boleh disemak oleh tuan akaun; tiada tulis dari klien.
     // Kod pengaktifan pembelian (rahsia, Owner sahaja). Pelanggan aktifkan akaun dengan kod daripada pautan selepas bayar.
     match /secret/{d} { allow read, write: if isSuper(); }
+    // API TV Solat untuk AI Office: hanya Owner utama (izzulmedia01@gmail.com)
+    match /agentCfg/{d} { allow read, write: if signedIn() && request.auth.uid == 'oNAY7mTUkyTRMUSE4TWNU5qqflr1' && isSuper(); }
     match /activations/{u} {
       allow read: if me(u) || isSuper();
       allow create: if me(u) && request.resource.data.keys().hasOnly(['code', 'at'])

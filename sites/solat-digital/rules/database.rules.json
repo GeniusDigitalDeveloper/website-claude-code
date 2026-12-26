@@ -7,8 +7,18 @@
       "$mid": {
         ".write": "$mid.length <= 40",
         ".validate": "newData.hasChildren(['t'])",
-        "t": { ".validate": "newData.isNumber() && newData.val() == now" },
-        "$other": { ".validate": false }
+        "t": {
+          ".validate": "newData.isNumber() && newData.val() == now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "agentApi": {
+      "$key": {
+        ".read": "$key.length >= 28",
+        ".write": "auth != null && auth.uid === 'oNAY7mTUkyTRMUSE4TWNU5qqflr1'"
       }
     }
   }

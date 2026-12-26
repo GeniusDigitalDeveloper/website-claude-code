@@ -27,6 +27,8 @@ import { ensureArabicFont } from "@/lib/arabicFont";
 import { useDefaults } from "@/lib/useDefaults";
 import { authMsg, useUser } from "@/lib/useUser";
 import { useAzanLibrary } from "@/lib/useAzan";
+import { useAgentSync } from "@/lib/agentFeed";
+import type { Registry } from "@/lib/types";
 import { usePwaInstall } from "@/lib/usePwa";
 import { RINGS, playRing, type Ring } from "@/lib/ringtone";
 import DateBadge from "@/components/DateBadge";
@@ -158,7 +160,9 @@ function Panel({ uidv, user }: { uidv: string; user: User }) {
   useEffect(() => onSnapshot(doc(db, "config", "donation"), (s) => setDon((s.data() as Don) ?? null), () => {}), []);
   useEffect(() => { let ok = true; (async () => { try { const z = tvRef.current?.zone || (await detectZone()); const t = await loadTimes(z); if (ok) setTimes(t); } catch {} })(); return () => { ok = false; }; }, [tv?.zone]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { secRef.current = sec; if (sec === "notif") setNtoast(false); }, [sec]);
-  const lib = useAzanLibrary(); const pwa = usePwaInstall(); const file = useRef<HTMLInputElement>(null);
+  const lib = useAzanLibrary(); const pwa = usePwaInstall();
+  // API AI Office (Owner utama sahaja): kemas kini serta-merta bila tetapan diubah
+  useAgentSync(auth.currentUser, tv ? { [uidv]: tv } : {}, profile ? { [uidv]: profile as unknown as Registry } : {}, lib); const file = useRef<HTMLInputElement>(null);
   const { raw, eff } = useDefaults(uidv); const pf = { styleEditor: true, slides: true, announcements: true, images: true, theme: true, ...(eff.panel ?? {}) };
   useEffect(() => {
     const u1 = onSnapshot(doc(db, "tv", uidv), (s) => { const d = s.data() as TvDoc | undefined; if (d) { setNoDoc(false); setTv(d); setDraft((x) => x ?? d); try { localStorage.setItem("sd_last_m", uidv); } catch {} } else setNoDoc(true); });
