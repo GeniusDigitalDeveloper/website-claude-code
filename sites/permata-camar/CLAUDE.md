@@ -196,4 +196,5 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 - TIADA anak panah kiri/kanan (ustaz: susah). Klik gambar (atau butang "Alih") = pilih; klik gambar/tempat lain = banner masuk ke nombor itu,
   yang lain beranjak. Batal: klik gambar sama, butang Batal, bar bawah (#bnBar), Esc, atau tukar tab.
 - Kod: bannerTap / bannerCancel / bannerPicking (admin.html). Simpan guna fastSaveKey('heroSlides'). pcBusy menahan muat semula semasa memilih.
-- Album Video masih guna anak panah (vaMove); belum diminta tukar.
+- Album Video sama (2026-12-26): butang "Alih" = pilih (klik video kekal untuk main), klik kad lain = letak. Kod vaTap / vaCancel / vaPicking / vaMark;
+  semasa memilih hanya kelas CSS ditukar (.va-ov) supaya iframe video tidak dimuat semula. vaMove dibuang.

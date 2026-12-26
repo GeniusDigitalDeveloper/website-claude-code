@@ -254,6 +254,14 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
 .bn-pic:hover .bn-tip,.bn-pic:focus-visible .bn-tip,.bn-sel .bn-tip,.bn-target .bn-tip{opacity:1}
 .bn-card{position:relative}
 .bn-act{min-height:34px}
+.va-ov{position:absolute;inset:0;margin:0!important;z-index:5;display:none;border-radius:inherit;background:rgba(28,25,23,.35);cursor:pointer;width:100%}
+.va-ov .bn-tip{bottom:auto;top:50%;transform:translate(-50%,-50%)}
+.bn-target .va-ov,.bn-sel .va-ov{display:block}
+.bn-sel .va-ov{background:rgba(212,175,55,.12)}
+.va-ov .bn-no{left:auto;right:1.35rem;top:1.35rem}
+.bn-target .va-ov:hover{background:rgba(28,25,23,.12)}
+@media (max-width:639px){.va-ov .bn-tip{white-space:normal;width:calc(100% - 16px);padding:.45rem .5rem;font-size:.74rem;line-height:1.25}.va-row{flex-wrap:wrap}.va-row select{flex:1 0 100%}.va-row button:first-of-type{flex:1}}
+.va-ov:focus-visible{outline:3px solid #d4af37;outline-offset:-3px}
 .bn-card.bn-sel{border-color:#d4af37;box-shadow:0 0 0 4px #d4af37}
 .bn-sel .bn-tip{background:#d4af37;color:#2d0005}
 .bn-target .bn-pic img{opacity:.6;transition:opacity .2s}
@@ -269,7 +277,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
 <body class="text-stone-800 font-sans antialiased min-h-screen">
 
     <!-- Bar susun banner -->
-    <div id="bnBar" role="status"><span id="bnBarTxt"></span><button type="button" onclick="bannerCancel()">Batal</button></div>
+    <div id="bnBar" role="status"><span id="bnBarTxt"></span><button type="button" onclick="bannerCancel(); vaCancel()">Batal</button></div>
 
     <!-- LOG MASUK -->
     <div id="loginGateOverlay" class="fixed inset-0 z-[200] grid lg:grid-cols-2 bg-[#f6f3ee] overflow-y-auto">
@@ -644,6 +652,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                                 <div class="md:col-span-2"><button onclick="addVideoAlbum()" class="btn btn-success w-full"><i class="fa-solid fa-plus"></i> Tambah</button></div>
                             </div>
                             <p class="text-[11px] text-stone-400">Saiz bingkai sama dengan bingkai gambar album. Video melintang (YouTube) muat dalam bingkai; video menegak (TikTok, Shorts, Reels) sama tinggi dengan bingkai dan lebarnya mengikut nisbah. Untuk TikTok gunakan pautan penuh (tiktok.com/@nama/video/...) atau kod embed.</p>
+                            <p class="bn-help"><i class="fa-solid fa-up-down-left-right"></i> <span><b>Ubah susunan:</b> tekan Alih pada video, kemudian klik tempat baharu. Terus disimpan.</span></p>
                             <div id="adminVideoAlbum" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4"></div>
                         </div>
                     </div>
@@ -1217,6 +1226,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         };
         window.switchTab = function(tabId) {
             if (window.bannerPicking && window.bannerPicking()) window.bannerCancel();
+            if (window.vaPicking && window.vaPicking()) window.vaCancel();
             qsa('.tab-panel').forEach(p => p.classList.add('hidden'));
             qsa('#adminNav .nav-item').forEach(b => b.classList.remove('active'));
             const panel = $(`panel-${tabId}`);
@@ -1483,7 +1493,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                     </div>
                 </div>`; }).join('')
                 : '<p class="col-span-full text-center text-stone-400 py-10">Belum ada banner. Muat naik gambar di atas.</p>';
-            $('bnBar').classList.toggle('on', on);
+            if (on || !window.vaPicking()) $('bnBar').classList.toggle('on', on);
             if (on) $('bnBarTxt').textContent = `Banner #${bnPick.idx + 1} dipilih. Klik tempat baharu.`;
         };
         window.bannerPicking = () => !!bnPick;
@@ -1693,18 +1703,64 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             if ($('videoBadge')) $('videoBadge').textContent = list.length;
             $('adminVideoAlbum').innerHTML = list.length ? list.map((v, i) => {
                 const info = window.videoInfo(v.url || v.videoSrc, v.shape);
-                return `<div class="rounded-2xl border border-stone-200 bg-white p-3 space-y-2">
+                return `<div class="bn-card va-card rounded-2xl border border-stone-200 bg-white p-3 space-y-2">
                     <div class="vid-frame">${info ? `<span class="vid-badge">${esc(info.p)}</span><div class="vid-in">${window.videoMediaHtml(info, v.title)}</div>` : '<div class="absolute inset-0 grid place-items-center text-xs text-stone-400 text-center p-3">Pautan tidak dikenali</div>'}</div>
                     <input type="text" value="${esc(v.title || '')}" placeholder="Tajuk" onchange="vaEdit(${i},'title',this.value)" class="inp !py-1.5 !text-xs">
                     <input type="text" value="${esc(v.url || v.videoSrc || '')}" onchange="vaEdit(${i},'url',this.value)" class="inp !py-1.5 !text-[11px] font-mono">
-                    <div class="flex gap-1.5">
+                    <div class="va-row flex gap-1.5">
                         <select onchange="vaEdit(${i},'shape',this.value)" class="inp !py-1.5 !text-xs flex-1"><option value="" ${!v.shape ? 'selected' : ''}>Auto</option><option value="landscape" ${v.shape === 'landscape' ? 'selected' : ''}>16:9</option><option value="portrait" ${v.shape === 'portrait' ? 'selected' : ''}>9:16</option></select>
-                        <button onclick="vaMove(${i},-1)" class="btn btn-soft btn-sm" aria-label="Alih ke kiri"><i class="fa-solid fa-arrow-left"></i></button>
-                        <button onclick="vaMove(${i},1)" class="btn btn-soft btn-sm" aria-label="Alih ke kanan"><i class="fa-solid fa-arrow-right"></i></button>
+                        <button type="button" id="vaPick${i}" onclick="vaTap(${i})" class="btn btn-soft btn-sm"${list.length < 2 ? ' disabled style="opacity:.4"' : ''} aria-label="Alih video ${i + 1}"><i class="fa-solid fa-up-down-left-right"></i> Alih</button>
                         <button onclick="vaDelete(${i})" class="btn btn-danger btn-sm" aria-label="Padam"><i class="fa-solid fa-trash"></i></button>
-                    </div></div>`;
+                    </div>
+                    <button type="button" class="va-ov" onclick="vaTap(${i})"><span class="bn-no">#${i + 1}</span><span class="bn-tip"></span></button></div>`;
             }).join('') : '<p class="col-span-full text-center text-stone-400 py-8">Belum ada video dalam album.</p>';
+            vaMark();
         };
+        // Susun video: butang Alih = pilih; klik kad lain = letak di nombor itu. Kelas sahaja ditukar semasa memilih supaya video tidak dimuat semula.
+        let vaPick = null, vaMoved = -1;
+        const vaKey = v => v && String(v.id || v.url || v.videoSrc || '');
+        function vaMark() {
+            const list = arr(window.appState.videoAlbum);
+            if (vaPick && vaKey(list[vaPick.idx]) !== vaPick.key) {
+                const k = list.findIndex(v => vaKey(v) === vaPick.key);
+                vaPick = k < 0 ? null : { idx: k, key: vaPick.key };
+            }
+            const on = !!vaPick;
+            qsa('#adminVideoAlbum .va-card').forEach((c, i) => {
+                const sel = on && vaPick.idx === i, ov = c.querySelector('.va-ov');
+                c.classList.toggle('bn-sel', sel);
+                c.classList.toggle('bn-target', on && !sel);
+                c.classList.toggle('bn-moved', !on && vaMoved === i);
+                ov.setAttribute('aria-label', sel ? `Video ${i + 1} dipilih. Klik untuk batal` : `Letak di tempat ${i + 1}`);
+                ov.querySelector('.bn-tip').innerHTML = sel ? '<i class="fa-solid fa-check"></i> Dipilih' : `<i class="fa-solid fa-location-dot"></i> Letak di sini (#${i + 1})`;
+            });
+            if (on) $('bnBarTxt').textContent = `Video #${vaPick.idx + 1} dipilih. Klik tempat baharu.`;
+            if (on || !window.bannerPicking()) $('bnBar').classList.toggle('on', on);
+        }
+        window.vaPicking = () => !!vaPick;
+        window.vaCancel = function() {
+            if (!vaPick) return;
+            const k = vaPick.idx; vaPick = null; vaMark();
+            const b = $('vaPick' + k); if (b) b.focus({ preventScroll: true });
+        };
+        window.vaTap = function(i) {
+            const l = vaList();
+            if (!vaPick) {
+                if (!l[i] || l.length < 2) return;
+                vaMoved = -1; vaPick = { idx: i, key: vaKey(l[i]) }; vaMark();
+                const o = qsa('#adminVideoAlbum .va-ov')[i]; if (o) o.focus({ preventScroll: true });
+                return;
+            }
+            const from = vaPick.idx;
+            if (i === from || !l[from] || !l[i]) return window.vaCancel();
+            l.splice(i, 0, l.splice(from, 1)[0]);
+            vaPick = null; vaMoved = i;
+            window.renderAdminVideoAlbum(); vaMark();
+            const b = $('vaPick' + i); if (b) b.focus({ preventScroll: true });
+            setTimeout(() => { if (vaMoved === i) { vaMoved = -1; qsa('#adminVideoAlbum .bn-moved').forEach(e => e.classList.remove('bn-moved')); } }, 2200);
+            vaSave(`Video dialih ke tempat #${i + 1} dan disimpan.`);
+        };
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && vaPick) window.vaCancel(); });
         window.addVideoAlbum = function() {
             const url = $('vaUrl').value.trim();
             if (!window.videoInfo(url, '')) return window.showNotification('Pautan atau kod embed tidak sah. Gunakan pautan https:// penuh.', 'warn');
@@ -1713,7 +1769,6 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             window.renderAdminVideoAlbum(); vaSave('Video ditambah dan terus dipaparkan di laman awam.');
         };
         window.vaEdit = function(i, k, v) { const it = vaList()[i]; if (!it) return; if (k === 'url') { if (!window.videoInfo(v, it.shape)) return window.showNotification('Pautan tidak sah.', 'warn'); it.url = v.trim(); delete it.videoSrc; } else it[k] = v; window.renderAdminVideoAlbum(); vaSave(); };
-        window.vaMove = function(i, d) { const l = vaList(), j = i + d; if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; window.renderAdminVideoAlbum(); vaSave(); };
         window.vaDelete = function(i) { if (!confirm('Padam video ini daripada album?')) return; vaList().splice(i, 1); window.renderAdminVideoAlbum(); vaSave('Video dipadam daripada album.'); };
 
         /* ---------- Alumni ---------- */
@@ -3303,7 +3358,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
     hook(); setTimeout(hook, 1500); setTimeout(hook, 5000);
     window.pcBusy = function () {
         var a = document.activeElement;
-        return dirty || !!(window.bannerPicking && window.bannerPicking()) || !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'file') || !!(a && a.isContentEditable);
+        return dirty || !!(window.bannerPicking && window.bannerPicking()) || !!(window.vaPicking && window.vaPicking()) || !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'file') || !!(a && a.isContentEditable);
     };
     // Kekal di tab yang sama selepas muat semula
     var sw = window.switchTab;
