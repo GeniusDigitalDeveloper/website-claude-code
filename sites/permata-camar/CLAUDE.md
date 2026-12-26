@@ -191,3 +191,9 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
   dari halaman berita/galeri/spa supaya halaman itu guna gambar sendiri.
 - Banner 1920x1080: poster/banner-laman/Banner-PermataCamar-1920x1080.png (buku preview: Muat turun).
 - Google kemas kini thumbnail ikut jadual sendiri; boleh minta cepat melalui Search Console > Pemeriksaan URL > Minta Pengindeksan.
+
+## Admin > Banner Autoslide: susun dengan klik (2026-12-26, arahan ustaz)
+- TIADA anak panah kiri/kanan (ustaz: susah). Klik gambar (atau butang "Alih") = pilih; klik gambar/tempat lain = banner masuk ke nombor itu,
+  yang lain beranjak. Batal: klik gambar sama, butang Batal, bar bawah (#bnBar), Esc, atau tukar tab.
+- Kod: bannerTap / bannerCancel / bannerPicking (admin.html). Simpan guna fastSaveKey('heroSlides'). pcBusy menahan muat semula semasa memilih.
+- Album Video masih guna anak panah (vaMove); belum diminta tukar.
