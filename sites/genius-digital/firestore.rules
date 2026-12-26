@@ -2,7 +2,7 @@ rules_version = '2';
 // GENIUS DIGITAL (projek Firebase dikongsi) — rules Firestore gabungan:
 // Genius Digital (products) | Malaysia PDF Tools | Streamverse Gaming | CodeLab Developer | Invoice Digital (inv_) | Malaysia Image Tools (mit_)
 // Setiap aplikasi mengekalkan peraturan asalnya; fungsi bantu dinamakan semula dengan awalan (pdf/sv/cl).
-// Genius Digital memerlukan: gdIsAdmin(), koleksi genius_site, dan products guna gdIsAdmin() — JANGAN dipadam semasa mengemas kini rules app lain.
+// Genius Digital memerlukan: gdIsAdmin(), gdIsAgent(), gdCanEdit(), koleksi genius_site, genius_agent, genius_agent_log, dan products guna gdCanEdit() — JANGAN dipadam semasa mengemas kini rules app lain.
 // PENTING: fail ini ialah SATU-SATUNYA rules untuk projek. `firebase deploy --only firestore:rules` menggantikan
 // semua; sentiasa mulakan dari rules semasa projek (firebase_get_security_rules) sebelum mengubah.
 service cloud.firestore {
@@ -95,27 +95,27 @@ service cloud.firestore {
     match /products/{productId} {
 
       // Baca satu dokumen: produk awam, atau admin (termasuk hidden).
-      allow get: if gdIsAdmin() || resource.data.status in ['active', 'coming-soon', 'free', 'ended', 'soldout'];
+      allow get: if gdCanEdit() || resource.data.status in ['active', 'coming-soon', 'free', 'ended', 'soldout'];
 
       // Senarai/query: admin boleh semua. Orang awam MESTI query dengan
       //   where('status', 'in', ['active', 'coming-soon'])
-      allow list: if gdIsAdmin() || resource.data.status in ['active', 'coming-soon', 'free', 'ended', 'soldout'];
+      allow list: if gdCanEdit() || resource.data.status in ['active', 'coming-soon', 'free', 'ended', 'soldout'];
 
       // Cipta: admin sahaja, ID dokumen == slug, createdAt/updatedAt == masa pelayan.
-      allow create: if gdIsAdmin()
+      allow create: if gdCanEdit()
         && hasValidFields(request.resource.data, productId)
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
 
       // Kemas kini: admin sahaja, slug & createdAt tidak boleh diubah.
-      allow update: if gdIsAdmin()
+      allow update: if gdCanEdit()
         && hasValidFields(request.resource.data, productId)
         && request.resource.data.slug == resource.data.slug
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.updatedAt == request.time;
 
       // Padam: admin sahaja.
-      allow delete: if gdIsAdmin();
+      allow delete: if gdCanEdit();
     }
 
     // ---------- Genius Digital: pentadbir = 2 e-mel ini SAHAJA (ketetapan pemilik). Hanya untuk products & genius_site. ----------
@@ -125,16 +125,68 @@ service cloud.firestore {
         && request.auth.token.email.lower() in ['izzulmedia01@gmail.com', 'mediapc2026@gmail.com'];
     }
 
+    // ---------- Genius Digital: AGEN AI (API key) — tambahan. Hanya products & genius_site. ----------
+    // Agen = akaun Auth khas yang uid & e-melnya disimpan dalam genius_agent/config. Akses hanya jika:
+    // kunci diaktifkan (enabled), e-mel disahkan, dan log masuk SELEPAS kunci terakhir dijana (notBefore).
+    // Agen BUKAN admin: gdIsAdmin() tidak berubah, jadi agen tiada akses ke app lain atau ke genius_agent.
+    function gdAgentCfg() {
+      return get(/databases/$(database)/documents/genius_agent/config).data;
+    }
+    function gdIsAgent() {
+      return isSignedIn()
+        && request.auth.token.get('email_verified', false) == true
+        && gdAgentCfg().get('enabled', false) == true
+        && request.auth.uid == gdAgentCfg().get('uid', '')
+        && request.auth.token.get('email', '') == gdAgentCfg().get('email', '')
+        && (request.auth.token.get('auth_time', 0) + 1) * 1000 > gdAgentCfg().notBefore.toMillis();
+    }
+    // Boleh mengedit kandungan Genius Digital: admin ATAU agen yang aktif.
+    function gdCanEdit() {
+      return gdIsAdmin() || gdIsAgent();
+    }
+
     // ---------- Koleksi: genius_site (tetapan laman awam Genius Digital: logo, jenama, hubungan, teks) ----------
     match /genius_site/{docId} {
       allow read: if true;
-      allow write: if gdIsAdmin() && docId == 'main'
+      allow write: if gdCanEdit() && docId == 'main'
         && request.resource.data.keys().hasOnly(['logoURL', 'brandName', 'tagline', 'contact', 'texts', 'updatedAt'])
         && (!('logoURL' in request.resource.data) || isValidThumbnail(request.resource.data.logoURL))
         && (!('brandName' in request.resource.data) || (request.resource.data.brandName is string && request.resource.data.brandName.size() <= 60))
         && (!('tagline' in request.resource.data) || (request.resource.data.tagline is string && request.resource.data.tagline.size() <= 120))
         && (!('contact' in request.resource.data) || request.resource.data.contact is map)
         && (!('texts' in request.resource.data) || request.resource.data.texts is map);
+    }
+
+    // ---------- Genius Digital: konfigurasi kunci agen (admin sahaja; agen tidak boleh baca/ubah) ----------
+    // Dokumen dicipta oleh pemilik projek; panel admin hanya boleh aktif/matikan & jana kunci baharu.
+    function gdAgentKey(v) {
+      return v is string && v.matches('^gdk_[A-Za-z0-9]{40}$');
+    }
+    match /genius_agent/{docId} {
+      allow read: if gdIsAdmin();
+      allow update: if gdIsAdmin() && docId == 'config'
+        && request.resource.data.keys().hasOnly(['key', 'prevKey', 'email', 'uid', 'enabled', 'notBefore', 'updatedAt'])
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email
+        && gdAgentKey(request.resource.data.key)
+        && (request.resource.data.get('prevKey', '') == '' || gdAgentKey(request.resource.data.get('prevKey', '')))
+        && request.resource.data.enabled is bool
+        && request.resource.data.notBefore is timestamp
+        && (request.resource.data.notBefore == request.time || request.resource.data.notBefore == resource.data.notBefore)
+        && request.resource.data.updatedAt == request.time;
+      allow create, delete: if false;
+    }
+
+    // ---------- Genius Digital: log aktiviti agen (agen tulis, admin baca/padam) ----------
+    match /genius_agent_log/{logId} {
+      allow read, delete: if gdIsAdmin();
+      allow create: if gdIsAgent()
+        && request.resource.data.keys().hasOnly(['action', 'target', 'detail', 'at'])
+        && request.resource.data.action is string && request.resource.data.action.size() <= 40
+        && request.resource.data.target is string && request.resource.data.target.size() <= 160
+        && request.resource.data.detail is string && request.resource.data.detail.size() <= 600
+        && request.resource.data.at == request.time;
+      allow update: if false;
     }
 
 
@@ -407,9 +459,10 @@ service cloud.firestore {
       // Bacaan: pemilik (aktif) atau admin. Tulisan: ikut koleksi di bawah.
       match /{sub}/{id} {
         allow get, list: if (invOwner(uid) || isAdmin())
-          && sub in ['customers', 'products', 'invoices', 'quotations', 'receipts', 'meta', 'counters'];
-        allow create, update: if invOwner(uid) && sub in ['customers', 'products', 'meta'] && invBase(uid);
-        allow delete: if invOwner(uid) && sub in ['customers', 'products'];
+          && sub in ['customers', 'products', 'invoices', 'quotations', 'receipts', 'meta', 'counters', 'pquotations', 'pinvoices', 'preceipts'];
+        // Pembelian (pquotations/pinvoices/preceipts): dokumen pembekal kepada pemilik akaun - pemilik sahaja.
+        allow create, update: if invOwner(uid) && sub in ['customers', 'products', 'meta', 'pquotations', 'pinvoices', 'preceipts'] && invBase(uid);
+        allow delete: if invOwner(uid) && sub in ['customers', 'products', 'pquotations', 'pinvoices', 'preceipts'];
       }
       match /invoices/{id} {
         allow create: if invOwner(uid) && invBase(uid)
@@ -675,5 +728,124 @@ service cloud.firestore {
       allow create, update, delete: if request.auth != null && request.auth.token.admin == true;
     }
     // ===== TAMAT FLASH LINK RULES =====
+
+    // ===== LUNARA MUSIC (tambahan sahaja, koleksi berawalan lunara_) =====
+    // Admin LUNARA = custom claim admin (isAdmin) ATAU pemilik projek (gdIsAdmin). Tiada rules app lain diubah.
+    function lunaraIsAdmin() { return isAdmin() || gdIsAdmin(); }
+    function lunaraOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid
+        && !(exists(/databases/$(database)/documents/lunara_users/$(uid))
+             && get(/databases/$(database)/documents/lunara_users/$(uid)).data.get('suspended', false) == true);
+    }
+    function lunaraPhoto(d) {
+      return !('photoURL' in d) || d.photoURL == null
+        || (d.photoURL is string && d.photoURL.size() <= 250000
+            && (d.photoURL.matches('https://.*') || d.photoURL.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')));
+    }
+    function lunaraProfileOk(d) {
+      return d.displayName is string && d.displayName.size() <= 80
+        && (!('username' in d) || (d.username is string && d.username.matches('^[a-z0-9._]{0,30}$')))
+        && lunaraPhoto(d);
+    }
+
+    // Dokumen pengawal: hanya admin boleh baca (klien guna untuk semak akses admin)
+    match /lunara_private/{id} {
+      allow read: if lunaraIsAdmin();
+      allow write: if false;
+    }
+
+    match /lunara_users/{uid} {
+      allow read: if (isSignedIn() && request.auth.uid == uid) || lunaraIsAdmin();
+      allow create: if isSignedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['displayName', 'username', 'email', 'photoURL', 'createdAt', 'role'])
+        && request.resource.data.role == 'user'
+        && request.resource.data.email == request.auth.token.get('email', '')
+        && request.resource.data.createdAt == request.time
+        && lunaraProfileOk(request.resource.data);
+      allow update: if (lunaraOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'username', 'photoURL'])
+          && lunaraProfileOk(request.resource.data))
+        || (lunaraIsAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['suspended', 'role'])
+          && request.resource.data.get('suspended', false) is bool
+          && request.resource.data.get('role', 'user') in ['user', 'admin']);
+      allow delete: if (isSignedIn() && request.auth.uid == uid) || lunaraIsAdmin();
+
+      // Data disegerak: library (playlist, kegemaran, sejarah), settings, layout, avatar (gambar asal untuk potong semula)
+      match /data/{docId} {
+        allow read, delete: if isSignedIn() && request.auth.uid == uid;
+        allow create, update: if lunaraOwner(uid) && docId in ['library', 'settings', 'layout', 'avatar', 'apikey']
+          && (docId != 'avatar' || (request.resource.data.keys().hasOnly(['original'])
+              && request.resource.data.original is string && request.resource.data.original.size() < 950000
+              && request.resource.data.original.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')))
+          && (docId != 'apikey' || (request.resource.data.keys().hasOnly(['key', 'createdAt'])
+              && request.resource.data.key is string
+              && request.resource.data.key.matches('^lnr_[A-Za-z0-9]{40}$')
+              && request.resource.data.createdAt == request.time));
+      }
+    }
+
+    match /lunara_featured/{id} {
+      allow read: if true;
+      allow write: if lunaraIsAdmin()
+        && request.resource.data.keys().hasOnly(['title', 'ytPlaylistId', 'active', 'createdAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() <= 120
+        && request.resource.data.ytPlaylistId is string
+        && request.resource.data.ytPlaylistId.matches('^[A-Za-z0-9_-]{10,64}$');
+    }
+    match /lunara_genres/{id} {
+      allow read: if true;
+      allow write: if lunaraIsAdmin()
+        && request.resource.data.keys().hasOnly(['name', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60;
+    }
+    match /lunara_error_logs/{id} {
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'trackId', 'message', 'ua', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.message is string && request.resource.data.message.size() <= 300
+        && request.resource.data.ua is string && request.resource.data.ua.size() <= 160
+        && request.resource.data.at == request.time;
+      allow read, delete: if lunaraIsAdmin();
+      allow update: if false;
+    }
+    match /lunara_reports/{id} {
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'type', 'detail', 'targetId', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.detail is string && request.resource.data.detail.size() <= 1000
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if lunaraIsAdmin();
+      allow update: if lunaraIsAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolved']);
+    }
+    // ===== LUNARA MUSIC: cache lagu -> video YouTube (tambahan) =====
+    match /lunara_yt/{id} {
+      allow read: if true;
+      allow create: if isSignedIn() && id.matches('^[0-9]{1,20}$')
+        && request.resource.data.keys().hasOnly(['v', 'at'])
+        && request.resource.data.v is string && request.resource.data.v.matches('^[A-Za-z0-9_-]{11}$')
+        && request.resource.data.at == request.time;
+      allow update, delete: if lunaraIsAdmin();
+    }
+    // ===== LUNARA MUSIC: lagu sedang dimainkan untuk OBS / sistem live (tambahan) =====
+    // Dokumen = API key pengguna. Sesiapa yang tahu key penuh boleh baca satu dokumen itu (untuk overlay);
+    // senarai semua dokumen disekat; hanya pemilik key (disahkan dengan data/apikey miliknya) boleh tulis/padam.
+    function lunaraOwnsKey(key) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/lunara_users/$(request.auth.uid)/data/apikey)
+        && get(/databases/$(database)/documents/lunara_users/$(request.auth.uid)/data/apikey).data.key == key;
+    }
+    match /lunara_nowplaying/{key} {
+      allow get: if key.matches('^lnr_[A-Za-z0-9]{40}$');
+      allow list: if false;
+      allow create, update: if key.matches('^lnr_[A-Za-z0-9]{40}$') && lunaraOwnsKey(key)
+        && request.resource.data.keys().hasOnly(['title', 'artist', 'isPlaying', 'updatedAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() <= 300
+        && request.resource.data.artist is string && request.resource.data.artist.size() <= 200
+        && request.resource.data.isPlaying is bool
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if lunaraOwnsKey(key);
+    }
+    // ===== TAMAT LUNARA MUSIC =====
   }
 }

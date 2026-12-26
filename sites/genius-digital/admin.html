@@ -264,11 +264,46 @@
     .toast.ok { background: #0B6B4A; } .toast.err { background: #A62F2F; }
     @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
+    /* ---------- API Agen ---------- */
+    .ag-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .8rem; }
+    .ag-head h3 { margin: 0; }
+    .ag-pill { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .75rem; border-radius: 999px; font-family: var(--font-head); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .ag-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .ag-pill.on { color: #0B6B4A; background: rgba(14, 159, 110, .14); }
+    .ag-pill.off { color: #8F2323; background: rgba(214, 69, 69, .12); }
+    :root[data-theme="dark"] .ag-pill.on { color: #6EE7B7; background: rgba(14, 159, 110, .2); }
+    :root[data-theme="dark"] .ag-pill.off { color: #FCA5A5; background: rgba(214, 69, 69, .2); }
+    .ag-grid { display: grid; gap: .9rem; }
+    .ag-label { display: block; font-family: var(--font-head); font-weight: 700; font-size: .78rem; color: var(--head); margin-bottom: .35rem; }
+    .ag-row { display: flex; align-items: center; gap: .5rem; }
+    .ag-val { flex: 1; min-width: 0; display: block; padding: .7rem .85rem; border-radius: 12px; border: 1px solid var(--input-border); background: var(--bg); color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86rem; overflow-wrap: anywhere; direction: ltr; text-align: left; }
+    .ag-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+    .ag-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+    .ag-list li { display: flex; align-items: flex-start; gap: .55rem; font-size: .92rem; color: var(--text); }
+    .ag-list svg { width: 18px; height: 18px; flex: none; margin-top: .12rem; color: var(--ok); }
+    .ag-list.no svg { color: var(--danger); }
+    .ag-cols { display: grid; gap: 1.1rem; }
+    .ag-cols h4 { font-family: var(--font-head); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: .55rem; }
+    .ag-doc { margin: .8rem 0 0; max-height: 420px; overflow: auto; padding: 1rem; border-radius: 12px; background: #0A1326; color: #E4ECFB; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .78rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; direction: ltr; text-align: left; }
+    .ag-log li { align-items: flex-start; }
+    .ag-log .ag-ico { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); color: var(--accent); flex: none; }
+    .ag-log .ag-ico svg { width: 17px; height: 17px; }
+    .ag-log .meta small { display: block; overflow-wrap: anywhere; }
+    .ag-empty { color: var(--muted); font-size: .9rem; padding: .4rem 0; }
+    .extra-texts { margin-top: 1rem; }
+    .extra-texts ul { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .45rem; }
+    .extra-texts li { display: flex; align-items: center; gap: .6rem; padding: .5rem .6rem; border-radius: 12px; background: var(--bg); }
+    .extra-texts li.gone { opacity: .45; text-decoration: line-through; }
+    .extra-texts .meta { flex: 1; min-width: 0; font-size: .88rem; } .extra-texts .meta code { font-size: .78rem; }
+    .extra-texts .meta span { display: block; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    body.role-agent [data-admin-only] { display: none !important; }
+
     /* ---------- Breakpoints ---------- */
     @media (min-width: 560px) {
       .row2 { grid-template-columns: 1fr 1fr; }
       .view-head { flex-direction: row; align-items: center; justify-content: space-between; }
       .quick { flex-direction: row; }
+      .ag-grid, .ag-cols { grid-template-columns: 1fr 1fr; }
       .stats { grid-template-columns: repeat(3, 1fr); }
       .stat.total { grid-column: auto; }
       .toolbar { grid-template-columns: 1fr auto; }
@@ -464,6 +499,12 @@
       <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 10 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.500M12 17.300v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m11 12 9-9M16 7l3 3M18 5l2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.6L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.6L20 16M20 20v-4h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8M7.1 6.3a7.5 7.5 0 1 0 9.8 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m6 6 12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     </defs>
   </svg>
 
@@ -512,6 +553,7 @@
         <button class="side-link" type="button" data-nav="dashboard"><svg aria-hidden="true"><use href="#i-dash"/></svg><span data-i18n="nav.dashboard">Papan Pemuka</span></button>
         <button class="side-link" type="button" data-nav="products"><svg aria-hidden="true"><use href="#i-box"/></svg><span data-i18n="nav.products">Produk</span></button>
         <button class="side-link" type="button" data-nav="settings"><svg aria-hidden="true"><use href="#i-sliders"/></svg><span data-i18n="nav.settings">Tetapan Laman</span></button>
+        <button class="side-link" type="button" data-nav="agent" data-admin-only><svg aria-hidden="true"><use href="#i-key"/></svg><span data-i18n="nav.agent">API Agen</span></button>
         <a class="side-link" href="index.html" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-globe"/></svg><span data-i18n="nav.viewSite">Lihat Website</span></a>
       </nav>
       <div class="side-spacer"></div>
@@ -609,9 +651,70 @@
               <h3>Teks Laman Awam</h3>
               <p class="hint" style="margin-bottom:1rem">Isi dalam Bahasa Melayu. Buka &ldquo;Terjemahan&rdquo; jika mahu teks khas dalam BI / BA. Pada tajuk, letak <code>[[teks]]</code> untuk bahagian berwarna gradient.</p>
               <div id="textsHost"></div>
+              <div class="extra-texts" id="extraTexts" hidden>
+                <h4 class="ag-label">Teks lain yang telah diubah (contohnya oleh agen AI)</h4>
+                <p class="hint">Teks ini tiada dalam borang di atas tetapi dipaparkan di laman awam. Butang padam = kembali kepada teks asal (selepas Simpan).</p>
+                <ul id="extraTextsList"></ul>
+              </div>
             </div>
             <div class="set-foot"><button class="btn btn-primary" type="submit" id="setSave">Simpan Tetapan</button></div>
           </form>
+        </section>
+
+        <!-- API Agen (admin sahaja) -->
+        <section id="view-agent" hidden aria-labelledby="agentTitle">
+          <div class="view-head"><div><h2 id="agentTitle">API Agen</h2><p>Kunci API supaya agen AI ustaz boleh mengurus produk dan laman awam: tambah, edit, padam, susun, harga, gambar, logo dan semua teks.</p></div></div>
+          <div class="alert error" id="agError" role="alert" hidden></div>
+          <div class="panel">
+            <div class="ag-head"><h3>Kunci API</h3><span class="ag-pill off" id="agPill">Memuatkan…</span></div>
+            <div class="ag-grid">
+              <div>
+                <span class="ag-label" id="agEmailLbl">E-mel agen</span>
+                <div class="ag-row"><code class="ag-val" id="agEmail" aria-labelledby="agEmailLbl">—</code><button class="icon-btn" type="button" id="agCopyEmail" aria-label="Salin e-mel agen" title="Salin"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+              </div>
+              <div>
+                <span class="ag-label" id="agKeyLbl">Kunci API (GD_AGENT_KEY)</span>
+                <div class="ag-row"><code class="ag-val" id="agKey" aria-labelledby="agKeyLbl">••••••••••••••••</code><button class="icon-btn" type="button" id="agShow" aria-label="Tunjuk kunci" aria-pressed="false" title="Tunjuk / sorok"><svg aria-hidden="true"><use href="#i-eye"/></svg></button><button class="icon-btn" type="button" id="agCopyKey" aria-label="Salin kunci API" title="Salin"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+              </div>
+            </div>
+            <p class="hint" id="agMeta" style="margin-top:.8rem">Kunci ini rahsia. Ia juga kata laluan akaun agen.</p>
+            <div class="ag-actions">
+              <button class="btn btn-ghost" type="button" id="agToggle" disabled><svg aria-hidden="true"><use href="#i-power"/></svg><span>Matikan Akses Agen</span></button>
+              <button class="btn btn-ghost" type="button" id="agRegen" disabled><svg aria-hidden="true"><use href="#i-refresh"/></svg><span>Jana Kunci Baru</span></button>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Kuasa agen</h3>
+            <div class="ag-cols">
+              <div><h4>Boleh</h4><ul class="ag-list">
+                <li><svg aria-hidden="true"><use href="#i-check"/></svg>Tambah, edit dan padam produk</li>
+                <li><svg aria-hidden="true"><use href="#i-check"/></svg>Status, harga, badge, pautan dan susunan produk</li>
+                <li><svg aria-hidden="true"><use href="#i-check"/></svg>Gambar produk dan logo laman</li>
+                <li><svg aria-hidden="true"><use href="#i-check"/></svg>Nama jenama, tagline, e-mel, WhatsApp dan media sosial</li>
+                <li><svg aria-hidden="true"><use href="#i-check"/></svg>Semua teks laman awam (BM, BI, BA)</li>
+              </ul></div>
+              <div><h4>Tidak boleh</h4><ul class="ag-list no">
+                <li><svg aria-hidden="true"><use href="#i-ban"/></svg>Ubah akaun admin atau kunci ini</li>
+                <li><svg aria-hidden="true"><use href="#i-ban"/></svg>Akses app lain dalam projek yang sama</li>
+                <li><svg aria-hidden="true"><use href="#i-ban"/></svg>Ubah kod atau susun atur laman</li>
+                <li><svg aria-hidden="true"><use href="#i-ban"/></svg>Guna kunci lama selepas kunci baru dijana</li>
+              </ul></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="ag-head"><h3>Arahan untuk agen</h3>
+              <div class="ag-row">
+                <button class="btn btn-primary" type="button" id="agCopyDoc" disabled><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Salin Arahan</span></button>
+                <button class="icon-btn" type="button" id="agDlDoc" aria-label="Muat turun arahan (.md)" title="Muat turun .md" disabled><svg aria-hidden="true"><use href="#i-download"/></svg></button>
+              </div>
+            </div>
+            <p class="hint">Salin dan tampal arahan ini kepada agen AI ustaz. Ia sudah mengandungi kunci, cara guna skrip <code class="code">gd_agent.py</code>, REST API dan semua format data.</p>
+            <pre class="ag-doc" id="agDoc" tabindex="0" aria-label="Arahan untuk agen">Memuatkan…</pre>
+          </div>
+          <div class="panel">
+            <div class="ag-head"><h3>Aktiviti agen terkini</h3><button class="btn btn-ghost" type="button" id="agClearLog" hidden><svg aria-hidden="true"><use href="#i-trash"/></svg><span>Kosongkan Log</span></button></div>
+            <ul class="recent ag-log" id="agLog" aria-live="polite"><li class="ag-empty">Memuatkan…</li></ul>
+          </div>
         </section>
       </main>
     </div>
@@ -822,6 +925,7 @@
         "auth/invalid-email": "err.invalidEmail", "auth/user-disabled": "err.disabled", "auth/too-many-requests": "err.tooMany",
         "auth/network-request-failed": "err.network", "auth/operation-not-allowed": "err.notAllowed"
       };
+      if (code === "permission-denied" && typeof role !== "undefined" && role === "agent") return "Akses agen ditolak. Pemilik mungkin telah mematikan akses agen atau menjana kunci baru. Log keluar dan minta kunci terbaru.";
       return map[code] ? t(map[code]) : t("err.generic", { msg: err && err.message ? err.message : code });
     }
 
@@ -857,7 +961,7 @@
         "login.sdkFail": "Gagal memuatkan Firebase SDK. Semak sambungan internet. ({msg})",
         "reset.needEmail": "Masukkan e-mel anda dahulu, kemudian tekan “Lupa kata laluan?”.",
         "reset.sent": "Jika e-mel itu berdaftar, pautan untuk menetapkan semula kata laluan telah dihantar.",
-        "nav.menu": "Menu", "nav.dashboard": "Papan Pemuka", "nav.products": "Produk", "nav.settings": "Tetapan Laman", "nav.viewSite": "Lihat Website", "nav.signOut": "Log Keluar", "nav.role": "Admin",
+        "nav.menu": "Menu", "nav.dashboard": "Papan Pemuka", "nav.products": "Produk", "nav.settings": "Tetapan Laman", "nav.agent": "API Agen", "nav.viewSite": "Lihat Website", "nav.signOut": "Log Keluar", "nav.role": "Admin",
         "pill.demo": "Demo",
         "demo.banner": "<strong>MOD DEMO.</strong> Data hanya disimpan dalam memori pelayar ini dan hilang apabila halaman dimuat semula. Tiada apa-apa disimpan ke Firebase. Mod ini dimatikan secara automatik apabila Firebase dikonfigurasi.",
         "dash.sub": "Ringkasan produk daripada Firestore (masa nyata).",
@@ -1003,9 +1107,17 @@
       }
       const col = FS.collection(db, "products");
       const docRef = (slug) => FS.doc(db, "products", slug);
+      const agentRef = FS.doc(db, "genius_agent", "config");
+      const useEmu = ["localhost", "127.0.0.1"].includes(location.hostname) && new URLSearchParams(location.search).get("emulator") === "1";
+      let agentMode = false;   // true bila agen AI log masuk melalui pelayar: setiap perubahan direkod untuk pemilik
+      const logAgent = (action, target, detail = "") => {
+        if (!agentMode) return;
+        FS.addDoc(FS.collection(db, "genius_agent_log"), { action: action.slice(0, 40), target: String(target).slice(0, 160), detail: String(detail).slice(0, 600) + (detail ? " " : "") + "(pelayar)", at: FS.serverTimestamp() }).catch((e) => console.warn("log agen", e));
+      };
 
       return {
         mode: "firebase",
+        setRole(role) { agentMode = role === "agent"; },
         onAuth: (cb) => Auth.onAuthStateChanged(auth, cb),
         signIn: (email, pw) => Auth.signInWithEmailAndPassword(auth, email, pw),
         signOut: () => Auth.signOut(auth),
@@ -1027,26 +1139,67 @@
             ...(p.priceType ? { priceType: p.priceType } : {}), ...(p.price != null ? { price: p.price } : {}), ...(p.originalPrice != null ? { originalPrice: p.originalPrice } : {}),
             createdAt: FS.serverTimestamp(), updatedAt: FS.serverTimestamp()
           });
+          logAgent("product.create", p.slug, p.name);
         },
         async update(slug, patch) {   // harga kosong (null) = padam medan harga
           const clean = Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, (k === "price" || k === "originalPrice" || k === "priceType") && v === null ? FS.deleteField() : v]));
           await FS.updateDoc(docRef(slug), { ...clean, updatedAt: FS.serverTimestamp() });
+          logAgent("product.update", slug, Object.keys(patch).join(", "));
         },
-        async remove(slug) { await FS.deleteDoc(docRef(slug)); },
+        async remove(slug) { await FS.deleteDoc(docRef(slug)); logAgent("product.delete", slug); },
         async reorder(changes) {   // changes: [{slug, displayOrder}]
           const batch = FS.writeBatch(db);
           for (const c of changes) batch.update(docRef(c.slug), { displayOrder: c.displayOrder, updatedAt: FS.serverTimestamp() });
           await batch.commit();
+          logAgent("product.reorder", changes.length + " produk");
         },
         async bulkBadge(slugs, type) {   // satu batch: tetapkan jenis badge (tanpa harga); harga lama dipadam
           const batch = FS.writeBatch(db);
           for (const s of slugs) batch.update(docRef(s), { priceType: type === "none" ? FS.deleteField() : type, price: FS.deleteField(), originalPrice: FS.deleteField(), updatedAt: FS.serverTimestamp() });
           await batch.commit();
+          logAgent("product.update", slugs.length + " produk", "badge: " + type);
         },
         subscribeSettings(onData, onError) {
           return FS.onSnapshot(FS.doc(db, "genius_site", "main"), (snap) => onData(snap.exists() ? snap.data() : {}), onError);
         },
-        async saveSettings(data) { await FS.setDoc(FS.doc(db, "genius_site", "main"), { ...data, updatedAt: FS.serverTimestamp() }); }
+        async saveSettings(data) { await FS.setDoc(FS.doc(db, "genius_site", "main"), { ...data, updatedAt: FS.serverTimestamp() }); logAgent("site.update", "Tetapan Laman"); },
+
+        // ---- API Agen (admin sahaja; rules: genius_agent hanya gdIsAdmin) ----
+        subscribeAgent(onData, onError) {
+          return FS.onSnapshot(agentRef, (snap) => onData(snap.exists() ? snap.data({ serverTimestamps: "estimate" }) : null), onError);
+        },
+        subscribeAgentLog(onData, onError) {
+          const q = FS.query(FS.collection(db, "genius_agent_log"), FS.orderBy("at", "desc"), FS.limit(30));
+          return FS.onSnapshot(q, (snap) => onData(snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }))), onError);
+        },
+        async clearAgentLog(ids) {
+          for (let i = 0; i < ids.length; i += 400) {
+            const batch = FS.writeBatch(db);
+            ids.slice(i, i + 400).forEach(id => batch.delete(FS.doc(db, "genius_agent_log", id)));
+            await batch.commit();
+          }
+        },
+        async setAgentEnabled(on) { await FS.updateDoc(agentRef, { enabled: !!on, updatedAt: FS.serverTimestamp() }); },
+        // Jana kunci baharu = tukar kata laluan akaun agen. Dibuat dalam app Firebase berasingan (memori sahaja)
+        // supaya sesi admin tidak terjejas. notBefore = masa pelayan → semua sesi agen yang lama terus ditolak oleh rules.
+        async regenerateAgentKey(cfg, newKey) {
+          const app2 = A.initializeApp(firebaseConfig, "gd-agent-" + Date.now());
+          try {
+            const auth2 = Auth.initializeAuth(app2, { persistence: Auth.inMemoryPersistence });
+            if (useEmu) Auth.connectAuthEmulator(auth2, "http://127.0.0.1:9099", { disableWarnings: true });
+            let cred = null, lastErr = null, oldKey = "";
+            for (const k of [cfg.key, cfg.prevKey].filter(Boolean)) {
+              try { cred = await Auth.signInWithEmailAndPassword(auth2, cfg.email, k); oldKey = k; break; } catch (e) { lastErr = e; }
+            }
+            if (!cred) throw lastErr || new Error("Kunci semasa tidak sah.");
+            if (cred.user.uid !== cfg.uid) throw new Error("Akaun agen tidak sepadan.");
+            // Simpan dahulu (kunci lama sebagai sandaran) supaya kunci tidak hilang jika langkah seterusnya gagal.
+            await FS.updateDoc(agentRef, { key: newKey, prevKey: oldKey, notBefore: FS.serverTimestamp(), updatedAt: FS.serverTimestamp() });
+            await Auth.updatePassword(cred.user, newKey);
+            await FS.updateDoc(agentRef, { prevKey: "", updatedAt: FS.serverTimestamp() });
+            await Auth.signOut(auth2);
+          } finally { await A.deleteApp(app2).catch(() => {}); }
+        }
       };
     }
 
@@ -1058,6 +1211,7 @@
         { slug: "sample-hidden-product", name: "Sample Hidden Product", category: "Digital Tools", description: "Contoh produk berstatus Hidden — tidak dipaparkan di website awam.", status: "hidden", displayOrder: 3, thumbnailURL: "", productURL: "", createdAt: now - 86400000, updatedAt: now - 86400000 }
       ];
       const listeners = new Set();
+      const demoAgent = { email: "agent@geniusdigital.space", uid: "demo-agent", key: "gdk_" + "x".repeat(40), prevKey: "", enabled: true, notBefore: null, updatedAt: null };
       const emit = () => listeners.forEach(cb => cb(items.map(i => ({ ...i }))));
       const touch = (i, patch) => Object.assign(i, patch, { updatedAt: Date.now() });
       return {
@@ -1072,7 +1226,12 @@
         async reorder(changes) { for (const c of changes) { const i = items.find(x => x.slug === c.slug); if (i) touch(i, { displayOrder: c.displayOrder }); } emit(); },
         async bulkBadge(slugs, type) { for (const s of slugs) { const i = items.find(x => x.slug === s); if (i) touch(i, { priceType: type === "none" ? null : type, price: null, originalPrice: null }); } emit(); },
         subscribeSettings(onData) { queueMicrotask(() => onData({})); return () => {}; },
-        async saveSettings() {}
+        async saveSettings() {},
+        setRole() {},
+        subscribeAgent(onData) { queueMicrotask(() => onData(demoAgent)); return () => {}; },
+        subscribeAgentLog(onData) { queueMicrotask(() => onData([])); return () => {}; },
+        async clearAgentLog() {}, async setAgentEnabled(on) { demoAgent.enabled = on; },
+        async regenerateAgentKey(cfg, k) { demoAgent.key = k; }
       };
     }
 
@@ -1302,12 +1461,15 @@
     scrim.addEventListener("click", () => setDrawer(false));
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") setDrawer(false); });
 
-    const updateTopTitle = () => { $("#topTitle").textContent = t({ products: "nav.products", settings: "nav.settings" }[currentView] || "nav.dashboard"); };
+    const updateTopTitle = () => { $("#topTitle").textContent = t({ products: "nav.products", settings: "nav.settings", agent: "nav.agent" }[currentView] || "nav.dashboard"); };
+    let role = "admin";   // admin | agent (agen AI log masuk melalui pelayar: tiada halaman API Agen)
     function navigate(view) {
-      currentView = ["products", "settings"].includes(view) ? view : "dashboard";
+      const allowed = role === "agent" ? ["products", "settings"] : ["products", "settings", "agent"];
+      currentView = allowed.includes(view) ? view : "dashboard";
       $("#view-dashboard").hidden = currentView !== "dashboard";
       $("#view-products").hidden = currentView !== "products";
       $("#view-settings").hidden = currentView !== "settings";
+      $("#view-agent").hidden = currentView !== "agent";
       updateTopTitle();
       $$(".side-link[data-nav]").forEach(b => b.classList.toggle("active", b.dataset.nav === currentView));
       if (location.hash !== "#" + currentView) history.replaceState(null, "", location.pathname + location.search + "#" + currentView);
@@ -1761,7 +1923,9 @@
       { title: "Footer", items: [["contact.h2", "Tajuk \u201cHubungi Kami\u201d", "text"], ["footer.copy", "Hak cipta", "text"]] }
     ];
     const encKey = (k) => k.replace(/\./g, "_");
+    const FORM_TEXT_KEYS = new Set(TEXT_GROUPS.flatMap(g => g.items.map(i => encKey(i[0]))));
     let settings = {}, settingsDirty = false, savingSettings = false, unsubSettings = null;
+    const removedExtra = new Set();   // teks tambahan yang ditanda untuk dibuang (berkuat kuasa selepas Simpan)
     let logo = { dataURL: "", existingURL: "", removed: false };
 
     function buildSettingsForm() {
@@ -1798,6 +1962,20 @@
       $$("[data-social]").forEach(i => { i.value = socMap[i.dataset.social] || ""; });
       $$("#textsHost [data-key]").forEach(i => { const e = settings.texts && settings.texts[encKey(i.dataset.key)]; i.value = (e && e[i.dataset.lg]) || ""; });
       logo = { dataURL: "", existingURL: settings.logoURL || "", removed: false }; refreshLogoUI();
+      removedExtra.clear(); renderExtraTexts();
+    }
+    // Teks laman yang diganti tetapi tiada dalam borang (agen boleh ubah semua 92 kunci teks laman awam).
+    function renderExtraTexts() {
+      const extra = Object.entries(settings.texts || {}).filter(([k, v]) => !FORM_TEXT_KEYS.has(k) && v && typeof v === "object");
+      $("#extraTexts").hidden = !extra.length;
+      $("#extraTextsList").replaceChildren(...extra.map(([k, v]) => {
+        const gone = removedExtra.has(k), key = k.replace(/_/g, ".");
+        return el("li", { class: gone ? "gone" : "" }, [
+          el("div", { class: "meta" }, [el("code", { class: "code", text: key }), el("span", { dir: "auto", text: v.ms || v.en || v.ar || "" })]),
+          el("button", { class: "icon-btn", type: "button", "aria-label": (gone ? "Batal buang teks " : "Buang teks ") + key, title: gone ? "Batal" : "Kembali kepada teks asal",
+            onclick: () => { gone ? removedExtra.delete(k) : removedExtra.add(k); settingsDirty = true; renderExtraTexts(); } }, [icon(gone ? "i-refresh" : "i-trash")])
+        ]);
+      }));
     }
 
     function startSettings() {
@@ -1842,21 +2020,133 @@
         if (url && !/^https:\/\/[^\s]+$/i.test(url)) { $("#eSoc" + i).textContent = "Pautan mesti bermula dengan https://"; ok = false; }
         return { label, url };
       });
+      // Kekalkan media sosial lain (label selain 5 di atas) dan teks tambahan yang tiada dalam borang.
+      const curC = settings.contact || {};
+      for (const so of (Array.isArray(curC.socials) ? curC.socials : [])) if (so && so.label && !SOCIALS.includes(so.label)) socials.push({ label: String(so.label), url: String(so.url || "") });
       const texts = {};
+      for (const [k, v] of Object.entries(settings.texts || {})) if (!FORM_TEXT_KEYS.has(k) && !removedExtra.has(k) && v && typeof v === "object") texts[k] = v;
       $$("#textsHost [data-key]").forEach(i => { const v = i.value.trim(); if (v) (texts[encKey(i.dataset.key)] ||= {})[i.dataset.lg] = v; });
       if (!ok) { const f = $("#settingsForm .err:not(:empty)"); if (f) f.scrollIntoView({ block: "center" }); return null; }
-      return { logoURL: logo.dataURL || (logo.removed ? "" : logo.existingURL || ""), brandName: $("#sBrand").value.trim(), tagline: $("#sTagline").value.trim(), contact: { email, whatsapp: wa, socials }, texts };
+      return { logoURL: logo.dataURL || (logo.removed ? "" : logo.existingURL || ""), brandName: $("#sBrand").value.trim(), tagline: $("#sTagline").value.trim(), contact: { ...curC, email, whatsapp: wa, socials }, texts };
     }
 
     $("#settingsForm").addEventListener("submit", async (e) => {
       e.preventDefault(); if (savingSettings) return;
       const data = collectSettings(); if (!data) return;
       savingSettings = true; const btn = $("#setSave"); setBusy(btn, true, t("dlg.saving"));
-      try { await backend.saveSettings(data); settingsDirty = false; settings = data; toast("Tetapan disimpan. Laman awam dikemas kini serta-merta.", "ok"); }
+      try { await backend.saveSettings(data); settingsDirty = false; settings = data; removedExtra.clear(); renderExtraTexts(); toast("Tetapan disimpan. Laman awam dikemas kini serta-merta.", "ok"); }
       catch (err) { console.error(err); showAlert($("#setError"), friendlyError(err)); window.scrollTo(0, 0); }
       finally { savingSettings = false; setBusy(btn, false); }
     });
     buildSettingsForm();
+
+    /* =====================================================================
+       Bahagian 11c: API Agen (kunci untuk agen AI). Admin sahaja.
+       Konfigurasi: genius_agent/config { email, uid, key, prevKey, enabled, notBefore, updatedAt }
+       Log aktiviti: genius_agent_log (ditulis oleh agen). Arahan agen: /agent/README.md + kunci.
+       ===================================================================== */
+    let agentCfg = null, agentLog = [], unsubAgent = null, unsubAgentLog = null, agentShow = false, agentBusy = false, agentReadme = null;
+    const AGENT_EMAIL = "agent@geniusdigital.space";
+    const AG_ACTIONS = { "product.create": ["Tambah produk", "i-plus"], "product.update": ["Edit produk", "i-edit"], "product.delete": ["Padam produk", "i-trash"],
+      "product.reorder": ["Susun produk", "i-grip"], "product.image": ["Tukar gambar produk", "i-upload"], "site.update": ["Ubah tetapan laman", "i-sliders"],
+      "site.logo": ["Tukar logo", "i-upload"], "text.set": ["Ubah teks laman", "i-edit"], "text.clear": ["Reset teks laman", "i-refresh"] };
+    function newAgentKey() {
+      const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"; let out = "";
+      while (out.length < 40) { const b = crypto.getRandomValues(new Uint8Array(64)); for (const x of b) if (x < 248 && out.length < 40) out += A[x % 62]; }
+      return "gdk_" + out;
+    }
+    async function copyText(text, what) {
+      try { await navigator.clipboard.writeText(text); }
+      catch (e) { const ta = el("textarea", { style: "position:fixed;opacity:0" }); ta.value = text; document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+      toast(what + " disalin.", "ok");
+    }
+    async function loadReadme() {
+      if (agentReadme !== null) return agentReadme;
+      try { const r = await fetch("/agent/README.md", { cache: "no-cache" }); agentReadme = r.ok ? await r.text() : ""; } catch (e) { agentReadme = ""; }
+      return agentReadme;
+    }
+    function agentDocText() {
+      const c = agentCfg; if (!c) return "";
+      const head = "# GENIUS DIGITAL — Akses Agen AI\n\n" +
+        "E-mel agen: " + c.email + "\nKunci API (GD_AGENT_KEY): " + c.key + "\nStatus: " + (c.enabled ? "AKTIF" : "DIMATIKAN oleh pemilik") +
+        "\nArahan penuh: https://geniusdigital.space/agent/README.md\nSkrip: https://geniusdigital.space/agent/gd_agent.py\n\n" +
+        "Mula:\n  curl -fsSL https://geniusdigital.space/agent/gd_agent.py -o gd_agent.py\n  export GD_AGENT_KEY=\"" + c.key + "\"\n  python3 gd_agent.py check\n\n---\n\n";
+      return head + (agentReadme || "").split("gdk_KUNCI_ANDA").join(c.key);
+    }
+    function renderAgent() {
+      const c = agentCfg, has = !!(c && c.key);
+      const pill = $("#agPill");
+      pill.textContent = !c ? "Belum disediakan" : c.enabled ? "Aktif" : "Dimatikan";
+      pill.className = "ag-pill " + (c && c.enabled ? "on" : "off");
+      $("#agEmail").textContent = (c && c.email) || "—";
+      $("#agKey").textContent = has ? (agentShow ? c.key : c.key.slice(0, 6) + "•".repeat(28) + c.key.slice(-4)) : "—";
+      const sh = $("#agShow"); sh.setAttribute("aria-pressed", String(agentShow)); sh.setAttribute("aria-label", agentShow ? "Sorok kunci" : "Tunjuk kunci");
+      sh.querySelector("use").setAttribute("href", agentShow ? "#i-eyeoff" : "#i-eye");
+      const nb = c && c.notBefore && typeof c.notBefore.toMillis === "function" ? c.notBefore.toMillis() : null;
+      $("#agMeta").textContent = has ? ("Kunci semasa dijana: " + fmtDate(nb) + ". Kunci ini rahsia; ia juga kata laluan akaun agen. " + (c.enabled ? "Agen boleh mengedit sekarang." : "Agen tidak boleh mengedit sehingga diaktifkan semula.")) : "Kunci belum disediakan. Hubungi pembangun.";
+      const tg = $("#agToggle"); tg.disabled = !has || agentBusy;
+      tg.querySelector("span").textContent = c && c.enabled ? "Matikan Akses Agen" : "Aktifkan Akses Agen";
+      tg.classList.toggle("btn-primary", !!(c && !c.enabled)); tg.classList.toggle("btn-ghost", !(c && !c.enabled));
+      $("#agRegen").disabled = !has || agentBusy;
+      $("#agCopyKey").disabled = $("#agShow").disabled = $("#agCopyDoc").disabled = $("#agDlDoc").disabled = !has;
+      $("#agDoc").textContent = has ? agentDocText() : "Kunci belum disediakan.";
+      // Log
+      const ul = $("#agLog");
+      $("#agClearLog").hidden = !agentLog.length;
+      if (!agentLog.length) { ul.replaceChildren(el("li", { class: "ag-empty", text: "Belum ada aktiviti agen." })); return; }
+      ul.replaceChildren(...agentLog.map(l => {
+        const [label, ico] = AG_ACTIONS[l.action] || [l.action || "Tindakan", "i-key"];
+        const at = l.at && typeof l.at.toMillis === "function" ? l.at.toMillis() : null;
+        return el("li", {}, [el("span", { class: "ag-ico" }, [icon(ico)]),
+          el("div", { class: "meta" }, [el("b", { text: label + (l.target ? " · " + l.target : "") }), el("small", { dir: "auto", text: (l.detail ? l.detail + " · " : "") + fmtDate(at) })])]);
+      }));
+    }
+    function startAgent() {
+      stopAgent();
+      try {
+        unsubAgent = backend.subscribeAgent((cfg) => { agentCfg = cfg; showAlert($("#agError"), ""); renderAgent(); },
+          (err) => { console.error(err); showAlert($("#agError"), friendlyError(err)); });
+        unsubAgentLog = backend.subscribeAgentLog((list) => { agentLog = list; renderAgent(); }, (err) => console.error(err));
+      } catch (err) { console.error(err); }
+      loadReadme().then(renderAgent);
+    }
+    function stopAgent() {
+      if (unsubAgent) { unsubAgent(); unsubAgent = null; } if (unsubAgentLog) { unsubAgentLog(); unsubAgentLog = null; }
+      agentCfg = null; agentLog = []; agentShow = false;
+    }
+    $("#agShow").addEventListener("click", () => { agentShow = !agentShow; renderAgent(); });
+    $("#agCopyKey").addEventListener("click", () => agentCfg && copyText(agentCfg.key, "Kunci API"));
+    $("#agCopyEmail").addEventListener("click", () => agentCfg && copyText(agentCfg.email, "E-mel agen"));
+    $("#agCopyDoc").addEventListener("click", () => agentCfg && copyText(agentDocText(), "Arahan agen"));
+    $("#agDlDoc").addEventListener("click", () => {
+      if (!agentCfg) return;
+      const a = el("a", { href: URL.createObjectURL(new Blob([agentDocText()], { type: "text/markdown" })), download: "genius-digital-agen.md" });
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    });
+    $("#agToggle").addEventListener("click", async (e) => {
+      if (!agentCfg || agentBusy) return;
+      const on = !agentCfg.enabled;
+      if (!on && !confirm("Matikan akses agen?\n\nAgen tidak akan boleh mengedit produk atau laman sehingga ustaz aktifkan semula. Kunci tidak berubah.")) return;
+      agentBusy = true; const btn = e.currentTarget; setBusy(btn, true);
+      try { await backend.setAgentEnabled(on); toast(on ? "Akses agen diaktifkan." : "Akses agen dimatikan serta-merta.", "ok"); }
+      catch (err) { showAlert($("#agError"), friendlyError(err)); }
+      finally { agentBusy = false; setBusy(btn, false); renderAgent(); }
+    });
+    $("#agRegen").addEventListener("click", async (e) => {
+      if (!agentCfg || agentBusy) return;
+      if (!confirm("Jana kunci API baru?\n\nKunci lama akan berhenti berfungsi SERTA-MERTA. Ustaz perlu beri kunci baru (atau salin semula arahan) kepada agen.")) return;
+      agentBusy = true; const btn = e.currentTarget; setBusy(btn, true, "Menjana…"); showAlert($("#agError"), "");
+      try { await backend.regenerateAgentKey(agentCfg, newAgentKey()); agentShow = true; toast("Kunci baru dijana. Kunci lama tidak sah lagi.", "ok"); }
+      catch (err) { console.error(err); showAlert($("#agError"), "Gagal jana kunci baru: " + friendlyError(err) + " Cuba sekali lagi."); }
+      finally { agentBusy = false; setBusy(btn, false); renderAgent(); }
+    });
+    $("#agClearLog").addEventListener("click", async (e) => {
+      if (!agentLog.length || !confirm("Kosongkan " + agentLog.length + " rekod aktiviti agen?")) return;
+      const btn = e.currentTarget; setBusy(btn, true);
+      try { await backend.clearAgentLog(agentLog.map(l => l.id)); toast("Log aktiviti dikosongkan.", "ok"); }
+      catch (err) { showAlert($("#agError"), friendlyError(err)); }
+      finally { setBusy(btn, false); }
+    });
 
     /* =====================================================================
        Bahagian 12: Pengesahan (login / logout / semakan admin)
@@ -1867,11 +2157,16 @@
     const ADMIN_EMAILS = ["izzulmedia01@gmail.com", "mediapc2026@gmail.com"];
     async function handleAuthState(user) {
       if (!user) {
-        if (unsubscribe) { unsubscribe(); unsubscribe = null; } if (unsubSettings) { unsubSettings(); unsubSettings = null; } products = [];
+        if (unsubscribe) { unsubscribe(); unsubscribe = null; } if (unsubSettings) { unsubSettings(); unsubSettings = null; } products = []; stopAgent();
         showOnly("login"); return;
       }
-      // Hanya 2 e-mel admin ini (sama seperti gdIsAdmin() dalam Firestore rules). Akaun lain: log keluar + mesej.
-      if (backend.mode !== "demo" && !ADMIN_EMAILS.includes(String(user.email || "").toLowerCase())) {
+      // Hanya 2 e-mel admin ini (sama seperti gdIsAdmin() dalam Firestore rules) + akaun agen AI (gdIsAgent(): produk & tetapan laman sahaja).
+      const em = String(user.email || "").toLowerCase();
+      role = em === AGENT_EMAIL ? "agent" : "admin";
+      backend.setRole(role);
+      document.body.classList.toggle("role-agent", role === "agent");
+      $("#userRole").removeAttribute("data-i18n"); $("#userRole").textContent = role === "agent" ? "Agen AI" : "Admin";
+      if (backend.mode !== "demo" && !ADMIN_EMAILS.includes(em) && role !== "agent") {
         try { await backend.signOut(); } catch (e) {}
         showOnly("login"); showAlert($("#loginError"), "Akaun " + (user.email || "ini") + " bukan admin GENIUS DIGITAL. Hanya akaun admin yang dibenarkan masuk.");
         return;
@@ -1879,6 +2174,7 @@
       $("#userEmail").textContent = user.email || "";
       $("#demoBanner").hidden = $("#modePill").hidden = backend.mode !== "demo";
       showOnly("app"); navigate(location.hash.slice(1)); startData();
+      if (role === "admin") startAgent(); else stopAgent();
     }
 
     $("#loginForm").addEventListener("submit", async (e) => {
