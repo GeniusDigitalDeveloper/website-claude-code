@@ -268,6 +268,11 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
 .bn-target .bn-pic:hover img,.bn-target .bn-pic:focus-visible img{opacity:1}
 .bn-target:hover{border-color:#800000;box-shadow:0 0 0 3px #800000}
 .bn-card.bn-moved{border-color:#15803d;box-shadow:0 0 0 4px #15803d}
+.gc-pic{aspect-ratio:4/3;cursor:grab;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.gc-pic img{pointer-events:none}
+.gc-hold{opacity:.35;outline:3px dashed #800000;outline-offset:2px}
+.gc-ghost{position:fixed;left:0;top:0;z-index:500;aspect-ratio:4/3;border-radius:16px;box-shadow:0 24px 50px rgba(0,0,0,.45);pointer-events:none;opacity:.95}
+.gc-dragging,.gc-dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 #bnBar{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:150;display:none;align-items:center;gap:12px;background:#2d0005;color:#fff;border-radius:999px;padding:8px 8px 8px 18px;font-size:.85rem;font-weight:600;box-shadow:0 16px 40px rgba(0,0,0,.35);width:max-content;max-width:calc(100% - 24px)}
 #bnBar.on{display:flex}
 #bnBar button{background:#d4af37;color:#2d0005;font-weight:700;border-radius:999px;padding:10px 18px}
@@ -277,7 +282,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
 <body class="text-stone-800 font-sans antialiased min-h-screen">
 
     <!-- Bar susun banner -->
-    <div id="bnBar" role="status"><span id="bnBarTxt"></span><button type="button" onclick="bannerCancel(); vaCancel()">Batal</button></div>
+    <div id="bnBar" role="status"><span id="bnBarTxt"></span><button type="button" onclick="pcPickCancel()">Batal</button></div>
 
     <!-- LOG MASUK -->
     <div id="loginGateOverlay" class="fixed inset-0 z-[200] grid lg:grid-cols-2 bg-[#f6f3ee] overflow-y-auto">
@@ -353,9 +358,10 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 <button onclick="switchTab('banner')" id="tab-banner" class="nav-item"><i class="fa-solid fa-images"></i>Banner Autoslide</button>
                 <button onclick="switchTab('mengenai')" id="tab-mengenai" class="nav-item"><i class="fa-solid fa-sitemap"></i>Mengenai & Organisasi</button>
                 <button onclick="switchTab('sejarah')" id="tab-sejarah" class="nav-item"><i class="fa-solid fa-landmark"></i>Sejarah Penubuhan</button>
+                <button onclick="switchTab('galericamar')" id="tab-galericamar" class="nav-item"><i class="fa-solid fa-photo-film"></i>Galeri Camar<span id="galeriBadge" class="ml-auto text-[10px] font-bold text-gold-400"></span></button>
+                <button onclick="switchTab('videoalbum')" id="tab-videoalbum" class="nav-item"><i class="fa-solid fa-film"></i>Video Camar<span id="videoBadge" class="ml-auto text-[10px] font-bold text-gold-400">0</span></button>
                 <button onclick="switchTab('teras')" id="tab-teras" class="nav-item"><i class="fa-solid fa-cubes"></i>Model 6T & Galeri</button>
                 <button onclick="switchTab('alumni')" id="tab-alumni" class="nav-item"><i class="fa-solid fa-video"></i>Video Alumni</button>
-                <button onclick="switchTab('videoalbum')" id="tab-videoalbum" class="nav-item"><i class="fa-solid fa-film"></i>Album Video<span id="videoBadge" class="ml-auto text-[10px] font-bold text-gold-400">0</span></button>
                 <button onclick="switchTab('news')" id="tab-news" class="nav-item"><i class="fa-solid fa-newspaper"></i>Berita & Hebahan<span id="newsBadge" class="ml-auto text-[10px] font-bold text-gold-300">0</span></button>
 
                 <p class="nav-group">Sumbangan · Kewangan</p>
@@ -638,11 +644,39 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                     </div>
                 </section>
 
-                <!-- ALUMNI -->
+                <!-- GALERI CAMAR -->
+                <section id="panel-galericamar" class="tab-panel hidden space-y-6">
+                    <div class="card">
+                        <div class="card-head">
+                            <div><h3>Galeri Camar</h3><p>Tab pertama di bahagian Galeri laman awam. Setiap perubahan terus disimpan dan dipaparkan.</p></div>
+                            <span id="galeriCount" class="badge">0 gambar</span>
+                        </div>
+                        <div class="card-body space-y-6">
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <label id="galeriDrop" class="dropzone">
+                                    <i class="fa-solid fa-cloud-arrow-up text-3xl text-gold-600"></i>
+                                    <span class="block font-semibold text-stone-700 mt-3">Pilih gambar dari peranti</span>
+                                    <span class="block text-xs text-stone-400 mt-1">Boleh pilih banyak gambar sekaligus atau seret fail ke sini · semua format diterima</span>
+                                    <input type="file" id="galeriFiles" accept="image/*,.heic,.heif,.hif,.tif,.tiff,.avif,.webp,.jxl,.dng" multiple class="hidden" onchange="addGaleriFiles(this.files); this.value=''">
+                                </label>
+                                <div class="rounded-2xl border border-stone-200 p-5 flex flex-col justify-center gap-3">
+                                    <label class="lbl !mb-0" for="galeriUrl">Atau tambah melalui pautan gambar</label>
+                                    <input type="text" id="galeriUrl" placeholder="https://... (pautan Google Drive pun boleh)" class="inp">
+                                    <input type="text" id="galeriCap" placeholder="Keterangan gambar (pilihan)" aria-label="Keterangan gambar" class="inp">
+                                    <button type="button" id="galeriUrlBtn" onclick="addGaleriUrl()" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Tambah Gambar</button>
+                                </div>
+                            </div>
+                            <p class="bn-help"><i class="fa-solid fa-up-down-left-right"></i> <span><b>Ubah susunan:</b> seret gambar ke tempat baharu (telefon: tekan lama, kemudian seret). Atau klik gambar, kemudian klik tempat baharu.</span></p>
+                            <div id="adminGaleriList" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIDEO CAMAR -->
                 <section id="panel-videoalbum" class="tab-panel hidden space-y-6">
                     <div class="card">
                         <div class="card-head">
-                            <div><h3>Album Video</h3><p>Tampal pautan atau kod embed (YouTube, TikTok, Facebook, Instagram, Vimeo atau mana-mana platform). Setiap perubahan terus dihantar ke laman awam tanpa perlu tekan simpan.</p></div>
+                            <div><h3>Video Camar</h3><p>Tampal pautan atau kod embed (YouTube, TikTok, Facebook, Instagram, Vimeo atau mana-mana platform). Setiap perubahan terus dihantar ke laman awam tanpa perlu tekan simpan.</p></div>
                         </div>
                         <div class="card-body space-y-4">
                             <div class="grid md:grid-cols-12 gap-3 items-end">
@@ -658,6 +692,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                     </div>
                 </section>
 
+                <!-- ALUMNI -->
                 <section id="panel-alumni" class="tab-panel hidden space-y-6">
                     <div class="card">
                         <div class="card-head">
@@ -1064,6 +1099,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 { id: 2, name: 'MAYBANK', number: '556093241185', color: 'text-yellow-400' },
                 { id: 3, name: 'BANK ISLAM', number: '06019010069849', color: 'text-blue-300' }
             ],
+            galeriCamar: [],
             videoAlbum: [],
             alumniVideos: [
                 { id: 101, videoSrc: 'https://www.youtube.com/embed/Cl3BlAg1QHQ', title: 'Alumni Menyambung Pengajian Menara Gading' },
@@ -1220,13 +1256,12 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         const TAB_TITLES = {
             overview: 'Ringkasan Sistem', identity: 'Identiti & Logo', fonts: 'Tetapan Fon Laman Awam', barangan: 'Sumbangan Peralatan / Makanan', banner: 'Banner Autoslide',
             mengenai: 'Mengenai & Organisasi', sejarah: 'Sejarah Penubuhan', teras: 'Model 6T & Galeri',
-            alumni: 'Video Alumni', videoalbum: 'Album Video', kos: 'Sumbangan Kewangan: Kos Operasi', banks: 'Sumbangan Kewangan: Akaun Bank & QR',
+            alumni: 'Video Alumni', videoalbum: 'Video Camar', galericamar: 'Galeri Camar', kos: 'Sumbangan Kewangan: Kos Operasi', banks: 'Sumbangan Kewangan: Akaun Bank & QR',
             news: 'Berita & Hebahan', contact: 'Hubungan & Media Sosial', inquiries: 'Borang Pertanyaan',
             comments: 'Komen Awam', penghuni: 'Data Peribadi Penghuni'
         };
         window.switchTab = function(tabId) {
-            if (window.bannerPicking && window.bannerPicking()) window.bannerCancel();
-            if (window.vaPicking && window.vaPicking()) window.vaCancel();
+            if (window.pcPickCancel) window.pcPickCancel();
             qsa('.tab-panel').forEach(p => p.classList.add('hidden'));
             qsa('#adminNav .nav-item').forEach(b => b.classList.remove('active'));
             const panel = $(`panel-${tabId}`);
@@ -1303,7 +1338,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 setVal('editQrUrl', s.qrCodeImage); $('prevQr').src = s.qrCodeImage || ''; if ($('editFpxUrl')) setVal('editFpxUrl', s.fpxUrl || 'https://pay.chip-in.asia/OM2dMuQArFfQd0ShWr'); if (window.renderFpxSwitch) window.renderFpxSwitch();
             });
 
-            [window.renderChecklistItems, window.renderAdminBanners, window.renderAdminAlumni, window.renderAdminVideoAlbum, window.renderAdminNews,
+            [window.renderChecklistItems, window.renderAdminBanners, window.renderAdminAlumni, window.renderAdminVideoAlbum, window.renderAdminGaleri, window.renderAdminNews,
              window.renderAdminBanks, window.renderAdminComments, window.renderInquiriesTable, window.renderOverviewLists,
              window.renderFontSettings, window.renderAdminBarangan,
              () => window.selectAdminTeras(window.activeAdminTeras || 1)].forEach(run);
@@ -1493,10 +1528,17 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                     </div>
                 </div>`; }).join('')
                 : '<p class="col-span-full text-center text-stone-400 py-10">Belum ada banner. Muat naik gambar di atas.</p>';
-            if (on || !window.vaPicking()) $('bnBar').classList.toggle('on', on);
+            pcBar();
             if (on) $('bnBarTxt').textContent = `Banner #${bnPick.idx + 1} dipilih. Klik tempat baharu.`;
         };
         window.bannerPicking = () => !!bnPick;
+        window.pcPicking = () => window.bannerPicking() || window.vaPicking() || window.gcPicking();
+        window.pcPickCancel = () => { window.bannerCancel(); window.vaCancel(); window.gcCancel(); };
+        const pcBar = () => {
+            const on = window.bannerPicking() || window.vaPicking() || window.gcChosen();
+            $('bnBar').classList.toggle('on', on);
+            if (on) { const t = $('adminNotificationToast'); t.classList.add('hidden'); t.classList.remove('flex'); }   // jangan tutup bar Batal
+        };
         window.bannerCancel = function() {
             if (!bnPick) return;
             const k = bnPick.idx; bnPick = null;
@@ -1735,7 +1777,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 ov.querySelector('.bn-tip').innerHTML = sel ? '<i class="fa-solid fa-check"></i> Dipilih' : `<i class="fa-solid fa-location-dot"></i> Letak di sini (#${i + 1})`;
             });
             if (on) $('bnBarTxt').textContent = `Video #${vaPick.idx + 1} dipilih. Klik tempat baharu.`;
-            if (on || !window.bannerPicking()) $('bnBar').classList.toggle('on', on);
+            pcBar();
         }
         window.vaPicking = () => !!vaPick;
         window.vaCancel = function() {
@@ -1770,6 +1812,179 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         };
         window.vaEdit = function(i, k, v) { const it = vaList()[i]; if (!it) return; if (k === 'url') { if (!window.videoInfo(v, it.shape)) return window.showNotification('Pautan tidak sah.', 'warn'); it.url = v.trim(); delete it.videoSrc; } else it[k] = v; window.renderAdminVideoAlbum(); vaSave(); };
         window.vaDelete = function(i) { if (!confirm('Padam video ini daripada album?')) return; vaList().splice(i, 1); window.renderAdminVideoAlbum(); vaSave('Video dipadam daripada album.'); };
+
+        /* ---------- Galeri Camar (admin): appData.galeriCamar = [{ id, url, caption }] ---------- */
+        const gcList = () => (window.appState.galeriCamar = arr(window.appState.galeriCamar));
+        const gcSave = msg => window.fastSaveKey('galeriCamar', gcList(), msg);
+        let gcPick = null, gcMoved = null, gcDrag = null, gcSeq = 0;
+        const gcSig = () => JSON.stringify(gcList().map(g => [g.id, g.caption || '', String(g.url).length, String(g.url).slice(-48)]));
+        const gcId = () => Date.now() * 10 + (gcSeq++ % 10);
+        window.gcChosen = () => !!gcPick;
+        window.gcPicking = () => !!(gcPick || gcDrag);
+        window.renderAdminGaleri = function() {
+            const list = gcList();
+            $('galeriBadge').textContent = list.length;
+            $('galeriCount').textContent = `${list.length} gambar`;
+            if (gcDrag) { window.__gcSig = ''; return; }   // sedang menyeret: papar semula selepas dilepaskan
+            const sig = gcSig();
+            if (sig === window.__gcSig) return;             // tiada perubahan: jangan ganggu keterangan yang sedang ditaip
+            window.__gcSig = sig;
+            $('adminGaleriList').innerHTML = list.length ? list.map((g, i) => `
+                <div class="bn-card va-card gc-card rounded-2xl border border-stone-200 overflow-hidden bg-white" data-i="${i}">
+                    <button type="button" id="gcPic${i}" class="bn-pic gc-pic" onclick="gcTap(${i})" aria-label="Alih gambar ${i + 1}" title="Seret atau klik untuk alih">
+                        <img src="${esc(g.url)}" class="w-full h-full object-cover" alt="" draggable="false" loading="lazy">
+                        <span class="bn-no">#${i + 1}</span>
+                    </button>
+                    <div class="p-3 space-y-2">
+                        <input type="text" value="${esc(g.caption || '')}" onchange="gcCaption(${i}, this.value)" class="inp !py-1.5 !text-xs" placeholder="Keterangan (pilihan)" aria-label="Keterangan gambar ${i + 1}">
+                        <div class="flex gap-1.5">
+                            <label class="btn btn-soft btn-sm flex-1"><i class="fa-solid fa-arrows-rotate"></i> Ganti<input type="file" accept="image/*,.heic,.heif,.hif,.tif,.tiff,.avif,.webp,.jxl,.dng" class="hidden" onchange="replaceGaleri(event, ${i})"></label>
+                            <button type="button" onclick="deleteGaleri(${i})" class="btn btn-danger btn-sm" aria-label="Padam gambar ${i + 1}"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <button type="button" class="va-ov" onclick="gcTap(${i})"><span class="bn-tip"></span></button>
+                </div>`).join('') : '<p class="col-span-full text-center text-stone-400 py-10">Belum ada gambar. Muat naik gambar pertama di atas.</p>';
+            gcMark();
+        };
+        function gcMark() {
+            const list = gcList();
+            if (gcPick && !(list[gcPick.idx] && list[gcPick.idx].id === gcPick.id)) {
+                const k = list.findIndex(g => g.id === gcPick.id);
+                gcPick = k < 0 ? null : { idx: k, id: gcPick.id };
+            }
+            const on = !!gcPick;
+            qsa('#adminGaleriList .gc-card').forEach((c, i) => {
+                const sel = on && gcPick.idx === i, ov = c.querySelector('.va-ov');
+                c.classList.toggle('bn-sel', sel);
+                c.classList.toggle('bn-target', on && !sel);
+                c.classList.toggle('bn-moved', !on && gcMoved !== null && !!list[i] && list[i].id === gcMoved);
+                ov.setAttribute('aria-label', sel ? `Gambar ${i + 1} dipilih. Klik untuk batal` : `Letak di tempat ${i + 1}`);
+                ov.querySelector('.bn-tip').innerHTML = sel ? '<i class="fa-solid fa-check"></i> Dipilih' : `<i class="fa-solid fa-location-dot"></i> Letak di sini (#${i + 1})`;
+            });
+            if (on) $('bnBarTxt').textContent = `Gambar #${gcPick.idx + 1} dipilih. Klik tempat baharu.`;
+            pcBar();
+        }
+        window.gcCancel = function() {
+            if (gcDrag) gcEnd(false);
+            if (!gcPick) return;
+            const k = gcPick.idx; gcPick = null; gcMark();
+            const b = $('gcPic' + k); if (b) b.focus({ preventScroll: true });
+        };
+        function gcMove(from, to) {
+            const l = gcList(); if (from === to || !l[from] || !l[to]) return;
+            const it = l.splice(from, 1)[0]; l.splice(to, 0, it);
+            gcPick = null; gcMoved = it.id;
+            window.renderAdminGaleri(); gcMark();
+            const b = $('gcPic' + to); if (b) b.focus({ preventScroll: true });
+            setTimeout(() => { if (gcMoved === it.id) { gcMoved = null; qsa('#adminGaleriList .bn-moved').forEach(e => e.classList.remove('bn-moved')); } }, 2200);
+            gcSave(`Gambar dialih ke tempat #${to + 1} dan disimpan.`);
+        }
+        window.gcTap = function(i) {
+            const l = gcList();
+            if (!gcPick) {
+                if (!l[i] || l.length < 2) return;
+                if (l.some(g => !g.id)) l.forEach(g => { if (!g.id) g.id = gcId(); });
+                gcMoved = null; gcPick = { idx: i, id: l[i].id }; gcMark();
+                const o = qsa('#adminGaleriList .va-ov')[i]; if (o) o.focus({ preventScroll: true });
+                return;
+            }
+            if (i === gcPick.idx) return window.gcCancel();
+            gcMove(gcPick.idx, i);
+        };
+        window.addGaleriFiles = async function(files) {
+            const list = Array.from(files || []).filter(window.pcIsImageFile);
+            if (!list.length) return;
+            const baru = [];
+            for (const [i, f] of list.entries()) {
+                window.showNotification(`Memproses gambar ${i + 1} / ${list.length}…`);
+                try { const url = await compressAndConvertImage(f, 1600, 1600, 0.8); baru.push({ id: gcId(), url, caption: '' }); }
+                catch (err) { pcImgFail(f); }
+            }
+            if (!baru.length) return;
+            gcList().push(...baru); window.renderAdminGaleri();
+            gcSave(`${baru.length} gambar ditambah ke Galeri Camar.`);
+        };
+        // Pautan kongsi Google Drive -> pautan gambar terus
+        const gcDirectUrl = u => { const m = /drive\.google\.com\/(?:file\/d\/|(?:open|uc)\?(?:[^#]*&)?id=)([\w-]{20,})/i.exec(u); return m ? `https://lh3.googleusercontent.com/d/${m[1]}=w1600` : u; };
+        const gcProbe = u => new Promise(res => { const im = new Image(); const t = setTimeout(() => res(false), 15000); im.onload = () => { clearTimeout(t); res(im.naturalWidth > 1); }; im.onerror = () => { clearTimeout(t); res(false); }; im.src = u; });
+        window.addGaleriUrl = async function() {
+            const raw = getVal('galeriUrl').trim();
+            if (!/^https:\/\/\S+$/i.test(raw)) return window.showNotification('Sila masukkan pautan gambar penuh (https://...).', 'warn');
+            const url = gcDirectUrl(raw), btn = $('galeriUrlBtn');
+            btn.disabled = true; window.showNotification('Menyemak gambar…');
+            const good = await gcProbe(url);
+            btn.disabled = false;
+            if (!good) return window.showNotification(url !== raw ? 'Gambar Drive tidak dapat dibuka. Tetapkan perkongsian kepada "Sesiapa yang mempunyai pautan".' : 'Pautan ini bukan gambar atau tidak dapat dibuka.', 'error');
+            gcList().push({ id: gcId(), url, caption: getVal('galeriCap').trim() });
+            $('galeriUrl').value = ''; $('galeriCap').value = '';
+            window.renderAdminGaleri(); gcSave('Gambar ditambah ke Galeri Camar.');
+        };
+        window.gcCaption = function(i, v) { const g = gcList()[i]; if (!g) return; g.caption = v.trim(); window.__gcSig = gcSig(); gcSave('Keterangan disimpan.'); };
+        window.replaceGaleri = async function(e, i) {
+            const f = e.target.files[0], g = gcList()[i]; if (!f || !g) return;
+            const id = g.id;
+            try { const url = await compressAndConvertImage(f, 1600, 1600, 0.8); const t = gcList().find(x => x.id === id); if (!t) return; t.url = url; }
+            catch (err) { e.target.value = ''; return pcImgFail(f); }
+            window.renderAdminGaleri(); gcSave('Gambar diganti.');
+        };
+        window.deleteGaleri = function(i) {
+            if (!confirm('Padam gambar ini daripada Galeri Camar?')) return;
+            gcList().splice(i, 1); window.renderAdminGaleri(); gcSave('Gambar dipadam daripada Galeri Camar.');
+        };
+        /* Seret untuk susun: tetikus terus, telefon/tablet tekan lama 0.28 s (supaya skrol biasa tidak terganggu) */
+        let gcDown = null, gcNoClick = false;
+        function gcStart() {
+            const d = gcDown; if (!d) return; clearTimeout(d.timer);
+            const r = d.card.getBoundingClientRect(), gh = d.card.querySelector('.gc-pic').cloneNode(true);
+            gh.removeAttribute('id'); gh.className = 'bn-pic gc-ghost'; gh.style.width = r.width + 'px';
+            document.body.appendChild(gh); d.card.classList.add('gc-hold'); document.documentElement.classList.add('gc-dragging');
+            gcDrag = { card: d.card, from: +d.card.dataset.i, gh, w: r.width, x: d.x, y: d.y };
+            gcDown = null; if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
+            gcAt(gcDrag.x, gcDrag.y); gcScroll();
+        }
+        function gcAt(x, y) {
+            const d = gcDrag; if (!d) return; d.x = x; d.y = y;
+            d.gh.style.transform = `translate(${x - d.w / 2}px, ${y - 60}px) rotate(2deg)`;
+            const el = document.elementFromPoint(x, y), t = el && el.closest('#adminGaleriList .gc-card');
+            if (!t || t === d.card) { if (t === d.card) d.last = null; return; }
+            if (d.last === t) return; d.last = t;
+            const kids = [...t.parentNode.children];
+            t.parentNode.insertBefore(d.card, kids.indexOf(d.card) < kids.indexOf(t) ? t.nextSibling : t);
+            kids.length && [...t.parentNode.children].forEach((c, i) => { const n = c.querySelector('.bn-no'); if (n) n.textContent = '#' + (i + 1); });
+        }
+        function gcScroll() {
+            const d = gcDrag; if (!d) return;
+            const top = 130, bot = innerHeight - 90, v = d.y < top ? -(top - d.y) : (d.y > bot ? d.y - bot : 0);
+            if (v) { window.scrollBy({ top: Math.max(-18, Math.min(18, v / 4)), behavior: 'instant' }); d.last = null; gcAt(d.x, d.y); }
+            requestAnimationFrame(gcScroll);
+        }
+        function gcEnd(commit) {
+            const d = gcDrag; if (!d) return;
+            const to = [...$('adminGaleriList').children].indexOf(d.card);
+            d.gh.remove(); d.card.classList.remove('gc-hold'); document.documentElement.classList.remove('gc-dragging');
+            gcDrag = null; window.__gcSig = '';
+            if (commit && to >= 0 && to !== d.from) gcMove(d.from, to); else window.renderAdminGaleri();
+        }
+        (function() {
+            const box = $('adminGaleriList');
+            box.addEventListener('pointerdown', e => {
+                const pic = e.target.closest('.gc-pic'); gcNoClick = false;
+                if (!pic || gcPick || gcDrag || e.button > 0 || !e.isPrimary || box.children.length < 2) return;
+                gcDown = { card: pic.closest('.gc-card'), x: e.clientX, y: e.clientY, touch: e.pointerType !== 'mouse' };
+                if (gcDown.touch) gcDown.timer = setTimeout(gcStart, 280);
+            });
+            document.addEventListener('pointermove', e => {
+                if (gcDrag) return gcAt(e.clientX, e.clientY);
+                if (!gcDown || Math.hypot(e.clientX - gcDown.x, e.clientY - gcDown.y) < 8) return;
+                if (gcDown.touch) { clearTimeout(gcDown.timer); gcDown = null; } else { gcDown.x = e.clientX; gcDown.y = e.clientY; gcStart(); }
+            });
+            document.addEventListener('pointerup', () => { if (gcDown) { clearTimeout(gcDown.timer); gcDown = null; } if (gcDrag) { gcNoClick = true; setTimeout(() => { gcNoClick = false; }, 350); gcEnd(true); } });
+            document.addEventListener('pointercancel', () => { if (gcDown) { clearTimeout(gcDown.timer); gcDown = null; } if (gcDrag) gcEnd(false); });
+            box.addEventListener('touchmove', e => { if (gcDrag) e.preventDefault(); }, { passive: false });
+            box.addEventListener('contextmenu', e => { if (e.target.closest('.gc-pic') && (gcDrag || gcDown)) e.preventDefault(); });
+            document.addEventListener('click', e => { if (gcNoClick) { gcNoClick = false; e.preventDefault(); e.stopPropagation(); } }, true);
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && (gcPick || gcDrag)) window.gcCancel(); });
+        })();
 
         /* ---------- Alumni ---------- */
         window.renderAdminAlumni = function() {
@@ -3111,6 +3326,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         /* ---------- Mula ---------- */
         document.addEventListener('DOMContentLoaded', () => {
             setupDrop($('bannerDrop'), files => window.addBannerFiles(files));
+            setupDrop($('galeriDrop'), files => window.addGaleriFiles(files));
             setupDrop($('nfDrop'), files => window.addNewsFiles(files));
             // Teks berita: tampal sebagai teks biasa, setiap baris menjadi perenggan.
             const nb = $('nfBody');
@@ -3219,7 +3435,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             if (val) {
                 window.appState = { ...window.appState, ...val };
                 // Firebase membuang senarai kosong; kosongkan nilai lalai supaya item yang dipadam tidak muncul semula.
-                ['heroSlides','bankAccounts','alumniVideos','videoAlbum','newsCards','userComments','kosChecklist','heroDetailsParagraphs','sejarahParagraphs'].forEach(k => { if (!(k in val)) window.appState[k] = []; });
+                ['heroSlides','bankAccounts','alumniVideos','videoAlbum','galeriCamar','newsCards','userComments','kosChecklist','heroDetailsParagraphs','sejarahParagraphs'].forEach(k => { if (!(k in val)) window.appState[k] = []; });
                 window.populateAdminForms();
             }
         };
@@ -3312,11 +3528,13 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         };
 
         // Tulis satu kunci sahaja (kecil dan segera): laman awam menerima melalui aliran masa nyata tanpa menunggu penyimpanan penuh.
+        const saveSeq = {};   // simpanan lama yang lambat (muat naik gambar) tidak boleh menimpa simpanan lebih baharu
         window.fastSaveKey = function(key, value, msg) {
             if (!dbLoaded || !pcMediaReady) { window.showNotification('Data masih dimuatkan dari Firebase. Sila cuba sebentar lagi.', 'warn'); return; }
+            const n = saveSeq[key] = (saveSeq[key] || 0) + 1;
             window.pcExtractMedia(JSON.parse(JSON.stringify(value)))
-                .then((v) => set(ref(db, 'appData/' + key), v))
-                .then(() => window.showNotification(msg || 'Disimpan.'))
+                .then((v) => n === saveSeq[key] ? set(ref(db, 'appData/' + key), v) : 'lama')
+                .then((r) => { if (r !== 'lama') window.showNotification(msg || 'Disimpan.'); })
                 .catch((err) => { console.error(err); window.showNotification('Ralat semasa menyimpan ke Firebase!', 'error'); });
         };
 
@@ -3358,7 +3576,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
     hook(); setTimeout(hook, 1500); setTimeout(hook, 5000);
     window.pcBusy = function () {
         var a = document.activeElement;
-        return dirty || !!(window.bannerPicking && window.bannerPicking()) || !!(window.vaPicking && window.vaPicking()) || !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'file') || !!(a && a.isContentEditable);
+        return dirty || !!(window.pcPicking && window.pcPicking()) || !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'file') || !!(a && a.isContentEditable);
     };
     // Kekal di tab yang sama selepas muat semula
     var sw = window.switchTab;
@@ -3384,7 +3602,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
 /* ===== Kemas kini automatik (tanpa Shift+F5): semak versi setiap 20 saat dan bila halaman/aplikasi dibuka semula.
    Versi baharu -> muat semula sendiri, kekal di bahagian yang sama. Ditangguh jika pengguna sedang mengisi borang. ===== */
 (function () {
-    var BUILD = '20261226102520';
+    var BUILD = '20261226103659';
     if (BUILD === '__PC_' + 'BUILD__' || location.protocol !== 'https:') return;   // salinan tempatan / ujian
     var pending = false, bar = null;
     function busy() { return typeof window.pcBusy === 'function' ? !!window.pcBusy() : false; }
