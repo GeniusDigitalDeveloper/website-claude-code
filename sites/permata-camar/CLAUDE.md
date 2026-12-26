@@ -198,3 +198,14 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 - Kod: bannerTap / bannerCancel / bannerPicking (admin.html). Simpan guna fastSaveKey('heroSlides'). pcBusy menahan muat semula semasa memilih.
 - Album Video sama (2026-12-26): butang "Alih" = pilih (klik video kekal untuk main), klik kad lain = letak. Kod vaTap / vaCancel / vaPicking / vaMark;
   semasa memilih hanya kelas CSS ditukar (.va-ov) supaya iframe video tidak dimuat semula. vaMove dibuang.
+
+## Galeri: 3 tab (2026-12-26, arahan ustaz)
+- Susunan tab: Galeri Camar (LALAI) -> Video Camar (dulu "Album Video", appData.videoAlbum) -> Gambar 6T (dulu "Album Gambar 6T").
+  index.html: window.galleryFilter = 'camar' | 'video' | '1'..'6' | 'all'. Kosong -> kotak mesej + butang ke dua tab lain.
+- Data baharu: appData.galeriCamar = [{id,url,caption}] (dalam LIST_KEYS awam & admin). 12 gambar dahulu, butang "Lihat semua gambar (n)".
+- Paparan gambar penuh (lightbox): leret kiri/kanan pada telefon/tablet.
+- Admin > Galeri Camar (#panel-galericamar): muat naik banyak gambar dari peranti (semua format, 1600px), pautan (Google Drive ditukar ke lh3),
+  keterangan pilihan, Ganti, Padam. Susun: SERET (tetikus; telefon tekan lama 0.28 s) atau klik -> klik. Terus simpan (fastSaveKey galeriCamar).
+- fastSaveKey: simpanan lama yang lambat tidak lagi menimpa simpanan lebih baharu bagi kunci sama (saveSeq).
+- build_seo.py: seo-sig, /galeri dan peta gambar merangkumi galeriCamar (CI deploy sendiri bila galeri berubah).
+- Bila SIG build_seo.py berubah: PUSH kod dahulu, baru deploy (elak CI deploy kod lama).

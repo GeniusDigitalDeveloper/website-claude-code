@@ -22,7 +22,7 @@ BULAN = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', '
 
 data = json.load(open(sys.argv[-1], encoding='utf-8')) or {}
 # Cap jari kandungan berita/galeri: automasi (GitHub Actions) deploy semula hanya bila ia berubah.
-SIG = hashlib.sha256(json.dumps({k: data.get(k) for k in ('newsCards', 'terasGalleries', 'terasTitles')}, sort_keys=True, ensure_ascii=False).encode('utf-8')).hexdigest()
+SIG = hashlib.sha256(json.dumps({k: data.get(k) for k in ('newsCards', 'galeriCamar', 'terasGalleries', 'terasTitles')}, sort_keys=True, ensure_ascii=False).encode('utf-8')).hexdigest()
 if '--sig' in sys.argv:
     print(SIG); sys.exit(0)
 base = open(os.path.join(PUB, 'index.html'), encoding='utf-8').read()
@@ -104,6 +104,9 @@ news.sort(key=lambda x: (x['date'], x['id']), reverse=True)
 # ---------- galeri ----------
 titles = data.get('terasTitles') or []
 gallery = []
+for p in arr(data.get('galeriCamar')):   # Galeri Camar dahulu (tab lalai)
+    u = img(p.get('url')) if isinstance(p, dict) else ''
+    if u: gallery.append({'url': u, 'cap': text(p.get('caption')) or 'Galeri Permata Camar', 'album': 'Galeri Camar'})
 for i, g in enumerate(data.get('terasGalleries') or []):
     for p in arr(g):
         u = img(p.get('url')) if isinstance(p, dict) else ''
