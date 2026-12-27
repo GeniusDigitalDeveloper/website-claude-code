@@ -1,5 +1,10 @@
 # API Agent: Dewan Permata Camar
 
+> **Status: TIDAK digunakan.** Pemilik memilih kekal pada pelan Firebase percuma (Spark), dan Cloud Functions perlukan pelan Blaze.
+> API yang aktif kini ialah mod Firebase percuma: agent guna REST API Realtime Database dengan akaun agent khas.
+> Panduannya di `public/api/agent.json` (dijana oleh `tools/build_agent_guide.mjs`). Kod di bawah disimpan untuk kegunaan jika projek dinaik taraf ke Blaze;
+> rewrite `/api/agent` dan blok `functions` perlu ditambah semula dalam `firebase.json` sebelum deploy.
+
 Cloud Function `agentApi` (Node 22, asia-southeast1). Ia dihubungkan ke
 `https://dewancamar.com/api/agent` melalui rewrite Firebase Hosting dalam `../firebase.json`.
 
