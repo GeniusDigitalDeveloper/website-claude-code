@@ -1,0 +1,17 @@
+{
+  "name": "dewan-permata-camar-agent-api",
+  "private": true,
+  "description": "API Agent untuk Dewan Permata Camar (dewancamar.com/api/agent)",
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.4.0",
+    "firebase-functions": "^6.4.0",
+    "sharp": "^0.34.2"
+  }
+}

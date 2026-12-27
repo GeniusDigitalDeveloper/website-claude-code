@@ -289,6 +289,20 @@ td .st{padding:7px 28px 7px 10px;font-size:.76rem;border-radius:6px;min-width:21
 .fx-ring{position:fixed;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid rgba(124,77,214,.85);pointer-events:none;z-index:300;animation:fxr .6s ease-out forwards}
 @keyframes fxr{to{transform:scale(5.5);opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+/* ===== Tab API Agent (tambahan) ===== */
+.api-url{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.api-url code,.api-key code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86rem;background:var(--bg-soft,#f7f3fd);border:1px solid var(--line);border-radius:6px;padding:9px 12px;color:var(--tx);word-break:break-all;flex:1 1 280px}
+.api-key{margin-top:16px;padding:16px;border-radius:var(--r);border:1px solid #e6c98a;background:#fffaf0}
+.api-key p{margin:0 0 10px;font-size:.86rem;color:#6b4300}
+.api-key .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.api-rules{margin:0;padding:0 0 0 18px;font-size:.88rem;color:var(--tx2);display:grid;gap:6px}
+.api-pre{margin:10px 0 0;max-height:260px;overflow:auto;padding:12px;border-radius:6px;background:#1f1535;color:#f3eefc;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.api-prop{border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px}
+.api-prop h3{margin:0;font-size:1.02rem;color:var(--navy)}
+.api-prop p{margin:0;font-size:.88rem;color:var(--tx2)}
+.api-prop .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.api-gen{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.api-gen .fld{flex:1 1 240px;margin:0}
 </style>
 </head>
 <body>
@@ -400,6 +414,8 @@ td .st{padding:7px 28px 7px 10px;font-size:.76rem;border-radius:6px;min-width:21
       <button class="tab" data-tab="media" type="button"><svg class="ic"><use href="#i-image"/></svg> Gambar &amp; Media</button>
       <h6>Pelanggan</h6>
       <button class="tab" data-tab="komen" type="button"><svg class="ic"><use href="#i-message"/></svg> Komen Pelanggan</button>
+      <h6>Integrasi</h6>
+      <button class="tab" data-tab="api" type="button"><svg class="ic"><use href="#i-bot"/></svg> API Agent <span class="n" id="n-prop" hidden>0</span></button>
     </nav>
     <div class="side-ft">Log masuk sebagai<b id="who-side"></b></div>
   </aside>
@@ -422,6 +438,7 @@ td .st{padding:7px 28px 7px 10px;font-size:.76rem;border-radius:6px;min-width:21
       <section class="pane" id="p-faq"></section>
       <section class="pane" id="p-media"></section>
       <section class="pane" id="p-komen"></section>
+      <section class="pane" id="p-api"></section>
     </main>
   </div>
 </div>
@@ -768,6 +785,7 @@ function tab(name) {
   $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + name));
   { const tb = document.querySelector('#side .tab[data-tab="' + name + '"]'), t = $('#pg-title'); if (tb && t) t.textContent = tb.textContent.replace(/\s*\d+\s*$/, '').trim(); if (tb && innerWidth <= 980) tb.scrollIntoView({ block: 'nearest', inline: 'center' }); }
   if (name === 'calendar') renderCalendar();
+  if (name === 'api') loadApi();
   scrollTo({ top: 0, behavior: 'smooth' });
 }
 $('#side').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) tab(b.dataset.tab); });
@@ -1215,6 +1233,94 @@ buildDashboard(); buildCalendar(); buildHolCard(); buildTexts(); buildTeks(); bu
 ['logo', 'coopLogo', 'svc-perkahwinan', 'svc-badminton', 'svc-seminar', 'svc-graduasi', 'ban-new', 'gal-new'].forEach(k => refreshImg(k));
 renderMedia(); renderReviews(); renderBookings(); renderCalendar(); renderHolEditor(); renderVisitors();
 MY.start((p, changed) => { const c = $('#my-clock'); if (c) c.textContent = MY.clock(p); if (changed) { renderCalendar(); renderVisitors(); } });
+/* ================= API AGENT (tambahan) =================
+   Pengurusan key & cadangan rules melalui https://<domain>/api/agent/admin/*.
+   Hanya pemilik (log masuk e-mel/kata laluan pemilik) dibenarkan; disemak di pelayan. API key tidak disimpan di sini. */
+const API_BASE = location.origin + '/api/agent';
+const fmtT = t => t ? new Date(t).toLocaleString('ms-MY', { timeZone: 'Asia/Kuala_Lumpur', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
+async function apiCall(method, path, body) {
+  if (!A || !A.idToken) throw new Error('Sesi log masuk belum sedia.');
+  const tok = await A.idToken();
+  let r;
+  try { r = await fetch(API_BASE + path, { method, headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); }
+  catch (e) { throw new Error('Tidak dapat menghubungi API. Semak sambungan internet.'); }
+  let j = null; try { j = await r.json(); } catch (e) { /* bukan JSON */ }
+  if (!j) throw new Error(r.status === 404 ? 'API Agent belum diaktifkan pada pelayan (Cloud Function belum di-deploy).' : 'API tidak memberi respons yang sah (HTTP ' + r.status + ').');
+  if (!j.ok) throw new Error((j.error && j.error.message) || 'Ralat API.');
+  return j;
+}
+const copyBtn = (txt, label = 'Salin') => `<button class="btn btn-ghost btn-sm" type="button" data-copy="${esc(txt)}">${ic('list')} ${label}</button>`;
+function apiShell() {
+  $('#p-api').innerHTML = `<div class="grid" style="gap:22px">
+  <div class="card"><div class="card-h"><div><h2>${ic('bot')} API Agent</h2><p>Agent AI anda mengawal kandungan laman awam &amp; admin melalui API ini. Setiap perubahan dilog dan versi lama disimpan (boleh dipulihkan). API key tidak boleh mengubah rules.</p></div></div>
+    <label class="lb">URL API</label>
+    <div class="api-url"><code id="api-url">${esc(API_BASE)}</code>${copyBtn(API_BASE)}<a class="btn btn-ghost btn-sm" href="${esc(API_BASE)}" target="_blank" rel="noopener">${ic('external')} Buka</a></div>
+    <div class="sub">Had agent (dikuatkuasa oleh pelayan)</div>
+    <ul class="api-rules">
+      <li>Agent hanya buat perubahan yang anda arahkan; setiap perubahan wajib ada medan <b>instruction</b> dan direkod dalam log.</li>
+      <li>API key boleh <b>membaca</b> rules sahaja. Ubah/padam rules melalui key sentiasa ditolak.</li>
+      <li>Cadangan rules daripada agent masuk senarai di bawah. Hanya anda boleh luluskan selepas log masuk; selepas lulus, anda sendiri Publish di Firebase Console.</li>
+      <li>Key disimpan sebagai hash sahaja. Key penuh dipaparkan sekali sahaja semasa dijana.</li>
+    </ul>
+  </div>
+  <div class="card"><div class="card-h"><div><h2>${ic('lock')} API Key</h2><p>Jana key baharu untuk agent anda atau batalkan key lama. Key yang dibatalkan terus tidak boleh digunakan.</p></div></div>
+    <div class="api-gen"><div class="fld"><label class="lb" for="api-label">Label key</label><input class="in" id="api-label" type="text" maxlength="60" placeholder="cth: Agent AI utama"></div><button class="btn btn-gold" id="api-gen" type="button">${ic('plus')} Jana key baharu</button></div>
+    <div id="api-new"></div>
+    <div class="tw" style="margin-top:18px"><table style="min-width:720px"><thead><tr><th>Key</th><th>Label</th><th>Dicipta</th><th>Kali terakhir guna</th><th>Status</th><th></th></tr></thead><tbody id="api-keys"><tr><td colspan="6" class="empty">Memuatkan...</td></tr></tbody></table></div>
+  </div>
+  <div class="card"><div class="card-h"><div><h2>${ic('shield')} Cadangan Rules</h2><p>Cadangan perubahan rules daripada agent. Meluluskan TIDAK menukar rules secara automatik.</p></div></div><div class="grid" id="api-props"><p class="empty">Memuatkan...</p></div></div>
+  <div class="card"><div class="card-h"><div><h2>${ic('list')} Log Aktiviti API</h2><p>30 aktiviti terkini (perubahan oleh agent dan pengurusan key).</p></div><button class="btn btn-ghost btn-sm" id="api-reload" type="button">Muat semula</button></div>
+    <div class="tw"><table style="min-width:760px"><thead><tr><th>Masa</th><th>Oleh</th><th>Tindakan</th><th>Arahan / ringkasan</th></tr></thead><tbody id="api-log"><tr><td colspan="4" class="empty">Memuatkan...</td></tr></tbody></table></div>
+  </div></div>`;
+  $('#api-gen').addEventListener('click', async e => {
+    const b = e.currentTarget; b.disabled = true;
+    try {
+      const j = await apiCall('POST', '/admin/keys', { label: getV('api-label').trim() || 'Agent AI' });
+      $('#api-new').innerHTML = `<div class="api-key"><p><b>Salin key ini sekarang.</b> Ia tidak akan dipaparkan lagi.</p><div class="row"><code>${esc(j.apiKey)}</code>${copyBtn(j.apiKey, 'Salin key')}</div></div>`;
+      setV('api-label', ''); toast('Key baharu dijana.'); loadApi(true);
+    } catch (err) { toast(err.message, true); } finally { b.disabled = false; }
+  });
+  $('#api-reload').addEventListener('click', () => loadApi(true));
+  $('#p-api').addEventListener('click', async e => {
+    const c = e.target.closest('[data-copy]');
+    if (c) { try { await navigator.clipboard.writeText(c.dataset.copy); toast('Disalin.'); } catch (err) { toast('Tidak dapat menyalin. Salin secara manual.', true); } return; }
+    const rv = e.target.closest('[data-revoke]');
+    if (rv) { if (!confirm('Batalkan key ' + rv.dataset.revoke + '? Agent yang guna key ini akan terus ditolak.')) return; rv.disabled = true; try { await apiCall('POST', '/admin/keys/' + encodeURIComponent(rv.dataset.revoke) + '/revoke'); toast('Key dibatalkan.'); loadApi(true); } catch (err) { toast(err.message, true); rv.disabled = false; } return; }
+    const dc = e.target.closest('[data-decide]');
+    if (dc) {
+      const [id, d] = dc.dataset.decide.split('|');
+      if (!confirm(d === 'approve' ? 'Luluskan cadangan ini? Rules TIDAK berubah secara automatik; anda perlu Publish sendiri di Firebase Console.' : 'Tolak cadangan ini?')) return;
+      dc.disabled = true;
+      try { const j = await apiCall('POST', '/admin/proposals/' + encodeURIComponent(id) + '/decision', { decision: d }); toast(j.status === 'approved' ? 'Diluluskan. Salin rules cadangan dan Publish di Firebase Console.' : 'Cadangan ditolak.'); loadApi(true); }
+      catch (err) { toast(err.message, true); dc.disabled = false; }
+    }
+  });
+}
+let apiBuilt = false;
+async function loadApi(force) {
+  if (!apiBuilt) { apiShell(); apiBuilt = true; } else if (!force && $('#api-keys').dataset.loaded) return;
+  const fail = (sel, cols, msg) => { $(sel).innerHTML = cols ? `<tr><td colspan="${cols}" class="empty">${esc(msg)}</td></tr>` : `<p class="empty">${esc(msg)}</p>`; };
+  try {
+    const k = await apiCall('GET', '/admin/keys');
+    $('#api-keys').innerHTML = k.keys.length ? k.keys.map(x => `<tr><td><code>${esc(x.prefix)}...</code></td><td>${esc(x.label || '')}</td><td>${fmtT(x.createdAt)}</td><td>${fmtT(x.lastUsedAt)}</td><td>${x.revokedAt ? `<span class="tag bad">Dibatalkan</span>` : `<span class="tag ok">Aktif</span>`}</td><td>${x.revokedAt ? '' : `<button class="btn btn-bad btn-sm" type="button" data-revoke="${esc(x.id)}">${ic('trash')} Batalkan</button>`}</td></tr>`).join('') : `<tr><td colspan="6" class="empty">Belum ada key. Tekan "Jana key baharu".</td></tr>`;
+    $('#api-keys').dataset.loaded = '1';
+  } catch (err) { fail('#api-keys', 6, err.message); }
+  try {
+    const p = await apiCall('GET', '/admin/proposals');
+    const pend = p.proposals.filter(x => x.status === 'pending').length, n = $('#n-prop');
+    if (n) { n.textContent = pend; n.hidden = !pend; }
+    const st = s => s === 'pending' ? '<span class="tag new">Menunggu</span>' : s === 'approved' ? '<span class="tag ok">Diluluskan</span>' : '<span class="tag bad">Ditolak</span>';
+    $('#api-props').innerHTML = p.proposals.length ? p.proposals.map(x => `<div class="api-prop"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3>${esc(x.title)}</h3>${st(x.status)}<span class="tag info">${esc(x.target)}</span></div>
+      <p><b>Sebab:</b> ${esc(x.reason)}</p><p><b>Perubahan:</b> ${esc(x.change)}</p><p style="font-size:.8rem;color:var(--mut)">Dihantar ${fmtT(x.createdAt)}${x.decidedAt ? ' · Diputuskan ' + fmtT(x.decidedAt) + ' oleh ' + esc(x.decidedBy || '') : ''}</p>
+      ${x.proposedRules ? `<pre class="api-pre">${esc(x.proposedRules)}</pre><div>${copyBtn(x.proposedRules, 'Salin rules cadangan')}</div>` : ''}
+      ${x.status === 'pending' ? `<div class="acts"><button class="btn btn-gold btn-sm" type="button" data-decide="${esc(x.id)}|approve">${ic('check')} Luluskan</button><button class="btn btn-ghost btn-sm" type="button" data-decide="${esc(x.id)}|reject">${ic('x')} Tolak</button></div>` : ''}</div>`).join('') : '<p class="empty">Tiada cadangan rules.</p>';
+  } catch (err) { fail('#api-props', 0, err.message); }
+  try {
+    const l = await apiCall('GET', '/admin/log?limit=30');
+    $('#api-log').innerHTML = l.log.length ? l.log.map(x => `<tr><td>${fmtT(x.ts)}</td><td>${esc(x.by || '')}</td><td><span class="tag info">${esc(x.action || '')}</span></td><td>${esc(x.instruction || x.summary || x.path || '')}</td></tr>`).join('') : `<tr><td colspan="4" class="empty">Belum ada aktiviti.</td></tr>`;
+  } catch (err) { fail('#api-log', 4, err.message); }
+}
+
 window.ADM = { attach(api) { A = api; A.onValue(A.ref(A.db, '.info/serverTimeOffset'), s => { MY.setOffset(s.val()); renderCalendar(); renderVisitors(); }); A.onAuth(onAuth); } };
 })();
 </script>
@@ -1293,7 +1399,8 @@ try {
     fsSet: fs ? (id, data) => setDoc(doc(fs, "visitors", id), data) : null,
     signIn: (email, pass) => signInWithEmailAndPassword(auth, email, pass),
     signOut: () => signOut(auth),
-    onAuth: cb => onAuthStateChanged(auth, cb)
+    onAuth: cb => onAuthStateChanged(auth, cb),
+    idToken: () => auth.currentUser ? auth.currentUser.getIdToken() : Promise.reject(new Error('Belum log masuk'))
   });
 } catch (e) {
   console.error("Firebase tidak dapat dihubungi:", e);

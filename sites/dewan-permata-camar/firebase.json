@@ -29,6 +29,20 @@
     ],
     "rewrites": [
       {
+        "source": "/api/agent",
+        "function": {
+          "functionId": "agentApi",
+          "region": "asia-southeast1"
+        }
+      },
+      {
+        "source": "/api/agent/**",
+        "function": {
+          "functionId": "agentApi",
+          "region": "asia-southeast1"
+        }
+      },
+      {
         "regex": "^/(mengenai-kami|perkhidmatan|perkahwinan|badminton|seminar|graduasi|galeri|tempah-sekarang|komen-pelanggan|faq|hubungi)$",
         "destination": "/index.html"
       }
@@ -40,5 +54,19 @@
         "type": 301
       }
     ]
-  }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "agent-api",
+      "runtime": "nodejs22",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "test",
+        "*.local",
+        "firebase-debug.log"
+      ]
+    }
+  ]
 }

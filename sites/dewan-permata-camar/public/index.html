@@ -254,6 +254,12 @@ html.js .rv.in{opacity:1;transform:none}
 .gal-wrap.more::after{opacity:1}
 .gal-hint{display:none;margin:14px 0 0;font-size:.74rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
 .gal-wrap.scrollable+.gal-hint{display:block}
+/* Video (hanya muncul bila ada data settings/videos) */
+.vid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px;margin-top:28px}
+.vid{margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh1)}
+.vid video,.vid iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#1f1535}
+.vid figcaption{padding:12px 16px;font-size:.92rem;font-weight:700;color:var(--tx)}
+.ft-docs-h{margin-top:26px}
 .gi{position:relative;margin:0;height:100%;border-radius:8px;overflow:hidden;cursor:zoom-in;background:#ece6f7;scroll-snap-align:start;border:1px solid var(--line)}
 .gi img{width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
 .gi:hover img{transform:scale(1.05)}
@@ -757,6 +763,7 @@ section.land>.wrap::after{inset:-18px;border-radius:16px}
     </div>
     <div class="gal-wrap" id="gal-wrap"><div class="gal" id="gallery-grid"></div></div>
     <p class="gal-hint" id="gal-hint" data-t="gal_hint">Skrol untuk melihat lebih banyak foto</p>
+    <div class="vid-grid" id="vid-grid" hidden></div>
   </div>
 </section>
 
@@ -904,6 +911,7 @@ section.land>.wrap::after{inset:-18px;border-radius:16px}
           <li><a href="#tempah-sekarang" data-t="nav_book_full">Tempah Sekarang</a></li>
           <li><a href="#faq" data-t="nav_faq">FAQ</a></li>
         </ul>
+        <div id="ft-docs-w" hidden><h3 class="ft-docs-h">Dokumen</h3><ul class="ft-links" id="ft-docs"></ul></div>
       </div>
       <div>
         <h3 data-t="ft_contact_t">Hubungi &amp; Lokasi</h3>
@@ -1308,6 +1316,12 @@ function flush() {
   raf = 0; compute();
   const d = new Set(dirty); dirty.clear();
   if (d.has('brand')) renderBrand();
+  if (d.has('theme')) renderTheme();
+  if (d.has('seo')) renderSeo();
+  if (d.has('favicon')) renderFavicon();
+  if (d.has('sections')) renderSections();
+  if (d.has('documents')) renderDocs();
+  if (d.has('videos')) renderVideos();
   if (d.has('coop')) renderCoop();
   if (d.has('hero') || d.has('features')) renderHero();
   if (d.has('about')) renderAbout();
@@ -1323,7 +1337,74 @@ function flush() {
   if (d.has('booking') || d.has('rates') || d.has('packages') || d.has('holidays')) renderBooking();
 }
 const BRAND_LOGO = '/assets/logo-pcm-192.png'; /* logo rasmi PCM (bulat) */
-function renderBrand() { setImg($('#brand-logo'), BRAND_LOGO, 'Logo Dewan Permata Camar', 'gem', '', false); setImg($('#ft-logo'), BRAND_LOGO, 'Logo Dewan Permata Camar', 'gem', '', false); }
+function renderBrand() { const L = (typeof raw.brandLogo === 'string' && raw.brandLogo.trim()) ? raw.brandLogo : BRAND_LOGO; setImg($('#brand-logo'), L, 'Logo Dewan Permata Camar', 'gem', '', false); setImg($('#ft-logo'), L, 'Logo Dewan Permata Camar', 'gem', '', false); }
+/* ===== Tetapan tambahan: tema, SEO, favicon, papar/sembunyi bahagian, dokumen, video =====
+   Hanya berkesan bila ada nilai dalam settings/<kunci> (dari Panel Admin atau API Agent).
+   Tanpa nilai, laman kekal seperti asal: warna, font, tajuk, ikon dan semua bahagian. */
+const THEME_VARS = { background: '--bg', backgroundSoft: '--bg-soft', backgroundTint: '--bg-tint', line: '--line', text: '--tx', textSecondary: '--tx2', textMuted: '--mut', primary: '--navy', secondary: '--sap', accent: '--gold', accentDark: '--gold-dk', accentLight: '--gold-lt' };
+const isHex = v => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
+const isFont = v => typeof v === 'string' && /^[A-Za-z0-9 ]{2,40}$/.test(v.trim());
+function renderTheme() {
+  const t = raw.theme && typeof raw.theme === 'object' ? raw.theme : {}, c = t.colors && typeof t.colors === 'object' ? t.colors : {}, st = document.documentElement.style;
+  Object.keys(THEME_VARS).forEach(k => { if (isHex(c[k])) st.setProperty(THEME_VARS[k], c[k]); else st.removeProperty(THEME_VARS[k]); });
+  if (isHex(c.accentDark) || isHex(c.primary)) st.setProperty('--grad-gold', `linear-gradient(135deg,${isHex(c.accentDark) ? c.accentDark : '#5a32b4'} 0%,${isHex(c.primary) ? c.primary : '#3b1f80'} 100%)`); else st.removeProperty('--grad-gold');
+  const fh = isFont(t.fontHeading) ? t.fontHeading.trim() : '', fb = isFont(t.fontBody) ? t.fontBody.trim() : '';
+  const want = [fh, fb].filter(f => f && !/^(EB Garamond|Lato)$/i.test(f));
+  let ln = document.getElementById('theme-fonts');
+  if (want.length) {
+    const href = 'https://fonts.googleapis.com/css2?' + want.map(f => 'family=' + encodeURIComponent(f).replace(/%20/g, '+') + ':wght@400;600;700').join('&') + '&display=swap';
+    if (!ln) { ln = document.createElement('link'); ln.id = 'theme-fonts'; ln.rel = 'stylesheet'; document.head.appendChild(ln); }
+    if (ln.href !== href) ln.href = href;
+  } else if (ln) ln.remove();
+  if (fh) { st.setProperty('--f-disp', `'${fh}',Georgia,serif`); st.setProperty('--f-brand', `'${fh}',Georgia,serif`); } else { st.removeProperty('--f-disp'); st.removeProperty('--f-brand'); }
+  if (fb) st.setProperty('--f-body', `'${fb}',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif`); else st.removeProperty('--f-body');
+}
+const SEO_ORIG = {};
+function metaEl(sel, attr, val) { let m = document.head.querySelector(sel); if (!m) { m = document.createElement('meta'); m.setAttribute(attr, val); document.head.appendChild(m); } return m; }
+function renderSeo() {
+  const o = raw.seo && typeof raw.seo === 'object' ? raw.seo : {};
+  const M = [['title'], ['description', 'meta[name="description"]', 'name'], ['keywords', 'meta[name="keywords"]', 'name'], ['ogTitle', 'meta[property="og:title"]', 'property', 'og:title'], ['ogDescription', 'meta[property="og:description"]', 'property', 'og:description'], ['ogImage', 'meta[property="og:image"]', 'property', 'og:image']];
+  M.forEach(([k, sel, attr, prop]) => {
+    const v = typeof o[k] === 'string' ? o[k].trim() : '';
+    if (k === 'title') { if (!('title' in SEO_ORIG)) SEO_ORIG.title = document.title; document.title = v || SEO_ORIG.title; return; }
+    const ex = document.head.querySelector(sel);
+    if (!(k in SEO_ORIG)) SEO_ORIG[k] = ex ? ex.getAttribute('content') : null;
+    if (v) metaEl(sel, attr, prop || k).setAttribute('content', v);
+    else if (ex) { if (SEO_ORIG[k] == null) ex.remove(); else ex.setAttribute('content', SEO_ORIG[k]); }
+  });
+}
+let ICON_ORIG = null;
+function renderFavicon() {
+  const links = [...document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]')];
+  if (!ICON_ORIG) ICON_ORIG = links.map(l => [l, l.getAttribute('href'), l.getAttribute('type')]);
+  const f = typeof raw.favicon === 'string' && raw.favicon.trim() ? raw.favicon.trim() : '';
+  ICON_ORIG.forEach(([l, h, t]) => { if (f) { l.setAttribute('href', f); l.removeAttribute('type'); } else { l.setAttribute('href', h); if (t) l.setAttribute('type', t); } });
+}
+const SEC_SEL = { hero: '#hero', intro: 'section.intro', 'mengenai-kami': '#mengenai-kami', perkhidmatan: '#perkhidmatan', galeri: '#galeri', 'tempah-sekarang': '#tempah-sekarang', 'komen-pelanggan': '#komen-pelanggan', faq: '#faq', 'cta-band': 'section.cta-band', hubungi: '#hubungi' };
+function renderSections() {
+  const m = raw.sections && typeof raw.sections === 'object' ? raw.sections : {};
+  Object.keys(SEC_SEL).forEach(id => {
+    const off = m[id] === false, el = document.querySelector(SEC_SEL[id]);
+    if (el) el.hidden = off;
+    document.querySelectorAll(`a[href="#${id}"],a[href="/${id}"]`).forEach(a => { const li = a.closest('li'); (li || a).hidden = off; });
+  });
+}
+const safeLink = u => (typeof u === 'string' && /^(https:\/\/|\/)[^\s"'<>]*$/i.test(u.trim())) ? u.trim() : '';
+function renderDocs() {
+  const list = (Array.isArray(raw.documents) ? raw.documents : Object.values(raw.documents || {})).filter(d => d && d.title && safeLink(d.url));
+  const w = $('#ft-docs-w'); if (!w) return;
+  $('#ft-docs').innerHTML = list.map(d => `<li><a href="${esc(safeLink(d.url))}" target="_blank" rel="noopener">${esc(d.title)}</a></li>`).join('');
+  w.hidden = !list.length;
+}
+function ytId(u) { const m = String(u).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : ''; }
+function renderVideos() {
+  const list = (Array.isArray(raw.videos) ? raw.videos : Object.values(raw.videos || {})).filter(v => v && safeLink(v.url));
+  const g = $('#vid-grid'); if (!g) return;
+  g.innerHTML = list.map(v => { const u = safeLink(v.url), y = ytId(u), t = esc(v.title || 'Video Dewan Permata Camar');
+    const media = y ? `<iframe src="https://www.youtube-nocookie.com/embed/${y}" title="${t}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>` : `<video src="${esc(u)}" controls preload="metadata" playsinline aria-label="${t}"></video>`;
+    return `<figure class="vid">${media}${v.title ? `<figcaption>${t}</figcaption>` : ''}</figure>`; }).join('');
+  g.hidden = !list.length;
+}
 /* teks laman boleh diubah dari Panel Admin (settings/texts); lalai = teks asal dalam HTML */
 function T(k) { const o = raw.texts && typeof raw.texts === 'object' ? raw.texts[k] : null; return (typeof o === 'string' && o.trim()) ? o : TEXT_DEF[k]; }
 function applyTexts() {
@@ -1891,7 +1972,7 @@ setTimeout(() => $$('.rv:not(.in)').forEach(e => { if (e.getBoundingClientRect()
 })();
 
 /* ===================== Firebase (masa nyata) ===================== */
-const KEYS = { logo: 'brand', coopLogo: 'coop', coopLink: 'coop', coopName: 'coop', hero: 'hero', aboutUs: 'about', services: 'services', rates: 'rates', packages: 'packages', features: 'features', faq: 'faq', contact: 'contact', banners: 'banners', gallery: 'gallery', holidays: 'holidays', texts: 'texts' };
+const KEYS = { logo: 'brand', coopLogo: 'coop', coopLink: 'coop', coopName: 'coop', hero: 'hero', aboutUs: 'about', services: 'services', rates: 'rates', packages: 'packages', features: 'features', faq: 'faq', contact: 'contact', banners: 'banners', gallery: 'gallery', holidays: 'holidays', texts: 'texts', brandLogo: 'brand', theme: 'theme', seo: 'seo', favicon: 'favicon', sections: 'sections', documents: 'documents', videos: 'videos' };
 /* Gambar lama di hosting "interactive link" (arleta.site) telah disalin ke Firebase Hosting (./assets/).
    Paparan sahaja: URL lama ditukar ke salinan tempatan; data dalam Firebase TIDAK diubah. */
 const OLD_HOST = 'https://arleta.site/interactivelink/5719/', LOCAL_ASSETS = ['IMG_20260306_091617.jpg', 'NADWAH.png', 'dewan-1.png', 'dewan.png'];
@@ -1950,7 +2031,7 @@ MY.start((p, changed) => {
 compute(); renderStarsInput(); renderReviews();
 ['brand', 'coop', 'hero', 'about', 'features', 'services', 'banners', 'gallery', 'packages', 'faq', 'contact', 'holidays', 'texts', 'booking'].forEach(g => mark(g));
 flush(); observe();
-idb.get('settings_v2').then(c => { if (c && typeof c === 'object' && !gotLive) { raw = localUrl(c); ['brand', 'coop', 'hero', 'about', 'features', 'services', 'banners', 'gallery', 'packages', 'faq', 'contact', 'rates', 'holidays', 'texts', 'booking'].forEach(g => mark(g)); } });
+idb.get('settings_v2').then(c => { if (c && typeof c === 'object' && !gotLive) { raw = localUrl(c); ['brand', 'coop', 'hero', 'about', 'features', 'services', 'banners', 'gallery', 'packages', 'faq', 'contact', 'rates', 'holidays', 'texts', 'booking', 'theme', 'seo', 'favicon', 'sections', 'documents', 'videos'].forEach(g => mark(g)); } });
 setTimeout(() => { if (!lockedReady) { lockedTimeout = true; renderCalendar(); } }, 7000);
 window.DPC = { attach };
 })();

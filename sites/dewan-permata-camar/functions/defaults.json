@@ -1,0 +1,730 @@
+{
+ "generatedFrom": "public/index.html",
+ "generatedAt": "2026-12-27T03:22:29.265Z",
+ "DEF": {
+  "hero": {
+   "eyebrow": "Kuantan, Pahang",
+   "title": "Dewan Permata Camar",
+   "subtitle": "Serbaguna untuk acara dan majlis"
+  },
+  "coopName": "Badan Nadwah Islamiah Pahang",
+  "aboutUs": {
+   "p1": "Dewan Permata Camar merupakan sebuah dewan serbaguna yang dibangunkan sebagai inisiatif di bawah Kompleks Anak Yatim Permata Camar, Kuantan, Pahang. Selain menyediakan ruang yang berkualiti untuk pelbagai majlis dan acara, dewan ini juga berperanan sebagai sumber pendapatan utama yang menyokong kelangsungan operasi pengurusan serta pembangunan pendidikan, kebajikan dan sahsiah anak-anak di bawah jagaan Kompleks Anak Yatim Permata Camar.",
+   "p2": "Setiap tempahan kewangan, serba sedikit secara tidak langsung menjadi sebahagian daripada usaha membina masa depan yang lebih baik untuk generasi anak-anak di Kompleks Permata Camar."
+  },
+  "services": {
+   "perkahwinan": {
+    "badge": "Majlis Berprestij",
+    "title": "Sajian Kasih: Pakej Perkahwinan",
+    "desc": "Abadikan cinta abadi anda dalam dewan berhawa dingin sepenuhnya dengan pelamin gah, pencahayaan romantis, serta ruang jamuan selesa yang mampu memuatkan sehingga 1,000 jemputan.",
+    "list": [
+     "Bilik Persediaan Pengantin (Khas)",
+     "Set Meja Bulat & Kerusi",
+     "Slot Siang & Slot Malam (Diskaun RM1,000)"
+    ]
+   },
+   "badminton": {
+    "badge": "Gaya Hidup Sihat",
+    "title": "Gelanggang Badminton Permata",
+    "desc": "Sesuai untuk aktiviti riadah komuniti, kejohanan tertutup mahupun latihan mingguan. Kami menyediakan gelanggang berkualiti tinggi dengan lantai bergetah.",
+    "list": null
+   },
+   "seminar": {
+    "badge": "Profesional & Korporat",
+    "title": "Dewan Seminar",
+    "rate": "RM100/JAM",
+    "rateNote": "Dewan sahaja berhawa dingin",
+    "list": [
+     "Kapasiti teater 80 orang",
+     "Add on meja+kerusi 50 orang"
+    ]
+   },
+   "graduasi": {
+    "badge": "Momen Bersejarah",
+    "title": "Sewaan Dewan Utama Permata Camar",
+    "rate": "RM150/JAM",
+    "rateNote": "Dewan sahaja berhawa dingin",
+    "list": [
+     "Kapasiti teater 750 orang",
+     "Kenduri/Perkahwinan 208 orang"
+    ]
+   }
+  },
+  "rates": {
+   "badmintonDay": 15,
+   "badmintonNight": 20,
+   "nightDiscount": 1000
+  },
+  "features": [
+   {
+    "icon": "users",
+    "title": "Kapasiti Tinggi",
+    "desc": "Selesa memuatkan sehingga 1,000 jemputan bagi gaya teater mahupun jamuan berpusing."
+   },
+   {
+    "icon": "parking",
+    "title": "Parkir Luas & Selamat",
+    "desc": "Kawasan parkir kenderaan berturap yang luas dengan kawalan sekuriti bertugas."
+   },
+   {
+    "icon": "snow",
+    "title": "Berhawa Dingin Sepenuhnya",
+    "desc": "Suhu optimum sepanjang masa bagi menjamin keselesaan maksimum seluruh tetamu."
+   },
+   {
+    "icon": "sofa",
+    "title": "2 Unit Bilik VIP",
+    "desc": "Sebagai kemudahan pengantin, ahli keluarga, serta tetamu kehormat untuk berehat."
+   },
+   {
+    "icon": "home",
+    "title": "2 Unit Homestay Selesa",
+    "desc": "Homestay yang terletak berdekatan dengan dewan di dalam Kompleks Permata Camar."
+   },
+   {
+    "icon": "moon",
+    "title": "Kemudahan Surau An-Nadwah",
+    "desc": "Surau berdekatan untuk kemudahan solat tetamu dan ahli keluarga sepanjang majlis."
+   }
+  ],
+  "packages": [
+   {
+    "id": 1,
+    "name": "Pakej 1 (Terlaris)",
+    "pax": 1000,
+    "price": 24000,
+    "badge": "Terlaris",
+    "features": [
+     "Pelamin & Busana Lengkap",
+     "Katering & Live Kompang",
+     "Percuma: Homestay & Bilik VIP"
+    ],
+    "pelamin": "Pelamin dewan standard, deko meja beradab, busana pengantin, bilik bersolek, permaidani merah dan pintu gerbang.",
+    "tempat": "Dewan berhawa dingin (5 jam), set meja bulat, kerusi bersarung, dan stesen bufet.",
+    "percuma": "Floor manager, pakir luas, surau kompleks, bilik VIP, 2 set dome VIP, meja kek, PA system, DJ, 1 unit Homestay 3 Bilik, stand hantaran, live kompang, rela dan candy wall.",
+    "menu": "Nasi minyak/jagung, nasi putih, lauk daging gulai kawah/opor, ayam goreng berempah/masak merah, dalca sayur/acar mentah, papadom, sambal belacan, buah-buahan, air kordial dan bubur manis."
+   },
+   {
+    "id": 2,
+    "name": "Pakej 2",
+    "pax": 800,
+    "price": 21700,
+    "badge": "",
+    "features": [
+     "Pelamin & Busana Lengkap",
+     "Katering & Live Kompang",
+     "Percuma: Homestay & PA System"
+    ],
+    "pelamin": "Pelamin dewan standard, deko meja beradab, busana pengantin, bilik bersolek, dan permaidani merah.",
+    "tempat": "Dewan berhawa dingin (5 jam), set meja bulat, kerusi bersarung, dan stesen bufet.",
+    "percuma": "Floor manager, pakir luas, surau kompleks, bilik VIP, 2 set dome VIP, PA system, DJ, dan 1 unit Homestay 3 Bilik.",
+    "menu": "Nasi minyak, nasi putih, lauk daging gulai kawah, ayam goreng berempah, acar mentah, papadom, buah-buahan, dan air kordial."
+   },
+   {
+    "id": 3,
+    "name": "Pakej 3",
+    "pax": 500,
+    "price": 16850,
+    "badge": "",
+    "features": [
+     "Pelamin & Busana Lengkap",
+     "Katering Standard",
+     "Percuma: PA System & DJ"
+    ],
+    "pelamin": "Pelamin dewan standard, deko meja beradab, busana pengantin, dan bilik bersolek.",
+    "tempat": "Dewan berhawa dingin (5 jam), set meja bulat, kerusi bersarung, dan stesen bufet.",
+    "percuma": "Pakir luas, surau kompleks, bilik VIP, PA system, dan DJ.",
+    "menu": "Nasi minyak, nasi putih, lauk daging gulai kawah, ayam goreng berempah, acar mentah, buah-buahan, dan air kordial."
+   },
+   {
+    "id": 4,
+    "name": "Pakej 4 (Ekonomi)",
+    "pax": 300,
+    "price": 13800,
+    "badge": "",
+    "features": [
+     "Pelamin Standard",
+     "Katering Ringkas",
+     "Percuma: PA System Basic"
+    ],
+    "pelamin": "Pelamin dewan standard dan deko ringkas meja beradab.",
+    "tempat": "Dewan berhawa dingin (5 jam), set meja bulat, kerusi bersarung, dan stesen bufet.",
+    "percuma": "Pakir luas, surau kompleks, bilik VIP, dan PA system asas.",
+    "menu": "Nasi minyak, nasi putih, ayam goreng berempah, acar mentah, buah-buahan, dan air kordial."
+   }
+  ],
+  "faq": [
+   {
+    "q": "Bagaimanakah cara pengiraan diskaun slot malam bagi Pakej Perkahwinan?",
+    "a": "Bagi sebarang tempahan Pakej Perkahwinan yang memilih slot masa malam (8:00 malam - 11:00 malam), diskaun bernilai RM1,000 akan ditolak secara automatik daripada harga penuh pakej anda."
+   },
+   {
+    "q": "Adakah sewaan dewan ini menyokong kebajikan anak yatim?",
+    "a": "Ya. Dewan Permata Camar dibina di bawah tadbiran Kompleks Anak Yatim Nadwah Permata Camar. Setiap ringgit keuntungan bersih daripada sewaan dewan disalurkan terus bagi menyokong pembiayaan anak-anak yatim di kompleks ini."
+   },
+   {
+    "q": "Bolehkah saya menyewa dewan secara harian/jam untuk seminar?",
+    "a": "Bagi sewaan Dewan Seminar ialah RM100/JAM (dewan sahaja berhawa dingin). Hubungi admin melalui butang seminar bagi membincangkan kelengkapan add-on meja, kerusi atau keperluan katering."
+   }
+  ],
+  "contact": {
+   "whatsapp": "60109349015",
+   "phone": "010-9349015",
+   "name": "KOMPLEKS ANAK YATIM DAN MISKIN PERMATA CAMAR",
+   "address": "LOT 9015, LORONG CEMPAKA 1, KG. SRI CEMPAKA, 26060, KUANTAN, PAHANG.",
+   "facebook": "https://www.facebook.com/share/1DDBG5dLwt/",
+   "instagram": "https://www.instagram.com/dewanpermatacamar_",
+   "tiktok": "https://www.tiktok.com/@dewancamar.official"
+  }
+ },
+ "CATS": {
+  "perkahwinan": {
+   "label": "Perkahwinan",
+   "icon": "heart",
+   "slots": [
+    "11:00 Pagi - 04:00 Petang (Slot Siang)",
+    "08:00 Malam - 11:00 Malam (Slot Malam)"
+   ]
+  },
+  "badminton": {
+   "label": "Badminton",
+   "icon": "trophy",
+   "slots": [
+    "08:00 Pagi - 10:00 Pagi (Siang)",
+    "10:00 Pagi - 12:00 Tengah Hari (Siang)",
+    "02:00 Petang - 04:00 Petang (Siang)",
+    "04:00 Petang - 06:00 Petang (Siang)",
+    "08:00 Malam - 10:00 Malam (Malam)",
+    "10:00 Malam - 12:00 Tengah Malam (Malam)"
+   ]
+  },
+  "seminar": {
+   "label": "Seminar",
+   "icon": "present",
+   "slots": [
+    "08:00 Pagi - 12:00 Tengah Hari (4 Jam Sesi Pagi)",
+    "02:00 Petang - 06:00 Petang (4 Jam Sesi Petang)",
+    "Masa Bebas (Tertakluk Rundingan Admin)"
+   ]
+  },
+  "graduasi": {
+   "label": "Dewan Utama",
+   "icon": "grad",
+   "slots": [
+    "08:00 Pagi - 02:00 Petang (Sesi Siang)",
+    "05:00 Petang - 11:00 Malam (Sesi Malam)",
+    "Sepanjang Hari (Tertakluk Rundingan Admin)"
+   ]
+  }
+ },
+ "HOL_TYPES": {
+  "n": "Cuti Umum Persekutuan",
+  "p": "Cuti Negeri Pahang",
+  "s": "Cuti Sekolah (KPM Kumpulan B)",
+  "g": "Cuti Ganti"
+ },
+ "texts": [
+  {
+   "key": "nav_svc",
+   "group": "Menu & Navigasi",
+   "label": "Menu: Perkhidmatan",
+   "default": "Perkhidmatan"
+  },
+  {
+   "key": "nav_kahwin",
+   "group": "Menu & Navigasi",
+   "label": "Submenu: Perkahwinan",
+   "default": "Perkahwinan"
+  },
+  {
+   "key": "nav_badminton",
+   "group": "Menu & Navigasi",
+   "label": "Submenu: Badminton",
+   "default": "Badminton"
+  },
+  {
+   "key": "nav_seminar",
+   "group": "Menu & Navigasi",
+   "label": "Submenu: Seminar",
+   "default": "Seminar"
+  },
+  {
+   "key": "nav_utama",
+   "group": "Menu & Navigasi",
+   "label": "Submenu: Dewan Utama",
+   "default": "Dewan Utama / Graduasi"
+  },
+  {
+   "key": "nav_about",
+   "group": "Menu & Navigasi",
+   "label": "Menu: Mengenai Kami",
+   "default": "Mengenai Kami"
+  },
+  {
+   "key": "nav_gallery",
+   "group": "Menu & Navigasi",
+   "label": "Menu: Galeri",
+   "default": "Galeri"
+  },
+  {
+   "key": "nav_book",
+   "group": "Menu & Navigasi",
+   "label": "Menu: Tempah",
+   "default": "Tempah"
+  },
+  {
+   "key": "nav_review",
+   "group": "Menu & Navigasi",
+   "label": "Menu: Komen",
+   "default": "Komen"
+  },
+  {
+   "key": "nav_faq",
+   "group": "Menu & Navigasi",
+   "label": "Menu: FAQ",
+   "default": "FAQ"
+  },
+  {
+   "key": "nav_book_full",
+   "group": "Menu & Navigasi",
+   "label": "Butang header: Tempah Sekarang",
+   "default": "Tempah Sekarang"
+  },
+  {
+   "key": "nav_cta2",
+   "group": "Menu & Navigasi",
+   "label": "Butang menu telefon",
+   "default": "Semak Tarikh & Tempah"
+  },
+  {
+   "key": "hero_cta1",
+   "group": "Bahagian Utama & Kerjasama",
+   "label": "Butang utama 1",
+   "default": "Lihat Pakej & Kalendar"
+  },
+  {
+   "key": "hero_cta2",
+   "group": "Bahagian Utama & Kerjasama",
+   "label": "Butang utama 2",
+   "default": "Fasiliti Dewan"
+  },
+  {
+   "key": "coop_label",
+   "group": "Bahagian Utama & Kerjasama",
+   "label": "Label kerjasama",
+   "default": "Dengan Kerjasama"
+  },
+  {
+   "key": "coop_go",
+   "group": "Bahagian Utama & Kerjasama",
+   "label": "Pautan kerjasama",
+   "default": "Lawati Laman"
+  },
+  {
+   "key": "about_eyebrow",
+   "group": "Mengenai Kami",
+   "label": "Label atas tajuk",
+   "default": "Menyemai Kasih • Meraikan Kejayaan"
+  },
+  {
+   "key": "about_h2",
+   "group": "Mengenai Kami",
+   "label": "Tajuk",
+   "default": "Berkhidmat untuk *kebajikan* & ummah"
+  },
+  {
+   "key": "quote_t",
+   "group": "Mengenai Kami",
+   "label": "Kad petikan: tajuk",
+   "default": "Satu Sewaan, Seribu Pahala"
+  },
+  {
+   "key": "quote_p",
+   "group": "Mengenai Kami",
+   "label": "Kad petikan: teks",
+   "default": "Majlis indah anda membawa keberkatan yang amat bermakna bagi masa depan anak-anak permata ini."
+  },
+  {
+   "key": "svc_eyebrow",
+   "group": "Perkhidmatan & Galeri",
+   "label": "Perkhidmatan: label",
+   "default": "Fasiliti & Pilihan Sewaan"
+  },
+  {
+   "key": "svc_h2",
+   "group": "Perkhidmatan & Galeri",
+   "label": "Perkhidmatan: tajuk",
+   "default": "Satu dewan, *seribu* kegunaan"
+  },
+  {
+   "key": "gal_eyebrow",
+   "group": "Perkhidmatan & Galeri",
+   "label": "Galeri: label",
+   "default": "Galeri Majlis & Sukan"
+  },
+  {
+   "key": "gal_h2",
+   "group": "Perkhidmatan & Galeri",
+   "label": "Galeri: tajuk",
+   "default": "Momen indah di *Permata Camar*"
+  },
+  {
+   "key": "gal_hint",
+   "group": "Perkhidmatan & Galeri",
+   "label": "Galeri: petunjuk skrol",
+   "default": "Skrol untuk melihat lebih banyak foto"
+  },
+  {
+   "key": "bk_eyebrow",
+   "group": "Sistem Tempahan",
+   "label": "Label",
+   "default": "Sistem Tempahan Pintar"
+  },
+  {
+   "key": "bk_h2",
+   "group": "Sistem Tempahan",
+   "label": "Tajuk",
+   "default": "Semak tarikh & *urus tempahan*"
+  },
+  {
+   "key": "bk_lead",
+   "group": "Sistem Tempahan",
+   "label": "Ayat pengenalan",
+   "default": "Pilih jenis sewaan, tarikh dan slot. Tarikh yang dikunci pentadbir dikemas kini serta-merta di kalendar ini."
+  },
+  {
+   "key": "bk_pk_h",
+   "group": "Sistem Tempahan",
+   "label": "Tajuk pakej",
+   "default": "Pilih pakej perkahwinan idaman"
+  },
+  {
+   "key": "bk_cal_t",
+   "group": "Sistem Tempahan",
+   "label": "Tajuk kalendar",
+   "default": "Kalendar Kekosongan"
+  },
+  {
+   "key": "bk_slot_t",
+   "group": "Sistem Tempahan",
+   "label": "Tajuk slot",
+   "default": "Pilih slot waktu"
+  },
+  {
+   "key": "bk_sum_t",
+   "group": "Sistem Tempahan",
+   "label": "Tajuk ringkasan",
+   "default": "Ringkasan tempahan"
+  },
+  {
+   "key": "bk_submit",
+   "group": "Sistem Tempahan",
+   "label": "Butang hantar",
+   "default": "Sahkan & Hantar Tempahan"
+  },
+  {
+   "key": "bk_note",
+   "group": "Sistem Tempahan",
+   "label": "Nota bawah butang",
+   "default": "Permohonan tertakluk kepada pengesahan pihak dewan."
+  },
+  {
+   "key": "mb_t",
+   "group": "Sistem Tempahan",
+   "label": "Popup borang: tajuk",
+   "default": "Maklumat Tempahan"
+  },
+  {
+   "key": "mb_sub",
+   "group": "Sistem Tempahan",
+   "label": "Popup borang: sub-tajuk",
+   "default": "Sila lengkapkan borang permohonan"
+  },
+  {
+   "key": "mp_pick",
+   "group": "Sistem Tempahan",
+   "label": "Popup pakej: butang",
+   "default": "Pilih Pakej Ini"
+  },
+  {
+   "key": "rv_eyebrow",
+   "group": "Komen & FAQ",
+   "label": "Komen: label",
+   "default": "Komen & Maklum Balas"
+  },
+  {
+   "key": "rv_h2",
+   "group": "Komen & FAQ",
+   "label": "Komen: tajuk",
+   "default": "Apa kata *pelanggan* kami"
+  },
+  {
+   "key": "rv_form_t",
+   "group": "Komen & FAQ",
+   "label": "Borang komen: tajuk",
+   "default": "Tulis komen anda"
+  },
+  {
+   "key": "rv_submit",
+   "group": "Komen & FAQ",
+   "label": "Borang komen: butang",
+   "default": "Hantar Ulasan"
+  },
+  {
+   "key": "faq_eyebrow",
+   "group": "Komen & FAQ",
+   "label": "FAQ: label",
+   "default": "FAQ"
+  },
+  {
+   "key": "faq_h2",
+   "group": "Komen & FAQ",
+   "label": "FAQ: tajuk",
+   "default": "Soalan *lazim*"
+  },
+  {
+   "key": "util_loc",
+   "group": "Susun Atur Korporat",
+   "label": "Bar atas: lokasi",
+   "default": "Kompleks Anak Yatim Permata Camar, Kuantan, Pahang"
+  },
+  {
+   "key": "brand_sub",
+   "group": "Susun Atur Korporat",
+   "label": "Header: sub-nama",
+   "default": "Kompleks Anak Yatim Permata Camar"
+  },
+  {
+   "key": "qk_kahwin",
+   "group": "Susun Atur Korporat",
+   "label": "Akses pantas: Perkahwinan",
+   "default": "Pakej majlis lengkap dengan katering"
+  },
+  {
+   "key": "qk_badminton",
+   "group": "Susun Atur Korporat",
+   "label": "Akses pantas: Badminton",
+   "default": "Sewaan gelanggang mengikut jam"
+  },
+  {
+   "key": "qk_seminar",
+   "group": "Susun Atur Korporat",
+   "label": "Akses pantas: Seminar",
+   "default": "Ruang mesyuarat, kursus & latihan"
+  },
+  {
+   "key": "qk_utama",
+   "group": "Susun Atur Korporat",
+   "label": "Akses pantas: Dewan Utama",
+   "default": "Majlis graduasi & acara berskala besar"
+  },
+  {
+   "key": "qk_cal_t",
+   "group": "Susun Atur Korporat",
+   "label": "Akses pantas: tajuk kalendar",
+   "default": "Semak Kekosongan"
+  },
+  {
+   "key": "qk_cal",
+   "group": "Susun Atur Korporat",
+   "label": "Akses pantas: teks kalendar",
+   "default": "Kalendar tempahan masa nyata"
+  },
+  {
+   "key": "faq_lead",
+   "group": "Susun Atur Korporat",
+   "label": "FAQ: ayat pengenalan",
+   "default": "Tidak jumpa jawapan yang dicari? Hubungi pentadbir dewan secara terus."
+  },
+  {
+   "key": "faq_cta",
+   "group": "Susun Atur Korporat",
+   "label": "FAQ: butang",
+   "default": "Tanya di WhatsApp"
+  },
+  {
+   "key": "cta_h2",
+   "group": "Susun Atur Korporat",
+   "label": "Band akhir: tajuk",
+   "default": "Rancang majlis anda di *Dewan Permata Camar*"
+  },
+  {
+   "key": "cta_p",
+   "group": "Susun Atur Korporat",
+   "label": "Band akhir: teks",
+   "default": "Semak tarikh kosong secara langsung dan hantar permohonan tempahan dalam beberapa minit. Hasil sewaan menyokong kebajikan anak-anak yatim."
+  },
+  {
+   "key": "cta_b1",
+   "group": "Susun Atur Korporat",
+   "label": "Band akhir: butang 1",
+   "default": "Semak Kalendar"
+  },
+  {
+   "key": "cta_b2",
+   "group": "Susun Atur Korporat",
+   "label": "Band akhir: butang 2",
+   "default": "WhatsApp Pentadbir"
+  },
+  {
+   "key": "ft_svc_t",
+   "group": "Susun Atur Korporat",
+   "label": "Footer: tajuk perkhidmatan",
+   "default": "Perkhidmatan"
+  },
+  {
+   "key": "ft_brand",
+   "group": "Footer",
+   "label": "Nama",
+   "default": "Dewan Permata Camar"
+  },
+  {
+   "key": "ft_desc",
+   "group": "Footer",
+   "label": "Penerangan",
+   "default": "Kemudahan dewan premium pelbagai fungsi bertempat di Kuantan, Pahang. Diuruskan sepenuhnya oleh pengurusan Kompleks Anak Yatim Nadwah Permata Camar untuk kelestarian kebajikan bersama."
+  },
+  {
+   "key": "ft_links_t",
+   "group": "Footer",
+   "label": "Tajuk pautan",
+   "default": "Pautan Pantas"
+  },
+  {
+   "key": "ft_contact_t",
+   "group": "Footer",
+   "label": "Tajuk hubungi",
+   "default": "Hubungi & Lokasi"
+  },
+  {
+   "key": "ft_copy",
+   "group": "Footer",
+   "label": "Hak cipta ({tahun} = tahun semasa)",
+   "default": "Hakcipta Terpelihara © {tahun} Dewan Permata Camar."
+  },
+  {
+   "key": "ft_vis_day",
+   "group": "Footer",
+   "label": "Statistik: hari ini",
+   "default": "Hari ini"
+  },
+  {
+   "key": "ft_vis_month",
+   "group": "Footer",
+   "label": "Statistik: bulan ini",
+   "default": "Bulan ini"
+  },
+  {
+   "key": "ft_vis_total",
+   "group": "Footer",
+   "label": "Statistik: keseluruhan",
+   "default": "Keseluruhan"
+  },
+  {
+   "key": "bot_caption",
+   "group": "Pembantu (Bot)",
+   "label": "Kapsyen butang bot",
+   "default": "Apa yang boleh saya bantu?"
+  },
+  {
+   "key": "bot_title",
+   "group": "Pembantu (Bot)",
+   "label": "Tajuk sembang",
+   "default": "Pembantu Dewan Permata Camar"
+  },
+  {
+   "key": "bot_sub",
+   "group": "Pembantu (Bot)",
+   "label": "Sub-tajuk sembang",
+   "default": "Jawab soalan tentang laman ini"
+  },
+  {
+   "key": "bot_hello",
+   "group": "Pembantu (Bot)",
+   "label": "Mesej alu-aluan 1",
+   "default": "Hai! Selamat datang ke Dewan Permata Camar. Saya pembantu automatik laman ini."
+  },
+  {
+   "key": "bot_hello2",
+   "group": "Pembantu (Bot)",
+   "label": "Mesej alu-aluan 2",
+   "default": "Tanya tentang pakej, harga, fasiliti, lokasi atau semak tarikh, contohnya: \"25 Disember kosong tak?\"."
+  },
+  {
+   "key": "bot_fallback",
+   "group": "Pembantu (Bot)",
+   "label": "Mesej bila tidak faham",
+   "default": "Maaf, saya belum jumpa jawapan untuk soalan itu dalam laman ini. Cuba salah satu topik di bawah, atau tekan \"Chat Admin\" untuk berhubung terus di WhatsApp."
+  }
+ ],
+ "icons": [
+  "chevron-down",
+  "chevron-left",
+  "chevron-right",
+  "x",
+  "check",
+  "menu",
+  "lock",
+  "unlock",
+  "star",
+  "heart",
+  "gem",
+  "users",
+  "parking",
+  "snow",
+  "sofa",
+  "home",
+  "moon",
+  "phone",
+  "pin",
+  "calendar",
+  "clock",
+  "sparkles",
+  "arrow",
+  "send",
+  "image",
+  "building",
+  "trophy",
+  "present",
+  "grad",
+  "message",
+  "info",
+  "utensils",
+  "gift",
+  "wifi",
+  "shield",
+  "mic",
+  "whatsapp",
+  "facebook",
+  "instagram",
+  "tiktok",
+  "trash",
+  "pen",
+  "plus",
+  "save",
+  "logout",
+  "chart",
+  "download",
+  "up",
+  "eye",
+  "external",
+  "list",
+  "help",
+  "settings",
+  "bot",
+  "volume",
+  "mute"
+ ],
+ "sections": [
+  "hero",
+  "intro",
+  "mengenai-kami",
+  "perkhidmatan",
+  "galeri",
+  "tempah-sekarang",
+  "komen-pelanggan",
+  "faq",
+  "cta-band",
+  "hubungi"
+ ]
+}
