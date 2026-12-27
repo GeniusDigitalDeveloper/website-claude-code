@@ -2,7 +2,7 @@
 /* Semakan rules sedia ada (dibaca sahaja, TIDAK diubah). Cadangan menunggu kelulusan pemilik. */
 module.exports = {
   checkedAt: '2026-12-27',
-  note: 'Blok _agentApi ditambah pada 27 Dis 2026 dengan kelulusan pemilik. Rules lain tidak diubah.',
+  note: 'Blok _agentApi dan _agentVault ditambah pada 27 Dis 2026 dengan kelulusan pemilik. Rules lain tidak diubah.',
   ok: [
     { id: 'rtdb-root-closed', where: 'Realtime Database: akar', why: 'Akar ".read": false dan ".write": false. Data yang tiada blok rules (termasuk nod _agentApi untuk API) tertutup kepada orang awam secara lalai.' },
     { id: 'rtdb-settings', where: 'Realtime Database: settings, lockedSlots', why: 'Orang awam baca sahaja (perlu untuk laman awam). Tulis hanya akaun e-mel/kata laluan (admin).' },

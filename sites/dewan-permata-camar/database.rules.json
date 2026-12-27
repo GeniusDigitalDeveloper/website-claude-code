@@ -123,6 +123,10 @@
       "rules": {
         ".write": "auth != null && auth.token.firebase.sign_in_provider == 'password' && auth.token.email == 'mediapc2026@gmail.com'"
       }
+    },
+    "_agentVault": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider == 'password' && auth.token.email == 'mediapc2026@gmail.com'",
+      ".write": "auth != null && auth.token.firebase.sign_in_provider == 'password' && auth.token.email == 'mediapc2026@gmail.com'"
     }
   }
 }
