@@ -2,8 +2,8 @@
 // Klien API Agent: Dewan Permata Camar (mod Firebase percuma). Node 18+ tanpa pakej tambahan.
 // Panduan penuh: https://dewancamar.com/api/agent.json
 //
-// Kelayakan dibaca dari env (JANGAN tulis dalam fail ini):
-//   DPC_AGENT_EMAIL=agent-ai@dewancamar.com   DPC_AGENT_KEY=dpc_live_...
+// API key dibaca dari env (JANGAN tulis dalam fail ini):  DPC_AGENT_KEY=dpc_live_...
+// Key dijana oleh pemilik di Panel Admin > API Agent > Jana API Key Baharu.
 //
 // Setiap perubahan melalui klien ini automatik: (1) baca nilai lama, (2) simpan versi di _agentApi/versions,
 // (3) tulis, (4) rekod di _agentApi/log bersama arahan pemilik. Arahan (instruction) wajib, 5-500 aksara.
@@ -29,6 +29,7 @@
 
 export const DB = 'https://dewan-camar-default-rtdb.asia-southeast1.firebasedatabase.app';
 const GUIDE_URL = 'https://dewancamar.com/api/agent.json';
+const AGENT_EMAIL = 'agent-ai@dewancamar.com'; // bukan rahsia; API key sahaja yang rahsia
 const WEB_KEY = 'AIzaSyAFLnoZCJ1VbjuPRLy0c4TvUMQHr4JsNaQ'; // kunci web awam Firebase (sudah ada dalam laman)
 const CATS = ['perkahwinan', 'badminton', 'seminar', 'graduasi'];
 const BOOKING_STATUS = ['Permohonan baharu - menunggu pengesahan admin', 'Disahkan', 'Selesai', 'Dibatalkan'];
@@ -38,8 +39,8 @@ const WRITABLE = /^(settings\/[A-Za-z]+(\/.*)?|lockedSlots\/[a-z]+\/20\d{2}-\d{1
 export class AgentError extends Error { constructor(code, message, extra = {}) { super(message); this.code = code; Object.assign(this, extra); } }
 
 export class Agent {
-  constructor({ email = process.env.DPC_AGENT_EMAIL, key = process.env.DPC_AGENT_KEY, by = 'agent' } = {}) {
-    if (!email || !key) throw new AgentError('NO_CREDENTIALS', 'Tetapkan DPC_AGENT_EMAIL dan DPC_AGENT_KEY dalam env.');
+  constructor({ email = process.env.DPC_AGENT_EMAIL || AGENT_EMAIL, key = process.env.DPC_AGENT_KEY, by = 'agent' } = {}) {
+    if (!key) throw new AgentError('NO_CREDENTIALS', 'Tetapkan DPC_AGENT_KEY (API key dari Panel Admin > API Agent) dalam env.');
     this.email = email; this.key = key; this.by = by; this.tok = null; this.refresh = null; this.exp = 0;
   }
   async login() {

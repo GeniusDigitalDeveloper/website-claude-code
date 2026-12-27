@@ -295,6 +295,8 @@ td .st{padding:7px 28px 7px 10px;font-size:.76rem;border-radius:6px;min-width:21
 @media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
 /* ===== Tab API Agent (tambahan) ===== */
 .api-url{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.api-note{font-size:.82rem;color:var(--mut)}
+#api-key-btns{display:flex;gap:10px;flex-wrap:wrap}
 .api-url code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86rem;background:var(--bg-soft,#f7f3fd);border:1px solid var(--line);border-radius:6px;padding:9px 12px;color:var(--tx);word-break:break-all;flex:1 1 280px}
 .api-rules{margin:0;padding:0 0 0 18px;font-size:.88rem;color:var(--tx2);display:grid;gap:6px}
 .api-pre{margin:10px 0 0;max-height:260px;overflow:auto;padding:12px;border-radius:6px;background:#1f1535;color:#f3eefc;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
@@ -355,6 +357,7 @@ td .st{padding:7px 28px 7px 10px;font-size:.76rem;border-radius:6px;min-width:21
 <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-5 3 3 5-7"/></symbol>
 <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M8 16H3v5"/></symbol>
 <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
@@ -1249,8 +1252,6 @@ MY.start((p, changed) => { const c = $('#my-clock'); if (c) c.textContent = MY.c
    Tiada key atau kata laluan dalam fail ini. */
 const OWNER_EMAIL = 'mediapc2026@gmail.com';
 const GUIDE_URL = location.origin + '/api/agent.json';
-const DB_URL = 'https://dewan-camar-default-rtdb.asia-southeast1.firebasedatabase.app';
-const AUTH_USERS = 'https://console.firebase.google.com/project/dewan-camar/authentication/users';
 const fmtT = t => t ? new Date(t).toLocaleString('ms-MY', { timeZone: 'Asia/Kuala_Lumpur', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
 const copyBtn = (txt, label = 'Salin') => `<button class="btn btn-ghost btn-sm" type="button" data-copy="${esc(txt)}">${ic('list')} ${label}</button>`;
 const isOwner = () => !!(user && String(user.email || '').toLowerCase() === OWNER_EMAIL);
@@ -1258,32 +1259,20 @@ let apiBuilt = false, PROPS = {};
 const NEED_RULES = 'Blok rules _agentApi belum dipublish, jadi log & cadangan belum boleh disimpan. Kandungan laman tetap boleh dikawal oleh agent.';
 function apiShell() {
   $('#p-api').innerHTML = `<div class="grid" style="gap:22px">
-  <div class="card"><div class="card-h"><div><h2>${ic('bot')} API Agent</h2><p>Agent AI anda mengawal kandungan laman awam &amp; admin melalui REST API Firebase (pelan percuma). Perubahan muncul serta-merta tanpa deploy.</p></div></div>
-    <label class="lb">Panduan penuh (JSON)</label>
+  <div class="card"><div class="card-h"><div><h2>${ic('bot')} API Agent</h2><p>Beri agent AI dua perkara ini sahaja: URL API dan API key.</p></div></div>
+    <label class="lb">URL API</label>
     <div class="api-url"><code>${esc(GUIDE_URL)}</code>${copyBtn(GUIDE_URL)}<a class="btn btn-ghost btn-sm" href="${esc(GUIDE_URL)}" target="_blank" rel="noopener">${ic('external')} Buka</a></div>
-    <label class="lb" style="margin-top:14px">URL database (base URL)</label>
-    <div class="api-url"><code>${esc(DB_URL)}</code>${copyBtn(DB_URL)}</div>
-    <div class="sub">Had agent</div>
-    <ul class="api-rules">
-      <li>Agent hanya buat perubahan yang anda arahkan, dan merekod setiap perubahan dalam log di bawah.</li>
-      <li>Rules database &amp; Firestore tidak boleh diubah oleh agent. Firebase sendiri menolak cubaan itu.</li>
-      <li>Cadangan rules daripada agent masuk senarai di bawah. Hanya anda boleh meluluskannya; selepas lulus, anda sendiri Publish di Firebase Console.</li>
-      <li>Log &amp; versi lama tidak boleh diubah atau dipadam oleh agent.</li>
-    </ul>
-  </div>
-  <div class="card"><div class="card-h"><div><h2>${ic('lock')} API Key (akaun agent)</h2><p>API key ialah kata laluan akaun agent khas dalam Firebase Authentication. Firebase menyimpannya dalam bentuk hash.</p></div></div>
-    <ul class="api-rules">
-      <li><b>Batalkan key:</b> buka Firebase Console &gt; Authentication &gt; Users, pilih akaun <b>agent-ai</b>, kemudian <b>Disable account</b>. Agent terus ditolak.</li>
-      <li><b>Jana key baharu:</b> padam akaun agent lama, kemudian <b>Add user</b> dengan e-mel agent dan kata laluan rawak panjang (40+ aksara). Atau minta Claude jana untuk anda.</li>
-      <li>Pelan Firebase percuma tiada pelayan, jadi panel ini tidak boleh menjana key sendiri.</li>
-    </ul>
-    <div style="margin-top:14px"><a class="btn btn-gold btn-sm" href="${AUTH_USERS}" target="_blank" rel="noopener">${ic('external')} Buka Authentication &gt; Users</a></div>
+    <label class="lb" style="margin-top:16px">API key</label>
+    <div class="api-url" id="api-key-row"><code id="api-key">Memuatkan...</code><span id="api-key-btns"></span></div>
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn btn-gold btn-sm" type="button" id="api-gen">${ic('refresh')} Jana API Key Baharu</button><span class="api-note" id="api-key-note"></span></div>
   </div>
   <div class="card"><div class="card-h"><div><h2>${ic('shield')} Cadangan Rules</h2><p>Cadangan perubahan rules daripada agent. Meluluskan TIDAK menukar rules secara automatik.</p></div></div><div class="grid" id="api-props"><p class="empty">Memuatkan...</p></div></div>
   <div class="card"><div class="card-h"><div><h2>${ic('list')} Log Aktiviti Agent</h2><p>30 aktiviti terkini oleh agent.</p></div></div>
     <div class="tw"><table style="min-width:760px"><thead><tr><th>Masa</th><th>Tindakan</th><th>Laluan</th><th>Arahan</th></tr></thead><tbody id="api-log"><tr><td colspan="4" class="empty">Memuatkan...</td></tr></tbody></table></div>
   </div></div>`;
   $('#p-api').addEventListener('click', async e => {
+    if (e.target.closest('#api-gen')) { genKey(); return; }
+    if (e.target.closest('#api-show')) { KEY_SHOWN = !KEY_SHOWN; renderKey(); return; }
     const c = e.target.closest('[data-copy]');
     if (c) { try { await navigator.clipboard.writeText(c.dataset.copy); toast('Disalin.'); } catch (err) { toast('Tidak dapat menyalin. Salin secara manual.', true); } return; }
     const dc = e.target.closest('[data-decide]');
@@ -1309,6 +1298,40 @@ function renderProps() {
     ${x.status === 'pending' && isOwner() ? `<div class="acts"><button class="btn btn-gold btn-sm" type="button" data-decide="${esc(x.id)}|approve">${ic('check')} Luluskan</button><button class="btn btn-ghost btn-sm" type="button" data-decide="${esc(x.id)}|reject">${ic('x')} Tolak</button></div>` : ''}</div>`).join('') : '<p class="empty">Tiada cadangan rules.</p>';
 }
 let apiListening = false, LOGV = null, PROPS_ERR = false, LOG_ERR = false;
+/* API key = kata laluan akaun agent (Firebase simpan hash). Salinan untuk pemilik sahaja di _agentVault
+   (rules: hanya akaun pemilik boleh baca/tulis), supaya pemilik boleh lihat & jana key dari panel ini. */
+let VAULT = null, VAULT_ERR = false, KEY_SHOWN = false, KEY_BUSY = false;
+function newKey() { const b = new Uint8Array(32); crypto.getRandomValues(b); return 'dpc_live_' + btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function renderKey() {
+  const k = $('#api-key'), bt = $('#api-key-btns'), g = $('#api-gen'), nt = $('#api-key-note'); if (!k) return;
+  if (!isOwner()) { k.textContent = 'Hanya akaun pemilik (' + OWNER_EMAIL + ') boleh melihat dan menjana API key.'; bt.innerHTML = ''; g.hidden = true; nt.textContent = ''; return; }
+  g.hidden = false; g.disabled = KEY_BUSY;
+  if (VAULT_ERR) { k.textContent = 'Tidak dapat membaca API key (akses ditolak).'; bt.innerHTML = ''; return; }
+  if (VAULT == null) { k.textContent = 'Memuatkan...'; bt.innerHTML = ''; return; }
+  const key = VAULT.key || '';
+  if (!key) { k.textContent = 'Belum ada API key. Tekan Jana API Key Baharu.'; bt.innerHTML = ''; return; }
+  k.textContent = KEY_SHOWN ? key : key.slice(0, 13) + '•'.repeat(24) + key.slice(-4);
+  bt.innerHTML = `<button class="btn btn-ghost btn-sm" type="button" id="api-show">${ic('eye')} ${KEY_SHOWN ? 'Sorok' : 'Tunjuk'}</button>${copyBtn(key)}`;
+  nt.textContent = VAULT.updatedAt ? 'Dijana ' + fmtT(VAULT.updatedAt) : '';
+}
+async function genKey() {
+  if (!isOwner() || KEY_BUSY || VAULT_ERR || VAULT == null) return;
+  if (VAULT.key && !confirm('Jana API key baharu? Key lama terus tidak boleh digunakan, jadi kemas kini key dalam agent anda selepas ini.')) return;
+  KEY_BUSY = true; renderKey(); const nt = $('#api-key-note'); nt.textContent = 'Menjana...';
+  const nk = newKey(), olds = [VAULT.key, VAULT.pending].filter(Boolean);
+  try {
+    await A.set(A.ref(A.db, '_agentVault/agent/pending'), nk);
+    let ok = false, last = null;
+    for (const old of olds) { try { await A.agentRotate(old, nk); ok = true; break; } catch (err) { last = err; } }
+    if (!ok) throw last || new Error('Tiada key semasa');
+    await A.set(A.ref(A.db, '_agentVault/agent'), { key: nk, updatedAt: Date.now(), by: user.email });
+    try { await A.push(A.ref(A.db, '_agentApi/log'), { ts: Date.now(), by: user.email, action: 'jana-api-key', path: 'auth/agent', instruction: 'Pemilik menjana API key baharu di Panel Admin' }); } catch (e) {}
+    KEY_SHOWN = true; toast('API key baharu dijana. Salin dan beri kepada agent anda.');
+  } catch (err) {
+    toast('Gagal menjana key: ' + ((err && (err.code || err.message)) || 'ralat'), true);
+  }
+  KEY_BUSY = false; renderKey();
+}
 function renderLog() {
   const el = $('#api-log'); if (!el) return;
   if (LOG_ERR) { el.innerHTML = `<tr><td colspan="4" class="empty">${esc(NEED_RULES)}</td></tr>`; return; }
@@ -1319,19 +1342,20 @@ function renderLog() {
 function renderPropsState() { if (PROPS_ERR) { const el = $('#api-props'); if (el) el.innerHTML = `<p class="empty">${esc(NEED_RULES)}</p>`; } else renderProps(); }
 function listenApi() {
   if (apiListening || !A || !A.lastN) return; apiListening = true;
+  if (isOwner()) A.onValue(A.ref(A.db, '_agentVault/agent'), s => { VAULT_ERR = false; VAULT = s.val() || {}; renderKey(); }, () => { VAULT_ERR = true; renderKey(); });
   A.onValue(A.ref(A.db, '_agentApi/proposals'), s => { PROPS_ERR = false; PROPS = s.val() || {}; renderProps(); }, () => { PROPS_ERR = true; renderPropsState(); });
   A.onValue(A.lastN('_agentApi/log', 30), s => { LOG_ERR = false; LOGV = s.val() || {}; renderLog(); }, () => { LOG_ERR = true; renderLog(); });
 }
-function loadApi() { if (!apiBuilt) { apiShell(); apiBuilt = true; } listenApi(); renderPropsState(); renderLog(); }
+function loadApi() { if (!apiBuilt) { apiShell(); apiBuilt = true; } listenApi(); renderKey(); renderPropsState(); renderLog(); }
 
 window.ADM = { attach(api) { A = api; A.onValue(A.ref(A.db, '.info/serverTimeOffset'), s => { MY.setOffset(s.val()); renderCalendar(); renderVisitors(); }); A.onAuth(onAuth); } };
 })();
 </script>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getDatabase, ref, onValue, get, set, update, remove, query, limitToLast } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getDatabase, ref, onValue, get, set, update, remove, push, query, limitToLast } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getAuth, initializeAuth, inMemoryPersistence, updatePassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
 // Konfigurasi projek Firebase DEWAN CAMAR (sama seperti sebelum ini, tidak diubah)
 const firebaseConfig = {
@@ -1404,7 +1428,15 @@ try {
     resetPass: email => { auth.languageCode = "ms"; return sendPasswordResetEmail(auth, email); },
     signOut: () => signOut(auth),
     onAuth: cb => onAuthStateChanged(auth, cb),
-    lastN: (p, n) => query(ref(db, p), limitToLast(n))
+    lastN: (p, n) => query(ref(db, p), limitToLast(n)),
+    push: (r, v) => push(r, v),
+    agentRotate: async (oldKey, newKey) => {
+      const a2 = initializeApp(firebaseConfig, "agentKey" + Date.now());
+      const au = initializeAuth(a2, { persistence: inMemoryPersistence });
+      if (window.__AUTH_EMU) window.__AUTH_EMU(au);
+      try { const c = await signInWithEmailAndPassword(au, "agent-ai@dewancamar.com", oldKey); await updatePassword(c.user, newKey); }
+      finally { try { await signOut(au); } catch (e) {} try { await deleteApp(a2); } catch (e) {} }
+    }
   });
 } catch (e) {
   console.error("Firebase tidak dapat dihubungi:", e);

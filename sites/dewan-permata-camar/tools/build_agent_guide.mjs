@@ -47,15 +47,16 @@ for (const [k, c] of Object.entries(S.CONTENT)) {
 
 const guide = {
   name: 'API Agent: Dewan Permata Camar (mod Firebase percuma)',
-  version: '2026-12-27b',
+  version: '2026-12-27c',
   website: { public: 'https://dewancamar.com/', admin: 'https://dewancamar.com/admin.html' },
   overview: 'Agent mengawal laman awam & Panel Admin terus melalui REST API Firebase Realtime Database. Setiap tulisan ke settings/* muncul serta-merta di laman awam dan Panel Admin tanpa deploy.',
   credentials: {
-    given: 'Pemilik memberi agent: AGENT_EMAIL dan API_KEY (kata laluan akaun agent). Jangan simpan dalam kod, repo atau frontend.',
+    given: 'Pemilik memberi agent: URL API (fail ini) dan API_KEY (dari Panel Admin > API Agent). Jangan simpan key dalam kod, repo atau frontend. Jika key ditolak (INVALID_LOGIN_CREDENTIALS), minta key baharu daripada pemilik.',
+    agentEmail: 'agent-ai@dewancamar.com',
     step1_login: {
       request: `POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${WEB_KEY}`,
       headers: { 'Content-Type': 'application/json' },
-      body: { email: 'AGENT_EMAIL', password: 'API_KEY', returnSecureToken: true },
+      body: { email: 'agent-ai@dewancamar.com', password: 'API_KEY', returnSecureToken: true },
       response: '{ "idToken": "...", "refreshToken": "...", "expiresIn": "3600" }'
     },
     step2_refresh: {
@@ -71,7 +72,7 @@ const guide = {
   client: {
     recommended: 'Guna klien rasmi supaya versi & log direkod automatik untuk setiap perubahan, senarai lalai tidak hilang, dan tarikh kalendar ditukar dengan betul.',
     download: 'https://dewancamar.com/api/agent-client.mjs',
-    needs: 'Node 18+ (tiada pakej tambahan). Env: DPC_AGENT_EMAIL dan DPC_AGENT_KEY.',
+    needs: 'Node 18+ (tiada pakej tambahan). Env: DPC_AGENT_KEY sahaja.',
     commands: {
       read: 'node agent-client.mjs get settings/hero',
       readShallow: 'node agent-client.mjs get settings --shallow',
@@ -182,6 +183,6 @@ const guide = {
 const out = path.join(here, '../public/api/agent.json');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 const txt = JSON.stringify(guide, null, 1);
-if (/dpc_live_[A-Za-z0-9_-]{20,}|agent-ai@|mediapc2026/.test(txt)) throw new Error('Panduan mengandungi maklumat sulit');
+if (/dpc_live_[A-Za-z0-9_-]{20,}|mediapc2026/.test(txt)) throw new Error('Panduan mengandungi maklumat sulit');
 fs.writeFileSync(out, txt + '\n');
 console.log('ok', out, txt.length, 'bait,', Object.keys(content).length, 'kandungan');
