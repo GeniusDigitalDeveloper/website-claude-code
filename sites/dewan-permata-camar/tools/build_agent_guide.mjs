@@ -47,7 +47,7 @@ for (const [k, c] of Object.entries(S.CONTENT)) {
 
 const guide = {
   name: 'API Agent: Dewan Permata Camar (mod Firebase percuma)',
-  version: '2026-12-27',
+  version: '2026-12-27b',
   website: { public: 'https://dewancamar.com/', admin: 'https://dewancamar.com/admin.html' },
   overview: 'Agent mengawal laman awam & Panel Admin terus melalui REST API Firebase Realtime Database. Setiap tulisan ke settings/* muncul serta-merta di laman awam dan Panel Admin tanpa deploy.',
   credentials: {
@@ -82,7 +82,7 @@ const guide = {
     shallowExample: `GET ${DB}/settings.json?shallow=true&auth=ID_TOKEN`
   },
   history: {
-    note: 'Simpan sejarah supaya setiap perubahan boleh dipulihkan. Nod _agentApi hanya berfungsi selepas pemilik Publish blok rules _agentApi (lihat Panel Admin > API Agent). Sebelum itu tulisan ke _agentApi ditolak 401.',
+    note: 'Simpan sejarah supaya setiap perubahan boleh dipulihkan. Nod _agentApi (log, versions, proposals) hanya boleh ditambah, tidak boleh diubah atau dipadam oleh agent.',
     version: {
       request: `POST ${DB}/_agentApi/versions.json?auth=ID_TOKEN`,
       body: { ts: { '.sv': 'timestamp' }, path: 'settings/faq/2 (laluan paling kecil yang berubah, bukan seluruh senarai)', before: 'JSON.stringify(nilai lama) atau null', after: 'JSON.stringify(nilai baharu) atau null', instruction: 'arahan pemilik', by: 'agent' },
@@ -98,7 +98,7 @@ const guide = {
     request: `POST ${DB}/_agentApi/proposals.json?auth=ID_TOKEN`,
     body: { target: 'realtimeDatabase | firestore | storage', title: '5-120 aksara', reason: 'kenapa perlu', change: 'apa yang ditambah/diubah, bahasa mudah', proposedRules: 'rules penuh yang dicadangkan', status: 'pending', createdAt: { '.sv': 'timestamp' }, by: 'agent' },
     note: 'status mesti "pending". Agent tidak boleh meluluskan, menolak atau mengubah cadangan selepas dihantar. Pemilik yang Publish rules di Firebase Console selepas meluluskan.',
-    currentRules: `Salinan rules semasa & semakan okey/tidak okey: GET ${DB}/_agentApi/rules.json?auth=ID_TOKEN (selepas blok _agentApi dipublish).`
+    currentRules: `Salinan rules semasa & semakan okey/tidak okey: GET ${DB}/_agentApi/rules.json?auth=ID_TOKEN`
   },
   content,
   otherData: {

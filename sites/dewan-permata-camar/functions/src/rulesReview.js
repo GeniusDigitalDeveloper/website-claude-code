@@ -1,8 +1,8 @@
 'use strict';
 /* Semakan rules sedia ada (dibaca sahaja, TIDAK diubah). Cadangan menunggu kelulusan pemilik. */
 module.exports = {
-  checkedAt: '2026-12-26',
-  note: 'Rules live sama dengan fail database.rules.json dan firestore.rules dalam repo. Tiada rules diubah untuk API ini.',
+  checkedAt: '2026-12-27',
+  note: 'Blok _agentApi ditambah pada 27 Dis 2026 dengan kelulusan pemilik. Rules lain tidak diubah.',
   ok: [
     { id: 'rtdb-root-closed', where: 'Realtime Database: akar', why: 'Akar ".read": false dan ".write": false. Data yang tiada blok rules (termasuk nod _agentApi untuk API) tertutup kepada orang awam secara lalai.' },
     { id: 'rtdb-settings', where: 'Realtime Database: settings, lockedSlots', why: 'Orang awam baca sahaja (perlu untuk laman awam). Tulis hanya akaun e-mel/kata laluan (admin).' },
@@ -16,6 +16,11 @@ module.exports = {
     { id: 'provider-check', where: 'Semua rules admin', why: 'Hanya log masuk jenis e-mel/kata laluan dikira admin. Log masuk Google (jika masih hidup) tidak mendapat akses admin.' }
   ],
   notOk: [
+    {
+      id: 'agent-account-admin', severity: 'rendah', where: 'Authentication: akaun agent-ai',
+      problem: 'Akaun agent ialah akaun e-mel/kata laluan, jadi ia juga dikira admin penuh (boleh log masuk Panel Admin dan ubah tempahan).',
+      suggestion: 'Simpan API key dengan selamat. Batalkan melalui Firebase Console jika bocor. Pilihan (ubah rules, perlu kelulusan): asingkan hak agent dengan senarai UID.'
+    },
     {
       id: 'admin-any-password-user', severity: 'sederhana', where: 'Realtime Database & Firestore: syarat admin',
       problem: 'Admin = SEMUA akaun e-mel/kata laluan dalam Authentication, tanpa senarai UID. Kini ada 3 akaun; 2 belum pernah log masuk. Jika kata laluan mana-mana satu bocor, akaun itu jadi admin penuh.',

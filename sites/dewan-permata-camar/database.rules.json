@@ -102,6 +102,27 @@
           ".validate": false
         }
       }
+    },
+    "_agentApi": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider == 'password'",
+      "log": {
+        "$id": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider == 'password' && !data.exists() && newData.exists()"
+        }
+      },
+      "versions": {
+        "$id": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider == 'password' && !data.exists() && newData.exists()"
+        }
+      },
+      "proposals": {
+        "$id": {
+          ".write": "(auth != null && auth.token.firebase.sign_in_provider == 'password' && !data.exists() && newData.child('status').val() == 'pending') || (auth != null && auth.token.firebase.sign_in_provider == 'password' && auth.token.email == 'mediapc2026@gmail.com' && newData.exists())"
+        }
+      },
+      "rules": {
+        ".write": "auth != null && auth.token.firebase.sign_in_provider == 'password' && auth.token.email == 'mediapc2026@gmail.com'"
+      }
     }
   }
 }
