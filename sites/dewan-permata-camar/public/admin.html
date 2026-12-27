@@ -108,6 +108,10 @@ small.hn,.hn{display:block;color:var(--mut);font-size:.76rem;margin-top:5px}
 .pw{position:relative}.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;color:var(--gold-dk)}
 .err{display:none;margin:12px 0 0;padding:12px 14px;border-radius:6px;background:rgba(196,42,67,.07);border:1px solid rgba(196,42,67,.4);color:#9b1c32;font-size:.84rem;text-align:left;overflow-wrap:anywhere}
 .err.on{display:block}
+.lg-forgot{display:block;margin:8px 0 0 auto;padding:4px 0;background:none;border:0;color:var(--gold-dk);font:inherit;font-size:.84rem;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lg-forgot:hover{color:var(--navy)}.lg-forgot:disabled{opacity:.6;cursor:wait}
+.okmsg{display:none;margin:12px 0 0;padding:12px 14px;border-radius:6px;background:rgba(22,120,74,.08);border:1px solid rgba(22,120,74,.4);color:#0f5c37;font-size:.84rem;text-align:left;overflow-wrap:anywhere}
+.okmsg.on{display:block}
 @media (max-width:860px){.login{grid-template-columns:1fr}.login-art{display:none}.login-c{text-align:center;align-items:stretch}.seal{margin:0 auto 18px}.login form{text-align:left}}
 
 /* Kerangka panel: sidebar penuh tinggi + bar atas */
@@ -381,9 +385,10 @@ td .st{padding:7px 28px 7px 10px;font-size:.76rem;border-radius:6px;min-width:21
     <p class="s">Log masuk untuk mengurus Dewan Permata Camar, Kuantan.</p>
     <form id="login-form" autocomplete="on">
       <div class="fld"><label class="lb" for="a-email">E-mel pentadbir</label><input class="in" type="email" id="a-email" required autocomplete="username" placeholder="admin@contoh.com"></div>
-      <div class="fld"><label class="lb" for="a-pass">Kata laluan</label><div class="pw"><input class="in" type="password" id="a-pass" required autocomplete="current-password" placeholder="••••••••" style="padding-right:46px"><button type="button" id="a-eye" aria-label="Tunjuk atau sembunyi kata laluan"><svg class="ic"><use href="#i-eye"/></svg></button></div></div>
+      <div class="fld"><label class="lb" for="a-pass">Kata laluan</label><div class="pw"><input class="in" type="password" id="a-pass" required autocomplete="current-password" placeholder="••••••••" style="padding-right:46px"><button type="button" id="a-eye" aria-label="Tunjuk atau sembunyi kata laluan"><svg class="ic"><use href="#i-eye"/></svg></button></div><button type="button" class="lg-forgot" id="a-forgot">Lupa kata laluan?</button></div>
       <button type="submit" class="btn btn-gold btn-block" id="a-go" style="padding:1em">Log Masuk Dashboard</button>
       <div class="err" id="a-err" role="alert"></div>
+      <div class="okmsg" id="a-ok" role="status"></div>
     </form>
     <p class="login-ft"><a href="/"><svg class="ic" style="transform:rotate(180deg)"><use href="#i-arrow"/></svg> Kembali ke laman utama</a></p>
   </div>
@@ -1202,6 +1207,16 @@ $('#login-form').addEventListener('submit', async e => {
   try { await A.signIn($('#a-email').value.trim(), $('#a-pass').value); } catch (err) { setErr(authMsg(err)); }
   b.disabled = false;
 });
+function setOk(msg) { const e = $('#a-ok'); e.classList.toggle('on', !!msg); e.textContent = msg || ''; }
+$('#a-forgot').addEventListener('click', async () => {
+  setErr(''); setOk('');
+  const em = $('#a-email').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { setErr('Taip e-mel pentadbir dahulu di atas, kemudian tekan "Lupa kata laluan?".'); $('#a-email').focus(); return; }
+  const b = $('#a-forgot'); b.disabled = true;
+  try { await A.resetPass(em); setOk('Jika ' + em + ' berdaftar sebagai pentadbir, pautan tukar kata laluan telah dihantar ke e-mel itu. Semak Inbox dan folder Spam (pengirim: noreply@dewan-camar.firebaseapp.com), klik pautan, tetapkan kata laluan baharu, kemudian kembali ke dewancamar.com/admin.html untuk log masuk.'); }
+  catch (err) { const c = (err && err.code) || ''; setErr(/invalid-email|user-not-found/.test(c) ? 'E-mel ini tidak berdaftar sebagai pentadbir.' : /too-many/.test(c) ? 'Terlalu banyak permintaan. Cuba lagi selepas beberapa minit.' : /network/.test(c) ? 'Tiada sambungan rangkaian.' : 'Gagal menghantar e-mel: ' + (c || 'ralat tidak diketahui')); }
+  b.disabled = false;
+});
 $('#a-eye').addEventListener('click', () => { const i = $('#a-pass'); i.type = i.type === 'password' ? 'text' : 'password'; });
 $('#logout').addEventListener('click', () => { A.signOut(); $('#a-pass').value = ''; });
 /* Sesiapa yang ditambah dalam Firebase Authentication > Users boleh terus masuk mod admin (tiada UID / senarai admin). */
@@ -1316,7 +1331,7 @@ window.ADM = { attach(api) { A = api; A.onValue(A.ref(A.db, '.info/serverTimeOff
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { getDatabase, ref, onValue, get, set, update, remove, query, limitToLast } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
 // Konfigurasi projek Firebase DEWAN CAMAR (sama seperti sebelum ini, tidak diubah)
 const firebaseConfig = {
@@ -1386,6 +1401,7 @@ try {
     fsListen: fs ? (ok, fail) => onSnapshot(collection(fs, "visitors"), ok, fail) : null,
     fsSet: fs ? (id, data) => setDoc(doc(fs, "visitors", id), data) : null,
     signIn: (email, pass) => signInWithEmailAndPassword(auth, email, pass),
+    resetPass: email => { auth.languageCode = "ms"; return sendPasswordResetEmail(auth, email); },
     signOut: () => signOut(auth),
     onAuth: cb => onAuthStateChanged(auth, cb),
     lastN: (p, n) => query(ref(db, p), limitToLast(n))

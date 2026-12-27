@@ -32,6 +32,35 @@
   "step3_call": "Tambah ?auth=ID_TOKEN pada setiap URL database. Base URL: https://dewan-camar-default-rtdb.asia-southeast1.firebasedatabase.app"
  },
  "baseUrl": "https://dewan-camar-default-rtdb.asia-southeast1.firebasedatabase.app",
+ "client": {
+  "recommended": "Guna klien rasmi supaya versi & log direkod automatik untuk setiap perubahan, senarai lalai tidak hilang, dan tarikh kalendar ditukar dengan betul.",
+  "download": "https://dewancamar.com/api/agent-client.mjs",
+  "needs": "Node 18+ (tiada pakej tambahan). Env: DPC_AGENT_EMAIL dan DPC_AGENT_KEY.",
+  "commands": {
+   "read": "node agent-client.mjs get settings/hero",
+   "readShallow": "node agent-client.mjs get settings --shallow",
+   "update": "node agent-client.mjs patch settings/hero '{\"title\":\"Tajuk baharu\"}' \"arahan pemilik\"",
+   "text": "node agent-client.mjs patch settings/texts '{\"nav_book_full\":\"Tempah Sekarang\"}' \"arahan pemilik\"",
+   "addItem": "node agent-client.mjs list-add faq '{\"q\":\"Soalan?\",\"a\":\"Jawapan.\"}' \"arahan pemilik\" [kedudukan]",
+   "updateItem": "node agent-client.mjs list-update gallery 3 '{\"title\":\"Tajuk foto\"}' \"arahan pemilik\"",
+   "removeItem": "node agent-client.mjs list-remove gallery 3 \"arahan pemilik\"",
+   "moveItem": "node agent-client.mjs list-move faq 4 0 \"arahan pemilik\"",
+   "lockDay": "node agent-client.mjs lock perkahwinan 2027-01-15 full \"arahan pemilik\"",
+   "lockSlots": "node agent-client.mjs lock badminton 2027-01-15 '[\"8:00 pagi - 10:00 pagi\"]' \"arahan pemilik\"",
+   "unlock": "node agent-client.mjs unlock perkahwinan 2027-01-15 \"arahan pemilik\"",
+   "listLocks": "node agent-client.mjs locks",
+   "holiday": "node agent-client.mjs list-add holidays '{\"date\":\"2027-02-17\",\"name\":\"Cuti ujian\",\"type\":\"p\"}' \"arahan pemilik\"",
+   "bookingStatus": "node agent-client.mjs booking-status <id> \"Disahkan\" \"arahan pemilik\"",
+   "deleteBooking": "node agent-client.mjs delete bookings/<id> \"arahan pemilik\"",
+   "review": "node agent-client.mjs put reviews/<idBaru> '{\"name\":\"Nama\",\"text\":\"Ulasan\",\"stars\":5,\"time\":\"Baru sahaja\",\"createdAt\":1798000000000}' \"arahan pemilik\"",
+   "proposeRules": "node agent-client.mjs propose-rules '{\"target\":\"realtimeDatabase\",\"title\":\"...\",\"reason\":\"...\",\"change\":\"...\",\"proposedRules\":\"...\"}' \"arahan pemilik\"",
+   "rules": "node agent-client.mjs rules",
+   "log": "node agent-client.mjs log 30",
+   "versions": "node agent-client.mjs versions 30",
+   "restore": "node agent-client.mjs restore <versionId> \"arahan pemilik\""
+  },
+  "output": "Semua arahan mencetak JSON: { \"ok\": true, ... } atau { \"ok\": false, \"error\": { \"code\", \"message\" } }."
+ },
  "rules": [
   "Agent HANYA membuat perubahan yang diarahkan pemilik. Jangan ubah, tambah atau padam apa-apa atas kehendak sendiri.",
   "Sebelum setiap perubahan: baca nilai semasa (GET), simpan versi lama di _agentApi/versions, kemudian tulis, kemudian rekod di _agentApi/log dengan arahan pemilik.",
