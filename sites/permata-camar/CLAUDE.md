@@ -231,3 +231,5 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
   Emel TIDAK disimpan dalam repo (awam): templat = sistem-borang/rules-permata-camar.templat.txt (EMEL1/EMEL2).
 - database.rules.json dalam repo BELUM ada blok permata_camar: JANGAN deploy fail itu (akan membuang blok yang ustaz Publish).
 - Nod permata_camar/akses (.read = emel pentadbir) digunakan dashboard untuk menolak akaun lain.
+- KEPUTUSAN ustaz (2026-12-31): borang di interactivelink (/BorangCamarBaru, /PanelPentadbir) KEKAL BERASINGAN dengan database lama borang-camar.
+  JANGAN tukar kod atau database borang di sana. permatacamar.org guna permata-camar. Hanya index-interactivelink.html ikut kemas kini laman utama.
