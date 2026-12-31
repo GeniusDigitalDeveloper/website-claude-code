@@ -7,6 +7,7 @@ FB="${FIREBASE_BIN:-$(ls -d /root/.npm/_npx/*/node_modules/.bin/firebase 2>/dev/
 BUILD="$(date -u +%Y%m%d%H%M%S)"
 python3 -I "$HERE/tools/build_interactivelink.py" >/dev/null   # salinan berasingan untuk subdomain interactivelink
 for f in index.html admin.html terima-kasih.html; do sed "s/__PC_BUILD__/${BUILD}/g" "$HERE/$f" > "$HERE/hosting/public/$f"; done
+python3 -I "$HERE/tools/build_borang.py"   # /borang, /panel-pentadbir, /dashboard-penghuni (sistem borang)
 printf '{"v":"%s"}\n' "$BUILD" > "$HERE/hosting/public/version.json"
 # Halaman Google (SEO) + thumbnail kongsi berita: jana semula untuk SEMUA berita terkini (data awam, baca sahaja)
 SEO_JSON="$(mktemp)"

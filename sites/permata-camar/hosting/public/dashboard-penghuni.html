@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Penghuni - Permata Camar</title>
+  <link rel="icon" href="/favicon-96.png">
+  <meta name="robots" content="noindex, nofollow">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; color: #0f172a; min-height: 100vh; overflow-x: hidden;
+      background: radial-gradient(900px 480px at 0% 0%, #d1fae5 0%, transparent 60%), radial-gradient(900px 480px at 100% 0%, #e0f2fe 0%, transparent 55%), radial-gradient(800px 500px at 50% 100%, #fef3c7 0%, transparent 60%), #f8fbfd; background-attachment: fixed; }
+    .font-heading { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    .glass { background: rgba(255,255,255,.85); backdrop-filter: blur(10px); border: 1px solid #e2e8f0; border-radius: 1.25rem; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 10px 24px -14px rgba(15,23,42,.14); }
+    .kad { background:#fff; border:1px solid #e2e8f0; border-radius:1.25rem; overflow:hidden; cursor:pointer; transition: transform .2s, box-shadow .2s, border-color .2s; box-shadow:0 1px 2px rgba(15,23,42,.04); text-align:left; width:100%; }
+    .kad:hover { transform: translateY(-4px); border-color:#5eead4; box-shadow:0 18px 30px -16px rgba(13,148,136,.35); }
+    .kad:focus-visible { outline:3px solid #5eead4; }
+    .kad .foto { aspect-ratio: 3/3.6; background: linear-gradient(160deg,#ccfbf1,#e0f2fe); position:relative; overflow:hidden; }
+    .kad .foto img { width:100%; height:100%; object-fit:cover; transition: transform .35s; }
+    .kad:hover .foto img { transform: scale(1.04); }
+    .kad.senarai { display:flex; align-items:center; gap:.9rem; padding:.6rem .9rem; }
+    .kad.senarai .foto { width:48px; height:60px; aspect-ratio:auto; border-radius:.75rem; flex-shrink:0; }
+    .chip { display:inline-flex; align-items:center; gap:.3rem; padding:.18rem .55rem; border-radius:999px; font-size:.62rem; font-weight:800; text-transform:uppercase; border:1px solid; white-space:nowrap; }
+    .seg { padding:.45rem .9rem; border-radius:.8rem; font-size:.72rem; font-weight:800; text-transform:uppercase; color:#475569; cursor:pointer; border:1px solid transparent; transition:all .15s; white-space:nowrap; }
+    .seg:hover { background:#f1f5f9; } .seg.aktif { background:#0d9488; color:#fff; box-shadow:0 8px 16px -8px rgba(13,148,136,.6); }
+    .inp { width:100%; padding:.6rem .8rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:.8rem; font-size:.78rem; font-weight:600; outline:none; transition:all .15s; }
+    .inp:focus { background:#fff; border-color:#14b8a6; box-shadow:0 0 0 3px rgba(20,184,166,.18); }
+    .data-row { display:flex; flex-direction:column; padding:.5rem .7rem; background:#f8fafc; border:1px solid #eef2f7; border-radius:.8rem; }
+    .data-label { font-size:8.5px; font-weight:800; text-transform:uppercase; letter-spacing:.03em; color:#0f766e; margin-bottom:2px; }
+    .data-value { font-size:11px; font-weight:700; color:#0f172a; text-transform:uppercase; word-break:break-word; }
+    @keyframes goyang { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-9px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
+    .goyang { animation: goyang .38s ease-in-out; }
+    .btn-cta { display:flex; align-items:center; justify-content:center; text-align:center; padding:.9rem 1rem; border-radius:1rem; color:#fff; font-weight:900; font-size:.72rem; letter-spacing:.04em; text-transform:uppercase; cursor:pointer; transition:all .15s; box-shadow:0 8px 16px -10px rgba(15,23,42,.4); }
+    .btn-cta:active { transform:scale(.97); }
+    @media print { .no-print { display:none !important; } }
+  </style>
+</head>
+<body class="flex flex-col">
+
+<section id="layarLogin" class="min-h-screen flex items-center justify-center p-4">
+  <div class="glass w-full max-w-sm p-7">
+    <div class="flex flex-col items-center text-center">
+      <div class="w-16 h-16 rounded-2xl bg-white border border-slate-200 p-2 flex items-center justify-center shadow-sm"><svg data-logo-svg viewBox="0 0 100 100" class="w-full h-full text-slate-900 fill-current"><path d="M50 8 C38 28 15 32 5 36 C22 36 38 46 45 60 C40 50 32 44 20 44 C34 48 45 58 48 70 C49 56 58 44 72 40 C62 44 56 50 54 60 C60 48 76 38 95 36 C85 32 62 28 50 8 Z" /><polygon points="50,68 34,77 40,94 60,94 66,77" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" /><polygon points="50,68 38,77 50,92 62,77" fill="currentColor" /></svg><img data-logo-img class="w-full h-full object-contain hidden" alt="Logo Permata Camar" /></div>
+      <span class="chip bg-emerald-50 text-emerald-700 border-emerald-200 mt-3">Portal Penghuni</span>
+      <h1 class="mt-2 text-lg font-black font-heading uppercase tracking-wide text-slate-900">Permata Camar</h1>
+      <p class="text-[11px] text-slate-500 font-medium">Log masuk dengan akaun yang sama seperti pentadbir</p>
+    </div>
+    <form id="borangLogin" class="mt-5 space-y-3" autocomplete="on">
+      <div><label class="text-[10px] font-extrabold uppercase text-slate-500 tracking-wider" for="loginEmel">Emel</label><input id="loginEmel" name="camar-emel-dashboard" type="email" required autocomplete="off" class="inp mt-1" placeholder="nama@emel.com"></div>
+      <div><label class="text-[10px] font-extrabold uppercase text-slate-500 tracking-wider" for="loginKata">Kata Laluan</label>
+        <div class="relative"><input id="loginKata" name="camar-kata-dashboard" type="password" required autocomplete="new-password" class="inp mt-1 pr-16" placeholder="••••••••">
+          <button type="button" id="btnLihatKata" class="absolute right-3 top-1/2 translate-y-[-30%] text-[10px] font-extrabold text-teal-700 uppercase cursor-pointer">Lihat</button></div></div>
+      <div id="loginMesej" class="hidden text-[11px] font-bold rounded-lg px-3 py-2"></div>
+      <button id="btnLogin" type="submit" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-black uppercase tracking-wider transition active:scale-[.98] cursor-pointer disabled:opacity-60">Log Masuk</button>
+      <button type="button" id="btnLupa" class="w-full text-center text-[11px] font-bold text-slate-500 hover:text-teal-700 cursor-pointer">Lupa kata laluan?</button>
+    </form>
+    <p class="mt-4 text-[10px] text-center text-slate-400">Akaun diurus di Firebase &rarr; Authentication &rarr; Users.</p>
+  </div>
+</section>
+
+<div id="aplikasi" class="hidden flex-col flex-1">
+
+<header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-2xl bg-white border border-slate-200 p-1.5 flex items-center justify-center overflow-hidden shadow-sm"><svg data-logo-svg viewBox="0 0 100 100" class="w-full h-full text-slate-900 fill-current"><path d="M50 8 C38 28 15 32 5 36 C22 36 38 46 45 60 C40 50 32 44 20 44 C34 48 45 58 48 70 C49 56 58 44 72 40 C62 44 56 50 54 60 C60 48 76 38 95 36 C85 32 62 28 50 8 Z" /><polygon points="50,68 34,77 40,94 60,94 66,77" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" /><polygon points="50,68 38,77 50,92 62,77" fill="currentColor" /></svg><img data-logo-img class="w-full h-full object-contain hidden" alt="Logo Permata Camar" /></div>
+      <div><div class="flex items-center gap-2"><h1 class="text-sm font-black font-heading text-slate-900 uppercase tracking-wide">Permata Camar</h1><span class="chip bg-emerald-50 text-emerald-700 border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>Portal Penghuni</span></div>
+        <p class="text-[10px] text-slate-500 font-medium">Penghuni asrama yang telah diluluskan</p></div>
+    </div>
+    <div class="flex items-center gap-2 flex-wrap">
+      <div class="bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-xl text-right"><div class="text-[8.5px] font-bold uppercase text-slate-500 tracking-wider">WAKTU RASMI (MYT)</div><div id="jamLiveMalaysia" class="text-xs font-black text-sky-700 font-mono">--:--:--</div></div>
+      <div class="hidden sm:flex items-center gap-2 bg-white border border-slate-200 pl-1.5 pr-3 py-1 rounded-xl"><span id="avatarEmel" class="w-7 h-7 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-black">A</span><span id="emelPengguna" class="text-[11px] font-bold text-slate-600 max-w-[170px] truncate">-</span></div>
+      <a id="btnBorangLama" href="/dashboard-penghuni/borang-penghuni-lama" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-black whitespace-nowrap transition">＋ Borang Penghuni Lama</a>
+      <button id="btnLogout" class="seg bg-slate-100 !py-2">Log Keluar</button>
+    </div>
+  </div>
+  <div class="h-[3px] w-full" style="background:linear-gradient(90deg,#0d9488,#38bdf8,#34d399,#fbbf24,#a78bfa,#0d9488)"></div>
+</header>
+
+<div id="toastNotification" class="fixed bottom-5 right-5 z-[70] transform transition-all duration-300 translate-y-20 opacity-0 pointer-events-none flex items-center gap-2.5 px-4 py-3 bg-white text-slate-800 rounded-xl shadow-xl border border-teal-300 text-xs font-bold max-w-sm"><span id="toastIcon">✨</span><span id="toastMessage">Sedia</span></div>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full flex-1 space-y-5">
+
+  <!-- Hero -->
+  <section class="glass p-5 sm:p-7 relative overflow-hidden">
+    <div class="absolute -right-10 -top-10 w-56 h-56 rounded-full bg-teal-200/40 blur-2xl"></div><div class="absolute right-24 -bottom-16 w-48 h-48 rounded-full bg-sky-200/50 blur-2xl"></div>
+    <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div class="max-w-xl">
+        <span class="chip bg-white text-teal-700 border-teal-200">✨ Senarai penghuni rasmi</span>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-black font-heading text-slate-900 leading-tight">Penghuni Asrama <span class="text-teal-600">Permata Camar</span></h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">Data disegerakkan secara masa nyata. Pelajar yang berstatus <span class="font-black text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-1.5">✅ DITERIMA</span> tersenarai di sini. Klik kad untuk melihat profil.</p>
+      </div>
+      <div class="grid grid-cols-3 gap-3 w-full lg:w-auto">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center shadow-sm min-w-[104px]"><div class="text-[9px] font-black text-slate-500 uppercase tracking-wider">Jumlah</div><div id="statJumlah" class="text-3xl font-black font-mono text-slate-900 leading-none mt-1">0</div><div class="text-[10px] text-emerald-600 font-bold mt-1">Penghuni lulus</div></div>
+        <div class="bg-violet-50 rounded-2xl border border-violet-200 p-4 text-center shadow-sm min-w-[104px]"><div class="text-[9px] font-black text-violet-700 uppercase tracking-wider">Penghuni Lama</div><div id="statLama" class="text-3xl font-black font-mono text-violet-700 leading-none mt-1">0</div><div class="text-[10px] text-violet-600 font-bold mt-1">Sedia ada</div></div>
+        <div class="bg-sky-50 rounded-2xl border border-sky-200 p-4 text-center shadow-sm min-w-[104px]"><div class="text-[9px] font-black text-sky-700 uppercase tracking-wider">Pengambilan Baharu</div><div id="statBaru" class="text-3xl font-black font-mono text-sky-700 leading-none mt-1">0</div><div class="text-[10px] text-sky-600 font-bold mt-1">Diterima</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Kawalan -->
+  <section class="glass p-3 sm:p-4 flex flex-wrap items-center gap-3">
+    <div class="flex items-center gap-1 bg-slate-100/80 p-1 rounded-2xl" id="segJenis">
+      <button class="seg aktif" data-jenis="SEMUA">Semua</button><button class="seg" data-jenis="LAMA">🏠 Penghuni Lama</button><button class="seg" data-jenis="BARU">🆕 Baharu</button>
+    </div>
+    <div class="relative flex-1 min-w-[200px]"><span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-teal-600 text-sm">🔍</span><input id="carian" class="inp !pl-10 uppercase" placeholder="Cari nama penghuni..."></div>
+    <select id="fKat" class="inp !w-auto cursor-pointer uppercase"><option value="SEMUA">Semua kategori</option><option>YATIM</option><option>YATIM PIATU</option><option>MISKIN</option><option>MUALLAF</option><option>LAIN-LAIN</option></select>
+    <div class="flex items-center gap-1 bg-slate-100/80 p-1 rounded-xl"><button class="seg aktif !px-3" data-paparan="grid" title="Paparan kad">▦</button><button class="seg !px-3" data-paparan="senarai" title="Paparan senarai">☰</button></div>
+    <button id="btnSemula" class="seg bg-slate-100">Semula</button>
+  </section>
+
+  <section>
+    <div class="flex items-center justify-between mb-3 px-1"><h3 class="text-xs font-black uppercase tracking-wider text-slate-700">📋 Senarai Penghuni</h3><span id="labelKiraan" class="text-[11px] font-bold text-slate-500 font-mono">0 penghuni</span></div>
+    <div id="gridPenghuni" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+      <div class="col-span-full py-16 text-center"><div class="inline-block w-8 h-8 border-2 border-teal-200 border-t-teal-600 rounded-full animate-spin mb-3"></div><p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Menyegerak senarai penghuni...</p></div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL PROFIL -->
+<div id="modalProfil" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5">
+  <div class="bg-white rounded-3xl shadow-2xl max-w-4xl w-full overflow-hidden flex flex-col max-h-[93vh] border border-slate-200">
+    <div class="h-1.5 w-full" style="background:linear-gradient(90deg,#0d9488,#38bdf8,#34d399,#fbbf24,#a78bfa)"></div>
+    <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
+      <div><div id="tajukModal" class="text-xs font-black uppercase tracking-wider text-slate-900 font-heading">Kad Penghuni Asrama</div><div id="subModal" class="text-[10px] text-teal-700 font-mono font-bold">-</div></div>
+      <button id="btnTutup" class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 hover:text-rose-600 border border-slate-200 text-slate-500 transition cursor-pointer" aria-label="Tutup">✕</button>
+    </div>
+
+    <div id="viewKad" class="p-5 sm:p-6 overflow-y-auto space-y-5">
+      <div class="rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-teal-50 via-white to-sky-50 border border-teal-100 flex flex-col sm:flex-row items-center sm:items-start gap-6">
+        <div class="w-36 h-48 rounded-2xl bg-white border-4 border-white shadow-lg overflow-hidden flex-shrink-0 relative ring-1 ring-teal-200">
+          <img id="mFoto" class="w-full h-full object-cover hidden" alt="Foto penghuni"><div id="mFotoPh" class="w-full h-full flex flex-col items-center justify-center text-center bg-teal-50"><span class="text-4xl">👤</span><span class="text-[9px] font-black text-teal-500 uppercase mt-1">Tiada foto</span></div>
+          <span class="absolute bottom-2 right-2 bg-emerald-500 text-white font-black text-[9px] px-2 py-0.5 rounded-full shadow">LULUS</span>
+        </div>
+        <div class="flex-1 text-center sm:text-left w-full space-y-4">
+          <div><span class="text-[9.5px] font-bold text-slate-500 uppercase tracking-wider">Nama penghuni</span>
+            <h2 id="mNama" class="text-xl sm:text-2xl font-black text-slate-900 uppercase font-heading leading-snug">-</h2>
+            <div id="mLencana" class="flex flex-wrap justify-center sm:justify-start gap-1.5 mt-1.5"></div></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-teal-100">
+            <div class="bg-white p-3 rounded-2xl border border-slate-200"><span class="block text-[9px] font-bold text-slate-500 uppercase">No. Kad Pengenalan</span><span id="mIc" class="font-mono font-black text-sm text-slate-900">-</span></div>
+            <div class="bg-white p-3 rounded-2xl border border-slate-200"><span class="block text-[9px] font-bold text-slate-500 uppercase">Umur</span><span id="mUmur" class="font-black text-sm text-slate-900">-</span></div>
+            <div class="bg-white p-3 rounded-2xl border border-slate-200"><span class="block text-[9px] font-bold text-slate-500 uppercase">Tarikh Masuk Rasmi</span><span id="mMasuk" class="font-black text-sm text-teal-700">-</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button id="btnPeribadi" class="btn-cta bg-gradient-to-br from-emerald-500 to-teal-600">👤 Maklumat Peribadi</button>
+        <button id="btnAkademik" class="btn-cta bg-gradient-to-br from-sky-500 to-blue-600">🎓 Maklumat Akademik</button>
+        <a href="https://ibnuyazid.site/MaklumatKerohanian" target="_blank" rel="noopener noreferrer" class="btn-cta bg-gradient-to-br from-violet-500 to-purple-600">🕌 Maklumat Kerohanian</a>
+      </div>
+    </div>
+
+    <div id="viewPeribadi" class="hidden p-4 sm:p-6 overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 sticky top-0 z-10">
+        <div class="flex items-center gap-3"><div class="w-11 h-14 rounded-xl bg-white border border-emerald-200 overflow-hidden flex items-center justify-center"><img id="mpFoto" class="w-full h-full object-cover hidden" alt=""><span id="mpFotoPh">👤</span></div>
+          <div><h2 class="text-sm font-black uppercase tracking-wider text-emerald-900 font-heading">Maklumat Peribadi</h2><p id="mpSub" class="text-[10px] text-slate-500 font-medium">-</p></div></div>
+        <button id="btnKembali" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs uppercase border border-slate-300 cursor-pointer">⬅ Kembali</button>
+      </div>
+      <div id="isiPeribadi" class="space-y-4"></div>
+    </div>
+
+    <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+      <span class="text-[10px] text-slate-500 font-medium">Badan Kebajikan Anak-Anak Yatim dan Miskin Nadwah Permata Camar</span>
+      <button id="btnTutup2" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition active:scale-95 cursor-pointer">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<footer class="bg-white/80 border-t border-slate-200 mt-8 py-5"><div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-3">
+  <p class="text-[11px] text-slate-500 font-medium text-center md:text-left">&copy; <span id="tahunFooter">2026</span> Badan Kebajikan Anak-Anak Yatim dan Miskin Nadwah Permata Camar &middot; Dashboard Penghuni Asrama</p>
+  <span class="chip bg-emerald-50 text-emerald-700 border-emerald-200 !text-xs !px-3 !py-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>Sambungan data awan aktif</span></div></footer>
+
+</div><!-- /aplikasi -->
+
+<script type="module">
+/* ===================== KONFIGURASI FIREBASE (isi dengan projek BAHARU) ===================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCF1lY3_0j0aGMwFnjWNMG3KiNB6mGzKtw",
+  authDomain: "permata-camar.firebaseapp.com",
+  projectId: "permata-camar",
+  databaseURL: "https://permata-camar-default-rtdb.asia-southeast1.firebasedatabase.app",
+  storageBucket: "permata-camar.firebasestorage.app",
+  messagingSenderId: "245945487775",
+  appId: "1:245945487775:web:18a62c0fc888b2e458adaa",
+};
+const FB_BASE = "https://www.gstatic.com/firebasejs/10.8.0/";
+const NOD_INDUK = "permata_camar";   // folder khas sistem ini, supaya data lain dalam projek tidak disentuh
+const NODE_REKOD = NOD_INDUK + "/senarai_pendaftaran";
+
+/* ===================== PETA MEDAN BORANG <-> DATABASE ===================== */
+const SPEC_FIELDS = [{"id": "p_nama", "path": "pelajar.nama", "up": true}, {"id": "p_ic", "path": "pelajar.ic", "up": false}, {"id": "p_tarikh_lahir", "path": "pelajar.tarikhLahir", "up": false}, {"id": "p_tempat_lahir", "path": "pelajar.tempatLahir", "up": true}, {"id": "p_umur", "path": "pelajar.umur", "up": false}, {"id": "p_jantina", "path": "pelajar.jantina", "up": true}, {"id": "p_bangsa", "path": "pelajar.bangsa", "up": true}, {"id": "p_warganegara", "path": "pelajar.warganegara", "up": true}, {"id": "p_agama", "path": "pelajar.agama", "up": true}, {"id": "p_bil_adik", "path": "pelajar.bilAdik", "up": false}, {"id": "p_anak_ke", "path": "pelajar.anakKe", "up": false}, {"id": "p_status", "path": "pelajar.status", "up": true}, {"id": "p_sekolah", "path": "pelajar.sekolah", "up": true}, {"id": "b_nama", "path": "bapa.nama", "up": true}, {"id": "b_ic", "path": "bapa.ic", "up": false}, {"id": "b_umur", "path": "bapa.umur", "up": false}, {"id": "b_tel", "path": "bapa.tel", "up": false}, {"id": "b_kerja", "path": "bapa.kerja", "up": true}, {"id": "b_status", "path": "bapa.status", "up": true}, {"id": "b_tarikh_meninggal", "path": "bapa.tarikhMeninggal", "up": false}, {"id": "b_kahwin", "path": "bapa.kahwin", "up": true}, {"id": "b_pendidikan", "path": "bapa.pendidikan", "up": true}, {"id": "b_tempat_lahir", "path": "bapa.tempatLahir", "up": true}, {"id": "b_bangsa", "path": "bapa.bangsa", "up": true}, {"id": "b_warganegara", "path": "bapa.warganegara", "up": true}, {"id": "b_agama", "path": "bapa.agama", "up": true}, {"id": "b_gaji", "path": "bapa.gaji", "up": false}, {"id": "b_alamat", "path": "bapa.alamat", "up": true}, {"id": "i_nama", "path": "ibu.nama", "up": true}, {"id": "i_ic", "path": "ibu.ic", "up": false}, {"id": "i_umur", "path": "ibu.umur", "up": false}, {"id": "i_tel", "path": "ibu.tel", "up": false}, {"id": "i_kerja", "path": "ibu.kerja", "up": true}, {"id": "i_status", "path": "ibu.status", "up": true}, {"id": "i_tarikh_meninggal", "path": "ibu.tarikhMeninggal", "up": false}, {"id": "i_kahwin", "path": "ibu.kahwin", "up": true}, {"id": "i_pendidikan", "path": "ibu.pendidikan", "up": true}, {"id": "i_tempat_lahir", "path": "ibu.tempatLahir", "up": true}, {"id": "i_bangsa", "path": "ibu.bangsa", "up": true}, {"id": "i_warganegara", "path": "ibu.warganegara", "up": true}, {"id": "i_agama", "path": "ibu.agama", "up": true}, {"id": "i_gaji", "path": "ibu.gaji", "up": false}, {"id": "i_alamat", "path": "ibu.alamat", "up": true}, {"id": "t_nama", "path": "tiriPenjaga.nama", "up": true}, {"id": "t_ic", "path": "tiriPenjaga.ic", "up": false}, {"id": "t_umur", "path": "tiriPenjaga.umur", "up": false}, {"id": "t_hubungan", "path": "tiriPenjaga.hubungan", "up": true}, {"id": "t_bangsa", "path": "tiriPenjaga.bangsa", "up": true}, {"id": "t_tel", "path": "tiriPenjaga.tel", "up": false}, {"id": "t_kerja", "path": "tiriPenjaga.kerja", "up": true}, {"id": "t_pendidikan", "path": "tiriPenjaga.pendidikan", "up": true}, {"id": "t_tempat_lahir", "path": "tiriPenjaga.tempatLahir", "up": true}, {"id": "t_warganegara", "path": "tiriPenjaga.warganegara", "up": true}, {"id": "t_agama", "path": "tiriPenjaga.agama", "up": true}, {"id": "t_gaji", "path": "tiriPenjaga.gaji", "up": false}, {"id": "t_alamat", "path": "tiriPenjaga.alamat", "up": true}, {"id": "k_tidak_tinggal", "path": "keterangan.tidakTinggalBersama", "up": false}, {"id": "k_sebab_kemasukan", "path": "keterangan.sebabKemasukan", "up": false}, {"id": "k_catatan", "path": "keterangan.catatanTambahan", "up": false}, {"id": "k_tarikh", "path": "keterangan.tarikhKemaskini", "up": false}, {"id": "k_penjelasan", "path": "keterangan.kategoriPenjelasan", "up": false}, {"id": "ps_tt", "path": "pengesahan.tandatanganPenjaga", "up": false}, {"id": "ps_tarikh", "path": "pengesahan.tarikhPenjaga", "up": false}, {"id": "ps_nama", "path": "pengesahan.namaPenjagaBawah", "up": false}, {"id": "ps_ic", "path": "pengesahan.icPenjagaBawah", "up": false}, {"id": "k_kategori", "path": "keterangan.kategori", "up": true, "ro": true}, {"id": "o_ulasan", "path": "ulasanDanKelulusan.ulasan", "up": false, "office": true}, {"id": "o_tarikh_masuk", "path": "ulasanDanKelulusan.tarikhMasukPenghuni", "up": false, "office": true}, {"id": "o_cop", "path": "ulasanDanKelulusan.copPejabatTeks", "up": false, "office": true}, {"id": "o_dis_sign", "path": "ulasanDanKelulusan.disediakan.signTeks", "up": false, "office": true}, {"id": "o_dis_nama", "path": "ulasanDanKelulusan.disediakan.nama", "up": true, "office": true}, {"id": "o_dis_jawatan", "path": "ulasanDanKelulusan.disediakan.jawatan", "up": false, "office": true}, {"id": "o_dis_tarikh", "path": "ulasanDanKelulusan.disediakan.tarikh", "up": false, "office": true}, {"id": "o_sah_sign", "path": "ulasanDanKelulusan.disahkan.signTeks", "up": false, "office": true}, {"id": "o_sah_nama", "path": "ulasanDanKelulusan.disahkan.nama", "up": true, "office": true}, {"id": "o_sah_jawatan", "path": "ulasanDanKelulusan.disahkan.jawatan", "up": false, "office": true}, {"id": "o_sah_tarikh", "path": "ulasanDanKelulusan.disahkan.tarikh", "up": false, "office": true}, {"id": "o_lul_sign", "path": "ulasanDanKelulusan.diluluskan.signTeks", "up": false, "office": true}, {"id": "o_lul_nama", "path": "ulasanDanKelulusan.diluluskan.nama", "up": true, "office": true}, {"id": "o_lul_jawatan", "path": "ulasanDanKelulusan.diluluskan.jawatan", "up": false, "office": true}, {"id": "o_lul_tarikh", "path": "ulasanDanKelulusan.diluluskan.tarikh", "up": false, "office": true}];
+const SPEC_VIEW = [{"key": "1", "title": "1. MAKLUMAT ASAS PELAJAR", "tone": "sky", "cells": [{"label": "1. NAMA PENUH PELAJAR", "path": "pelajar.nama", "wide": true}, {"label": "2. NO. KAD PENGENALAN", "path": "pelajar.ic", "fmt": "mono"}, {"label": "3. TARIKH LAHIR", "path": "pelajar.tarikhLahir"}, {"label": "4. TEMPAT LAHIR", "path": "pelajar.tempatLahir"}, {"label": "5. UMUR", "path": "pelajar.umur"}, {"label": "6. JANTINA", "path": "pelajar.jantina"}, {"label": "7. BANGSA", "path": "pelajar.bangsa"}, {"label": "8. KEWARGANEGARAAN", "path": "pelajar.warganegara"}, {"label": "9. AGAMA", "path": "pelajar.agama"}, {"label": "10. BIL. ADIK-BERADIK", "path": "pelajar.bilAdik"}, {"label": "11. ANAK KE BERAPA", "path": "pelajar.anakKe"}, {"label": "12. STATUS PELAJAR", "path": "kategoriPelajar"}, {"label": "13. SEKOLAH TERAKHIR", "path": "pelajar.sekolah", "wide": true}]}, {"key": "2A", "title": "2A. MAKLUMAT BAPA KANDUNG", "tone": "amber", "cells": [{"label": "14. NAMA PENUH BAPA", "path": "bapa.nama", "wide": true}, {"label": "15. NO. KAD PENGENALAN", "path": "bapa.ic", "fmt": "mono"}, {"label": "16. UMUR", "path": "bapa.umur"}, {"label": "17. NO. TELEFON", "path": "bapa.tel", "fmt": "mono"}, {"label": "18. PEKERJAAN", "path": "bapa.kerja"}, {"label": "19. STATUS BAPA", "path": "bapa.status"}, {"label": "TARIKH MENINGGAL", "path": "bapa.tarikhMeninggal"}, {"label": "20. STATUS KAHWIN", "path": "bapa.kahwin"}, {"label": "21. TAHAP PENDIDIKAN", "path": "bapa.pendidikan"}, {"label": "22. TEMPAT LAHIR", "path": "bapa.tempatLahir"}, {"label": "23. BANGSA", "path": "bapa.bangsa"}, {"label": "24. KEWARGANEGARAAN", "path": "bapa.warganegara"}, {"label": "25. AGAMA", "path": "bapa.agama"}, {"label": "26. PENDAPATAN BULANAN", "path": "bapa.gaji", "fmt": "gaji"}, {"label": "27. ALAMAT TEMPAT TINGGAL", "path": "bapa.alamat", "wide": true}]}, {"key": "2B", "title": "2B. MAKLUMAT IBU KANDUNG", "tone": "rose", "cells": [{"label": "28. NAMA PENUH IBU", "path": "ibu.nama", "wide": true}, {"label": "29. NO. KAD PENGENALAN", "path": "ibu.ic", "fmt": "mono"}, {"label": "30. UMUR", "path": "ibu.umur"}, {"label": "31. NO. TELEFON", "path": "ibu.tel", "fmt": "mono"}, {"label": "32. PEKERJAAN", "path": "ibu.kerja"}, {"label": "33. STATUS IBU", "path": "ibu.status"}, {"label": "TARIKH MENINGGAL", "path": "ibu.tarikhMeninggal"}, {"label": "34. STATUS KAHWIN", "path": "ibu.kahwin"}, {"label": "35. TAHAP PENDIDIKAN", "path": "ibu.pendidikan"}, {"label": "36. TEMPAT LAHIR", "path": "ibu.tempatLahir"}, {"label": "37. BANGSA", "path": "ibu.bangsa"}, {"label": "38. KEWARGANEGARAAN", "path": "ibu.warganegara"}, {"label": "39. AGAMA", "path": "ibu.agama"}, {"label": "40. PENDAPATAN BULANAN", "path": "ibu.gaji", "fmt": "gaji"}, {"label": "41. ALAMAT TEMPAT TINGGAL", "path": "ibu.alamat", "wide": true}]}, {"key": "3", "title": "3. MAKLUMAT IBU/BAPA TIRI/PENJAGA", "tone": "teal", "cells": [{"label": "42. NAMA PENUH", "path": "tiriPenjaga.nama", "wide": true}, {"label": "43. NO. KAD PENGENALAN", "path": "tiriPenjaga.ic", "fmt": "mono"}, {"label": "44. UMUR", "path": "tiriPenjaga.umur"}, {"label": "45. HUBUNGAN", "path": "tiriPenjaga.hubungan"}, {"label": "46. BANGSA", "path": "tiriPenjaga.bangsa"}, {"label": "47. NO. TELEFON", "path": "tiriPenjaga.tel", "fmt": "mono"}, {"label": "48. PEKERJAAN", "path": "tiriPenjaga.kerja"}, {"label": "49. TAHAP PENDIDIKAN", "path": "tiriPenjaga.pendidikan"}, {"label": "50. TEMPAT LAHIR", "path": "tiriPenjaga.tempatLahir"}, {"label": "51. KEWARGANEGARAAN", "path": "tiriPenjaga.warganegara"}, {"label": "52. AGAMA", "path": "tiriPenjaga.agama"}, {"label": "53. PENDAPATAN BULANAN", "path": "tiriPenjaga.gaji", "fmt": "gaji"}, {"label": "54. ALAMAT TEMPAT TINGGAL", "path": "tiriPenjaga.alamat", "wide": true}]}, {"key": "4", "title": "4. KETERANGAN", "tone": "indigo", "cells": [{"label": "55. BERIKAN KETERANGAN RINGKAS JIKA TIDAK TINGGAL BERSAMA IBU BAPA", "path": "keterangan.tidakTinggalBersama", "fmt": "long"}, {"label": "56. SEBAB-SEBAB KEMASUKAN KE PERMATA CAMAR", "path": "keterangan.sebabKemasukan", "fmt": "long"}, {"label": "57. CATATAN/SEJARAH TAMBAHAN", "path": "keterangan.catatanTambahan", "fmt": "long"}, {"label": "58. TARIKH KEMASKINI", "path": "keterangan.tarikhKemaskini"}, {"label": "59. KATEGORI", "path": "kategoriPelajar"}, {"label": "PENJELASAN KATEGORI", "path": "keterangan.kategoriPenjelasan", "wide": true}]}, {"key": "5", "title": "5. PENGESAHAN IBU / BAPA / PENJAGA", "tone": "slate", "cells": [{"label": "TANDATANGAN / NAMA PENJAGA", "path": "pengesahan.tandatanganPenjaga", "wide": true}, {"label": "TARIKH", "path": "pengesahan.tarikhPenjaga"}, {"label": "NO. K.P PENJAGA", "path": "pengesahan.icPenjagaBawah", "fmt": "mono"}, {"label": "NAMA PENUH PENJAGA", "path": "pengesahan.namaPenjagaBawah", "wide": true}]}];
+const KATEGORI_LIST = ["MISKIN", "YATIM", "YATIM PIATU", "MUALLAF", "LAIN-LAIN"];
+
+/* ===================== HELPER UMUM ===================== */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function getPath(o, p) { return p.split(".").reduce((a, k) => (a == null ? undefined : a[k]), o); }
+function setPath(o, p, v) {
+  const ks = p.split("."); let c = o;
+  ks.forEach((k, i) => { if (i === ks.length - 1) c[k] = v; else { if (!c[k] || typeof c[k] !== "object") c[k] = {}; c = c[k]; } });
+}
+function gabung(asal, baru) {            // gabung dalam (deep merge): medan tidak dikenali dikekalkan
+  const o = { ...(asal || {}) };
+  for (const k in baru) {
+    const v = baru[k];
+    o[k] = (v && typeof v === "object" && !Array.isArray(v)) ? gabung(o[k] && typeof o[k] === "object" ? o[k] : {}, v) : v;
+  }
+  return o;
+}
+function bacaBorang(idp, { office = false } = {}) {
+  const out = {};
+  SPEC_FIELDS.forEach((f) => {
+    if (f.ro || (f.office && !office)) return;
+    const el = $(idp + f.id); if (!el) return;
+    let v = (el.value || "").trim(); if (f.up) v = v.toUpperCase();
+    setPath(out, f.path, v);
+  });
+  return out;
+}
+function isiBorang(idp, item) {
+  SPEC_FIELDS.forEach((f) => {
+    const el = $(idp + f.id); if (!el) return;
+    const v = getPath(item || {}, f.path);
+    el.value = v == null ? "" : v;
+  });
+}
+/* Masa rasmi = Malaysia (Asia/Kuala_Lumpur), diselaraskan dengan jam PELAYAN Firebase (.info/serverTimeOffset)
+   supaya tarikh/bulan/tahun betul walaupun jam telefon/komputer pengguna salah. */
+let _ofsetPelayan = 0;
+function tetapOfsetPelayan(ms) { _ofsetPelayan = Number(ms) || 0; window.dispatchEvent(new Event("masa-disegerak")); }
+const _fmtMY = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kuala_Lumpur", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+function masaMY() {
+  const p = {}; _fmtMY.formatToParts(new Date(Date.now() + _ofsetPelayan)).forEach((x) => (p[x.type] = x.value));
+  return { y: +p.year, m: +p.month, d: +p.day, jam: +p.hour, min: +p.minute };
+}
+function hariIni() { const t = masaMY(); return `${String(t.d).padStart(2, "0")}/${String(t.m).padStart(2, "0")}/${t.y}`; }
+function sambungMasaPelayan(dbm, db) { try { dbm.onValue(dbm.ref(db, ".info/serverTimeOffset"), (s) => tetapOfsetPelayan(s.val()), () => {}); } catch (e) {} }
+function parseTarikh(s) {                 // "DD/MM/YYYY" | "YYYY" -> {y,m,d}
+  const t = String(s || "").trim(); if (!t) return null;
+  let m = t.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.]((?:19|20)\d{2})/);
+  if (m) return { d: +m[1], m: +m[2], y: +m[3] };
+  m = t.match(/\b((?:19|20)\d{2})\b/);
+  return m ? { y: +m[1], m: null, d: null } : null;
+}
+function tarikhISO(s) {
+  const p = parseTarikh(s);
+  return p && p.d ? `${p.y}-${String(p.m).padStart(2, "0")}-${String(p.d).padStart(2, "0")}` : "";
+}
+
+/* ===================== KLASIFIKASI REKOD ===================== */
+// BARU = pemohon pengambilan baharu | LAMA = penghuni sedia ada | BELUM = rekod lama yang belum ditanda
+function jenisRekod(item) { const j = String(item.jenisPemohon || "").toUpperCase(); return j === "LAMA" || j === "BARU" ? j : "BELUM"; }
+function keputusanRekod(item) {
+  const k = String(item.ulasanDanKelulusan?.keputusan || item.pejabat?.keputusan || "").toUpperCase();
+  return k === "DITERIMA" || k === "DITOLAK" ? k : "DIPROSES";
+}
+function kategoriRekod(item) {
+  const k = String(item.kategoriAsas || item.kategoriPelajar || item.pelajar?.status || "").toUpperCase();
+  if (k.includes("YATIM PIATU")) return "YATIM PIATU";
+  if (k.includes("YATIM")) return "YATIM";
+  if (k.includes("MISKIN")) return "MISKIN";
+  if (k.includes("MUALLAF")) return "MUALLAF";
+  return "LAIN-LAIN";
+}
+// Tempoh rujukan: penghuni lama -> tarikh masuk sebenar ke asrama (jika ada); lain-lain -> tarikh borang diisi
+function periodRekod(item) {
+  if (jenisRekod(item) === "LAMA") {
+    const p = parseTarikh(item.ulasanDanKelulusan?.tarikhMasukPenghuni) || (item.tahunMasukAsrama ? parseTarikh(String(item.tahunMasukAsrama)) : null);
+    if (p) return { y: p.y, m: p.m };
+  }
+  let y = parseInt(item.tahun, 10), m = parseInt(item.bulan, 10);
+  if ((!y || !m) && item.tarikhDaftar) { const p = parseTarikh(item.tarikhDaftar); if (p) { y = y || p.y; m = m || p.m; } }
+  if ((!y || !m) && item.timestamp) { const d = new Date(item.timestamp); y = y || d.getFullYear(); m = m || d.getMonth() + 1; }
+  return { y: y || masaMY().y, m: m || null };
+}
+/* UMUR (ikut TAHUN): umur = tahun semasa (MYT) - tahun lahir. Naik sendiri setiap 1 Januari, tiada kemaskini manual.
+   Tahun lahir diambil daripada: 1) No. KP  2) Tarikh Lahir  3) umur yang ditaip + tahun berlalu sejak borang diisi. */
+function umurNum(item) {
+  const p = item.pelajar || {}, tahun = masaMY().y;
+  let lahir = null;
+  const d = String(p.ic || "").replace(/\D/g, "");
+  if (d.length >= 6) {
+    const yy = +d.slice(0, 2), mm = +d.slice(2, 4), dd = +d.slice(4, 6);
+    if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) lahir = yy <= tahun % 100 ? 2000 + yy : 1900 + yy;
+  }
+  if (!lahir) { const t = parseTarikh(p.tarikhLahir); if (t && t.y <= tahun) lahir = t.y; }
+  if (lahir) { const a = tahun - lahir; return a >= 0 && a < 120 ? a : null; }
+  const taip = parseInt(String(p.umur || "").replace(/\D/g, ""), 10);
+  if (taip > 0) { const asas = parseInt(item.tahun, 10) || parseTarikh(item.tarikhDaftar)?.y || (item.timestamp ? new Date(item.timestamp).getFullYear() : tahun); return taip + Math.max(0, tahun - asas); }
+  return null;
+}
+function umurRekod(item) { const a = umurNum(item); return a == null ? "-" : `${a} TAHUN`; }
+// Peringkat umur untuk cetak/Excel (7 tahun termasuk dalam "Rendah" dan "7 tahun ke bawah")
+const PERINGKAT_UMUR = [
+  { k: "BAWAH7", label: "7 tahun ke bawah", huraian: "0–7 tahun", min: 0, max: 7 },
+  { k: "RENDAH", label: "Rendah", huraian: "7–12 tahun", min: 7, max: 12 },
+  { k: "MENENGAH", label: "Menengah", huraian: "13–17 tahun", min: 13, max: 17 }
+];
+function dalamPeringkat(item, k) { const a = umurNum(item), p = PERINGKAT_UMUR.find((x) => x.k === k); return a != null && !!p && a >= p.min && a <= p.max; }
+function fotoRekod(item) { return item.gambarPelajarUrl || item.gambarUrl || item.pelajar?.gambarUrl || ""; }
+function tarikhKemasukanRekod(item) { return item.ulasanDanKelulusan?.tarikhMasukPenghuni || item.tarikhDaftar || "-"; }
+
+/* ===================== GAMBAR: MAMPAT SEBELUM SIMPAN (bebas saiz fail asal) ===================== */
+function mampatGambar(file, maxSisi = 700, kualiti = 0.82, mime = "image/jpeg") {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onerror = () => reject(new Error("Gagal membaca fail"));
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Fail bukan imej sah"));
+      img.onload = () => {
+        const skala = Math.min(1, maxSisi / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * skala); c.height = Math.round(img.height * skala);
+        const ctx = c.getContext("2d"); if (mime === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); }
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL(mime, kualiti));
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+/* ===================== UI: TOAST, JAM, LOGO ===================== */
+let _toastT;
+function toast(mesej, ikon = "✨") {
+  const t = $("toastNotification"), m = $("toastMessage"), i = $("toastIcon"); if (!t || !m) return;
+  m.textContent = mesej; i.textContent = ikon;
+  t.classList.remove("translate-y-20", "opacity-0"); t.classList.add("translate-y-0", "opacity-100");
+  clearTimeout(_toastT);
+  _toastT = setTimeout(() => { t.classList.remove("translate-y-0", "opacity-100"); t.classList.add("translate-y-20", "opacity-0"); }, 3800);
+}
+function mulaJam() {
+  const tick = () => {
+    const el = $("jamLiveMalaysia"); if (!el) return;
+    el.textContent = new Intl.DateTimeFormat("ms-MY", { timeZone: "Asia/Kuala_Lumpur", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date(Date.now() + _ofsetPelayan)) + " MYT";
+  };
+  tick(); setInterval(tick, 1000);
+}
+function aplikasiLogo(url) {
+  document.querySelectorAll("[data-logo-img]").forEach((img) => {
+    const svg = img.parentElement.querySelector("[data-logo-svg]");
+    if (url) {
+      img.src = url; img.classList.remove("hidden"); if (svg) svg.classList.add("hidden");
+      img.onerror = () => { img.classList.add("hidden"); if (svg) svg.classList.remove("hidden"); };
+    } else { img.classList.add("hidden"); if (svg) svg.classList.remove("hidden"); }
+  });
+}
+function mesejRalatAuth(e) {
+  const k = (e && e.code) || "";
+  if (k.includes("invalid-credential") || k.includes("wrong-password") || k.includes("user-not-found") || k.includes("invalid-login")) return "Emel atau kata laluan tidak betul.";
+  if (k.includes("too-many-requests")) return "Terlalu banyak percubaan. Cuba lagi sebentar lagi.";
+  if (k.includes("network")) return "Masalah rangkaian. Semak sambungan internet.";
+  if (k.includes("invalid-email")) return "Format emel tidak sah.";
+  return "Log masuk gagal. Cuba lagi.";
+}
+
+/* Medan log masuk sentiasa kosong: jika pelayar/pengurus kata laluan mengisinya sendiri sebelum pengguna menyentuhnya, kosongkan semula. */
+function tanpaIsianAutomatik(ids) {
+  const sentuh = new Set();
+  ids.forEach((id) => $(id) && $(id).addEventListener("focus", () => sentuh.add(id)));
+  [0, 200, 600, 1500, 3000].forEach((ms) => setTimeout(() => ids.forEach((id) => { const e = $(id); if (e && !sentuh.has(id) && e.value) e.value = ""; }), ms));
+}
+
+/* ===================== BUNYI LOG MASUK (dijana dalam pelayar, tiada fail audio) ===================== */
+let _ac = null;
+function sediaBunyi() {   // panggil di dalam klik/submit supaya pelayar benarkan bunyi
+  try { _ac = _ac || new (window.AudioContext || window.webkitAudioContext)(); if (_ac.state === "suspended") _ac.resume(); } catch (e) {}
+}
+function nada(frek, mula, tempoh, jenis, kuat) {
+  if (!_ac) return;
+  const o = _ac.createOscillator(), g = _ac.createGain();
+  o.type = jenis; o.frequency.setValueAtTime(frek, mula);
+  g.gain.setValueAtTime(0.0001, mula); g.gain.exponentialRampToValueAtTime(kuat, mula + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, mula + tempoh);
+  o.connect(g); g.connect(_ac.destination); o.start(mula); o.stop(mula + tempoh + 0.05);
+}
+function bunyiBerjaya() {   // "ting-ng" loceng tinggi
+  sediaBunyi(); if (!_ac) return; const t = _ac.currentTime + 0.01;
+  nada(988, t, 0.9, "sine", 0.28); nada(1480, t + 0.11, 1.3, "sine", 0.24); nada(1976, t + 0.11, 0.7, "sine", 0.08);
+}
+function bunyiSalah() {     // "bzzt-bzzt" ralat rendah
+  sediaBunyi(); if (!_ac) return; const t = _ac.currentTime + 0.01;
+  nada(190, t, 0.2, "sawtooth", 0.16); nada(150, t + 0.25, 0.32, "sawtooth", 0.16);
+}
+function goyangKotak(el) { if (!el) return; el.classList.remove("goyang"); void el.offsetWidth; el.classList.add("goyang"); }
+
+
+let semua = [], ditapis = [], jenisPilih = "SEMUA", paparan = "grid", dipilihId = null;
+const TONE = { sky: ["border-sky-200", "bg-sky-600", "text-sky-900"], amber: ["border-amber-200", "bg-amber-600", "text-amber-900"], rose: ["border-rose-200", "bg-rose-500", "text-rose-900"],
+  teal: ["border-teal-200", "bg-teal-600", "text-teal-900"], indigo: ["border-indigo-200", "bg-indigo-600", "text-indigo-900"], slate: ["border-slate-300", "bg-slate-700", "text-slate-800"] };
+const CHIP = { LAMA: '<span class="chip bg-violet-50 text-violet-700 border-violet-200">Penghuni Lama</span>', BARU: '<span class="chip bg-sky-50 text-sky-700 border-sky-200">Baharu</span>', BELUM: "" };
+const CHIP_KAT = { "YATIM": "bg-sky-50 text-sky-700 border-sky-200", "YATIM PIATU": "bg-violet-50 text-violet-700 border-violet-200", "MISKIN": "bg-pink-50 text-pink-700 border-pink-200", "MUALLAF": "bg-emerald-50 text-emerald-700 border-emerald-200", "LAIN-LAIN": "bg-amber-50 text-amber-700 border-amber-200" };
+const lencanaKat = (i) => `<span class="chip ${CHIP_KAT[kategoriRekod(i)]}">${esc(kategoriRekod(i))}</span>`;
+const gambar = (i, cls) => { const f = fotoRekod(i); return f ? `<img src="${esc(f)}" alt="" loading="lazy" onerror="this.remove()">` : ""; };
+
+function tapis() {
+  const c = $("carian").value.toLowerCase().trim(), k = $("fKat").value;
+  ditapis = semua.filter((i) => (jenisPilih === "SEMUA" || jenisRekod(i) === jenisPilih) && (!c || (i.pelajar?.nama || "").toLowerCase().includes(c)) && (k === "SEMUA" || kategoriRekod(i) === k));
+  $("labelKiraan").textContent = `${ditapis.length} daripada ${semua.length} penghuni`;
+  const g = $("gridPenghuni");
+  g.className = paparan === "grid" ? "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4" : "flex flex-col gap-2.5";
+  if (!ditapis.length) { g.innerHTML = `<div class="col-span-full glass py-14 text-center"><div class="text-4xl mb-2">📭</div><h4 class="text-xs font-black text-slate-800 uppercase tracking-wider">Tiada penghuni ditemui</h4><p class="text-[11px] text-slate-500 mt-1 max-w-md mx-auto">Penghuni muncul di sini secara automatik apabila pentadbir meluluskan permohonan (DITERIMA).</p></div>`; return; }
+  g.innerHTML = ditapis.map((i) => {
+    const id = esc(i.idUnik), nama = esc(i.pelajar?.nama || "NAMA PENGHUNI"), foto = `<div class="foto flex items-center justify-center text-4xl">${gambar(i) || "<span>👤</span>"}</div>`;
+    return paparan === "grid"
+      ? `<button class="kad" data-id="${id}" title="Lihat kad ${nama}">${foto}<div class="p-3"><div class="text-[12px] font-black uppercase text-slate-900 leading-tight line-clamp-2 min-h-[2.2em]">${nama}</div><div class="mt-2 flex flex-wrap gap-1">${lencanaKat(i)}${CHIP[jenisRekod(i)]}</div></div></button>`
+      : `<button class="kad senarai" data-id="${id}">${foto.replace("text-4xl", "text-xl")}<div class="min-w-0 flex-1"><div class="text-xs sm:text-sm font-black uppercase text-slate-900 truncate">${nama}</div><div class="mt-1 flex flex-wrap gap-1">${lencanaKat(i)}${CHIP[jenisRekod(i)]}</div></div><span class="text-teal-600 text-[10px] font-black uppercase hidden sm:block">Lihat kad →</span></button>`;
+  }).join("");
+}
+function pengiraan() {
+  const lama = semua.filter((i) => jenisRekod(i) === "LAMA").length, baru = semua.filter((i) => jenisRekod(i) === "BARU").length;
+  $("statJumlah").textContent = semua.length; $("statLama").textContent = lama; $("statBaru").textContent = baru;
+}
+function nilai(i, c) {
+  let v = c.path === "kategoriPelajar" ? (i.kategoriPelajar || i.kategoriAsas || i.pelajar?.status) : c.path === "pelajar.umur" ? umurRekod(i) : getPath(i, c.path);
+  if (v === undefined || v === null || !String(v).trim()) return "-";
+  return c.fmt === "gaji" ? `RM ${v}` : String(v).trim();
+}
+function isiProfil(i) {
+  const p = i.pelajar || {}, u = i.ulasanDanKelulusan || {}, f = fotoRekod(i);
+  $("subModal").textContent = `NO. RUJUKAN: ${i.idUnik}`; $("mNama").textContent = p.nama || "-"; $("mIc").textContent = p.ic || "-"; $("mUmur").textContent = umurRekod(i); $("mMasuk").textContent = u.tarikhMasukPenghuni || "-";
+  $("mLencana").innerHTML = lencanaKat(i) + CHIP[jenisRekod(i)]; $("mpSub").textContent = `${p.nama || "-"} | NO. K.P: ${p.ic || "-"}`;
+  [["mFoto", "mFotoPh"], ["mpFoto", "mpFotoPh"]].forEach(([a, b]) => { const im = $(a), ph = $(b); im.classList.toggle("hidden", !f); ph.classList.toggle("hidden", !!f); im.src = f || ""; im.onerror = () => { im.classList.add("hidden"); ph.classList.remove("hidden"); }; });
+  $("isiPeribadi").innerHTML = SPEC_VIEW.map((s) => { const t = TONE[s.tone] || TONE.slate;
+    return `<div class="bg-white border ${t[0]} rounded-2xl p-4 shadow-sm"><h4 class="text-xs font-black uppercase ${t[2]} flex items-center gap-2 pb-2 mb-3 border-b ${t[0]}"><span class="min-w-[1.25rem] h-5 px-1 rounded-md ${t[1]} text-white flex items-center justify-center text-[10px]">${esc(s.key)}</span>${esc(s.title)}</h4>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${s.cells.map((c) => `<div class="data-row ${c.wide || c.fmt === "long" ? "sm:col-span-2 lg:col-span-3" : ""}"><span class="data-label">${esc(c.label)}</span><span class="data-value ${c.fmt === "mono" ? "font-mono" : ""} ${c.fmt === "long" ? "!normal-case !font-medium whitespace-pre-wrap" : ""}">${esc(nilai(i, c))}</span></div>`).join("")}</div></div>`; }).join("");
+}
+const tukarView = (kad) => { $("viewKad").classList.toggle("hidden", !kad); $("viewPeribadi").classList.toggle("hidden", kad); $("tajukModal").textContent = kad ? "Kad Penghuni Asrama" : "Maklumat Peribadi Penghuni"; if (!kad) $("viewPeribadi").scrollTop = 0; };
+function buka(id) { const i = semua.find((x) => x.idUnik === id); if (!i) return; dipilihId = id; isiProfil(i); tukarView(true); const m = $("modalProfil"); m.classList.remove("hidden"); m.classList.add("flex"); }
+function tutup() { const m = $("modalProfil"); m.classList.add("hidden"); m.classList.remove("flex"); dipilihId = null; }
+
+$("gridPenghuni").addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (b) buka(b.dataset.id); });
+$("segJenis").addEventListener("click", (e) => { const b = e.target.closest("[data-jenis]"); if (!b) return; jenisPilih = b.dataset.jenis; document.querySelectorAll("#segJenis .seg").forEach((x) => x.classList.toggle("aktif", x === b)); tapis(); });
+document.querySelectorAll("[data-paparan]").forEach((b) => b.addEventListener("click", () => { paparan = b.dataset.paparan; document.querySelectorAll("[data-paparan]").forEach((x) => x.classList.toggle("aktif", x === b)); tapis(); }));
+$("carian").addEventListener("input", tapis); $("fKat").addEventListener("change", tapis);
+$("btnSemula").onclick = () => { $("carian").value = ""; $("fKat").value = "SEMUA"; jenisPilih = "SEMUA"; document.querySelectorAll("#segJenis .seg").forEach((x) => x.classList.toggle("aktif", x.dataset.jenis === "SEMUA")); tapis(); toast("Saringan disetkan semula.", "🔄"); };
+$("btnPeribadi").onclick = () => tukarView(false); $("btnKembali").onclick = () => tukarView(true);
+$("btnAkademik").onclick = () => toast("Maklumat akademik akan disediakan tidak lama lagi.", "🎓");
+$("btnTutup").onclick = tutup; $("btnTutup2").onclick = tutup; $("modalProfil").addEventListener("click", (e) => { if (e.target === $("modalProfil")) tutup(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") tutup(); });
+$("tahunFooter").textContent = masaMY().y; mulaJam(); tapis();
+tanpaIsianAutomatik(["loginEmel", "loginKata"]);
+
+/* ---------- Auth (akaun Firebase yang sama dengan Editor) ---------- */
+let db, fb = {}, auth, am = {}, berhenti = [];
+const mesej = (t, ok = false) => { const m = $("loginMesej"); m.textContent = t; m.className = "text-[11px] font-bold rounded-lg px-3 py-2 " + (ok ? "text-emerald-700 bg-emerald-50 border border-emerald-200" : "text-rose-600 bg-rose-50 border border-rose-200"); };
+window.addEventListener("pageshow", () => { if (!auth?.currentUser) { $("loginEmel").value = ""; $("loginKata").value = ""; } });   // kosongkan bila kembali ke halaman
+const tunjukApp = (on) => { $("aplikasi").classList.toggle("hidden", !on); $("aplikasi").classList.toggle("flex", on); $("layarLogin").classList.toggle("hidden", on); };
+function hentiDengar() { berhenti.forEach((f) => { try { f(); } catch (e) {} }); berhenti = []; }
+function mulaDengar() {
+  hentiDengar();
+  berhenti.push(fb.onValue(fb.ref(db, NODE_REKOD), (s) => {
+    const v = s.val() || {};
+    semua = Object.keys(v).map((k) => ({ ...v[k], idUnik: v[k].idUnik || k })).filter((i) => keputusanRekod(i) === "DITERIMA")
+      .sort((a, b) => String(a.pelajar?.nama || "").localeCompare(String(b.pelajar?.nama || "")));
+    pengiraan(); tapis();
+    if (dipilihId) { const i = semua.find((x) => x.idUnik === dipilihId); if (i) isiProfil(i); else tutup(); }
+  }, (e) => { console.error(e); $("gridPenghuni").innerHTML = '<div class="col-span-full glass py-12 text-center text-rose-600 text-xs font-bold">Tidak dapat membaca data. Semak Firebase Rules.</div>'; }));
+}
+$("btnLihatKata").onclick = () => { const k = $("loginKata"); k.type = k.type === "password" ? "text" : "password"; $("btnLihatKata").textContent = k.type === "password" ? "Lihat" : "Sorok"; };
+$("borangLogin").addEventListener("submit", async (e) => {
+  e.preventDefault(); sediaBunyi(); if (!auth) { mesej("Firebase belum sedia. Cuba sebentar lagi."); return; }
+  const b = $("btnLogin"); b.disabled = true; b.textContent = "Menyemak..."; $("loginMesej").classList.add("hidden");
+  try { await am.signInWithEmailAndPassword(auth, $("loginEmel").value.trim(), $("loginKata").value); bunyiBerjaya(); $("loginEmel").value = ""; $("loginKata").value = ""; }
+  catch (err) { bunyiSalah(); goyangKotak($("borangLogin").parentElement); mesej(mesejRalatAuth(err)); }
+  finally { b.disabled = false; b.textContent = "Log Masuk"; }
+});
+$("btnLupa").onclick = async () => {
+  const e = $("loginEmel").value.trim(); if (!e) { mesej("Masukkan emel dahulu, kemudian tekan 'Lupa kata laluan'."); return; }
+  try { await am.sendPasswordResetEmail(auth, e); mesej("Pautan set semula dihantar jika emel itu berdaftar.", true); } catch (err) { mesej(mesejRalatAuth(err)); }
+};
+$("btnLogout").onclick = () => am.signOut(auth);
+
+(async () => {
+  try {
+    const [{ initializeApp }, dbm, a] = await Promise.all([import(FB_BASE + "firebase-app.js"), import(FB_BASE + "firebase-database.js"), import(FB_BASE + "firebase-auth.js")]);
+    const app = initializeApp(firebaseConfig, "borang-permata-camar");
+    db = dbm.getDatabase(app); fb = { ref: dbm.ref, onValue: dbm.onValue }; sambungMasaPelayan(dbm, db);
+    auth = a.getAuth(app); am = a;
+    dbm.onValue(dbm.ref(db, NOD_INDUK + "/tetapan_sistem/logoRasmi"), (s) => { const v = s.val(); if (v && v.url) aplikasiLogo(v.url); }, () => {});
+    a.onAuthStateChanged(auth, (u) => {
+      if (u) { $("emelPengguna").textContent = u.email || ""; $("avatarEmel").textContent = (u.email || "?")[0].toUpperCase(); tunjukApp(true); mulaDengar(); }
+      else { hentiDengar(); semua = []; dipilihId = null; tutup(); pengiraan(); tapis(); tunjukApp(false); $("loginKata").value = ""; $("loginEmel").value = ""; }
+    });
+  } catch (e) { console.error(e); mesej("Gagal memuatkan Firebase. Semak sambungan internet."); }
+})();
+</script>
+</body>
+</html>

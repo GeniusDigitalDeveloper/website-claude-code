@@ -146,6 +146,23 @@
             "value": "noindex, nofollow"
           }
         ]
+      },
+      {
+        "source": "/@(dashboard-penghuni|panel-pentadbir){,/**}",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          },
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "same-origin"
+          }
+        ]
       }
     ],
     "rewrites": [
@@ -160,6 +177,33 @@
       {
         "source": "**",
         "destination": "/spa.html"
+      }
+    ],
+    "redirects": [
+      {
+        "source": "/@(dashboardpenghuni|DashboardPenghuni|Dashboardpenghuni|Dashboard-Penghuni|Dashboard-penghuni|dashboard_penghuni|dashboard)",
+        "destination": "/dashboard-penghuni",
+        "type": 302
+      },
+      {
+        "regex": "^/(?i:dashboard(%20| |\\+)penghuni)/?$",
+        "destination": "/dashboard-penghuni",
+        "type": 302
+      },
+      {
+        "source": "/@(panelpentadbir|PanelPentadbir|Panelpentadbir|Panel-Pentadbir|Panel-pentadbir|panel_pentadbir|panel)",
+        "destination": "/panel-pentadbir",
+        "type": 302
+      },
+      {
+        "regex": "^/(?i:panel(%20| |\\+)pentadbir)/?$",
+        "destination": "/panel-pentadbir",
+        "type": 302
+      },
+      {
+        "source": "/@(Borang|BORANG)",
+        "destination": "/borang",
+        "type": 302
       }
     ]
   }

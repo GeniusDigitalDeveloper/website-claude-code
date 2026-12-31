@@ -665,6 +665,11 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
 /* Galeri: 3 tab + keadaan kosong Galeri Camar */
 .pc-gtabs button{white-space:nowrap}
 @media (max-width:479px){.pc-gtabs{display:flex}.pc-gtabs button{flex:1 1 auto;justify-content:center;padding:.65rem .5rem}.pc-gtabs button i{display:none}}
+/* 3 baris gambar kelihatan; selebihnya skrol dalam kotak */
+.pc-gscroll{overflow-y:auto;overflow-x:hidden;border-radius:16px;scrollbar-width:thin;scrollbar-color:#a07a1f #efe4d0;scrollbar-gutter:stable;padding-right:6px;align-content:start}
+.pc-gscroll::-webkit-scrollbar{width:8px}.pc-gscroll::-webkit-scrollbar-track{background:#efe4d0;border-radius:9px}.pc-gscroll::-webkit-scrollbar-thumb{background:#a07a1f;border-radius:9px}
+.pc-gscroll:focus-visible{outline:3px solid #a07a1f;outline-offset:3px}
+.pc-gmore{-webkit-mask-image:linear-gradient(#000 calc(100% - 46px),rgba(0,0,0,.35));mask-image:linear-gradient(#000 calc(100% - 46px),rgba(0,0,0,.35))}
 .pc-gempty{grid-column:1/-1;text-align:center;padding:3rem 1.25rem;border:1.5px dashed #e3d3b4;border-radius:24px;background:#fffdf8;color:#57534e}
 .pc-gempty>i{font-size:2rem;color:#a07a1f}
 .pc-gempty p{margin:.9rem 0 1.25rem}
@@ -1006,7 +1011,6 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 <div id="galleryFilters" class="mt-5 flex flex-wrap gap-2"></div>
             </div>
             <div id="sequentialGalleryFeed" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
-            <div id="galleryMore" class="text-center mt-8 hidden"></div>
         </div>
     </section>
 
@@ -2008,8 +2012,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
         /* ---------- Galeri ---------- */
         // Susunan tab (arahan ustaz): Galeri Camar (lalai) -> Video Camar -> Gambar 6T
         window.galleryFilter = 'camar';
-        window.setGalleryFilter = function(f) { window.galleryFilter = (f === 'video' || f === 'camar') ? f : (f === 'video-off' ? '1' : f); window.renderSequentialGallery(); };
-        window.pcGalAll = false;
+        window.setGalleryFilter = function(f) { $('sequentialGalleryFeed').scrollTop = 0; window.galleryFilter = (f === 'video' || f === 'camar') ? f : (f === 'video-off' ? '1' : f); window.renderSequentialGallery(); };
         window.renderSequentialGallery = function() {
             const chips = [1, 2, 3, 4, 5, 6].map(t => [String(t), `T${t} · ${terasTitle(t).split(' ')[0]}`]).concat([['all', 'Semua']]);
             const isVid = window.galleryFilter === 'video', isCam = window.galleryFilter === 'camar';
@@ -2020,7 +2023,6 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                 return `<button type="button" role="tab" aria-selected="${on}" onclick="setGalleryFilter('${k}')" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-500 ${on ? 'bg-maroon-800 text-white shadow' : 'text-stone-600 hover:text-maroon-800'}"><i class="fa-solid ${ic}"></i>${label}</button>`;
             }).join('');
             $('galleryFilters').classList.toggle('hidden', isVid || isCam);
-            $('galleryMore').classList.add('hidden');
             $('galleryFilters').innerHTML = chips.map(([k, label]) => `
                 <button onclick="setGalleryFilter('${k}')" class="whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold border transition ${window.galleryFilter === k ? 'bg-maroon-800 text-white border-maroon-800' : 'bg-white text-stone-600 border-stone-200 hover:border-gold-500'}">${esc(label)}</button>`).join('');
 
@@ -2035,6 +2037,7 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                         <div class="vid-frame"><span class="vid-badge">${esc(i.p)}</span><div class="vid-in">${window.videoMediaHtml(i, v.title)}</div></div>
                         ${v.title ? `<figcaption class="vid-cap">${esc(v.title)}</figcaption>` : ''}
                     </figure>`).join('') : '<p class="col-span-full text-center text-stone-400 italic py-10">Belum ada video dalam album.</p>';
+                window.pcGalFit();
                 return;
             }
             window.__vaSig = null;
@@ -2048,15 +2051,10 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
             if (isCam && !items.length) {
                 $('sequentialGalleryFeed').innerHTML = `<div class="pc-gempty"><i class="fa-regular fa-images"></i><p>Gambar Galeri Camar akan dimuat naik tidak lama lagi.</p>
                     <div><button type="button" class="btn btn-line" onclick="setGalleryFilter('video')">Tonton Video Camar</button><button type="button" class="btn btn-line" onclick="setGalleryFilter('1')">Lihat Gambar 6T</button></div></div>`;
+                window.pcGalFit();
                 return;
             }
-            // Galeri Camar: 12 gambar dahulu supaya laman utama tidak terlalu panjang
-            const LIM = 12, shown = isCam && !window.pcGalAll && items.length > LIM + 1 ? items.slice(0, LIM) : items;
-            if (shown.length < items.length) {
-                $('galleryMore').innerHTML = `<button type="button" class="btn btn-line" onclick="pcGalAll=true;renderSequentialGallery()">Lihat semua gambar (${items.length})</button>`;
-                $('galleryMore').classList.remove('hidden');
-            }
-            $('sequentialGalleryFeed').innerHTML = shown.length ? shown.map((p, i) => `
+            $('sequentialGalleryFeed').innerHTML = items.length ? items.map((p, i) => `
                 <button onclick="openLightbox(window.galleryItems, ${i})" class="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-stone-200 text-left">
                     <img src="${esc(p.url)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" alt="${esc(p.caption || '')}" loading="lazy">
                     <span class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition"></span>
@@ -2064,7 +2062,25 @@ html.pcI-show .pcI-btn.pcI-xs{display:none}
                     ${p.caption ? `<span class="absolute bottom-3 left-3 right-3 text-white text-xs sm:text-sm font-medium line-clamp-2">${esc(p.caption)}</span>` : ''}
                 </button>`).join('')
                 : '<p class="col-span-full text-center text-stone-400 italic py-10">Tiada gambar untuk kategori ini.</p>';
+            window.pcGalFit();
         };
+        // Gambar: 3 baris sahaja kelihatan, selebihnya skrol dalam kotak (arahan ustaz: tiada butang "lihat semua", tiada bilangan)
+        window.pcGalFit = function() {
+            const f = $('sequentialGalleryFeed'), b = f.querySelectorAll(':scope > button');
+            const st = getComputedStyle(f), cols = st.gridTemplateColumns.split(' ').length, on = b.length > cols * 3;
+            f.classList.toggle('pc-gscroll', on);
+            if (on) {
+                f.style.maxHeight = Math.ceil((parseFloat(st.gridTemplateRows) || b[0].offsetHeight) * 3 + (parseFloat(st.rowGap) || 0) * 2) + 'px';
+                f.setAttribute('tabindex', '0'); f.setAttribute('role', 'region'); f.setAttribute('aria-label', 'Galeri gambar, skrol untuk lihat lagi');
+            } else { f.style.maxHeight = ''; ['tabindex', 'role', 'aria-label'].forEach(a => f.removeAttribute(a)); }
+            window.pcGalEdge();
+        };
+        window.pcGalEdge = function() {
+            const f = $('sequentialGalleryFeed');
+            f.classList.toggle('pc-gmore', f.classList.contains('pc-gscroll') && f.scrollTop + f.clientHeight < f.scrollHeight - 4);
+        };
+        $('sequentialGalleryFeed').addEventListener('scroll', () => window.pcGalEdge(), { passive: true });
+        { let w = 0; new ResizeObserver(() => { const n = $('sequentialGalleryFeed').offsetWidth; if (n !== w) { w = n; requestAnimationFrame(window.pcGalFit); } }).observe($('sequentialGalleryFeed')); }
 
         /* ---------- Kos operasi ---------- */
         window.renderKos = function() {

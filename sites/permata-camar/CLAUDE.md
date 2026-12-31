@@ -209,3 +209,21 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 - fastSaveKey: simpanan lama yang lambat tidak lagi menimpa simpanan lebih baharu bagi kunci sama (saveSeq).
 - build_seo.py: seo-sig, /galeri dan peta gambar merangkumi galeriCamar (CI deploy sendiri bila galeri berubah).
 - Bila SIG build_seo.py berubah: PUSH kod dahulu, baru deploy (elak CI deploy kod lama).
+
+## Galeri gambar: 3 baris + skrol (2026-12-31, arahan ustaz)
+- #sequentialGalleryFeed (Galeri Camar & Gambar 6T): 3 baris sahaja kelihatan, selebihnya SKROL dalam kotak (.pc-gscroll, pcGalFit()).
+  JANGAN letak butang "Lihat semua" atau bilangan gambar. Bilangan gambar tiada had. Video tidak dihadkan.
+
+## Sistem Borang (2026-12-31, daripada PDF ustaz "Pindah Sistem Borang Permata Camar")
+- 4 halaman: /borang (awam, Pengambilan Baharu SAHAJA) · /panel-pentadbir · /dashboard-penghuni · /dashboard-penghuni/borang-penghuni-lama
+  (dibuka melalui butang dalam dashboard selepas log masuk). TIADA menu/butang ke panel & dashboard dalam laman awam (arahan ustaz). noindex.
+- Fail ASAL: sistem-borang/asal/ (SHA-256 sama dengan PDF; JANGAN sunting). tools/build_borang.py menjana ke hosting/public (dipanggil deploy.sh).
+  Reka bentuk, medan dan nama data TIDAK boleh diubah. Ejaan pautan lain (/panelpentadbir, /dashboard penghuni...) -> redirects firebase.json.
+- Data: Realtime Database, folder permata_camar/ (senarai_pendaftaran, tetapan_sistem) dalam projek permata-camar. Data sedia ada tidak disentuh.
+  Firestore tidak digunakan oleh sistem borang (tiada rules Firestore baharu diperlukan).
+- Rules: GABUNG blok permata_camar ke dalam rules sedia ada (jangan ganti). Ustaz yang Publish di Console.
+  Pendaftaran akaun awam nampaknya TERBUKA (signUp balas WEAK_PASSWORD), jadi blok guna senarai emel pentadbir, bukan auth != null (arahan PDF).
+- Selagi rules belum hidup (bacaan 401), /borang membawa pemohon ke borang lama (appData/admissionUrl). Bertukar sendiri sebaik rules di-Publish.
+- Projek lama borang-camar: baca sahaja, jangan ubah/padam. Alat Pindah Data (fail 5) dihantar terus kepada ustaz; JANGAN commit (repo ini AWAM).
+- JANGAN letak data pelajar dalam repo, chat atau artifact.
+- CLI Firebase dalam bekas baharu tidak log masuk: deploy hosting melalui workflow `daftar-aset-deploy` (workflow_dispatch, mode deploy).

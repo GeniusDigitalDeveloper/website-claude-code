@@ -1,0 +1,54 @@
+{
+  "permata_camar": {
+    "senarai_pendaftaran": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null || (!data.exists() && newData.exists() && newData.child('idUnik').val() === $id && (newData.child('jenisPemohon').val() === 'BARU' || newData.child('jenisPemohon').val() === 'LAMA') && newData.child('ulasanDanKelulusan').child('keputusan').val() === 'DIPROSES' && newData.child('pejabat').child('keputusan').val() === 'DIPROSES' && (newData.child('ulasanPenyiasat').child('syor').val() === null || newData.child('ulasanPenyiasat').child('syor').val() === ''))",
+        ".validate": "newData.hasChildren(['idUnik', 'pelajar'])",
+        "idUnik": {
+          ".validate": "newData.isString() && newData.val() === $id"
+        },
+        "jenisPemohon": {
+          ".validate": "newData.val() === 'BARU' || newData.val() === 'LAMA'"
+        },
+        "gambarPelajarUrl": {
+          ".validate": "newData.isString() && newData.val().length < 6000000 && (newData.val() === '' || newData.val().beginsWith('data:image/') || newData.val().beginsWith('https://'))"
+        },
+        "pelajar": {
+          ".validate": "newData.hasChild('nama')",
+          "nama": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length < 200"
+          },
+          "ic": {
+            ".validate": "newData.isString() && newData.val().length < 30"
+          },
+          "gambarUrl": {
+            ".validate": "newData.isString() && newData.val().length < 6000000"
+          }
+        },
+        "ulasanDanKelulusan": {
+          "keputusan": {
+            ".validate": "newData.val() === 'DIPROSES' || newData.val() === 'DITERIMA' || newData.val() === 'DITOLAK'"
+          }
+        },
+        "ulasanPenyiasat": {
+          "ulasan": {
+            ".validate": "newData.isString() && newData.val().length < 20000"
+          },
+          "syor": {
+            ".validate": "newData.val() === '' || newData.val() === 'DITERIMA' || newData.val() === 'DITOLAK'"
+          }
+        },
+        "pejabat": {
+          "keputusan": {
+            ".validate": "newData.val() === 'DIPROSES' || newData.val() === 'DITERIMA' || newData.val() === 'DITOLAK'"
+          }
+        }
+      }
+    },
+    "tetapan_sistem": {
+      ".read": true,
+      ".write": "auth != null"
+    }
+  }
+}
