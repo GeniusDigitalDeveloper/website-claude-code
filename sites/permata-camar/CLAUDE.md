@@ -234,3 +234,6 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 - KEPUTUSAN AKHIR ustaz (2026-12-31): DUA LINK, SATU DATABASE. Borang/panel interactivelink guna database permata-camar yang sama, dan rekod lama (borang-camar) disalin masuk.
   interactivelink/ = 2 halaman untuk ditampal ustaz di sana (DIJANA oleh build_borang.py, JANGAN sunting tangan; tiada pengalih /borang, elak gelung). Tampal HANYA selepas rules di-Publish.
   Selepas ustaz tampal, jalankan salinan data sekali lagi (borang yang sempat masuk database lama).
+- STATUS 2026-12-31: rules permata_camar SUDAH di-Publish (digabung dengan rules HIDUP) dan 20 rekod + 2 tetapan lama SUDAH disalin (sama sebiji). Tinggal: ustaz tampal 2 kod di interactivelink, kemudian salin sekali lagi.
+- Projek permata-camar & borang-camar berada di bawah akaun Google "mediapc2026" (bukan izzulmedia01). Log masuk: alat firebase_login, ustaz tampal kod.
+- Rules hidup juga ada nod akademikCamar yang TIADA dalam database.rules.json repo. Sebelum deploy rules: baca /.settings/rules dahulu, gabung dengan versi HIDUP, JANGAN guna fail repo.

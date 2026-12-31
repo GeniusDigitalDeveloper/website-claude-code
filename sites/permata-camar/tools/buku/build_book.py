@@ -5,15 +5,15 @@ files=[('index','index.html','Laman awam · satu fail lengkap (HTML + CSS + JS +
  ('il','index-interactivelink.html','Laman awam KHAS subdomain interactivelink · salinan berasingan (index.html kekal untuk permatacamar.org)'),
  ('admin','admin.html','Panel admin · satu fail lengkap (HTML + CSS + JS + sambungan Firebase), salin semua sekali gus'),
  ('tk','terima-kasih.html','Laman ucapan terima kasih (tersembunyi) · untuk redirect payment gateway'),
- ('rtdb','database.rules.json','Rules Realtime Database · tampal di Firebase Console → Realtime Database → Rules'),
+ ('rtdb','database.rules.json','VERSI LAMA, RUJUKAN SAHAJA · JANGAN TAMPAL: rules yang hidup di Firebase lebih lengkap (ada sistem borang dan Akademik)'),
  ('fs','firestore.rules','Rules Firestore · tampal di Firebase Console → Firestore → Rules (ada blok ASET, jangan buang)'),
  ('sb1','hosting/public/borang.html','Sistem borang 1 · Borang Pengambilan Baharu (awam) · permatacamar.org/borang'),
  ('sb2','hosting/public/panel-pentadbir.html','Sistem borang 2 · Panel Pentadbir · permatacamar.org/panel-pentadbir'),
  ('sb3','hosting/public/dashboard-penghuni.html','Sistem borang 3 · Dashboard Penghuni · permatacamar.org/dashboard-penghuni'),
  ('sb4','hosting/public/dashboard-penghuni/borang-penghuni-lama.html','Sistem borang 4 · Borang Khas Penghuni Lama · jangan edar kepada awam'),
- ('il1','interactivelink/BorangCamarBaru.html','INTERACTIVELINK · ganti kod di permatacamar.interactivelink.site/BorangCamarBaru · database permata-camar yang sama · tampal SELEPAS rules di-Publish'),
- ('il2','interactivelink/PanelPentadbir.html','INTERACTIVELINK · ganti kod di permatacamar.interactivelink.site/PanelPentadbir · database permata-camar yang sama · tampal SELEPAS rules di-Publish'),
- ('sbr','sistem-borang/rules-permata-camar.templat.txt','Rules sistem borang (templat, EMEL1/EMEL2 = emel pentadbir) · tampal selepas "rules": { dalam rules Realtime Database, jangan ganti rules lain')]
+ ('il1','interactivelink/BorangCamarBaru.html','INTERACTIVELINK · ganti kod di permatacamar.interactivelink.site/BorangCamarBaru · database permata-camar yang sama'),
+ ('il2','interactivelink/PanelPentadbir.html','INTERACTIVELINK · ganti kod di permatacamar.interactivelink.site/PanelPentadbir · database permata-camar yang sama'),
+ ('sbr','sistem-borang/rules-permata-camar.templat.txt','Rules sistem borang · SUDAH di-Publish, rujukan sahaja (EMEL1/EMEL2 = emel pentadbir)')]
 def img(n): return 'data:image/jpeg;base64,'+base64.b64encode(open(os.path.join(QA,n),'rb').read()).decode()
 tabs=['<button role="tab" id="t-pv" aria-selected="true" data-p="pv">Pratonton</button>']
 panels=[]
