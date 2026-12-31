@@ -6,11 +6,16 @@ files=[('index','index.html','Laman awam · satu fail lengkap (HTML + CSS + JS +
  ('admin','admin.html','Panel admin · satu fail lengkap (HTML + CSS + JS + sambungan Firebase), salin semua sekali gus'),
  ('tk','terima-kasih.html','Laman ucapan terima kasih (tersembunyi) · untuk redirect payment gateway'),
  ('rtdb','database.rules.json','Rules Realtime Database · tampal di Firebase Console → Realtime Database → Rules'),
- ('fs','firestore.rules','Rules Firestore · tampal di Firebase Console → Firestore → Rules (ada blok ASET, jangan buang)')]
+ ('fs','firestore.rules','Rules Firestore · tampal di Firebase Console → Firestore → Rules (ada blok ASET, jangan buang)'),
+ ('sb1','hosting/public/borang.html','Sistem borang 1 · Borang Pengambilan Baharu (awam) · permatacamar.org/borang'),
+ ('sb2','hosting/public/panel-pentadbir.html','Sistem borang 2 · Panel Pentadbir · permatacamar.org/panel-pentadbir'),
+ ('sb3','hosting/public/dashboard-penghuni.html','Sistem borang 3 · Dashboard Penghuni · permatacamar.org/dashboard-penghuni'),
+ ('sb4','hosting/public/dashboard-penghuni/borang-penghuni-lama.html','Sistem borang 4 · Borang Khas Penghuni Lama · jangan edar kepada awam'),
+ ('sbr','sistem-borang/rules-permata-camar.templat.txt','Rules sistem borang (templat, EMEL1/EMEL2 = emel pentadbir) · tampal selepas "rules": { dalam rules Realtime Database, jangan ganti rules lain')]
 def img(n): return 'data:image/jpeg;base64,'+base64.b64encode(open(os.path.join(QA,n),'rb').read()).decode()
 tabs=['<button role="tab" id="t-pv" aria-selected="true" data-p="pv">Pratonton</button>']
 panels=[]
-shots=[x for x in [('banner-laman-1920.jpg','Banner Laman · 1920×1080 (gambar dron + logo + khat Jawi)'),('thumb-google-16x9.jpg','Thumbnail Google / kongsi pautan · 1200×675'),('thumb-google-1x1.jpg','Thumbnail Google · 1:1 (1200×1200)'),('poster-fpx-aktif.jpg','Poster FPX KINI AKTIF · 1:1 (2160×2160, QR FPX + logo FPX)'),('poster-jumaat.jpg','Poster Salam Jumaat · 1:1 (QR laman web + DuitNow)'),('poster-jumaat-1920.jpg','Poster Salam Jumaat · 1920×1080'),('poster-jumaat-tiktok.jpg','Poster Salam Jumaat · TikTok 1080×1920'),('poster-fpx.jpg','Poster FPX · 1:1 (1080×1080)'),('poster-fpx-1920.jpg','Banner FPX · 1920×1080'),('index.jpg','Laman awam · desktop'),('index-m.jpg','Laman awam · telefon'),('kewangan.jpg','Popup Sumbangan Kewangan'),('sumbangan.jpg','Popup Sumbangan Makanan / Peralatan'),('lawatan.jpg','Popup Borang Lawatan'),('kalendar.jpg','Kalendar Melayu · waktu Pahang'),('terima-kasih.jpg','Laman Terima Kasih (tersembunyi)'),('admin.jpg','Panel admin')] if os.path.exists(os.path.join(QA,x[0]))]
+shots=[x for x in [('sb-borang.jpg','Sistem borang · Borang Pengambilan Baharu (/borang)'),('sb-panel.jpg','Sistem borang · Panel Pentadbir (/panel-pentadbir), data contoh'),('sb-dashboard.jpg','Sistem borang · Dashboard Penghuni (/dashboard-penghuni), data contoh'),('sb-borang-lama.jpg','Sistem borang · Borang Khas Penghuni Lama (butang dalam dashboard)'),('sb-login.jpg','Sistem borang · Log masuk Dashboard Penghuni'),('banner-laman-1920.jpg','Banner Laman · 1920×1080 (gambar dron + logo + khat Jawi)'),('thumb-google-16x9.jpg','Thumbnail Google / kongsi pautan · 1200×675'),('thumb-google-1x1.jpg','Thumbnail Google · 1:1 (1200×1200)'),('poster-fpx-aktif.jpg','Poster FPX KINI AKTIF · 1:1 (2160×2160, QR FPX + logo FPX)'),('poster-jumaat.jpg','Poster Salam Jumaat · 1:1 (QR laman web + DuitNow)'),('poster-jumaat-1920.jpg','Poster Salam Jumaat · 1920×1080'),('poster-jumaat-tiktok.jpg','Poster Salam Jumaat · TikTok 1080×1920'),('poster-fpx.jpg','Poster FPX · 1:1 (1080×1080)'),('poster-fpx-1920.jpg','Banner FPX · 1920×1080'),('index.jpg','Laman awam · desktop'),('index-m.jpg','Laman awam · telefon'),('kewangan.jpg','Popup Sumbangan Kewangan'),('sumbangan.jpg','Popup Sumbangan Makanan / Peralatan'),('lawatan.jpg','Popup Borang Lawatan'),('kalendar.jpg','Kalendar Melayu · waktu Pahang'),('terima-kasih.jpg','Laman Terima Kasih (tersembunyi)'),('admin.jpg','Panel admin')] if os.path.exists(os.path.join(QA,x[0]))]
 # Butang muat turun: poster = PNG resolusi penuh dalam storan artifact (tools/buku/assets.json), lain = gambar dalam buku
 import json
 AS=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'assets.json'),encoding='utf-8')) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'assets.json')) else {}
@@ -32,7 +37,7 @@ panels.append('<section class="panel" id="p-link" hidden><div class="links">'+''
  '</div><p class="sub">Link sementara (sudah boleh diguna sekarang): <a href="https://permata-camar.web.app" target="_blank" rel="noopener">permata-camar.web.app</a> · <a href="https://permata-camar.web.app/admin" target="_blank" rel="noopener">permata-camar.web.app/admin</a></p></section>')
 for k,f,d in files:
     src=open(os.path.join(SITE,f),encoding='utf-8').read()
-    tabs.append(f'<button role="tab" id="t-{k}" aria-selected="false" data-p="{k}">{html.escape(f)}</button>')
+    tabs.append(f'<button role="tab" id="t-{k}" aria-selected="false" data-p="{k}">{html.escape(os.path.basename(f))}</button>')
     panels.append(f'<section class="panel" id="p-{k}" hidden><div class="bar"><div><b>{html.escape(f)}</b><span>{d} · {len(src.encode()):,} bait · {src.count(chr(10))+1:,} baris</span></div>'
       f'<button class="copy" data-c="c-{k}">Salin kod</button></div><pre id="c-{k}" tabindex="0">{html.escape(src)}</pre></section>')
 tpl=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'book_tpl.html'),encoding='utf-8').read()
