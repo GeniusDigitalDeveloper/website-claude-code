@@ -11,6 +11,8 @@ files=[('index','index.html','Laman awam · satu fail lengkap (HTML + CSS + JS +
  ('sb2','hosting/public/panel-pentadbir.html','Sistem borang 2 · Panel Pentadbir · permatacamar.org/panel-pentadbir'),
  ('sb3','hosting/public/dashboard-penghuni.html','Sistem borang 3 · Dashboard Penghuni · permatacamar.org/dashboard-penghuni'),
  ('sb4','hosting/public/dashboard-penghuni/borang-penghuni-lama.html','Sistem borang 4 · Borang Khas Penghuni Lama · jangan edar kepada awam'),
+ ('il1','interactivelink/BorangCamarBaru.html','INTERACTIVELINK · ganti kod di permatacamar.interactivelink.site/BorangCamarBaru · database permata-camar yang sama · tampal SELEPAS rules di-Publish'),
+ ('il2','interactivelink/PanelPentadbir.html','INTERACTIVELINK · ganti kod di permatacamar.interactivelink.site/PanelPentadbir · database permata-camar yang sama · tampal SELEPAS rules di-Publish'),
  ('sbr','sistem-borang/rules-permata-camar.templat.txt','Rules sistem borang (templat, EMEL1/EMEL2 = emel pentadbir) · tampal selepas "rules": { dalam rules Realtime Database, jangan ganti rules lain')]
 def img(n): return 'data:image/jpeg;base64,'+base64.b64encode(open(os.path.join(QA,n),'rb').read()).decode()
 tabs=['<button role="tab" id="t-pv" aria-selected="true" data-p="pv">Pratonton</button>']
@@ -37,7 +39,7 @@ panels.append('<section class="panel" id="p-link" hidden><div class="links">'+''
  '</div><p class="sub">Link sementara (sudah boleh diguna sekarang): <a href="https://permata-camar.web.app" target="_blank" rel="noopener">permata-camar.web.app</a> · <a href="https://permata-camar.web.app/admin" target="_blank" rel="noopener">permata-camar.web.app/admin</a></p></section>')
 for k,f,d in files:
     src=open(os.path.join(SITE,f),encoding='utf-8').read()
-    tabs.append(f'<button role="tab" id="t-{k}" aria-selected="false" data-p="{k}">{html.escape(os.path.basename(f))}</button>')
+    tabs.append(f'<button role="tab" id="t-{k}" aria-selected="false" data-p="{k}">{html.escape(os.path.basename(f))}{' (interactivelink)' if f.startswith('interactivelink/') else ''}</button>')
     panels.append(f'<section class="panel" id="p-{k}" hidden><div class="bar"><div><b>{html.escape(f)}</b><span>{d} · {len(src.encode()):,} bait · {src.count(chr(10))+1:,} baris</span></div>'
       f'<button class="copy" data-c="c-{k}">Salin kod</button></div><pre id="c-{k}" tabindex="0">{html.escape(src)}</pre></section>')
 tpl=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'book_tpl.html'),encoding='utf-8').read()

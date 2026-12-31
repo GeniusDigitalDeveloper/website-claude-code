@@ -17,6 +17,8 @@ SHA = {'1-borang-pengambilan-baharu.html': '00bbd10efccb665f345232ab5835dfdf3ae1
        '4-dashboard-penghuni.html': 'c6fa549a49b7712c339b392e7cfb739a4f60c068bb106b74e6349d34598f9ff0'}
 KE = {'1-borang-pengambilan-baharu.html': 'borang.html', '2-borang-khas-penghuni-lama.html': 'dashboard-penghuni/borang-penghuni-lama.html',
       '3-panel-pentadbir.html': 'panel-pentadbir.html', '4-dashboard-penghuni.html': 'dashboard-penghuni.html'}
+IL = os.path.join(root, 'interactivelink')   # hanya halaman yang memang ada di interactivelink
+KE_IL = {'1-borang-pengambilan-baharu.html': 'BorangCamarBaru.html', '3-panel-pentadbir.html': 'PanelPentadbir.html'}
 admin = open(os.path.join(root, 'admin.html'), encoding='utf-8').read()
 blok = re.search(r'const firebaseConfig = \{(.*?)\};', admin, re.S).group(1)
 cfg = dict(re.findall(r'(\w+):\s*"([^"]+)"', blok))
@@ -60,6 +62,11 @@ for f, ke in KE.items():
         # Arahan PDF: paparan dashboard hanya untuk emel pentadbir. Senarai emel ada dalam RULES sahaja (nod akses), bukan dalam kod awam ini.
         s = rep(s, 'if (u) { $("emelPengguna")', 'if (u) { try { await dbm.get(dbm.ref(db, NOD_INDUK + "/akses")); } catch (e) { if (/permission/i.test(String(e && e.message))) { await am.signOut(auth); mesej("Akaun ini bukan akaun pentadbir Permata Camar."); return; } } $("emelPengguna")')
         s = rep(s, 'a.onAuthStateChanged(auth, (u) => {', 'a.onAuthStateChanged(auth, async (u) => {')
+    # Salinan untuk ditampal di hosting interactivelink: kod sama, database permata-camar yang sama; ikon & pautan penuh ke permatacamar.org
+    t = s.replace(TUNGGU, '').replace('href="/favicon-96.png"', 'href="https://permatacamar.org/favicon-96.png"').replace('href="/dashboard-penghuni/', 'href="https://permatacamar.org/dashboard-penghuni/')
+    assert not re.search(r'(?:src|href)="/[^/]', t) and 'borang-camar-default' not in t and 'location.replace(' not in t, f
+    if f in KE_IL:
+        os.makedirs(IL, exist_ok=True); open(os.path.join(IL, KE_IL[f]), 'w', encoding='utf-8').write(t)
     p = os.path.join(PUB, ke); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, 'w', encoding='utf-8').write(s)
 print('Sistem borang: %d halaman dijana' % len(KE))

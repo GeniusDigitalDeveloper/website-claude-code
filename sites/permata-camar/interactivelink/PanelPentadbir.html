@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Pentadbir - Permata Camar</title>
+  <link rel="icon" href="https://permatacamar.org/favicon-96.png">
+  <meta name="robots" content="noindex, nofollow">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; color: #0f172a; min-height: 100vh; overflow-x: hidden;
+      background: radial-gradient(900px 400px at 8% -5%, #ccfbf1 0%, transparent 60%), radial-gradient(800px 380px at 100% 0%, #e0f2fe 0%, transparent 55%), #f5f8fb; background-attachment: fixed; }
+    .font-heading { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 6px 18px -10px rgba(15,23,42,.10); }
+    .tab { display:inline-flex; align-items:center; gap:.45rem; padding:.5rem .9rem; border-radius:.75rem; font-size:.75rem; font-weight:800; text-transform:uppercase; letter-spacing:.03em; color:#475569; cursor:pointer; transition:all .15s; border:1px solid transparent; white-space:nowrap; }
+    .tab:hover { background:#f1f5f9; }
+    .tab.aktif { background:#0f766e; color:#fff; box-shadow:0 6px 14px -6px rgba(15,118,110,.55); }
+    .tab .bil { font-family: ui-monospace, monospace; font-size:.68rem; padding:.05rem .4rem; border-radius:999px; background:#e2e8f0; color:#334155; }
+    .tab.aktif .bil { background:rgba(255,255,255,.25); color:#fff; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:.35rem; padding:.5rem .85rem; border-radius:.75rem; font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.03em; cursor:pointer; transition:all .15s; border:1px solid transparent; }
+    .btn:active { transform: scale(.97); } .btn:disabled { opacity:.5; cursor:not-allowed; }
+    .btn-teal { background:#0f766e; color:#fff; } .btn-teal:hover { background:#115e59; }
+    .btn-soft { background:#f1f5f9; color:#334155; border-color:#e2e8f0; } .btn-soft:hover { background:#e2e8f0; }
+    .btn-rose { background:#e11d48; color:#fff; } .btn-rose:hover { background:#be123c; }
+    .btn-emerald { background:#059669; color:#fff; } .btn-emerald:hover { background:#047857; }
+    .btn-amber { background:#fef3c7; color:#92400e; border-color:#fde68a; } .btn-amber:hover { background:#fde68a; }
+    .btn-editor { background: linear-gradient(135deg,#f472b6,#ec4899 55%,#db2777); color:#fff; box-shadow:0 6px 16px -6px rgba(236,72,153,.6); }
+    .inp { width:100%; padding:.55rem .75rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:.75rem; font-size:.78rem; font-weight:600; color:#0f172a; outline:none; transition:all .15s; }
+    .inp:focus { background:#fff; border-color:#14b8a6; box-shadow:0 0 0 3px rgba(20,184,166,.18); }
+    .lencana { display:inline-flex; align-items:center; gap:.3rem; padding:.2rem .6rem; border-radius:999px; font-size:.62rem; font-weight:900; text-transform:uppercase; border:1px solid; white-space:nowrap; }
+    th.t { padding:.7rem 1rem; } td.t { padding:.7rem 1rem; }
+    .chart-scroll { overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; scrollbar-color:#cbd5e1 #f1f5f9; }
+
+    /* ===== Borang A4 dalam modal (sama seperti borang asal) ===== */
+    .a4-page { width:210mm; min-height:296mm; margin:0 auto; background:#fff; color:#000; padding:5mm 10mm; position:relative; box-sizing:border-box; box-shadow:0 10px 25px -5px rgba(0,0,0,.12); }
+    .form-input-clean { width:100%; background:transparent; outline:none; font-size:8px; font-weight:700; color:#000; text-transform:uppercase; padding:1px 2px; margin:0; border:none; box-sizing:border-box; }
+    .form-input-clean:not([readonly]):not(:disabled):focus { outline:none; background-color:#ecfeff; }
+    select.form-input-clean { cursor:pointer; }
+    textarea.form-input-clean { resize:vertical; min-height:18px; line-height:1.35; white-space:pre-wrap; word-wrap:break-word; font-family:inherit; display:block; }
+    .section-header-black { background:#000 !important; color:#fff !important; font-size:8.5px; font-weight:900; text-transform:uppercase; padding:2.5px 6px; letter-spacing:.4px; margin-top:3.5px; border:1px solid #000; }
+    .passport-box-standard { width:35mm !important; height:50mm !important; min-width:35mm; max-width:35mm; box-sizing:border-box; }
+    .border-b-black { border-bottom:1px solid #000; } .border-r-black { border-right:1px solid #000; } .border-t-black { border-top:1px solid #000; } .border-all-black { border:1px solid #000; }
+
+    @keyframes goyang { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-9px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
+    .goyang { animation: goyang .38s ease-in-out; }
+    #skrolJadual { overflow:auto; }
+    #skrolJadual thead th { position:sticky; top:0; z-index:5; background:#f8fafc; box-shadow:0 1px 0 #e2e8f0; }
+    #skrolJadual::-webkit-scrollbar { width:10px; height:10px; } #skrolJadual::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:8px; }
+    .tick { width:1.1rem; height:1.1rem; accent-color:#059669; cursor:pointer; }
+    #kawasanPdf { position:fixed; left:-12000px; top:0; width:210mm; pointer-events:none; }
+    #kawasanPdf .a4-page { box-shadow:none !important; margin:0 !important; }
+    #kawasanPdf select.form-input-clean { -webkit-appearance:none; appearance:none; background:transparent; }
+    #kawasanCetakSenarai { display:none; }
+    @media print {
+      @page { size: A4 portrait; margin: 8mm; }
+      #kawasanPdf { display:none !important; }
+      html, body { background:#fff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      .no-print { display:none !important; }
+      input::placeholder, textarea::placeholder { color:transparent !important; opacity:0 !important; }
+      select:invalid { color:transparent !important; }
+      body.print-senarai > *:not(#kawasanCetakSenarai) { display:none !important; }
+      body.print-senarai #kawasanCetakSenarai { display:block !important; }
+      body.print-borang > *:not(#modalBorang) { display:none !important; }
+      body.print-borang { background:#fff !important; }
+      body.print-borang #modalBorang { position:static !important; display:block !important; background:transparent !important; padding:0 !important; overflow:visible !important; backdrop-filter:none !important; }
+      body.print-borang #modalBorangKandungan { max-width:210mm !important; width:210mm !important; max-height:none !important; border:none !important; box-shadow:none !important; border-radius:0 !important; overflow:visible !important; background:#fff !important; display:block !important; }
+      body.print-borang #modalBorangScroll { overflow:visible !important; padding:0 !important; display:block !important; }
+      body.print-borang .a4-page { width:210mm !important; margin:0 !important; box-shadow:none !important; padding:5mm 10mm !important; }
+      body.print-borang textarea.form-input-clean { resize:none !important; overflow:visible !important; }
+      body.print-borang select.form-input-clean { -webkit-appearance:none; appearance:none; border:none !important; background:transparent !important; }
+    }
+
+    /* ===== Dokumen borang: muka surat disusun automatik oleh paginasi.js ===== */
+    .dokumen-borang { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; width: 100%; }
+    .dokumen-borang .a4-page { min-height: 296mm; max-height: none; overflow: visible; }
+    .dokumen-borang .isi, .dokumen-borang .blok { display: flow-root; }
+    .form-input-clean { padding: 1px 5px; line-height: 1.3; }          /* jawapan tidak rapat dengan garisan jadual */
+    textarea.form-input-clean { padding: 3px 5px; overflow: hidden; resize: none; min-height: 24px; }
+    .kotak-sedang { min-height: 27px; }
+    .kotak-besar { min-height: 25mm; }                                  /* keterangan panjang: kotak besar */
+    .kotak-sangat-besar { min-height: 34mm; }                           /* ulasan pegawai & jawatankuasa */
+    .a4-page .border-r-black.flex, .a4-page .baris > div { box-sizing: border-box; }
+    @media print {
+      .dokumen-borang { display: block; gap: 0; }
+      .dokumen-borang .a4-page { break-after: page; page-break-after: always; break-inside: auto; }
+      .dokumen-borang .a4-page:last-child { break-after: auto; page-break-after: auto; }
+      .blok { break-inside: avoid; page-break-inside: avoid; }
+      textarea.form-input-clean { overflow: visible !important; }
+    }
+    #kawasanCetakSenarai table { width:100%; border-collapse:collapse; font-size:10.5px; }
+    #kawasanCetakSenarai th { background:#e2e8f0; text-align:left; font-weight:800; text-transform:uppercase; padding:5px 6px; border:1px solid #475569; }
+    #kawasanCetakSenarai td { padding:4px 6px; border:1px solid #94a3b8; text-transform:uppercase; }
+    #kawasanCetakSenarai tr { break-inside:avoid; }
+  </style>
+</head>
+<body>
+
+<!-- ============================ APLIKASI ============================ -->
+<div id="aplikasi">
+<header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 no-print">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center overflow-hidden"><svg data-logo-svg viewBox="0 0 100 100" class="w-full h-full text-slate-900 fill-current"><path d="M50 8 C38 28 15 32 5 36 C22 36 38 46 45 60 C40 50 32 44 20 44 C34 48 45 58 48 70 C49 56 58 44 72 40 C62 44 56 50 54 60 C60 48 76 38 95 36 C85 32 62 28 50 8 Z" /><polygon points="50,68 34,77 40,94 60,94 66,77" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" /><polygon points="50,68 38,77 50,92 62,77" fill="currentColor" /></svg><img data-logo-img class="w-full h-full object-contain hidden" alt="Logo Permata Camar" /></div>
+      <div>
+        <h1 class="text-[13px] font-black font-heading text-slate-900 uppercase tracking-wide leading-tight">Panel Pentadbir Permata Camar</h1>
+        <p class="text-[10px] text-slate-500 font-medium">Semakan permohonan &middot; kelulusan &middot; pengurusan penghuni</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 flex-wrap">
+      <div class="hidden md:block text-right bg-slate-50 border border-slate-200 px-3 py-1 rounded-xl"><div class="text-[8.5px] font-bold uppercase text-slate-400 tracking-wider">WAKTU (MYT)</div><div id="jamLiveMalaysia" class="text-xs font-black text-slate-700 font-mono">--:--:--</div></div>
+      <div id="chipEmel" class="hidden items-center gap-2 bg-pink-50 border border-pink-200 pl-1.5 pr-3 py-1 rounded-xl"><span class="w-7 h-7 rounded-lg bg-pink-100 text-pink-700 flex items-center justify-center text-xs font-black" id="avatarEmel"></span><span id="emelPengguna" class="text-[11px] font-bold text-pink-800 max-w-[170px] truncate"></span></div>
+      <button id="btnEditor" class="btn btn-editor"><span id="ikonEditor">🔐</span><span id="teksEditor">Akses Editor</span></button>
+          </div>
+  </div>
+  <!-- bar editor -->
+  <div id="barEditor" class="hidden bg-gradient-to-r from-rose-50 via-pink-50 to-amber-50 border-t border-pink-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center gap-3">
+      <span class="lencana bg-pink-100 text-pink-700 border-pink-300">🔓 Mod Editor Aktif</span>
+      <span class="text-[11px] text-slate-600 font-medium">Boleh ubah status <b>DIPROSES &rarr; LULUS / TOLAK</b>, tanda jenis, edit borang & padam rekod.</span>
+      <div class="flex items-center gap-2 ml-auto flex-wrap">
+        <button id="btnTambahLama" class="btn btn-teal">＋ Tambah Penghuni Lama</button>
+        <input type="file" id="fileLogo" accept="image/*" class="hidden">
+        <button id="btnLogoFail" class="btn btn-soft">🖼 Logo (fail)</button>
+        <input id="urlLogo" type="url" placeholder="atau pautan https:// logo" class="inp !w-44 !py-1.5">
+        <button id="btnLogoUrl" class="btn btn-soft">Guna</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5 no-print">
+
+  <!-- tab jenis -->
+  <div class="card p-2 flex flex-wrap items-center gap-1.5" id="barTab">
+    <button class="tab aktif" data-tab="BARU">🟢 Permohonan Baharu <span class="bil" id="bilTabBARU">0</span></button>
+    <button class="tab" data-tab="LAMA">🏠 Penghuni Lama <span class="bil" id="bilTabLAMA">0</span></button>
+    <button class="tab" data-tab="SEMUA">📚 Semua <span class="bil" id="bilTabSEMUA">0</span></button>
+    <span id="penerangTab" class="ml-auto hidden lg:block text-[11px] text-slate-500 font-medium pr-2"></span>
+  </div>
+
+  <!-- progres penghuni lama -->
+  <div id="kadProgresLama" class="hidden card p-4">
+    <div class="flex flex-wrap items-center gap-4">
+      <div class="flex-1 min-w-[260px]">
+        <div class="flex items-baseline justify-between"><span class="text-xs font-black uppercase text-slate-700 tracking-wide">Kemajuan pengisian penghuni lama</span><span class="text-xs font-black font-mono text-teal-700" id="teksProgres">0 / 23</span></div>
+        <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden mt-2"><div id="barProgres" class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 rounded-full transition-all" style="width:0%"></div></div>
+        <p class="text-[11px] text-slate-500 mt-1.5" id="teksBaki">-</p>
+      </div>
+      <div id="sasaranEditor" class="hidden flex items-center gap-2"><label class="text-[10px] font-extrabold uppercase text-slate-500">Sasaran</label><input id="inputSasaran" type="number" min="0" class="inp !w-20 text-center"><button id="btnSimpanSasaran" class="btn btn-soft">Simpan</button></div>
+    </div>
+  </div>
+
+  <!-- kad statistik -->
+  <section class="space-y-3">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="card p-4 flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-lg">🗂</div><div><div class="text-[9.5px] font-extrabold uppercase text-slate-500 tracking-wider">Jumlah Rekod</div><div id="stJumlah" class="text-2xl font-black font-mono text-slate-900 leading-none mt-0.5">0</div></div></div>
+      <div class="card p-4 flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center text-lg">⏳</div><div><div class="text-[9.5px] font-extrabold uppercase text-amber-700 tracking-wider">Diproses</div><div id="stProses" class="text-2xl font-black font-mono text-amber-600 leading-none mt-0.5">0</div></div></div>
+      <div class="card p-4 flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-lg">✅</div><div><div class="text-[9.5px] font-extrabold uppercase text-emerald-700 tracking-wider">Lulus (Diterima)</div><div id="stLulus" class="text-2xl font-black font-mono text-emerald-600 leading-none mt-0.5">0</div></div></div>
+      <div class="card p-4 flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center text-lg">⛔</div><div><div class="text-[9.5px] font-extrabold uppercase text-rose-700 tracking-wider">Ditolak</div><div id="stTolak" class="text-2xl font-black font-mono text-rose-600 leading-none mt-0.5">0</div></div></div>
+    </div>
+    <div class="card px-4 py-3 flex flex-wrap items-center gap-2">
+      <span class="text-[10px] font-extrabold uppercase text-slate-500 tracking-wider mr-1">Kategori:</span>
+      <span class="lencana bg-sky-50 text-sky-700 border-sky-200">Yatim <b id="kYatim" class="font-mono">0</b></span>
+      <span class="lencana bg-violet-50 text-violet-700 border-violet-200">Yatim Piatu <b id="kYatimPiatu" class="font-mono">0</b></span>
+      <span class="lencana bg-pink-50 text-pink-700 border-pink-200">Miskin <b id="kMiskin" class="font-mono">0</b></span>
+      <span class="lencana bg-emerald-50 text-emerald-700 border-emerald-200">Muallaf <b id="kMuallaf" class="font-mono">0</b></span>
+      <span class="lencana bg-amber-50 text-amber-700 border-amber-200">Lain-lain <b id="kLain" class="font-mono">0</b></span>
+      <button id="btnToggleGraf" class="btn btn-soft ml-auto !py-1.5">📈 Graf</button>
+    </div>
+  </section>
+
+  <!-- graf -->
+  <section id="seksyenGraf" class="card p-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+      <div><h3 class="text-sm font-black font-heading uppercase text-slate-900">Trend bilangan mengikut tahun &amp; kategori</h3><p class="text-[11px] text-slate-500" id="teksGraf">-</p></div>
+      <div class="flex flex-wrap gap-2 text-[10.5px] font-bold text-slate-600">
+        <span class="inline-flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-pink-500"></i>Miskin</span><span class="inline-flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-sky-500"></i>Yatim</span>
+        <span class="inline-flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-violet-600"></i>Yatim Piatu</span><span class="inline-flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-emerald-600"></i>Muallaf</span><span class="inline-flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-amber-500"></i>Lain-lain</span>
+      </div>
+    </div>
+    <div id="grafScroll" class="chart-scroll pb-1"><div id="grafInner" style="height:250px;min-width:100%"><canvas id="canvasGraf"></canvas></div></div>
+  </section>
+
+  <!-- penapis -->
+  <div class="card p-3 flex flex-wrap items-end gap-2.5">
+    <div class="flex-1 min-w-[220px]"><label class="text-[9.5px] font-extrabold uppercase text-slate-500 tracking-wider">Carian</label><input id="fCari" class="inp mt-1 uppercase" placeholder="🔍 Nama, No. KP atau No. Rujukan..."></div>
+    <div><label class="block text-[9.5px] font-extrabold uppercase text-slate-500 tracking-wider">Tahun <span class="normal-case font-semibold text-slate-400">(taip mana-mana tahun)</span></label><input id="fTahun" list="senaraiTahun" inputmode="numeric" maxlength="4" autocomplete="off" class="inp mt-1 !w-36" placeholder="Semua tahun"><datalist id="senaraiTahun"></datalist></div>
+    <div><label class="text-[9.5px] font-extrabold uppercase text-slate-500 tracking-wider">Bulan</label><select id="fBulan" class="inp mt-1 cursor-pointer"><option value="SEMUA">Semua Bulan</option>
+      <option value="1">01 Januari</option><option value="2">02 Februari</option><option value="3">03 Mac</option><option value="4">04 April</option><option value="5">05 Mei</option><option value="6">06 Jun</option><option value="7">07 Julai</option><option value="8">08 Ogos</option><option value="9">09 September</option><option value="10">10 Oktober</option><option value="11">11 November</option><option value="12">12 Disember</option></select></div>
+    <div><label class="text-[9.5px] font-extrabold uppercase text-slate-500 tracking-wider">Kategori</label><select id="fKat" class="inp mt-1 cursor-pointer"><option value="SEMUA">Semua</option><option>YATIM</option><option>YATIM PIATU</option><option>MISKIN</option><option>MUALLAF</option><option>LAIN-LAIN</option></select></div>
+    <div><label class="text-[9.5px] font-extrabold uppercase text-slate-500 tracking-wider">Keputusan</label><select id="fKep" class="inp mt-1 cursor-pointer"><option value="SEMUA">Semua</option><option value="DIPROSES">Diproses</option><option value="DITERIMA">Diterima</option><option value="DITOLAK">Ditolak</option></select></div>
+    <button id="btnSetSemula" class="btn btn-soft">Set Semula</button>
+    <button id="btnBukaCetak" class="btn btn-teal">🖨 Cetak / Eksport</button>
+  </div>
+
+  <div id="catatanLalai" class="hidden -mt-2 flex flex-wrap items-center gap-2 text-[11px] font-bold text-teal-800 bg-teal-50 border border-teal-200 rounded-xl px-3 py-2">
+    <span>🕒</span><span id="teksLalai">-</span><span class="font-medium text-teal-700">· tahun &amp; bulan sentiasa mengikut jam Malaysia, bertukar sendiri.</span>
+    <button id="btnPaparSemuaMasa" class="btn btn-soft !py-1 ml-auto">Papar semua tahun &amp; bulan</button></div>
+
+  <!-- bar tindakan pukal -->
+  <div id="barPukal" class="hidden card !border-emerald-300 !bg-emerald-50 px-4 py-2.5 flex flex-wrap items-center gap-2">
+    <span class="text-xs font-black text-emerald-800"><span id="bilDipilih">0</span> borang dipilih</span>
+    <button id="btnPdfZip" class="btn btn-emerald">📦 Simpan PDF (ZIP)</button>
+    <button class="btn btn-teal hanya-editor hidden" data-pukal="LAMA">Tanda Penghuni Lama</button>
+    <button class="btn btn-soft hanya-editor hidden" data-pukal="BARU">Tanda Pemohon Baharu</button>
+    <button class="btn btn-emerald hanya-editor hidden" data-pukal="DITERIMA">✓ Luluskan</button>
+    <button class="btn btn-rose hanya-editor hidden" data-pukal="DITOLAK">✗ Tolak</button>
+    <button class="btn btn-soft hanya-editor hidden" data-pukal="DIPROSES">↺ Set Diproses</button>
+    <button class="btn btn-soft ml-auto" data-pukal="KOSONG">Kosongkan Pilihan</button>
+  </div>
+
+  <!-- jadual -->
+  <div class="card overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+      <h3 class="text-xs font-black uppercase tracking-wider text-slate-800">📋 Senarai Borang <span id="tajukJadual" class="text-teal-700"></span></h3>
+      <span id="labelKiraan" class="text-[11px] font-bold text-slate-500 font-mono">0 borang</span>
+    </div>
+    <div id="skrolJadual">
+      <table class="w-full text-left text-xs text-slate-700">
+        <thead class="bg-slate-50 text-[10px] font-black uppercase text-slate-500 tracking-wider border-b border-slate-200"><tr>
+          <th class="t" style="width:5.5rem"><div class="flex items-center gap-2.5"><input type="checkbox" id="chkSemua" class="tick" title="Tanda semua (untuk simpan PDF)" aria-label="Tanda semua borang"><span>Bil</span></div></th>
+          <th class="t">Pemohon</th><th class="t">No. Kad Pengenalan</th><th class="t">Umur</th><th class="t">Tarikh</th><th class="t">Jenis</th><th class="t">Kategori</th><th class="t">Status</th><th class="t text-right">Tindakan</th></tr></thead>
+        <tbody id="badanJadual" class="divide-y divide-slate-100"><tr><td colspan="9" class="px-4 py-12 text-center text-slate-400"><div class="inline-block w-6 h-6 border-2 border-slate-200 border-t-teal-600 rounded-full animate-spin mb-2"></div><div>Memuatkan rekod...</div></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<footer class="no-print mt-8 py-5 border-t border-slate-200 bg-white/70"><div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3">
+  <p class="text-[11px] text-slate-500 font-medium">&copy; <span id="tahunFooter">2026</span> Badan Kebajikan Anak-Anak Yatim dan Miskin Nadwah Permata Camar &middot; Panel Pentadbir</p>
+  <span class="lencana bg-emerald-50 text-emerald-700 border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>Sambungan data awan aktif</span></div></footer>
+</div>
+
+<div id="toastNotification" class="no-print fixed bottom-5 right-5 z-[70] transform transition-all duration-300 translate-y-20 opacity-0 pointer-events-none flex items-center gap-2.5 px-4 py-3 bg-white text-slate-800 rounded-xl shadow-xl border border-teal-300 text-xs font-bold max-w-sm"><span id="toastIcon">✨</span><span id="toastMessage">Sedia</span></div>
+
+<!-- MODAL: akses editor (log masuk Firebase Auth: emel + kata laluan) -->
+<div id="modalEditor" class="no-print fixed inset-0 z-[60] bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-4">
+  <form id="borangEditor" class="card max-w-sm w-full p-6 !border-pink-200" autocomplete="on">
+    <div class="w-12 h-12 mx-auto rounded-2xl bg-pink-100 flex items-center justify-center text-2xl">🔐</div>
+    <h3 class="mt-2 text-sm font-black text-pink-700 uppercase tracking-wider font-heading text-center">Akses Editor</h3>
+    <p class="text-[11px] text-slate-500 mt-1 mb-3 text-center">Log masuk dengan akaun pentadbir untuk meluluskan, menolak, mengedit & memadam rekod. <span class="text-slate-400">(Melihat data tidak perlu log masuk.)</span></p>
+    <div class="space-y-2.5">
+      <input id="emelEditor" name="camar-emel-pentadbir" type="email" required autocomplete="off" class="inp" placeholder="Emel pentadbir">
+      <div class="relative"><input id="kataEditor" name="camar-kata-pentadbir" type="password" required autocomplete="new-password" class="inp pr-16" placeholder="Kata laluan">
+        <button type="button" id="btnLihatKata" class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-extrabold text-pink-700 uppercase cursor-pointer">Lihat</button></div>
+    </div>
+    <div id="ralatEditor" class="hidden mt-2 text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+    <div class="flex gap-2 mt-4"><button type="button" id="btnBatalEditor" class="btn btn-soft flex-1">Batal</button><button type="submit" id="btnSahEditor" class="btn btn-editor flex-1">Log Masuk</button></div>
+    <button type="button" id="btnLupa" class="w-full text-center text-[11px] font-bold text-slate-500 hover:text-pink-700 mt-3 cursor-pointer">Lupa kata laluan?</button>
+  </form>
+</div>
+
+<!-- MODAL: pengesahan umum -->
+<div id="modalSah" class="no-print fixed inset-0 z-[60] bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-4">
+  <div class="card max-w-sm w-full p-6 text-center">
+    <div id="sahIkon" class="w-12 h-12 mx-auto rounded-2xl bg-rose-100 flex items-center justify-center text-2xl">🗑️</div>
+    <h3 id="sahTajuk" class="mt-2 text-sm font-black text-slate-900 uppercase tracking-wider font-heading">Sahkan</h3>
+    <p id="sahPerihal" class="text-[11.5px] text-slate-500 mt-1 mb-4"></p>
+    <div class="flex gap-2"><button id="btnSahBatal" class="btn btn-soft flex-1">Batal</button><button id="btnSahYa" class="btn btn-rose flex-1">Ya, Teruskan</button></div>
+  </div>
+</div>
+
+<!-- MODAL: cetak / eksport -->
+<div id="modalCetak" class="no-print fixed inset-0 z-[60] bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-4">
+  <div class="card max-w-md w-full p-6 max-h-[94vh] overflow-y-auto">
+    <div class="flex items-start justify-between"><div><h3 class="text-sm font-black text-slate-900 uppercase tracking-wider font-heading">🖨 Cetak / Eksport Senarai</h3><p class="text-[11px] text-slate-500 mt-0.5" id="skopCetak">-</p></div><button id="btnTutupCetak" class="btn btn-soft !px-2.5">✕</button></div>
+    <div class="mt-4 text-[10px] font-extrabold uppercase text-slate-500 tracking-wider">Pilih data yang hendak dicetak</div>
+    <div class="mt-2 grid grid-cols-2 gap-2" id="pilihanKolum">
+      <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-bold"><input type="checkbox" class="accent-teal-700" value="NAMA" checked> Nama</label>
+      <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-bold"><input type="checkbox" class="accent-teal-700" value="KP" checked> No. Kad Pengenalan</label>
+      <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-bold"><input type="checkbox" class="accent-teal-700" value="UMUR"> Umur</label>
+      <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-bold"><input type="checkbox" class="accent-teal-700" value="STATUS"> Status Pelajar</label>
+      <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-bold"><input type="checkbox" class="accent-teal-700" value="TARIKH"> Tarikh Kemasukan</label>
+      <label class="flex items-center gap-2 p-2.5 rounded-xl border border-teal-300 bg-teal-50 cursor-pointer text-xs font-black text-teal-800"><input type="checkbox" class="accent-teal-700" id="chkSemuaKolum" value="SEMUA"> SEMUA</label>
+    </div>
+    <div class="mt-4 text-[10px] font-extrabold uppercase text-slate-500 tracking-wider">Pilih status pelajar yang hendak dicetak <span class="normal-case font-semibold text-slate-400">(cth. Yatim sahaja)</span></div>
+    <div class="mt-2 flex flex-wrap gap-2" id="pilihanStatus"></div>
+    <div class="mt-4 text-[10px] font-extrabold uppercase text-slate-500 tracking-wider">Pilih peringkat umur <span class="normal-case font-semibold text-slate-400">(tiada tanda = semua umur)</span></div>
+    <div class="mt-2 flex flex-wrap gap-2" id="pilihanUmur"></div>
+    <div class="mt-1 text-[10px] text-slate-400">Umur dikira ikut tahun (tahun semasa tolak tahun lahir). Umur 7 tahun tersenarai dalam Rendah dan 7 tahun ke bawah.</div>
+    <div id="kiraanCetak" class="mt-2 text-[11px] font-bold text-teal-700">-</div>
+    <div class="grid grid-cols-2 gap-2 mt-3"><button id="btnCetakSenarai" class="btn btn-teal py-2.5">🖨 Cetak</button><button id="btnExcelPilihan" class="btn btn-emerald py-2.5">📊 Excel (pilihan)</button></div>
+    <div class="mt-4 pt-3 border-t border-slate-100"><div class="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider mb-2">Eksport lain (ikut penapis semasa)</div>
+      <button id="btnExcelPenuh" class="btn btn-soft w-full">📊 Excel Lengkap</button></div>
+  </div>
+</div>
+
+<!-- MODAL: borang (semak / edit) -->
+<div id="modalBorang" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-0 sm:p-4 overflow-y-auto">
+  <div id="modalBorangKandungan" class="bg-slate-100 rounded-3xl shadow-2xl max-w-5xl w-full my-auto overflow-hidden flex flex-col max-h-[96vh] relative border border-slate-200">
+    <input type="file" id="fileFotoEdit" accept="image/*" class="hidden">
+    <div class="no-print px-5 py-3 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+      <div class="flex items-center gap-3 min-w-0"><span class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center">📄</span>
+        <div class="min-w-0"><h3 id="tajukBorang" class="text-xs font-black uppercase tracking-wider text-slate-900 font-heading">Borang Kemasukan Asrama</h3><p class="text-[10px] text-slate-500 font-mono truncate" id="subBorang">-</p></div></div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <label class="text-[9.5px] font-extrabold uppercase text-slate-500">Jenis</label>
+        <select id="edJenis" class="inp !w-auto !py-1.5"><option value="BARU">Pemohon Baharu</option><option value="LAMA">Penghuni Lama</option></select>
+        <label class="text-[9.5px] font-extrabold uppercase text-slate-500">Keputusan</label>
+        <select id="edKeputusan" class="inp !w-auto !py-1.5"><option value="DIPROSES">⏳ Diproses</option><option value="DITERIMA">✅ Lulus (Diterima)</option><option value="DITOLAK">⛔ Ditolak</option></select>
+        <button id="btnSimpanBorang" class="btn btn-emerald">💾 Simpan</button>
+        <button id="btnCetakBorang" class="btn btn-amber">🖨 Cetak PDF</button>
+        <button id="btnTutupBorang" class="btn btn-soft !px-2.5" title="Tutup">✕</button>
+      </div>
+    </div>
+    <div id="infoBorang" class="no-print px-5 py-1.5 text-[10.5px] font-bold bg-amber-50 text-amber-800 border-b border-amber-200">Paparan sahaja. Tekan <b>Akses Editor</b> di atas untuk mengedit atau mengubah status.</div>
+    <div id="modalBorangScroll" class="p-2 sm:p-6 overflow-y-auto flex-1 flex flex-col items-center gap-6">
+<div id="pdf_dokumen" class="dokumen-borang"><div class="a4-page flex flex-col justify-between"><div class="isi">
+<div class="blok" data-blok="kepala">
+  <div class="pt-2 pb-2 px-4 mb-4 bg-white border border-black rounded-xl flex items-center justify-center gap-6 text-center">
+    <div class="w-16 h-16 flex-shrink-0 flex items-center justify-center"><svg data-logo-svg viewBox="0 0 100 100" class="w-full h-full text-black fill-current"><path d="M50 8 C38 28 15 32 5 36 C22 36 38 46 45 60 C40 50 32 44 20 44 C34 48 45 58 48 70 C49 56 58 44 72 40 C62 44 56 50 54 60 C60 48 76 38 95 36 C85 32 62 28 50 8 Z" /><polygon points="50,68 34,77 40,94 60,94 66,77" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" /><polygon points="50,68 38,77 50,92 62,77" fill="currentColor" /></svg><img data-logo-img class="w-full h-full object-contain hidden" alt="Logo Permata Camar" /></div>
+    <div class="text-black">
+      <div class="text-[13px] font-black tracking-wide uppercase mb-0.5">BADAN KEBAJIKAN ANAK-ANAK YATIM DAN MISKIN<br>NADWAH PERMATA CAMAR</div>
+      <div class="text-[9.5px] font-medium leading-tight">KOMPLEKS PERMATA CAMAR, LORONG CEMPAKA 1, 26060 KUANTAN, PAHANG.<br>NO. TELEFON: 09-534 1320 / 017-958 8575 | EMEL: permatacamar@gmail.com</div>
+    </div>
+  </div>
+  <div class="flex flex-col items-center justify-center mb-3 text-center">
+    <div id="pdf_kotakFoto" class="passport-box-standard border-all-black border-dashed bg-white relative flex flex-col items-center justify-center overflow-hidden cursor-pointer group" title="Klik untuk memilih gambar pasport penghuni">
+      <img id="pdf_imgFoto" class="w-full h-full object-cover hidden" alt="Gambar Pasport Pelajar">
+      <div id="pdf_phFoto" class="p-1 flex flex-col items-center justify-center text-center">
+        <svg class="w-5 h-5 text-slate-400 mb-1 no-print" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span class="text-[6.5px] font-black uppercase text-black leading-tight block">GAMBAR PASPORT<br>35MM X 50MM</span>
+        <span class="text-[5.5px] text-sky-600 font-bold block mt-0.5 no-print">[KLIK PILIH FOTO]</span>
+      </div>
+    </div>
+  </div>
+  <div class="border-all-black bg-black text-white text-center py-1 mb-0"><h2 class="text-[10px] font-black tracking-wider uppercase">BORANG KEMASUKAN ASRAMA PERMATA CAMAR</h2></div>
+</div>
+<div class="blok" data-blok="s1">
+  <div class="section-header-black">1. MAKLUMAT ASAS PELAJAR</div>
+  <div class="border-all-black border-t-0 text-[8px]"><div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">1. NAMA PENUH PELAJAR:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_p_nama" class="form-input-clean" placeholder="NAMA SEPERTI DALAM KAD PENGENALAN / SIJIL LAHIR"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">2. NO. KAD PENGENALAN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="pdf_p_ic" class="form-input-clean" placeholder="CONTOH: 120514-06-5541"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">3. TARIKH LAHIR:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_p_tarikh_lahir" class="form-input-clean" placeholder="DD/MM/YYYY"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">4. TEMPAT LAHIR:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="pdf_p_tempat_lahir" class="form-input-clean" placeholder="HOSPITAL / NEGERI"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">5. UMUR:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_p_umur" class="form-input-clean" placeholder="CONTOH: 14 TAHUN"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">6. JANTINA:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="pdf_p_jantina" class="form-input-clean" placeholder="LELAKI / PEREMPUAN"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">7. BANGSA:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_p_bangsa" class="form-input-clean" placeholder="MELAYU / DLL"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">8. KEWARGANEGARAAN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="pdf_p_warganegara" class="form-input-clean" placeholder="WARGANEGARA" value="WARGANEGARA"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">9. AGAMA:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_p_agama" class="form-input-clean" placeholder="AGAMA"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">10. BIL. ADIK-BERADIK:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="pdf_p_bil_adik" class="form-input-clean" placeholder="CONTOH: 4 ORANG"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">11. ANAK KE BERAPA:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_p_anak_ke" class="form-input-clean" placeholder="CONTOH: KE-2"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">12. STATUS PELAJAR:</div><div class="flex-1 flex items-center"><select id="pdf_p_status" required class="form-input-clean font-bold text-blue-800 cursor-pointer"><option value="">-- PILIH KATEGORI --</option><option value="MISKIN">MISKIN</option><option value="YATIM">YATIM</option><option value="YATIM PIATU">YATIM PIATU</option><option value="MUALLAF">MUALLAF</option><option value="LAIN-LAIN">LAIN-LAIN</option></select></div></div>
+<div class="flex items-stretch baris"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">13. SEKOLAH TERAKHIR:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_p_sekolah" class="form-input-clean" placeholder="NAMA SEKOLAH TERDAHULU"></div></div></div>
+</div>
+<div class="blok" data-blok="s2">
+  <div class="section-header-black">2. MAKLUMAT IBU BAPA KANDUNG</div>
+  <div class="border-all-black border-t-0 text-[8px]">
+    <div class="bg-slate-100 font-black p-0.5 pl-1.5 border-b-black text-[7.5px] uppercase tracking-wide">A. MAKLUMAT BAPA KANDUNG</div>
+    <div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">14. NAMA PENUH BAPA:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_b_nama" class="form-input-clean" placeholder="NAMA PENUH SEPERTI DALAM KAD PENGENALAN"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">15. NO. KAD PENGENALAN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="pdf_b_ic" class="form-input-clean" placeholder="CONTOH: 750102-06-5123"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">16. UMUR:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_b_umur" class="form-input-clean" placeholder="CONTOH: 45 TAHUN"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">17. NO. TELEFON:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="pdf_b_tel" class="form-input-clean" placeholder="CONTOH: 012-3456789"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">18. PEKERJAAN:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_b_kerja" class="form-input-clean" placeholder="CONTOH: BURUH / PENIAGA"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">19. STATUS BAPA:</div><div class="w-48 border-r-black flex items-center"><select id="pdf_b_status" required class="form-input-clean font-bold"><option value="">PILIH STATUS</option><option value="HIDUP">HIDUP</option><option value="MENINGGAL">MENINGGAL</option></select></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">TARIKH MENINGGAL:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_b_tarikh_meninggal" class="form-input-clean" placeholder="DD/MM/YYYY (JIKA MENINGGAL)"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">20. STATUS KAHWIN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="pdf_b_kahwin" class="form-input-clean" placeholder="BERKAHWIN / BERCERAI"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">21. TAHAP PENDIDIKAN:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_b_pendidikan" class="form-input-clean" placeholder="SPM / DIPLOMA / DLL"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">22. TEMPAT LAHIR:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="pdf_b_tempat_lahir" class="form-input-clean" placeholder="NEGERI KELAHIRAN"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">23. BANGSA:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_b_bangsa" class="form-input-clean" placeholder="MELAYU / DLL"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">24. KEWARGANEGARAAN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="pdf_b_warganegara" class="form-input-clean" placeholder="WARGANEGARA" value="WARGANEGARA"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">25. AGAMA:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_b_agama" class="form-input-clean" placeholder="AGAMA"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">26. PENDAPATAN BULANAN:</div><div class="flex-1 flex items-center gap-1.5 pl-1.5"><span class="font-bold text-[8px]">RM</span><input type="text" id="pdf_b_gaji" class="form-input-clean text-left" placeholder="0.00"></div></div>
+<div class="flex items-stretch baris"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-start pt-1">27. ALAMAT TEMPAT TINGGAL:</div><div class="flex-1 flex items-start"><textarea id="pdf_b_alamat" class="form-input-clean kotak-sedang" rows="2" placeholder="ALAMAT KEDIAMAN LENGKAP BAPA"></textarea></div></div>
+    <div class="bg-slate-100 font-black p-0.5 pl-1.5 border-t-black border-b-black text-[7.5px] uppercase tracking-wide">B. MAKLUMAT IBU KANDUNG</div>
+    <div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">28. NAMA PENUH IBU:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_i_nama" class="form-input-clean" placeholder="NAMA PENUH SEPERTI DALAM KAD PENGENALAN"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">29. NO. KAD PENGENALAN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="pdf_i_ic" class="form-input-clean" placeholder="CONTOH: 780315-06-5324"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">30. UMUR:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_i_umur" class="form-input-clean" placeholder="CONTOH: 42 TAHUN"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">31. NO. TELEFON:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="pdf_i_tel" class="form-input-clean" placeholder="CONTOH: 013-9876543"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">32. PEKERJAAN:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_i_kerja" class="form-input-clean" placeholder="CONTOH: SURI RUMAH / PENIAGA"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">33. STATUS IBU:</div><div class="w-48 border-r-black flex items-center"><select id="pdf_i_status" required class="form-input-clean font-bold"><option value="">PILIH STATUS</option><option value="HIDUP">HIDUP</option><option value="MENINGGAL">MENINGGAL</option></select></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">TARIKH MENINGGAL:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_i_tarikh_meninggal" class="form-input-clean" placeholder="DD/MM/YYYY (JIKA MENINGGAL)"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">34. STATUS KAHWIN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="pdf_i_kahwin" class="form-input-clean" placeholder="BERKAHWIN / BERCERAI"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">35. TAHAP PENDIDIKAN:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_i_pendidikan" class="form-input-clean" placeholder="SPM / DIPLOMA / DLL"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">36. TEMPAT LAHIR:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="pdf_i_tempat_lahir" class="form-input-clean" placeholder="NEGERI KELAHIRAN"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">37. BANGSA:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_i_bangsa" class="form-input-clean" placeholder="MELAYU / DLL"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">38. KEWARGANEGARAAN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="pdf_i_warganegara" class="form-input-clean" placeholder="WARGANEGARA" value="WARGANEGARA"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">39. AGAMA:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_i_agama" class="form-input-clean" placeholder="AGAMA"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">40. PENDAPATAN BULANAN:</div><div class="flex-1 flex items-center gap-1.5 pl-1.5"><span class="font-bold text-[8px]">RM</span><input type="text" id="pdf_i_gaji" class="form-input-clean text-left" placeholder="0.00"></div></div>
+<div class="flex items-stretch baris"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-start pt-1">41. ALAMAT TEMPAT TINGGAL:</div><div class="flex-1 flex items-start"><textarea id="pdf_i_alamat" class="form-input-clean kotak-sedang" rows="2" placeholder="ALAMAT KEDIAMAN LENGKAP IBU"></textarea></div></div>
+  </div>
+</div>
+<div class="blok" data-blok="s3">
+  <div class="section-header-black">3. MAKLUMAT IBU/BAPA TIRI/PENJAGA</div>
+  <div class="border-all-black border-t-0 text-[8px]"><div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">42. NAMA PENUH:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_t_nama" class="form-input-clean" placeholder="NAMA PENUH IBU / BAPA TIRI / PENJAGA"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">43. NO. KAD PENGENALAN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="pdf_t_ic" class="form-input-clean" placeholder="NO. KAD PENGENALAN"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">44. UMUR:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_t_umur" class="form-input-clean" placeholder="CONTOH: 40 TAHUN"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">45. HUBUNGAN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="pdf_t_hubungan" class="form-input-clean" placeholder="IBU TIRI / BAPA TIRI / PENJAGA / DLL"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">46. BANGSA:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_t_bangsa" class="form-input-clean" placeholder="MELAYU / DLL"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">47. NO. TELEFON:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="pdf_t_tel" class="form-input-clean" placeholder="NO. TELEFON"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">48. PEKERJAAN:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_t_kerja" class="form-input-clean" placeholder="PEKERJAAN"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">49. TAHAP PENDIDIKAN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="pdf_t_pendidikan" class="form-input-clean" placeholder="SPM / DIPLOMA / DLL"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">50. TEMPAT LAHIR:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_t_tempat_lahir" class="form-input-clean" placeholder="TEMPAT LAHIR"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">51. KEWARGANEGARAAN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="pdf_t_warganegara" class="form-input-clean" placeholder="WARGANEGARA" value="WARGANEGARA"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">52. AGAMA:</div><div class="flex-1 flex items-center"><input type="text" id="pdf_t_agama" class="form-input-clean" placeholder="AGAMA"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">53. PENDAPATAN BULANAN:</div><div class="flex-1 flex items-center gap-1.5 pl-1.5"><span class="font-bold text-[8px]">RM</span><input type="text" id="pdf_t_gaji" class="form-input-clean text-left" placeholder="0.00"></div></div>
+<div class="flex items-stretch baris"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-start pt-1">54. ALAMAT TEMPAT TINGGAL:</div><div class="flex-1 flex items-start"><textarea id="pdf_t_alamat" class="form-input-clean kotak-sedang" rows="2" placeholder="ALAMAT KEDIAMAN LENGKAP"></textarea></div></div></div>
+</div>
+<div class="blok" data-blok="s4">
+  <div class="section-header-black">4. KETERANGAN</div>
+  <div class="border-all-black border-t-0 text-[8px]">
+    <div class="flex items-stretch border-b-black"><div class="w-72 p-1.5 font-bold border-r-black bg-slate-50/50 leading-tight flex-shrink-0 flex items-start">55. BERIKAN KETERANGAN RINGKAS JIKA TIDAK TINGGAL BERSAMA IBU BAPA :</div><div class="flex-1 p-1"><textarea id="pdf_k_tidak_tinggal" class="form-input-clean kotak-besar" rows="6" placeholder="TAIP KETERANGAN LENGKAP DI SINI..."></textarea></div></div><div class="flex items-stretch border-b-black"><div class="w-72 p-1.5 font-bold border-r-black bg-slate-50/50 leading-tight flex-shrink-0 flex items-start">56. SEBAB-SEBAB KEMASUKAN KE PERMATA CAMAR :</div><div class="flex-1 p-1"><textarea id="pdf_k_sebab_kemasukan" class="form-input-clean kotak-besar" rows="6" placeholder="TAIP SEBAB-SEBAB KEMASUKAN LENGKAP DI SINI..."></textarea></div></div><div class="flex items-stretch border-b-black"><div class="w-72 p-1.5 font-bold border-r-black bg-slate-50/50 leading-tight flex-shrink-0 flex items-start">57. CATATAN/SEJARAH TAMBAHAN :</div><div class="flex-1 p-1"><textarea id="pdf_k_catatan" class="form-input-clean kotak-besar" rows="6" placeholder="TAIP CATATAN / SEJARAH TAMBAHAN..."></textarea></div></div><div class="flex items-stretch border-b-black"><div class="w-72 p-1.5 font-bold border-r-black bg-slate-50/50 leading-tight flex-shrink-0 flex items-start">58. TARIKH KEMASKINI :</div><div class="flex-1 p-1"><input type="text" id="pdf_k_tarikh" class="form-input-clean" placeholder="DD/MM/YYYY"></div></div>
+    <div class="flex items-stretch"><div class="w-72 p-1.5 font-bold border-r-black bg-slate-50/50 leading-tight flex-shrink-0 flex items-start">59. KATEGORI :</div>
+      <div class="flex-1 p-1 flex flex-row items-center gap-1.5"><input type="text" id="pdf_k_kategori" readonly class="form-input-clean font-black text-blue-700 w-full sm:w-36 bg-slate-100 px-1 py-0.5 border border-slate-300" placeholder="AUTO SYNC"><textarea id="pdf_k_penjelasan" class="form-input-clean kotak-sedang flex-1 border-b border-black" rows="2" placeholder="SEKIRANYA LAIN-LAIN, SILA TAIP UNTUK JELASKAN..."></textarea></div></div>
+  </div>
+</div>
+<div class="blok" data-blok="s5">
+  <div class="section-header-black">5. PENGESAHAN IBU / BAPA / PENJAGA</div>
+  <div class="border-all-black border-t-0 text-[8px]"><div class="p-1.5 bg-slate-50/30">
+    <div class="text-[7.5px] leading-tight text-justify mb-2">SAYA DENGAN INI MENGESAHKAN BAHAWA SEGALA MAKLUMAT DAN KETERANGAN YANG DIBERIKAN DI ATAS ADALAH BENAR DAN TEPAT. PIHAK PENGURUSAN ASRAMA PERMATA CAMAR BERHAK MENOLAK PERMOHONAN INI SEKIRANYA MAKLUMAT YANG DIBERIKAN DIDAPATI PALSU.</div>
+    <div class="flex justify-between items-end pt-2 px-6">
+      <div class="text-center w-56"><div class="border-b border-black mb-1 pb-0.5"><input type="text" id="pdf_ps_tt" class="form-input-clean text-center font-bold" placeholder="TANDATANGAN / NAMA PENJAGA"></div>
+        <div class="font-bold text-[7.5px] uppercase">TANDATANGAN IBU / BAPA / PENJAGA</div>
+        <div class="text-[7px] text-slate-700 flex items-center justify-center gap-1 mt-0.5"><span class="font-bold">TARIKH:</span><input type="text" id="pdf_ps_tarikh" class="form-input-clean w-24 text-[7px] border-b border-black text-center" placeholder="DD/MM/YYYY"></div></div>
+      <div class="text-center w-56"><div class="border-b border-black mb-1 pb-0.5"><input type="text" id="pdf_ps_nama" class="form-input-clean text-center font-bold" placeholder="NAMA PENUH PENJAGA"></div>
+        <div class="font-bold text-[7.5px] uppercase">NAMA PENUH PENJAGA</div>
+        <div class="text-[7px] text-slate-700 flex items-center justify-center gap-1 mt-0.5"><span class="font-bold">NO. K.P:</span><input type="text" id="pdf_ps_ic" class="form-input-clean w-28 text-[7px] border-b border-black text-center" placeholder="NO. KAD PENGENALAN"></div></div>
+    </div></div></div>
+</div><div class="blok" data-blok="s6">
+<div class="section-header-black flex items-center justify-between"><span>6. ULASAN PEGAWAI / PENYELIA / STAFF (PENYIASAT)</span>
+<span class="text-[7.5px] font-bold text-amber-300 normal-case tracking-normal">(KEGUNAAN PEJABAT SAHAJA - IBU BAPA / PENJAGA TIDAK PERLU ISI)</span></div>
+<div class="border-all-black border-t-0 text-[8px] p-2 bg-slate-50/50">
+  <div class="mb-1.5"><span class="font-bold block mb-0.5">ULASAN PEGAWAI / PENYELIA / STAFF (BERDASARKAN SIASATAN):</span>
+    <textarea id="pdf_y_ulasan" class="form-input-clean kotak-sangat-besar border border-black p-1.5 w-full bg-white/70" rows="8" placeholder="SILA TAIP ULASAN BERDASARKAN SIASATAN..."></textarea></div>
+  <div class="flex items-center gap-3 pt-1"><span class="font-bold">SYOR:</span>
+    <label class="inline-flex items-center gap-1 font-bold cursor-pointer text-emerald-800"><input type="radio" name="pdf_radio_syor" value="DITERIMA" class="accent-emerald-600"><span>DITERIMA</span></label>
+    <label class="inline-flex items-center gap-1 font-bold cursor-pointer text-rose-800"><input type="radio" name="pdf_radio_syor" value="DITOLAK" class="accent-rose-600"><span>DITOLAK</span></label>
+    <span class="text-[7px] text-slate-500 italic ml-2">*Diisi oleh Pegawai / Penyelia / Staff</span></div>
+</div></div><div class="blok" data-blok="s7">
+<div class="section-header-black flex items-center justify-between"><span>7. ULASAN JAWATANKUASA</span>
+<span class="text-[7.5px] font-bold text-amber-300 normal-case tracking-normal">(KEGUNAAN PEJABAT SAHAJA - IBU BAPA / PENJAGA TIDAK PERLU ISI)</span></div>
+<div class="border-all-black border-t-0 text-[8px] p-2 bg-slate-50/50">
+  <div class="mb-1.5 flex items-center gap-3"><span class="font-bold">KEPUTUSAN PERMOHONAN:</span><label class="inline-flex items-center gap-1 font-bold cursor-pointer text-emerald-800"><input type="radio" name="pdf_radio_keputusan" value="DITERIMA" class="accent-emerald-600 cursor-pointer"><span>DITERIMA</span></label><label class="inline-flex items-center gap-1 font-bold cursor-pointer text-rose-800"><input type="radio" name="pdf_radio_keputusan" value="DITOLAK" class="accent-rose-600 cursor-pointer"><span>DITOLAK</span></label><span class="text-[7px] text-slate-500 italic ml-2">*Diisi oleh Pejabat</span></div>
+  <div class="mb-2"><span class="font-bold block mb-0.5">ULASAN JAWATANKUASA:</span>
+    <textarea id="pdf_o_ulasan" class="form-input-clean kotak-sangat-besar border border-black p-1.5 w-full bg-white/70" rows="8" placeholder="SILA MASUKKAN ULASAN JAWATANKUASA..."></textarea></div>
+  <div class="border-t border-black my-2"></div>
+  <div class="grid grid-cols-3 gap-3 pt-1">
+    <div class="border border-black p-1.5 bg-slate-50 flex flex-col justify-between"><div><div class="font-black text-[8px] border-b border-black pb-0.5 mb-1 text-center bg-slate-200 uppercase">DISEDIAKAN OLEH :</div><div class="relative border border-dashed border-slate-400 bg-white h-14 flex items-center justify-center mb-1 overflow-hidden text-center p-1"><input type="text" id="pdf_o_dis_sign" class="form-input-clean text-center font-bold text-[8px] italic" placeholder="(TANDATANGAN PEGAWAI)"></div><div class="space-y-0.5 text-[7.5px]"><div class="flex items-center gap-1 border-b border-slate-200 pb-0.5"><span class="font-bold whitespace-nowrap w-12">NAMA:</span><input type="text" id="pdf_o_dis_nama" class="form-input-clean font-bold bg-transparent"></div><div class="flex items-center gap-1 border-b border-slate-200 pb-0.5"><span class="font-bold whitespace-nowrap w-12">JAWATAN:</span><input type="text" id="pdf_o_dis_jawatan" class="form-input-clean bg-transparent"></div><div class="flex items-center gap-1"><span class="font-bold whitespace-nowrap w-12">TARIKH:</span><input type="text" id="pdf_o_dis_tarikh" class="form-input-clean bg-transparent"></div></div></div></div>
+    <div class="border border-black p-1.5 bg-slate-50 flex flex-col justify-between"><div><div class="font-black text-[8px] border-b border-black pb-0.5 mb-1 text-center bg-slate-200 uppercase">DISAHKAN OLEH :</div><div class="relative border border-dashed border-slate-400 bg-white h-14 flex items-center justify-center mb-1 overflow-hidden text-center p-1"><input type="text" id="pdf_o_sah_sign" class="form-input-clean text-center font-bold text-[8px] italic" placeholder="(TANDATANGAN PENYELIA)"></div><div class="space-y-0.5 text-[7.5px]"><div class="flex items-center gap-1 border-b border-slate-200 pb-0.5"><span class="font-bold whitespace-nowrap w-12">NAMA:</span><input type="text" id="pdf_o_sah_nama" class="form-input-clean font-bold bg-transparent"></div><div class="flex items-center gap-1 border-b border-slate-200 pb-0.5"><span class="font-bold whitespace-nowrap w-12">JAWATAN:</span><input type="text" id="pdf_o_sah_jawatan" class="form-input-clean bg-transparent"></div><div class="flex items-center gap-1"><span class="font-bold whitespace-nowrap w-12">TARIKH:</span><input type="text" id="pdf_o_sah_tarikh" class="form-input-clean bg-transparent"></div></div></div></div>
+    <div class="border border-black p-1.5 bg-slate-50 flex flex-col justify-between"><div><div class="font-black text-[8px] border-b border-black pb-0.5 mb-1 text-center bg-slate-200 uppercase">DILULUSKAN OLEH :</div><div class="relative border border-dashed border-slate-400 bg-white h-14 flex items-center justify-center mb-1 overflow-hidden text-center p-1"><input type="text" id="pdf_o_lul_sign" class="form-input-clean text-center font-bold text-[8px] italic" placeholder="(TANDATANGAN PENGETUA)"></div><div class="space-y-0.5 text-[7.5px]"><div class="flex items-center gap-1 border-b border-slate-200 pb-0.5"><span class="font-bold whitespace-nowrap w-12">NAMA:</span><input type="text" id="pdf_o_lul_nama" class="form-input-clean font-bold bg-transparent"></div><div class="flex items-center gap-1 border-b border-slate-200 pb-0.5"><span class="font-bold whitespace-nowrap w-12">JAWATAN:</span><input type="text" id="pdf_o_lul_jawatan" class="form-input-clean bg-transparent"></div><div class="flex items-center gap-1"><span class="font-bold whitespace-nowrap w-12">TARIKH:</span><input type="text" id="pdf_o_lul_tarikh" class="form-input-clean bg-transparent"></div></div></div></div>
+  </div>
+  <div class="mt-2 pt-1 border-t border-slate-300 flex flex-wrap items-center justify-between gap-3 px-2">
+    <div class="text-[7px] text-slate-600 font-bold">*KELULUSAN SAH DENGAN TANDATANGAN DAN COP RASMI ASRAMA PERMATA CAMAR.</div>
+    <div class="flex items-center justify-end gap-3 ml-auto">
+      <div class="flex items-center gap-1.5 bg-slate-100 border border-black px-2 py-1">
+        <span class="font-black text-[7.5px] uppercase whitespace-nowrap">TARIKH KEMASUKAN PENGHUNI :</span>
+        <input type="text" id="pdf_o_tarikh_masuk" class="form-input-clean font-bold w-24 border-b border-black text-center text-[7.5px] bg-transparent" placeholder="DD/MM/YYYY">
+      </div>
+      <div class="border border-dashed border-black h-11 w-36 flex items-center justify-center overflow-hidden bg-slate-100 text-center"><input type="text" id="pdf_o_cop" class="form-input-clean text-center font-bold text-[7px]" placeholder="COP RASMI PEJABAT"></div>
+    </div>
+  </div>
+</div></div></div><div class="no-halaman text-right text-[8.5px] font-bold text-black border-t border-black pt-0.5 mt-1">1</div></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="kawasanPdf" class="no-print" aria-hidden="true">
+<div id="xpdf_dokumen" class="dokumen-borang"><div class="a4-page flex flex-col justify-between"><div class="isi">
+<div class="blok" data-blok="kepala">
+  <div class="pt-2 pb-2 px-4 mb-4 bg-white border border-black rounded-xl flex items-center justify-center gap-6 text-center">
+    <div class="w-16 h-16 flex-shrink-0 flex items-center justify-center"><svg data-logo-svg viewBox="0 0 100 100" class="w-full h-full text-black fill-current"><path d="M50 8 C38 28 15 32 5 36 C22 36 38 46 45 60 C40 50 32 44 20 44 C34 48 45 58 48 70 C49 56 58 44 72 40 C62 44 56 50 54 60 C60 48 76 38 95 36 C85 32 62 28 50 8 Z" /><polygon points="50,68 34,77 40,94 60,94 66,77" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" /><polygon points="50,68 38,77 50,92 62,77" fill="currentColor" /></svg><img data-logo-img class="w-full h-full object-contain hidden" alt="Logo Permata Camar" /></div>
+    <div class="text-black">
+      <div class="text-[13px] font-black tracking-wide uppercase mb-0.5">BADAN KEBAJIKAN ANAK-ANAK YATIM DAN MISKIN<br>NADWAH PERMATA CAMAR</div>
+      <div class="text-[9.5px] font-medium leading-tight">KOMPLEKS PERMATA CAMAR, LORONG CEMPAKA 1, 26060 KUANTAN, PAHANG.<br>NO. TELEFON: 09-534 1320 / 017-958 8575 | EMEL: permatacamar@gmail.com</div>
+    </div>
+  </div>
+  <div class="flex flex-col items-center justify-center mb-3 text-center">
+    <div id="xpdf_kotakFoto" class="passport-box-standard border-all-black border-dashed bg-white relative flex flex-col items-center justify-center overflow-hidden cursor-pointer group" title="Klik untuk memilih gambar pasport penghuni">
+      <img id="xpdf_imgFoto" class="w-full h-full object-cover hidden" alt="Gambar Pasport Pelajar">
+      <div id="xpdf_phFoto" class="p-1 flex flex-col items-center justify-center text-center">
+        <svg class="w-5 h-5 text-slate-400 mb-1 no-print" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span class="text-[6.5px] font-black uppercase text-black leading-tight block">GAMBAR PASPORT<br>35MM X 50MM</span>
+        <span class="text-[5.5px] text-sky-600 font-bold block mt-0.5 no-print">[KLIK PILIH FOTO]</span>
+      </div>
+    </div>
+  </div>
+  <div class="border-all-black bg-black text-white text-center py-1 mb-0"><h2 class="text-[10px] font-black tracking-wider uppercase">BORANG KEMASUKAN ASRAMA PERMATA CAMAR</h2></div>
+</div>
+<div class="blok" data-blok="s1">
+  <div class="section-header-black">1. MAKLUMAT ASAS PELAJAR</div>
+  <div class="border-all-black border-t-0 text-[8px]"><div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">1. NAMA PENUH PELAJAR:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_p_nama" class="form-input-clean" placeholder="NAMA SEPERTI DALAM KAD PENGENALAN / SIJIL LAHIR"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">2. NO. KAD PENGENALAN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="xpdf_p_ic" class="form-input-clean" placeholder="CONTOH: 120514-06-5541"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">3. TARIKH LAHIR:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_p_tarikh_lahir" class="form-input-clean" placeholder="DD/MM/YYYY"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">4. TEMPAT LAHIR:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="xpdf_p_tempat_lahir" class="form-input-clean" placeholder="HOSPITAL / NEGERI"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">5. UMUR:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_p_umur" class="form-input-clean" placeholder="CONTOH: 14 TAHUN"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">6. JANTINA:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="xpdf_p_jantina" class="form-input-clean" placeholder="LELAKI / PEREMPUAN"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">7. BANGSA:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_p_bangsa" class="form-input-clean" placeholder="MELAYU / DLL"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">8. KEWARGANEGARAAN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="xpdf_p_warganegara" class="form-input-clean" placeholder="WARGANEGARA" value="WARGANEGARA"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">9. AGAMA:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_p_agama" class="form-input-clean" placeholder="AGAMA"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">10. BIL. ADIK-BERADIK:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="xpdf_p_bil_adik" class="form-input-clean" placeholder="CONTOH: 4 ORANG"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">11. ANAK KE BERAPA:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_p_anak_ke" class="form-input-clean" placeholder="CONTOH: KE-2"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">12. STATUS PELAJAR:</div><div class="flex-1 flex items-center"><select id="xpdf_p_status" required class="form-input-clean font-bold text-blue-800 cursor-pointer"><option value="">-- PILIH KATEGORI --</option><option value="MISKIN">MISKIN</option><option value="YATIM">YATIM</option><option value="YATIM PIATU">YATIM PIATU</option><option value="MUALLAF">MUALLAF</option><option value="LAIN-LAIN">LAIN-LAIN</option></select></div></div>
+<div class="flex items-stretch baris"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">13. SEKOLAH TERAKHIR:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_p_sekolah" class="form-input-clean" placeholder="NAMA SEKOLAH TERDAHULU"></div></div></div>
+</div>
+<div class="blok" data-blok="s2">
+  <div class="section-header-black">2. MAKLUMAT IBU BAPA KANDUNG</div>
+  <div class="border-all-black border-t-0 text-[8px]">
+    <div class="bg-slate-100 font-black p-0.5 pl-1.5 border-b-black text-[7.5px] uppercase tracking-wide">A. MAKLUMAT BAPA KANDUNG</div>
+    <div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">14. NAMA PENUH BAPA:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_b_nama" class="form-input-clean" placeholder="NAMA PENUH SEPERTI DALAM KAD PENGENALAN"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">15. NO. KAD PENGENALAN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="xpdf_b_ic" class="form-input-clean" placeholder="CONTOH: 750102-06-5123"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">16. UMUR:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_b_umur" class="form-input-clean" placeholder="CONTOH: 45 TAHUN"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">17. NO. TELEFON:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="xpdf_b_tel" class="form-input-clean" placeholder="CONTOH: 012-3456789"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">18. PEKERJAAN:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_b_kerja" class="form-input-clean" placeholder="CONTOH: BURUH / PENIAGA"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">19. STATUS BAPA:</div><div class="w-48 border-r-black flex items-center"><select id="xpdf_b_status" required class="form-input-clean font-bold"><option value="">PILIH STATUS</option><option value="HIDUP">HIDUP</option><option value="MENINGGAL">MENINGGAL</option></select></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">TARIKH MENINGGAL:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_b_tarikh_meninggal" class="form-input-clean" placeholder="DD/MM/YYYY (JIKA MENINGGAL)"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">20. STATUS KAHWIN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="xpdf_b_kahwin" class="form-input-clean" placeholder="BERKAHWIN / BERCERAI"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">21. TAHAP PENDIDIKAN:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_b_pendidikan" class="form-input-clean" placeholder="SPM / DIPLOMA / DLL"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">22. TEMPAT LAHIR:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="xpdf_b_tempat_lahir" class="form-input-clean" placeholder="NEGERI KELAHIRAN"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">23. BANGSA:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_b_bangsa" class="form-input-clean" placeholder="MELAYU / DLL"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">24. KEWARGANEGARAAN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="xpdf_b_warganegara" class="form-input-clean" placeholder="WARGANEGARA" value="WARGANEGARA"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">25. AGAMA:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_b_agama" class="form-input-clean" placeholder="AGAMA"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">26. PENDAPATAN BULANAN:</div><div class="flex-1 flex items-center gap-1.5 pl-1.5"><span class="font-bold text-[8px]">RM</span><input type="text" id="xpdf_b_gaji" class="form-input-clean text-left" placeholder="0.00"></div></div>
+<div class="flex items-stretch baris"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-start pt-1">27. ALAMAT TEMPAT TINGGAL:</div><div class="flex-1 flex items-start"><textarea id="xpdf_b_alamat" class="form-input-clean kotak-sedang" rows="2" placeholder="ALAMAT KEDIAMAN LENGKAP BAPA"></textarea></div></div>
+    <div class="bg-slate-100 font-black p-0.5 pl-1.5 border-t-black border-b-black text-[7.5px] uppercase tracking-wide">B. MAKLUMAT IBU KANDUNG</div>
+    <div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">28. NAMA PENUH IBU:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_i_nama" class="form-input-clean" placeholder="NAMA PENUH SEPERTI DALAM KAD PENGENALAN"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">29. NO. KAD PENGENALAN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="xpdf_i_ic" class="form-input-clean" placeholder="CONTOH: 780315-06-5324"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">30. UMUR:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_i_umur" class="form-input-clean" placeholder="CONTOH: 42 TAHUN"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">31. NO. TELEFON:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="xpdf_i_tel" class="form-input-clean" placeholder="CONTOH: 013-9876543"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">32. PEKERJAAN:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_i_kerja" class="form-input-clean" placeholder="CONTOH: SURI RUMAH / PENIAGA"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">33. STATUS IBU:</div><div class="w-48 border-r-black flex items-center"><select id="xpdf_i_status" required class="form-input-clean font-bold"><option value="">PILIH STATUS</option><option value="HIDUP">HIDUP</option><option value="MENINGGAL">MENINGGAL</option></select></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">TARIKH MENINGGAL:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_i_tarikh_meninggal" class="form-input-clean" placeholder="DD/MM/YYYY (JIKA MENINGGAL)"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">34. STATUS KAHWIN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="xpdf_i_kahwin" class="form-input-clean" placeholder="BERKAHWIN / BERCERAI"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">35. TAHAP PENDIDIKAN:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_i_pendidikan" class="form-input-clean" placeholder="SPM / DIPLOMA / DLL"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">36. TEMPAT LAHIR:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="xpdf_i_tempat_lahir" class="form-input-clean" placeholder="NEGERI KELAHIRAN"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">37. BANGSA:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_i_bangsa" class="form-input-clean" placeholder="MELAYU / DLL"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">38. KEWARGANEGARAAN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="xpdf_i_warganegara" class="form-input-clean" placeholder="WARGANEGARA" value="WARGANEGARA"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">39. AGAMA:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_i_agama" class="form-input-clean" placeholder="AGAMA"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">40. PENDAPATAN BULANAN:</div><div class="flex-1 flex items-center gap-1.5 pl-1.5"><span class="font-bold text-[8px]">RM</span><input type="text" id="xpdf_i_gaji" class="form-input-clean text-left" placeholder="0.00"></div></div>
+<div class="flex items-stretch baris"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-start pt-1">41. ALAMAT TEMPAT TINGGAL:</div><div class="flex-1 flex items-start"><textarea id="xpdf_i_alamat" class="form-input-clean kotak-sedang" rows="2" placeholder="ALAMAT KEDIAMAN LENGKAP IBU"></textarea></div></div>
+  </div>
+</div>
+<div class="blok" data-blok="s3">
+  <div class="section-header-black">3. MAKLUMAT IBU/BAPA TIRI/PENJAGA</div>
+  <div class="border-all-black border-t-0 text-[8px]"><div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">42. NAMA PENUH:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_t_nama" class="form-input-clean" placeholder="NAMA PENUH IBU / BAPA TIRI / PENJAGA"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">43. NO. KAD PENGENALAN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="xpdf_t_ic" class="form-input-clean" placeholder="NO. KAD PENGENALAN"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">44. UMUR:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_t_umur" class="form-input-clean" placeholder="CONTOH: 40 TAHUN"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">45. HUBUNGAN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="xpdf_t_hubungan" class="form-input-clean" placeholder="IBU TIRI / BAPA TIRI / PENJAGA / DLL"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">46. BANGSA:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_t_bangsa" class="form-input-clean" placeholder="MELAYU / DLL"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">47. NO. TELEFON:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="xpdf_t_tel" class="form-input-clean" placeholder="NO. TELEFON"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">48. PEKERJAAN:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_t_kerja" class="form-input-clean" placeholder="PEKERJAAN"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">49. TAHAP PENDIDIKAN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="xpdf_t_pendidikan" class="form-input-clean" placeholder="SPM / DIPLOMA / DLL"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">50. TEMPAT LAHIR:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_t_tempat_lahir" class="form-input-clean" placeholder="TEMPAT LAHIR"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">51. KEWARGANEGARAAN:</div><div class="w-48 border-r-black flex items-center"><input type="text" id="xpdf_t_warganegara" class="form-input-clean" placeholder="WARGANEGARA" value="WARGANEGARA"></div><div class="w-24 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">52. AGAMA:</div><div class="flex-1 flex items-center"><input type="text" id="xpdf_t_agama" class="form-input-clean" placeholder="AGAMA"></div></div>
+<div class="flex items-stretch baris border-b-black"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-center">53. PENDAPATAN BULANAN:</div><div class="flex-1 flex items-center gap-1.5 pl-1.5"><span class="font-bold text-[8px]">RM</span><input type="text" id="xpdf_t_gaji" class="form-input-clean text-left" placeholder="0.00"></div></div>
+<div class="flex items-stretch baris"><div class="w-36 p-0.5 pl-1.5 font-bold border-r-black bg-slate-50/50 flex items-start pt-1">54. ALAMAT TEMPAT TINGGAL:</div><div class="flex-1 flex items-start"><textarea id="xpdf_t_alamat" class="form-input-clean kotak-sedang" rows="2" placeholder="ALAMAT KEDIAMAN LENGKAP"></textarea></div></div></div>
+</div>
+<div class="blok" data-blok="s4">
+  <div class="section-header-black">4. KETERANGAN</div>
+  <div class="border-all-black border-t-0 text-[8px]">
+    <div class="flex items-stretch border-b-black"><div class="w-72 p-1.5 font-bold border-r-black bg-slate-50/50 leading-tight flex-shrink-0 flex items-start">55. BERIKAN KETERANGAN RINGKAS JIKA TIDAK TINGGAL BERSAMA IBU BAPA :</div><div class="flex-1 p-1"><textarea id="xpdf_k_tidak_tinggal" class="form-input-clean kotak-besar" rows="6" placeholder="TAIP KETERANGAN LENGKAP DI SINI..."></textarea></div></div><div class="flex items-stretch border-b-black"><div class="w-72 p-1.5 font-bold border-r-black bg-slate-50/50 leading-tight flex-shrink-0 flex items-start">56. SEBAB-SEBAB KEMASUKAN KE PERMATA CAMAR :</div><div class="flex-1 p-1"><textarea id="xpdf_k_sebab_kemasukan" class="form-input-clean kotak-besar" rows="6" placeholder="TAIP SEBAB-SEBAB KEMASUKAN LENGKAP DI SINI..."></textarea></div></div><div class="flex items-stretch border-b-black"><div class="w-72 p-1.5 font-bold border-r-black bg-slate-50/50 leading-tight flex-shrink-0 flex items-start">57. CATATAN/SEJARAH TAMBAHAN :</div><div class="flex-1 p-1"><textarea id="xpdf_k_catatan" class="form-input-clean kotak-besar" rows="6" placeholder="TAIP CATATAN / SEJARAH TAMBAHAN..."></textarea></div></div><div class="flex items-stretch border-b-black"><div class="w-72 p-1.5 font-bold border-r-black bg-slate-50/50 leading-tight flex-shrink-0 flex items-start">58. TARIKH KEMASKINI :</div><div class="flex-1 p-1"><input type="text" id="xpdf_k_tarikh" class="form-input-clean" placeholder="DD/MM/YYYY"></div></div>
+    <div class="flex items-stretch"><div class="w-72 p-1.5 font-bold border-r-black bg-slate-50/50 leading-tight flex-shrink-0 flex items-start">59. KATEGORI :</div>
+      <div class="flex-1 p-1 flex flex-row items-center gap-1.5"><input type="text" id="xpdf_k_kategori" readonly class="form-input-clean font-black text-blue-700 w-full sm:w-36 bg-slate-100 px-1 py-0.5 border border-slate-300" placeholder="AUTO SYNC"><textarea id="xpdf_k_penjelasan" class="form-input-clean kotak-sedang flex-1 border-b border-black" rows="2" placeholder="SEKIRANYA LAIN-LAIN, SILA TAIP UNTUK JELASKAN..."></textarea></div></div>
+  </div>
+</div>
+<div class="blok" data-blok="s5">
+  <div class="section-header-black">5. PENGESAHAN IBU / BAPA / PENJAGA</div>
+  <div class="border-all-black border-t-0 text-[8px]"><div class="p-1.5 bg-slate-50/30">
+    <div class="text-[7.5px] leading-tight text-justify mb-2">SAYA DENGAN INI MENGESAHKAN BAHAWA SEGALA MAKLUMAT DAN KETERANGAN YANG DIBERIKAN DI ATAS ADALAH BENAR DAN TEPAT. PIHAK PENGURUSAN ASRAMA PERMATA CAMAR BERHAK MENOLAK PERMOHONAN INI SEKIRANYA MAKLUMAT YANG DIBERIKAN DIDAPATI PALSU.</div>
+    <div class="flex justify-between items-end pt-2 px-6">
+      <div class="text-center w-56"><div class="border-b border-black mb-1 pb-0.5"><input type="text" id="xpdf_ps_tt" class="form-input-clean text-center font-bold" placeholder="TANDATANGAN / NAMA PENJAGA"></div>
+        <div class="font-bold text-[7.5px] uppercase">TANDATANGAN IBU / BAPA / PENJAGA</div>
+        <div class="text-[7px] text-slate-700 flex items-center justify-center gap-1 mt-0.5"><span class="font-bold">TARIKH:</span><input type="text" id="xpdf_ps_tarikh" class="form-input-clean w-24 text-[7px] border-b border-black text-center" placeholder="DD/MM/YYYY"></div></div>
+      <div class="text-center w-56"><div class="border-b border-black mb-1 pb-0.5"><input type="text" id="xpdf_ps_nama" class="form-input-clean text-center font-bold" placeholder="NAMA PENUH PENJAGA"></div>
+        <div class="font-bold text-[7.5px] uppercase">NAMA PENUH PENJAGA</div>
+        <div class="text-[7px] text-slate-700 flex items-center justify-center gap-1 mt-0.5"><span class="font-bold">NO. K.P:</span><input type="text" id="xpdf_ps_ic" class="form-input-clean w-28 text-[7px] border-b border-black text-center" placeholder="NO. KAD PENGENALAN"></div></div>
+    </div></div></div>
+</div><div class="blok" data-blok="s6">
+<div class="section-header-black flex items-center justify-between"><span>6. ULASAN PEGAWAI / PENYELIA / STAFF (PENYIASAT)</span>
+<span class="text-[7.5px] font-bold text-amber-300 normal-case tracking-normal">(KEGUNAAN PEJABAT SAHAJA - IBU BAPA / PENJAGA TIDAK PERLU ISI)</span></div>
+<div class="border-all-black border-t-0 text-[8px] p-2 bg-slate-50/50">
+  <div class="mb-1.5"><span class="font-bold block mb-0.5">ULASAN PEGAWAI / PENYELIA / STAFF (BERDASARKAN SIASATAN):</span>
+    <textarea id="xpdf_y_ulasan" class="form-input-clean kotak-sangat-besar border border-black p-1.5 w-full bg-white/70" rows="8" placeholder="SILA TAIP ULASAN BERDASARKAN SIASATAN..."></textarea></div>
+  <div class="flex items-center gap-3 pt-1"><span class="font-bold">SYOR:</span>
+    <label class="inline-flex items-center gap-1 font-bold cursor-pointer text-emerald-800"><input type="radio" name="xpdf_radio_syor" value="DITERIMA" class="accent-emerald-600"><span>DITERIMA</span></label>
+    <label class="inline-flex items-center gap-1 font-bold cursor-pointer text-rose-800"><input type="radio" name="xpdf_radio_syor" value="DITOLAK" class="accent-rose-600"><span>DITOLAK</span></label>
+    <span class="text-[7px] text-slate-500 italic ml-2">*Diisi oleh Pegawai / Penyelia / Staff</span></div>
+</div></div><div class="blok" data-blok="s7">
+<div class="section-header-black flex items-center justify-between"><span>7. ULASAN JAWATANKUASA</span>
+<span class="text-[7.5px] font-bold text-amber-300 normal-case tracking-normal">(KEGUNAAN PEJABAT SAHAJA - IBU BAPA / PENJAGA TIDAK PERLU ISI)</span></div>
+<div class="border-all-black border-t-0 text-[8px] p-2 bg-slate-50/50">
+  <div class="mb-1.5 flex items-center gap-3"><span class="font-bold">KEPUTUSAN PERMOHONAN:</span><label class="inline-flex items-center gap-1 font-bold cursor-pointer text-emerald-800"><input type="radio" name="xpdf_radio_keputusan" value="DITERIMA" class="accent-emerald-600 cursor-pointer"><span>DITERIMA</span></label><label class="inline-flex items-center gap-1 font-bold cursor-pointer text-rose-800"><input type="radio" name="xpdf_radio_keputusan" value="DITOLAK" class="accent-rose-600 cursor-pointer"><span>DITOLAK</span></label><span class="text-[7px] text-slate-500 italic ml-2">*Diisi oleh Pejabat</span></div>
+  <div class="mb-2"><span class="font-bold block mb-0.5">ULASAN JAWATANKUASA:</span>
+    <textarea id="xpdf_o_ulasan" class="form-input-clean kotak-sangat-besar border border-black p-1.5 w-full bg-white/70" rows="8" placeholder="SILA MASUKKAN ULASAN JAWATANKUASA..."></textarea></div>
+  <div class="border-t border-black my-2"></div>
+  <div class="grid grid-cols-3 gap-3 pt-1">
+    <div class="border border-black p-1.5 bg-slate-50 flex flex-col justify-between"><div><div class="font-black text-[8px] border-b border-black pb-0.5 mb-1 text-center bg-slate-200 uppercase">DISEDIAKAN OLEH :</div><div class="relative border border-dashed border-slate-400 bg-white h-14 flex items-center justify-center mb-1 overflow-hidden text-center p-1"><input type="text" id="xpdf_o_dis_sign" class="form-input-clean text-center font-bold text-[8px] italic" placeholder="(TANDATANGAN PEGAWAI)"></div><div class="space-y-0.5 text-[7.5px]"><div class="flex items-center gap-1 border-b border-slate-200 pb-0.5"><span class="font-bold whitespace-nowrap w-12">NAMA:</span><input type="text" id="xpdf_o_dis_nama" class="form-input-clean font-bold bg-transparent"></div><div class="flex items-center gap-1 border-b border-slate-200 pb-0.5"><span class="font-bold whitespace-nowrap w-12">JAWATAN:</span><input type="text" id="xpdf_o_dis_jawatan" class="form-input-clean bg-transparent"></div><div class="flex items-center gap-1"><span class="font-bold whitespace-nowrap w-12">TARIKH:</span><input type="text" id="xpdf_o_dis_tarikh" class="form-input-clean bg-transparent"></div></div></div></div>
+    <div class="border border-black p-1.5 bg-slate-50 flex flex-col justify-between"><div><div class="font-black text-[8px] border-b border-black pb-0.5 mb-1 text-center bg-slate-200 uppercase">DISAHKAN OLEH :</div><div class="relative border border-dashed border-slate-400 bg-white h-14 flex items-center justify-center mb-1 overflow-hidden text-center p-1"><input type="text" id="xpdf_o_sah_sign" class="form-input-clean text-center font-bold text-[8px] italic" placeholder="(TANDATANGAN PENYELIA)"></div><div class="space-y-0.5 text-[7.5px]"><div class="flex items-center gap-1 border-b border-slate-200 pb-0.5"><span class="font-bold whitespace-nowrap w-12">NAMA:</span><input type="text" id="xpdf_o_sah_nama" class="form-input-clean font-bold bg-transparent"></div><div class="flex items-center gap-1 border-b border-slate-200 pb-0.5"><span class="font-bold whitespace-nowrap w-12">JAWATAN:</span><input type="text" id="xpdf_o_sah_jawatan" class="form-input-clean bg-transparent"></div><div class="flex items-center gap-1"><span class="font-bold whitespace-nowrap w-12">TARIKH:</span><input type="text" id="xpdf_o_sah_tarikh" class="form-input-clean bg-transparent"></div></div></div></div>
+    <div class="border border-black p-1.5 bg-slate-50 flex flex-col justify-between"><div><div class="font-black text-[8px] border-b border-black pb-0.5 mb-1 text-center bg-slate-200 uppercase">DILULUSKAN OLEH :</div><div class="relative border border-dashed border-slate-400 bg-white h-14 flex items-center justify-center mb-1 overflow-hidden text-center p-1"><input type="text" id="xpdf_o_lul_sign" class="form-input-clean text-center font-bold text-[8px] italic" placeholder="(TANDATANGAN PENGETUA)"></div><div class="space-y-0.5 text-[7.5px]"><div class="flex items-center gap-1 border-b border-slate-200 pb-0.5"><span class="font-bold whitespace-nowrap w-12">NAMA:</span><input type="text" id="xpdf_o_lul_nama" class="form-input-clean font-bold bg-transparent"></div><div class="flex items-center gap-1 border-b border-slate-200 pb-0.5"><span class="font-bold whitespace-nowrap w-12">JAWATAN:</span><input type="text" id="xpdf_o_lul_jawatan" class="form-input-clean bg-transparent"></div><div class="flex items-center gap-1"><span class="font-bold whitespace-nowrap w-12">TARIKH:</span><input type="text" id="xpdf_o_lul_tarikh" class="form-input-clean bg-transparent"></div></div></div></div>
+  </div>
+  <div class="mt-2 pt-1 border-t border-slate-300 flex flex-wrap items-center justify-between gap-3 px-2">
+    <div class="text-[7px] text-slate-600 font-bold">*KELULUSAN SAH DENGAN TANDATANGAN DAN COP RASMI ASRAMA PERMATA CAMAR.</div>
+    <div class="flex items-center justify-end gap-3 ml-auto">
+      <div class="flex items-center gap-1.5 bg-slate-100 border border-black px-2 py-1">
+        <span class="font-black text-[7.5px] uppercase whitespace-nowrap">TARIKH KEMASUKAN PENGHUNI :</span>
+        <input type="text" id="xpdf_o_tarikh_masuk" class="form-input-clean font-bold w-24 border-b border-black text-center text-[7.5px] bg-transparent" placeholder="DD/MM/YYYY">
+      </div>
+      <div class="border border-dashed border-black h-11 w-36 flex items-center justify-center overflow-hidden bg-slate-100 text-center"><input type="text" id="xpdf_o_cop" class="form-input-clean text-center font-bold text-[7px]" placeholder="COP RASMI PEJABAT"></div>
+    </div>
+  </div>
+</div></div></div><div class="no-halaman text-right text-[8.5px] font-bold text-black border-t border-black pt-0.5 mt-1">1</div></div></div>
+</div>
+
+<div id="modalPdf" class="no-print fixed inset-0 z-[65] bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4">
+  <div class="card max-w-sm w-full p-6">
+    <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl bg-emerald-100 flex items-center justify-center text-xl">📦</div><div><h3 class="text-sm font-black uppercase tracking-wider font-heading text-slate-900">Menjana PDF</h3><p id="pdfTeks" class="text-[11px] text-slate-500">-</p></div></div>
+    <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden mt-4"><div id="pdfBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all" style="width:0%"></div></div>
+    <div class="flex justify-between text-[11px] font-mono font-bold text-slate-500 mt-1.5"><span id="pdfNama" class="truncate pr-2">-</span><span id="pdfPeratus">0%</span></div>
+    <p class="text-[10.5px] text-slate-400 mt-2">Jangan tutup tab ini. Setiap borang dijadikan satu fail PDF (2 muka surat) dalam satu fail ZIP.</p>
+    <button id="btnPdfBatal" class="btn btn-soft w-full mt-4">Batal</button>
+  </div>
+</div>
+
+<div id="kawasanCetakSenarai"></div>
+
+<script type="module">
+/* ===================== KONFIGURASI FIREBASE (isi dengan projek BAHARU) ===================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCF1lY3_0j0aGMwFnjWNMG3KiNB6mGzKtw",
+  authDomain: "permata-camar.firebaseapp.com",
+  projectId: "permata-camar",
+  databaseURL: "https://permata-camar-default-rtdb.asia-southeast1.firebasedatabase.app",
+  storageBucket: "permata-camar.firebasestorage.app",
+  messagingSenderId: "245945487775",
+  appId: "1:245945487775:web:18a62c0fc888b2e458adaa",
+};
+const FB_BASE = "https://www.gstatic.com/firebasejs/10.8.0/";
+const NOD_INDUK = "permata_camar";   // folder khas sistem ini, supaya data lain dalam projek tidak disentuh
+const NODE_REKOD = NOD_INDUK + "/senarai_pendaftaran";
+
+/* ===================== PETA MEDAN BORANG <-> DATABASE ===================== */
+const SPEC_FIELDS = [{"id": "p_nama", "path": "pelajar.nama", "up": true}, {"id": "p_ic", "path": "pelajar.ic", "up": false}, {"id": "p_tarikh_lahir", "path": "pelajar.tarikhLahir", "up": false}, {"id": "p_tempat_lahir", "path": "pelajar.tempatLahir", "up": true}, {"id": "p_umur", "path": "pelajar.umur", "up": false}, {"id": "p_jantina", "path": "pelajar.jantina", "up": true}, {"id": "p_bangsa", "path": "pelajar.bangsa", "up": true}, {"id": "p_warganegara", "path": "pelajar.warganegara", "up": true}, {"id": "p_agama", "path": "pelajar.agama", "up": true}, {"id": "p_bil_adik", "path": "pelajar.bilAdik", "up": false}, {"id": "p_anak_ke", "path": "pelajar.anakKe", "up": false}, {"id": "p_status", "path": "pelajar.status", "up": true}, {"id": "p_sekolah", "path": "pelajar.sekolah", "up": true}, {"id": "b_nama", "path": "bapa.nama", "up": true}, {"id": "b_ic", "path": "bapa.ic", "up": false}, {"id": "b_umur", "path": "bapa.umur", "up": false}, {"id": "b_tel", "path": "bapa.tel", "up": false}, {"id": "b_kerja", "path": "bapa.kerja", "up": true}, {"id": "b_status", "path": "bapa.status", "up": true}, {"id": "b_tarikh_meninggal", "path": "bapa.tarikhMeninggal", "up": false}, {"id": "b_kahwin", "path": "bapa.kahwin", "up": true}, {"id": "b_pendidikan", "path": "bapa.pendidikan", "up": true}, {"id": "b_tempat_lahir", "path": "bapa.tempatLahir", "up": true}, {"id": "b_bangsa", "path": "bapa.bangsa", "up": true}, {"id": "b_warganegara", "path": "bapa.warganegara", "up": true}, {"id": "b_agama", "path": "bapa.agama", "up": true}, {"id": "b_gaji", "path": "bapa.gaji", "up": false}, {"id": "b_alamat", "path": "bapa.alamat", "up": true}, {"id": "i_nama", "path": "ibu.nama", "up": true}, {"id": "i_ic", "path": "ibu.ic", "up": false}, {"id": "i_umur", "path": "ibu.umur", "up": false}, {"id": "i_tel", "path": "ibu.tel", "up": false}, {"id": "i_kerja", "path": "ibu.kerja", "up": true}, {"id": "i_status", "path": "ibu.status", "up": true}, {"id": "i_tarikh_meninggal", "path": "ibu.tarikhMeninggal", "up": false}, {"id": "i_kahwin", "path": "ibu.kahwin", "up": true}, {"id": "i_pendidikan", "path": "ibu.pendidikan", "up": true}, {"id": "i_tempat_lahir", "path": "ibu.tempatLahir", "up": true}, {"id": "i_bangsa", "path": "ibu.bangsa", "up": true}, {"id": "i_warganegara", "path": "ibu.warganegara", "up": true}, {"id": "i_agama", "path": "ibu.agama", "up": true}, {"id": "i_gaji", "path": "ibu.gaji", "up": false}, {"id": "i_alamat", "path": "ibu.alamat", "up": true}, {"id": "t_nama", "path": "tiriPenjaga.nama", "up": true}, {"id": "t_ic", "path": "tiriPenjaga.ic", "up": false}, {"id": "t_umur", "path": "tiriPenjaga.umur", "up": false}, {"id": "t_hubungan", "path": "tiriPenjaga.hubungan", "up": true}, {"id": "t_bangsa", "path": "tiriPenjaga.bangsa", "up": true}, {"id": "t_tel", "path": "tiriPenjaga.tel", "up": false}, {"id": "t_kerja", "path": "tiriPenjaga.kerja", "up": true}, {"id": "t_pendidikan", "path": "tiriPenjaga.pendidikan", "up": true}, {"id": "t_tempat_lahir", "path": "tiriPenjaga.tempatLahir", "up": true}, {"id": "t_warganegara", "path": "tiriPenjaga.warganegara", "up": true}, {"id": "t_agama", "path": "tiriPenjaga.agama", "up": true}, {"id": "t_gaji", "path": "tiriPenjaga.gaji", "up": false}, {"id": "t_alamat", "path": "tiriPenjaga.alamat", "up": true}, {"id": "k_tidak_tinggal", "path": "keterangan.tidakTinggalBersama", "up": false}, {"id": "k_sebab_kemasukan", "path": "keterangan.sebabKemasukan", "up": false}, {"id": "k_catatan", "path": "keterangan.catatanTambahan", "up": false}, {"id": "k_tarikh", "path": "keterangan.tarikhKemaskini", "up": false}, {"id": "k_penjelasan", "path": "keterangan.kategoriPenjelasan", "up": false}, {"id": "ps_tt", "path": "pengesahan.tandatanganPenjaga", "up": false}, {"id": "ps_tarikh", "path": "pengesahan.tarikhPenjaga", "up": false}, {"id": "ps_nama", "path": "pengesahan.namaPenjagaBawah", "up": false}, {"id": "ps_ic", "path": "pengesahan.icPenjagaBawah", "up": false}, {"id": "k_kategori", "path": "keterangan.kategori", "up": true, "ro": true}, {"id": "y_ulasan", "path": "ulasanPenyiasat.ulasan", "up": false, "office": true}, {"id": "o_ulasan", "path": "ulasanDanKelulusan.ulasan", "up": false, "office": true}, {"id": "o_tarikh_masuk", "path": "ulasanDanKelulusan.tarikhMasukPenghuni", "up": false, "office": true}, {"id": "o_cop", "path": "ulasanDanKelulusan.copPejabatTeks", "up": false, "office": true}, {"id": "o_dis_sign", "path": "ulasanDanKelulusan.disediakan.signTeks", "up": false, "office": true}, {"id": "o_dis_nama", "path": "ulasanDanKelulusan.disediakan.nama", "up": true, "office": true}, {"id": "o_dis_jawatan", "path": "ulasanDanKelulusan.disediakan.jawatan", "up": false, "office": true}, {"id": "o_dis_tarikh", "path": "ulasanDanKelulusan.disediakan.tarikh", "up": false, "office": true}, {"id": "o_sah_sign", "path": "ulasanDanKelulusan.disahkan.signTeks", "up": false, "office": true}, {"id": "o_sah_nama", "path": "ulasanDanKelulusan.disahkan.nama", "up": true, "office": true}, {"id": "o_sah_jawatan", "path": "ulasanDanKelulusan.disahkan.jawatan", "up": false, "office": true}, {"id": "o_sah_tarikh", "path": "ulasanDanKelulusan.disahkan.tarikh", "up": false, "office": true}, {"id": "o_lul_sign", "path": "ulasanDanKelulusan.diluluskan.signTeks", "up": false, "office": true}, {"id": "o_lul_nama", "path": "ulasanDanKelulusan.diluluskan.nama", "up": true, "office": true}, {"id": "o_lul_jawatan", "path": "ulasanDanKelulusan.diluluskan.jawatan", "up": false, "office": true}, {"id": "o_lul_tarikh", "path": "ulasanDanKelulusan.diluluskan.tarikh", "up": false, "office": true}];
+const SPEC_VIEW = [{"key": "1", "title": "1. MAKLUMAT ASAS PELAJAR", "tone": "sky", "cells": [{"label": "1. NAMA PENUH PELAJAR", "path": "pelajar.nama", "wide": true}, {"label": "2. NO. KAD PENGENALAN", "path": "pelajar.ic", "fmt": "mono"}, {"label": "3. TARIKH LAHIR", "path": "pelajar.tarikhLahir"}, {"label": "4. TEMPAT LAHIR", "path": "pelajar.tempatLahir"}, {"label": "5. UMUR", "path": "pelajar.umur"}, {"label": "6. JANTINA", "path": "pelajar.jantina"}, {"label": "7. BANGSA", "path": "pelajar.bangsa"}, {"label": "8. KEWARGANEGARAAN", "path": "pelajar.warganegara"}, {"label": "9. AGAMA", "path": "pelajar.agama"}, {"label": "10. BIL. ADIK-BERADIK", "path": "pelajar.bilAdik"}, {"label": "11. ANAK KE BERAPA", "path": "pelajar.anakKe"}, {"label": "12. STATUS PELAJAR", "path": "kategoriPelajar"}, {"label": "13. SEKOLAH TERAKHIR", "path": "pelajar.sekolah", "wide": true}]}, {"key": "2A", "title": "2A. MAKLUMAT BAPA KANDUNG", "tone": "amber", "cells": [{"label": "14. NAMA PENUH BAPA", "path": "bapa.nama", "wide": true}, {"label": "15. NO. KAD PENGENALAN", "path": "bapa.ic", "fmt": "mono"}, {"label": "16. UMUR", "path": "bapa.umur"}, {"label": "17. NO. TELEFON", "path": "bapa.tel", "fmt": "mono"}, {"label": "18. PEKERJAAN", "path": "bapa.kerja"}, {"label": "19. STATUS BAPA", "path": "bapa.status"}, {"label": "TARIKH MENINGGAL", "path": "bapa.tarikhMeninggal"}, {"label": "20. STATUS KAHWIN", "path": "bapa.kahwin"}, {"label": "21. TAHAP PENDIDIKAN", "path": "bapa.pendidikan"}, {"label": "22. TEMPAT LAHIR", "path": "bapa.tempatLahir"}, {"label": "23. BANGSA", "path": "bapa.bangsa"}, {"label": "24. KEWARGANEGARAAN", "path": "bapa.warganegara"}, {"label": "25. AGAMA", "path": "bapa.agama"}, {"label": "26. PENDAPATAN BULANAN", "path": "bapa.gaji", "fmt": "gaji"}, {"label": "27. ALAMAT TEMPAT TINGGAL", "path": "bapa.alamat", "wide": true}]}, {"key": "2B", "title": "2B. MAKLUMAT IBU KANDUNG", "tone": "rose", "cells": [{"label": "28. NAMA PENUH IBU", "path": "ibu.nama", "wide": true}, {"label": "29. NO. KAD PENGENALAN", "path": "ibu.ic", "fmt": "mono"}, {"label": "30. UMUR", "path": "ibu.umur"}, {"label": "31. NO. TELEFON", "path": "ibu.tel", "fmt": "mono"}, {"label": "32. PEKERJAAN", "path": "ibu.kerja"}, {"label": "33. STATUS IBU", "path": "ibu.status"}, {"label": "TARIKH MENINGGAL", "path": "ibu.tarikhMeninggal"}, {"label": "34. STATUS KAHWIN", "path": "ibu.kahwin"}, {"label": "35. TAHAP PENDIDIKAN", "path": "ibu.pendidikan"}, {"label": "36. TEMPAT LAHIR", "path": "ibu.tempatLahir"}, {"label": "37. BANGSA", "path": "ibu.bangsa"}, {"label": "38. KEWARGANEGARAAN", "path": "ibu.warganegara"}, {"label": "39. AGAMA", "path": "ibu.agama"}, {"label": "40. PENDAPATAN BULANAN", "path": "ibu.gaji", "fmt": "gaji"}, {"label": "41. ALAMAT TEMPAT TINGGAL", "path": "ibu.alamat", "wide": true}]}, {"key": "3", "title": "3. MAKLUMAT IBU/BAPA TIRI/PENJAGA", "tone": "teal", "cells": [{"label": "42. NAMA PENUH", "path": "tiriPenjaga.nama", "wide": true}, {"label": "43. NO. KAD PENGENALAN", "path": "tiriPenjaga.ic", "fmt": "mono"}, {"label": "44. UMUR", "path": "tiriPenjaga.umur"}, {"label": "45. HUBUNGAN", "path": "tiriPenjaga.hubungan"}, {"label": "46. BANGSA", "path": "tiriPenjaga.bangsa"}, {"label": "47. NO. TELEFON", "path": "tiriPenjaga.tel", "fmt": "mono"}, {"label": "48. PEKERJAAN", "path": "tiriPenjaga.kerja"}, {"label": "49. TAHAP PENDIDIKAN", "path": "tiriPenjaga.pendidikan"}, {"label": "50. TEMPAT LAHIR", "path": "tiriPenjaga.tempatLahir"}, {"label": "51. KEWARGANEGARAAN", "path": "tiriPenjaga.warganegara"}, {"label": "52. AGAMA", "path": "tiriPenjaga.agama"}, {"label": "53. PENDAPATAN BULANAN", "path": "tiriPenjaga.gaji", "fmt": "gaji"}, {"label": "54. ALAMAT TEMPAT TINGGAL", "path": "tiriPenjaga.alamat", "wide": true}]}, {"key": "4", "title": "4. KETERANGAN", "tone": "indigo", "cells": [{"label": "55. BERIKAN KETERANGAN RINGKAS JIKA TIDAK TINGGAL BERSAMA IBU BAPA", "path": "keterangan.tidakTinggalBersama", "fmt": "long"}, {"label": "56. SEBAB-SEBAB KEMASUKAN KE PERMATA CAMAR", "path": "keterangan.sebabKemasukan", "fmt": "long"}, {"label": "57. CATATAN/SEJARAH TAMBAHAN", "path": "keterangan.catatanTambahan", "fmt": "long"}, {"label": "58. TARIKH KEMASKINI", "path": "keterangan.tarikhKemaskini"}, {"label": "59. KATEGORI", "path": "kategoriPelajar"}, {"label": "PENJELASAN KATEGORI", "path": "keterangan.kategoriPenjelasan", "wide": true}]}, {"key": "5", "title": "5. PENGESAHAN IBU / BAPA / PENJAGA", "tone": "slate", "cells": [{"label": "TANDATANGAN / NAMA PENJAGA", "path": "pengesahan.tandatanganPenjaga", "wide": true}, {"label": "TARIKH", "path": "pengesahan.tarikhPenjaga"}, {"label": "NO. K.P PENJAGA", "path": "pengesahan.icPenjagaBawah", "fmt": "mono"}, {"label": "NAMA PENUH PENJAGA", "path": "pengesahan.namaPenjagaBawah", "wide": true}]}];
+const KATEGORI_LIST = ["MISKIN", "YATIM", "YATIM PIATU", "MUALLAF", "LAIN-LAIN"];
+
+/* ===================== HELPER UMUM ===================== */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function getPath(o, p) { return p.split(".").reduce((a, k) => (a == null ? undefined : a[k]), o); }
+function setPath(o, p, v) {
+  const ks = p.split("."); let c = o;
+  ks.forEach((k, i) => { if (i === ks.length - 1) c[k] = v; else { if (!c[k] || typeof c[k] !== "object") c[k] = {}; c = c[k]; } });
+}
+function gabung(asal, baru) {            // gabung dalam (deep merge): medan tidak dikenali dikekalkan
+  const o = { ...(asal || {}) };
+  for (const k in baru) {
+    const v = baru[k];
+    o[k] = (v && typeof v === "object" && !Array.isArray(v)) ? gabung(o[k] && typeof o[k] === "object" ? o[k] : {}, v) : v;
+  }
+  return o;
+}
+function bacaBorang(idp, { office = false } = {}) {
+  const out = {};
+  SPEC_FIELDS.forEach((f) => {
+    if (f.ro || (f.office && !office)) return;
+    const el = $(idp + f.id); if (!el) return;
+    let v = (el.value || "").trim(); if (f.up) v = v.toUpperCase();
+    setPath(out, f.path, v);
+  });
+  return out;
+}
+function isiBorang(idp, item) {
+  SPEC_FIELDS.forEach((f) => {
+    const el = $(idp + f.id); if (!el) return;
+    const v = getPath(item || {}, f.path);
+    el.value = v == null ? "" : v;
+  });
+}
+/* Masa rasmi = Malaysia (Asia/Kuala_Lumpur), diselaraskan dengan jam PELAYAN Firebase (.info/serverTimeOffset)
+   supaya tarikh/bulan/tahun betul walaupun jam telefon/komputer pengguna salah. */
+let _ofsetPelayan = 0;
+function tetapOfsetPelayan(ms) { _ofsetPelayan = Number(ms) || 0; window.dispatchEvent(new Event("masa-disegerak")); }
+const _fmtMY = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kuala_Lumpur", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+function masaMY() {
+  const p = {}; _fmtMY.formatToParts(new Date(Date.now() + _ofsetPelayan)).forEach((x) => (p[x.type] = x.value));
+  return { y: +p.year, m: +p.month, d: +p.day, jam: +p.hour, min: +p.minute };
+}
+function hariIni() { const t = masaMY(); return `${String(t.d).padStart(2, "0")}/${String(t.m).padStart(2, "0")}/${t.y}`; }
+function sambungMasaPelayan(dbm, db) { try { dbm.onValue(dbm.ref(db, ".info/serverTimeOffset"), (s) => tetapOfsetPelayan(s.val()), () => {}); } catch (e) {} }
+function parseTarikh(s) {                 // "DD/MM/YYYY" | "YYYY" -> {y,m,d}
+  const t = String(s || "").trim(); if (!t) return null;
+  let m = t.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.]((?:19|20)\d{2})/);
+  if (m) return { d: +m[1], m: +m[2], y: +m[3] };
+  m = t.match(/\b((?:19|20)\d{2})\b/);
+  return m ? { y: +m[1], m: null, d: null } : null;
+}
+function tarikhISO(s) {
+  const p = parseTarikh(s);
+  return p && p.d ? `${p.y}-${String(p.m).padStart(2, "0")}-${String(p.d).padStart(2, "0")}` : "";
+}
+
+/* ===================== KLASIFIKASI REKOD ===================== */
+// BARU = pemohon pengambilan baharu | LAMA = penghuni sedia ada | BELUM = rekod lama yang belum ditanda
+function jenisRekod(item) { const j = String(item.jenisPemohon || "").toUpperCase(); return j === "LAMA" || j === "BARU" ? j : "BELUM"; }
+function keputusanRekod(item) {
+  const k = String(item.ulasanDanKelulusan?.keputusan || item.pejabat?.keputusan || "").toUpperCase();
+  return k === "DITERIMA" || k === "DITOLAK" ? k : "DIPROSES";
+}
+function kategoriRekod(item) {
+  const k = String(item.kategoriAsas || item.kategoriPelajar || item.pelajar?.status || "").toUpperCase();
+  if (k.includes("YATIM PIATU")) return "YATIM PIATU";
+  if (k.includes("YATIM")) return "YATIM";
+  if (k.includes("MISKIN")) return "MISKIN";
+  if (k.includes("MUALLAF")) return "MUALLAF";
+  return "LAIN-LAIN";
+}
+// Tempoh rujukan: penghuni lama -> tarikh masuk sebenar ke asrama (jika ada); lain-lain -> tarikh borang diisi
+function periodRekod(item) {
+  if (jenisRekod(item) === "LAMA") {
+    const p = parseTarikh(item.ulasanDanKelulusan?.tarikhMasukPenghuni) || (item.tahunMasukAsrama ? parseTarikh(String(item.tahunMasukAsrama)) : null);
+    if (p) return { y: p.y, m: p.m };
+  }
+  let y = parseInt(item.tahun, 10), m = parseInt(item.bulan, 10);
+  if ((!y || !m) && item.tarikhDaftar) { const p = parseTarikh(item.tarikhDaftar); if (p) { y = y || p.y; m = m || p.m; } }
+  if ((!y || !m) && item.timestamp) { const d = new Date(item.timestamp); y = y || d.getFullYear(); m = m || d.getMonth() + 1; }
+  return { y: y || masaMY().y, m: m || null };
+}
+/* UMUR (ikut TAHUN): umur = tahun semasa (MYT) - tahun lahir. Naik sendiri setiap 1 Januari, tiada kemaskini manual.
+   Tahun lahir diambil daripada: 1) No. KP  2) Tarikh Lahir  3) umur yang ditaip + tahun berlalu sejak borang diisi. */
+function umurNum(item) {
+  const p = item.pelajar || {}, tahun = masaMY().y;
+  let lahir = null;
+  const d = String(p.ic || "").replace(/\D/g, "");
+  if (d.length >= 6) {
+    const yy = +d.slice(0, 2), mm = +d.slice(2, 4), dd = +d.slice(4, 6);
+    if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) lahir = yy <= tahun % 100 ? 2000 + yy : 1900 + yy;
+  }
+  if (!lahir) { const t = parseTarikh(p.tarikhLahir); if (t && t.y <= tahun) lahir = t.y; }
+  if (lahir) { const a = tahun - lahir; return a >= 0 && a < 120 ? a : null; }
+  const taip = parseInt(String(p.umur || "").replace(/\D/g, ""), 10);
+  if (taip > 0) { const asas = parseInt(item.tahun, 10) || parseTarikh(item.tarikhDaftar)?.y || (item.timestamp ? new Date(item.timestamp).getFullYear() : tahun); return taip + Math.max(0, tahun - asas); }
+  return null;
+}
+function umurRekod(item) { const a = umurNum(item); return a == null ? "-" : `${a} TAHUN`; }
+// Peringkat umur untuk cetak/Excel (7 tahun termasuk dalam "Rendah" dan "7 tahun ke bawah")
+const PERINGKAT_UMUR = [
+  { k: "BAWAH7", label: "7 tahun ke bawah", huraian: "0–7 tahun", min: 0, max: 7 },
+  { k: "RENDAH", label: "Rendah", huraian: "7–12 tahun", min: 7, max: 12 },
+  { k: "MENENGAH", label: "Menengah", huraian: "13–17 tahun", min: 13, max: 17 }
+];
+function dalamPeringkat(item, k) { const a = umurNum(item), p = PERINGKAT_UMUR.find((x) => x.k === k); return a != null && !!p && a >= p.min && a <= p.max; }
+function fotoRekod(item) { return item.gambarPelajarUrl || item.gambarUrl || item.pelajar?.gambarUrl || ""; }
+function tarikhKemasukanRekod(item) { return item.ulasanDanKelulusan?.tarikhMasukPenghuni || item.tarikhDaftar || "-"; }
+
+/* ===================== GAMBAR: MAMPAT SEBELUM SIMPAN (bebas saiz fail asal) ===================== */
+function mampatGambar(file, maxSisi = 700, kualiti = 0.82, mime = "image/jpeg") {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onerror = () => reject(new Error("Gagal membaca fail"));
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Fail bukan imej sah"));
+      img.onload = () => {
+        const skala = Math.min(1, maxSisi / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * skala); c.height = Math.round(img.height * skala);
+        const ctx = c.getContext("2d"); if (mime === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); }
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL(mime, kualiti));
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+/* ===================== UI: TOAST, JAM, LOGO ===================== */
+let _toastT;
+function toast(mesej, ikon = "✨") {
+  const t = $("toastNotification"), m = $("toastMessage"), i = $("toastIcon"); if (!t || !m) return;
+  m.textContent = mesej; i.textContent = ikon;
+  t.classList.remove("translate-y-20", "opacity-0"); t.classList.add("translate-y-0", "opacity-100");
+  clearTimeout(_toastT);
+  _toastT = setTimeout(() => { t.classList.remove("translate-y-0", "opacity-100"); t.classList.add("translate-y-20", "opacity-0"); }, 3800);
+}
+function mulaJam() {
+  const tick = () => {
+    const el = $("jamLiveMalaysia"); if (!el) return;
+    el.textContent = new Intl.DateTimeFormat("ms-MY", { timeZone: "Asia/Kuala_Lumpur", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date(Date.now() + _ofsetPelayan)) + " MYT";
+  };
+  tick(); setInterval(tick, 1000);
+}
+function aplikasiLogo(url) {
+  document.querySelectorAll("[data-logo-img]").forEach((img) => {
+    const svg = img.parentElement.querySelector("[data-logo-svg]");
+    if (url) {
+      img.src = url; img.classList.remove("hidden"); if (svg) svg.classList.add("hidden");
+      img.onerror = () => { img.classList.add("hidden"); if (svg) svg.classList.remove("hidden"); };
+    } else { img.classList.add("hidden"); if (svg) svg.classList.remove("hidden"); }
+  });
+}
+function mesejRalatAuth(e) {
+  const k = (e && e.code) || "";
+  if (k.includes("invalid-credential") || k.includes("wrong-password") || k.includes("user-not-found") || k.includes("invalid-login")) return "Emel atau kata laluan tidak betul.";
+  if (k.includes("too-many-requests")) return "Terlalu banyak percubaan. Cuba lagi sebentar lagi.";
+  if (k.includes("network")) return "Masalah rangkaian. Semak sambungan internet.";
+  if (k.includes("invalid-email")) return "Format emel tidak sah.";
+  return "Log masuk gagal. Cuba lagi.";
+}
+
+/* Medan log masuk sentiasa kosong: jika pelayar/pengurus kata laluan mengisinya sendiri sebelum pengguna menyentuhnya, kosongkan semula. */
+function tanpaIsianAutomatik(ids) {
+  const sentuh = new Set();
+  ids.forEach((id) => $(id) && $(id).addEventListener("focus", () => sentuh.add(id)));
+  [0, 200, 600, 1500, 3000].forEach((ms) => setTimeout(() => ids.forEach((id) => { const e = $(id); if (e && !sentuh.has(id) && e.value) e.value = ""; }), ms));
+}
+
+/* ===================== BUNYI LOG MASUK (dijana dalam pelayar, tiada fail audio) ===================== */
+let _ac = null;
+function sediaBunyi() {   // panggil di dalam klik/submit supaya pelayar benarkan bunyi
+  try { _ac = _ac || new (window.AudioContext || window.webkitAudioContext)(); if (_ac.state === "suspended") _ac.resume(); } catch (e) {}
+}
+function nada(frek, mula, tempoh, jenis, kuat) {
+  if (!_ac) return;
+  const o = _ac.createOscillator(), g = _ac.createGain();
+  o.type = jenis; o.frequency.setValueAtTime(frek, mula);
+  g.gain.setValueAtTime(0.0001, mula); g.gain.exponentialRampToValueAtTime(kuat, mula + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, mula + tempoh);
+  o.connect(g); g.connect(_ac.destination); o.start(mula); o.stop(mula + tempoh + 0.05);
+}
+function bunyiBerjaya() {   // "ting-ng" loceng tinggi
+  sediaBunyi(); if (!_ac) return; const t = _ac.currentTime + 0.01;
+  nada(988, t, 0.9, "sine", 0.28); nada(1480, t + 0.11, 1.3, "sine", 0.24); nada(1976, t + 0.11, 0.7, "sine", 0.08);
+}
+function bunyiSalah() {     // "bzzt-bzzt" ralat rendah
+  sediaBunyi(); if (!_ac) return; const t = _ac.currentTime + 0.01;
+  nada(190, t, 0.2, "sawtooth", 0.16); nada(150, t + 0.25, 0.32, "sawtooth", 0.16);
+}
+function goyangKotak(el) { if (!el) return; el.classList.remove("goyang"); void el.offsetWidth; el.classList.add("goyang"); }
+
+
+/* ===================== PENYUSUN MUKA SURAT BORANG (A4) =====================
+   Bahagian borang (.blok) diagihkan ke lembaran A4. Jika satu bahagian tidak muat, SELURUH bahagian itu dipindahkan ke muka surat baharu.
+   Lembaran baharu ditambah sendiri bila borang menjadi panjang. Dipakai oleh paparan, cetakan dan PDF. */
+const ISI_MAKS_PX = 1050;   // tinggi kandungan maksimum satu muka surat (px @96dpi) selepas tolak jidar & nombor halaman
+function autoTinggi(t) { t.style.height = "auto"; t.style.height = Math.max(t.scrollHeight + 1, 0) + "px"; }
+function lembaranBaru() {
+  const s = document.createElement("div"); s.className = "a4-page flex flex-col justify-between";
+  s.innerHTML = '<div class="isi"></div><div class="no-halaman text-right text-[8.5px] font-bold text-black border-t border-black pt-0.5 mt-1">1</div>'; return s;
+}
+function susunMukaSurat(idRoot, paksa = false) {
+  const root = $(idRoot); if (!root || !root.getClientRects().length) return 0;      // tidak kelihatan (cth. modal tertutup): langkau
+  const aktif = document.activeElement, pos = aktif && aktif.selectionStart != null && root.contains(aktif) ? [aktif.selectionStart, aktif.selectionEnd] : null;
+  const bloks = [...root.querySelectorAll(".blok")], lama = [...root.querySelectorAll(":scope > .a4-page")];
+  // 1) satukan semua blok dalam satu lembaran untuk mengukur tinggi sebenar
+  const tunggal = lama[0] || lembaranBaru(); if (!lama[0]) root.appendChild(tunggal);
+  lama.slice(1).forEach((s) => s.remove()); const isi = tunggal.querySelector(".isi"); isi.replaceChildren(...bloks);
+  root.querySelectorAll("textarea").forEach(autoTinggi);
+  const tinggi = bloks.map((b) => b.getBoundingClientRect().height);
+  // 2) agihan tamak: blok yang tidak muat dipindahkan ke muka surat baharu
+  const kumpulan = []; let semasa = [], jum = 0;
+  bloks.forEach((b, i) => { if (semasa.length && jum + tinggi[i] > ISI_MAKS_PX) { kumpulan.push(semasa); semasa = []; jum = 0; } semasa.push(b); jum += tinggi[i]; });
+  if (semasa.length) kumpulan.push(semasa);
+  const kunci = kumpulan.map((k) => k.map((b) => b.dataset.blok).join("+")).join("|");
+  // 3) bina semula lembaran
+  const lembaran = kumpulan.map((k, n) => { const s = n === 0 ? tunggal : lembaranBaru(); s.querySelector(".isi").replaceChildren(...k); return s; });
+  lembaran.slice(1).forEach((s) => root.appendChild(s));
+  lembaran.forEach((s, n) => (s.querySelector(".no-halaman").textContent = String(n + 1)));
+  root.dataset.susunan = kunci; root.dataset.halaman = String(lembaran.length);
+  if (aktif && document.contains(aktif) && aktif !== document.body) { try { aktif.focus({ preventScroll: true }); if (pos) aktif.setSelectionRange(pos[0], pos[1]); } catch (e) {} }
+  return lembaran.length;
+}
+function pasangPaginasi(idRoot) {
+  let t = null; const jalan = () => { clearTimeout(t); t = setTimeout(() => susunMukaSurat(idRoot), 120); };
+  const root = $(idRoot); if (!root) return;
+  root.addEventListener("input", jalan); root.addEventListener("change", jalan);
+  window.addEventListener("beforeprint", () => susunMukaSurat(idRoot)); window.addEventListener("load", jalan);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(jalan);
+  susunMukaSurat(idRoot);
+}
+
+
+/* Rekod yang tiada tanda jenis (diisi sebelum pengasingan) dikira PERMOHONAN BAHARU. Tiada lagi "Belum Ditanda". */
+jenisRekod = (item) => (String(item.jenisPemohon || "").toUpperCase() === "LAMA" ? "LAMA" : "BARU");
+
+/* ========================= KEADAAN ========================= */
+const SESI_EDITOR_MS = 30 * 60 * 1000;
+let db, fb = {}, auth, am = {};
+let semua = [];
+let tabSemasa = "BARU";
+let editor = false, editorTimer = null;
+const dipilih = new Set();
+let ditapis = [];
+let sasaranLama = 23;
+let berhenti = [];
+let rekodSemasa = null, modeBaru = false, fotoEdit = "";
+let aksiSah = null;
+let graf = null;
+const JENIS_TAJUK = { BARU: "Permohonan Baharu", LAMA: "Penghuni Lama", SEMUA: "Semua Rekod" };
+const PENERANG = {
+  BARU: "Semua permohonan baharu (lama dan terkini). Status asal: DIPROSES sehingga diluluskan atau ditolak.",
+  LAMA: "Penghuni sedia ada sebelum sistem ini. Tahun merujuk tarikh masuk sebenar ke asrama.",
+  SEMUA: "Gabungan semua jenis rekod."
+};
+const el = (id) => $(id);
+const show = (id, on = true) => el(id).classList.toggle("hidden", !on);
+const flex = (id, on) => { el(id).classList.toggle("hidden", !on); el(id).classList.toggle("flex", on); };
+
+/* ========================= PENAPIS LALAI = MASA SEBENAR (MYT) ========================= */
+const BULAN_NAMA = ["", "Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogo", "Sep", "Okt", "Nov", "Dis"];
+const LALAI_IKUT_BULAN = false;                 // true = lalai juga ke bulan semasa; false = bulan lalai "Semua Bulan" (permohonan bulan lepas tidak tersembunyi)
+const auto = { tahun: true, bulan: true };      // true = penapis mengikut jam; false = pengguna sudah memilih sendiri
+function tetapLalai() {
+  const t = masaMY(), ikutMasa = tabSemasa === "BARU";   // hanya tab Permohonan Baharu ikut tahun semasa; Penghuni Lama & Semua = semua tahun
+  if (auto.tahun) el("fTahun").value = ikutMasa ? String(t.y) : "";
+  if (auto.bulan) el("fBulan").value = ikutMasa && LALAI_IKUT_BULAN ? String(t.m) : "SEMUA";
+  const lalai = ikutMasa && auto.tahun;
+  el("catatanLalai").classList.toggle("hidden", !lalai);
+  el("teksLalai").textContent = `Dipaparkan ikut masa semasa: ${LALAI_IKUT_BULAN ? BULAN_NAMA[t.m] + " " : "Tahun "}${t.y}`;
+}
+let _kunciMasa = "";
+setInterval(() => { const t = masaMY(), k = t.y + "-" + t.m + "-" + t.d; if (k !== _kunciMasa) { _kunciMasa = k; if (semua.length || el("badanJadual")) { tetapLalai(); paparJadual(); } } }, 15000);
+
+/* ========================= TAPISAN ========================= */
+function dalamTab(i, t = tabSemasa) { return t === "SEMUA" || jenisRekod(i) === t; }
+function tapis() {
+  const cari = el("fCari").value.toLowerCase().trim(), thn = el("fTahun").value.trim() || "SEMUA", bln = el("fBulan").value, kat = el("fKat").value, kep = el("fKep").value;
+  return semua.filter((i) => {
+    if (!dalamTab(i)) return false;
+    const p = i.pelajar || {}, per = periodRekod(i);
+    if (cari && !((p.nama || "").toLowerCase().includes(cari) || (p.ic || "").toLowerCase().includes(cari) || (i.idUnik || "").toLowerCase().includes(cari))) return false;
+    if (thn !== "SEMUA" && String(per.y) !== thn) return false;
+    if (bln !== "SEMUA" && String(per.m || "") !== bln) return false;
+    if (kat !== "SEMUA" && kategoriRekod(i) !== kat) return false;
+    if (kep !== "SEMUA" && keputusanRekod(i) !== kep) return false;
+    return true;
+  });
+}
+function icKunci(i) { return String(i.pelajar?.ic || "").replace(/\D/g, ""); }
+
+/* ========================= PAPARAN ========================= */
+const LENCANA_KEP = {
+  DITERIMA: '<span class="lencana bg-emerald-50 text-emerald-700 border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Diterima</span>',
+  DITOLAK: '<span class="lencana bg-rose-50 text-rose-700 border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Ditolak</span>',
+  DIPROSES: '<span class="lencana bg-amber-50 text-amber-700 border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>Diproses</span>'
+};
+const LENCANA_JENIS = {
+  BARU: '<span class="lencana bg-emerald-50 text-emerald-700 border-emerald-300">Baharu</span>',
+  LAMA: '<span class="lencana bg-violet-50 text-violet-700 border-violet-200">Penghuni Lama</span>'
+};
+function segarkan() {
+  // kiraan tab
+  const kira = { BARU: 0, LAMA: 0, SEMUA: semua.length };
+  semua.forEach((i) => kira[jenisRekod(i)]++);
+  ["BARU", "LAMA", "SEMUA"].forEach((t) => (el("bilTab" + t).textContent = kira[t]));
+  document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("aktif", b.dataset.tab === tabSemasa));
+  el("penerangTab").textContent = PENERANG[tabSemasa];
+  el("tajukJadual").textContent = "— " + JENIS_TAJUK[tabSemasa];
+
+  // statistik ikut tab
+  const skop = semua.filter((i) => dalamTab(i));
+  const st = { p: 0, l: 0, t: 0 }, k = {};
+  KATEGORI_LIST.forEach((x) => (k[x] = 0));
+  skop.forEach((i) => { const kp = keputusanRekod(i); if (kp === "DITERIMA") st.l++; else if (kp === "DITOLAK") st.t++; else st.p++; k[kategoriRekod(i)]++; });
+  el("stJumlah").textContent = skop.length; el("stProses").textContent = st.p; el("stLulus").textContent = st.l; el("stTolak").textContent = st.t;
+  el("kYatim").textContent = k["YATIM"]; el("kYatimPiatu").textContent = k["YATIM PIATU"]; el("kMiskin").textContent = k["MISKIN"]; el("kMuallaf").textContent = k["MUALLAF"]; el("kLain").textContent = k["LAIN-LAIN"];
+
+  // progres penghuni lama
+  show("kadProgresLama", tabSemasa === "LAMA");
+  if (tabSemasa === "LAMA") {
+    const n = kira.LAMA, pct = sasaranLama ? Math.min(100, Math.round((n / sasaranLama) * 100)) : 0;
+    el("teksProgres").textContent = `${n} / ${sasaranLama}`; el("barProgres").style.width = pct + "%";
+    const baki = Math.max(0, sasaranLama - n);
+    el("teksBaki").textContent = baki ? `Baki ${baki} penghuni lama belum dimasukkan. (${st.l} telah diluluskan)` : `Semua penghuni lama telah dimasukkan. (${st.l} telah diluluskan)`;
+  }
+  janaPilihanTahun();
+  janaGraf(skop);
+  paparJadual();
+}
+function janaPilihanTahun() {   // 2006 hingga (tahun semasa / tahun data tertinggi) + 10, sentiasa bertambah; boleh juga taip tahun lain
+  let max = masaMY().y;
+  semua.forEach((i) => { const y = periodRekod(i).y; if (y > max) max = y; });
+  const dl = el("senaraiTahun"), akhir = max + 10;
+  if (dl.dataset.akhir === String(akhir)) return;
+  dl.dataset.akhir = akhir; let h = "";
+  for (let y = akhir; y >= 2006; y--) h += `<option value="${y}">`;
+  dl.innerHTML = h;
+}
+function pastikanBaharuTidakKosong() {   // dibuka terus ke Permohonan Baharu: jika tiada permohonan pada tahun semasa, papar semua tahun
+  if (tabSemasa !== "BARU" || !auto.tahun) return;
+  const y = el("fTahun").value.trim(), baru = semua.filter((i) => jenisRekod(i) === "BARU");
+  if (y && baru.length && !baru.some((i) => String(periodRekod(i).y) === y)) { el("fTahun").value = ""; el("teksLalai").textContent = `Tiada permohonan tahun ${y}, memaparkan semua tahun`; }
+}
+function paparJadual() {
+  pastikanBaharuTidakKosong();
+  ditapis = tapis();
+  el("labelKiraan").textContent = `${ditapis.length} daripada ${semua.filter((i) => dalamTab(i)).length} borang`;
+  const tb = el("badanJadual");
+  const cnt = {}; semua.forEach((i) => { const c = icKunci(i); if (c.length === 12) cnt[c] = (cnt[c] || 0) + 1; });
+  el("barPukal").classList.toggle("hidden", !dipilih.size); document.querySelectorAll("#barPukal .hanya-editor").forEach((b) => b.classList.toggle("hidden", !editor));
+  el("bilDipilih").textContent = dipilih.size;
+  if (!ditapis.length) {
+    tb.innerHTML = `<tr><td colspan="9" class="px-4 py-14 text-center"><div class="text-3xl mb-1">📭</div><div class="font-black text-xs uppercase text-slate-700">Tiada borang ditemui</div><div class="text-[11px] text-slate-500 mt-0.5">Tiada padanan untuk tab atau penapis semasa.</div></td></tr>`;
+    el("chkSemua").checked = false; laraskanTinggiJadual();
+    return;
+  }
+  tb.innerHTML = ditapis.map((i, n) => {
+    const p = i.pelajar || {}, id = esc(i.idUnik), kep = keputusanRekod(i), jenis = jenisRekod(i), foto = fotoRekod(i);
+    const duplikat = cnt[icKunci(i)] > 1 ? '<span class="lencana bg-rose-50 text-rose-700 border-rose-200 ml-1" title="No. KP ini wujud pada lebih daripada satu rekod">⚠ IC Sama</span>' : "";
+    const img = foto ? `<img src="${esc(foto)}" class="w-9 h-11 object-cover rounded-lg border border-slate-200" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'w-9 h-11 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center',textContent:'👤'}))">` : `<div class="w-9 h-11 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center">👤</div>`;
+    const aksiEd = editor ? `
+      ${kep !== "DITERIMA" ? `<button data-act="lulus" data-id="${id}" class="btn btn-emerald !px-2.5 !py-1.5" title="Luluskan">✓</button>` : ""}
+      ${kep !== "DITOLAK" ? `<button data-act="tolak" data-id="${id}" class="btn btn-rose !px-2.5 !py-1.5" title="Tolak">✗</button>` : ""}
+      <button data-act="padam" data-id="${id}" class="btn btn-soft !px-2.5 !py-1.5 !text-rose-600" title="Padam">🗑</button>` : "";
+    return `<tr class="hover:bg-teal-50/40 transition">
+      <td class="t"><div class="flex items-center gap-2.5"><input type="checkbox" data-pilih="${id}" class="tick" aria-label="Tanda ${esc(p.nama || id)}" ${dipilih.has(i.idUnik) ? "checked" : ""}><span class="w-6 text-center font-mono font-black text-slate-500 text-xs">${n + 1}</span></div></td>
+      <td class="t"><div class="flex items-center gap-3">${img}<div class="min-w-0"><div class="font-black text-slate-900 uppercase text-xs">${esc(p.nama || "TIADA NAMA")}${duplikat}</div><div class="text-[10px] text-slate-400 font-mono">${id}</div></div></div></td>
+      <td class="t font-mono font-bold text-slate-700">${esc(p.ic || "-")}</td>
+      <td class="t font-semibold">${esc(umurRekod(i))}</td>
+      <td class="t text-[11px] text-slate-500 whitespace-nowrap">${esc(tarikhKemasukanRekod(i))}</td>
+      <td class="t">${LENCANA_JENIS[jenis]}</td>
+      <td class="t"><span class="lencana bg-slate-50 text-slate-700 border-slate-200">${esc(kategoriRekod(i))}</span></td>
+      <td class="t">${LENCANA_KEP[kep]}</td>
+      <td class="t text-right"><div class="inline-flex items-center gap-1.5"><button data-act="buka" data-id="${id}" class="btn btn-soft !px-3 !py-1.5">📄 ${editor ? "Edit" : "Semak"}</button>${aksiEd}</div></td></tr>`;
+  }).join("");
+  el("chkSemua").checked = ditapis.length > 0 && ditapis.every((i) => dipilih.has(i.idUnik));
+  laraskanTinggiJadual();
+}
+const BARIS_LALAI = 6;   // lalai 6 baris kelihatan; selebihnya skrol ke bawah
+function laraskanTinggiJadual() {
+  requestAnimationFrame(() => {
+    const w = el("skrolJadual"), baris = [...el("badanJadual").querySelectorAll("tr")];
+    if (baris.length <= BARIS_LALAI || baris[0].children.length < 2) { w.style.maxHeight = ""; return; }
+    let h = w.querySelector("thead").offsetHeight; for (let i = 0; i < BARIS_LALAI; i++) h += baris[i].offsetHeight; w.style.maxHeight = h + 2 + "px";
+  });
+}
+window.addEventListener("resize", laraskanTinggiJadual);
+
+/* ========================= GRAF ========================= */
+const WARNA = { "MISKIN": "#ec4899", "YATIM": "#0ea5e9", "YATIM PIATU": "#7c3aed", "MUALLAF": "#059669", "LAIN-LAIN": "#f59e0b" };
+function janaGraf(skop) {
+  if (!window.Chart) return;
+  const cy = masaMY().y; let min = cy - 4, max = cy;
+  skop.forEach((i) => { const y = periodRekod(i).y; if (y < min) min = Math.max(2006, y); if (y > max) max = y; });
+  const labels = []; for (let y = min; y <= max; y++) labels.push(String(y));
+  const data = {}; KATEGORI_LIST.forEach((k) => (data[k] = new Array(labels.length).fill(0)));
+  skop.forEach((i) => { const ix = labels.indexOf(String(periodRekod(i).y)); if (ix >= 0) data[kategoriRekod(i)][ix]++; });
+  const wrap = el("grafScroll"), lebar = Math.max(wrap.clientWidth || 800, labels.length * 120);
+  el("grafInner").style.width = lebar + "px";
+  el("teksGraf").textContent = `${JENIS_TAJUK[tabSemasa]} · ${labels[0]}–${labels[labels.length - 1]}` + (tabSemasa === "LAMA" ? " (ikut tahun masuk asrama)" : " (ikut tahun borang diisi)");
+  const ds = KATEGORI_LIST.map((k) => ({ label: k, data: data[k], backgroundColor: WARNA[k], borderRadius: 4, maxBarThickness: 26 }));
+  if (graf) { graf.data.labels = labels; graf.data.datasets = ds; graf.update(); }
+  else graf = new Chart(el("canvasGraf").getContext("2d"), { type: "bar", data: { labels, datasets: ds }, options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+    plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0, stepSize: 1, color: "#64748b" }, grid: { color: "#eef2f7" }, title: { display: true, text: "BILANGAN", color: "#64748b", font: { size: 10, weight: "bold" } } }, x: { grid: { display: false }, ticks: { color: "#475569", font: { weight: "600" } } } } } });
+  wrap.scrollLeft = wrap.scrollWidth;
+}
+
+/* ========================= EDITOR ========================= */
+function setEditor(on) {
+  const sebelum = editor; editor = on; clearTimeout(editorTimer);
+  if (!on && sebelum && auth?.currentUser) am.signOut(auth).catch(() => {});   // tamat editor = log keluar Firebase Auth
+  const u = auth?.currentUser;   // emel dipaparkan HANYA selepas log masuk berjaya, dan terus dipadam bila Editor ditutup
+  if (on && u) { el("emelPengguna").textContent = u.email || ""; el("avatarEmel").textContent = (u.email || "?")[0].toUpperCase(); flex("chipEmel", true); }
+  else { flex("chipEmel", false); el("emelPengguna").textContent = ""; el("avatarEmel").textContent = ""; }
+  if (on) editorTimer = setTimeout(() => { setEditor(false); toast("Sesi Editor tamat (30 minit). Sahkan semula jika perlu.", "⏱"); }, SESI_EDITOR_MS);
+  show("barEditor", on); el("teksEditor").textContent = on ? "Editor Aktif" : "Akses Editor"; el("ikonEditor").textContent = on ? "🔓" : "🔐";
+  show("sasaranEditor", on); if (on) el("inputSasaran").value = sasaranLama;
+  terapkanKebenaran(); paparJadual();
+}
+function butaEditor() {
+  if (!auth) { toast("Firebase belum sedia. Cuba sebentar lagi.", "⏳"); return; }
+  el("emelEditor").value = ""; el("kataEditor").value = ""; show("ralatEditor", false); flex("modalEditor", true);   // sentiasa kosong
+  setTimeout(() => el("emelEditor").focus(), 80);
+}
+async function sahkanEditor(ev) {
+  ev.preventDefault(); sediaBunyi();
+  const emel = el("emelEditor").value.trim(), kata = el("kataEditor").value, b = el("btnSahEditor");
+  b.disabled = true; b.textContent = "Menyemak...";
+  try {
+    await am.signInWithEmailAndPassword(auth, emel, kata);
+    bunyiBerjaya(); el("emelEditor").value = ""; el("kataEditor").value = "";
+    flex("modalEditor", false); setEditor(true); toast("Akses Editor diaktifkan.", "🔓");
+  } catch (e) { bunyiSalah(); goyangKotak(el("borangEditor")); el("ralatEditor").textContent = mesejRalatAuth(e); show("ralatEditor", true); }
+  finally { b.disabled = false; b.textContent = "Log Masuk"; }
+}
+function perlukanEditor() { if (editor) return true; toast("Sila aktifkan Akses Editor dahulu.", "🔒"); butaEditor(); return false; }
+
+/* ========================= TINDAKAN DATA ========================= */
+function laluan(id, sub) { return `${NODE_REKOD}/${id}/${sub}`; }
+async function tetapKeputusan(ids, kep) {
+  const up = {}, t = hariIni();
+  ids.forEach((id) => {
+    const i = semua.find((x) => x.idUnik === id); if (!i) return;
+    up[laluan(id, "ulasanDanKelulusan/keputusan")] = kep; up[laluan(id, "pejabat/keputusan")] = kep;
+    if (kep === "DITERIMA" && jenisRekod(i) !== "LAMA" && !i.ulasanDanKelulusan?.tarikhMasukPenghuni) up[laluan(id, "ulasanDanKelulusan/tarikhMasukPenghuni")] = t;
+    up[laluan(id, "kemaskiniOleh")] = auth.currentUser.email; up[laluan(id, "kemaskiniPada")] = Date.now();
+  });
+  await fb.update(fb.ref(db), up);
+}
+async function tetapJenis(ids, jenis) {
+  const up = {}; ids.forEach((id) => { up[laluan(id, "jenisPemohon")] = jenis; });
+  await fb.update(fb.ref(db), up);
+}
+function sahkan({ ikon = "❓", tajuk, perihal, ya = "Ya, Teruskan", kelas = "btn-teal", fn }) {
+  el("sahIkon").textContent = ikon; el("sahTajuk").textContent = tajuk; el("sahPerihal").textContent = perihal;
+  const b = el("btnSahYa"); b.textContent = ya; b.className = "btn flex-1 " + kelas; aksiSah = fn; flex("modalSah", true);
+}
+async function lakukan(fn, ok) { try { await fn(); toast(ok, "✅"); } catch (e) { console.error(e); toast("Gagal: " + (String(e.message).includes("PERMISSION") ? "tiada kebenaran (semak Rules)" : "ralat rangkaian"), "❌"); } }
+
+async function aksiPukal(jenis) {
+  const ids = [...dipilih]; if (jenis === "KOSONG") { dipilih.clear(); paparJadual(); return; }
+  if (!perlukanEditor()) return;
+  if (!ids.length) return;
+  const peta = { LAMA: ["Tanda sebagai Penghuni Lama", () => tetapJenis(ids, "LAMA")], BARU: ["Tanda sebagai Pemohon Baharu", () => tetapJenis(ids, "BARU")],
+    DITERIMA: ["Luluskan (DITERIMA)", () => tetapKeputusan(ids, "DITERIMA")], DITOLAK: ["Tolak (DITOLAK)", () => tetapKeputusan(ids, "DITOLAK")], DIPROSES: ["Set semula kepada DIPROSES", () => tetapKeputusan(ids, "DIPROSES")] }[jenis];
+  sahkan({ tajuk: peta[0], perihal: `${ids.length} rekod akan dikemas kini.`, fn: async () => { await lakukan(peta[1], `${ids.length} rekod dikemas kini.`); dipilih.clear(); } });
+}
+
+/* ========================= MODAL BORANG ========================= */
+function janaId(awalan) { const r = crypto.getRandomValues(new Uint32Array(2)); return `${awalan}-${masaMY().y}-${(r[0].toString(36) + r[1].toString(36)).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6)}`; }
+function setFotoEdit(url) { fotoEdit = url || ""; el("pdf_imgFoto").src = fotoEdit; el("pdf_imgFoto").classList.toggle("hidden", !fotoEdit); el("pdf_phFoto").classList.toggle("hidden", !!fotoEdit); }
+function sinkronRadio() { const k = el("edKeputusan").value; document.querySelectorAll('input[name="pdf_radio_keputusan"]').forEach((r) => (r.checked = r.value === k)); }
+function terapkanKebenaran() {
+  const m = el("modalBorangScroll"); if (!m) return;
+  m.querySelectorAll("input:not([type=radio]), textarea").forEach((x) => (x.readOnly = !editor || x.id === "pdf_k_kategori"));
+  m.querySelectorAll("select").forEach((x) => (x.disabled = !editor));
+  m.querySelectorAll('input[type=radio]').forEach((x) => (x.disabled = !editor));
+  ["edJenis", "edKeputusan"].forEach((id) => (el(id).disabled = !editor));
+  show("btnSimpanBorang", editor); show("infoBorang", !editor);
+}
+function bukaBorang(item) {
+  modeBaru = !item;
+  if (modeBaru) {
+    item = { idUnik: janaId("PL"), jenisPemohon: "LAMA", ulasanDanKelulusan: { keputusan: "DITERIMA" }, keterangan: { tarikhKemaskini: hariIni() }, pengesahan: {} };
+    rekodSemasa = null;
+  } else rekodSemasa = item;
+  isiBorang("pdf_", item);
+  const kat = item.kategoriPelajar || item.kategoriAsas || item.pelajar?.status || "";
+  el("pdf_p_status").value = kat; el("pdf_k_kategori").value = (kat || "").toUpperCase();
+  ["p", "b", "i", "t"].forEach((x) => { if (!el("pdf_" + x + "_warganegara").value) el("pdf_" + x + "_warganegara").value = "WARGANEGARA"; });
+  const t = item.tiriPenjaga || {}, b = item.bapa || {}, ib = item.ibu || {}, ps = item.pengesahan || {};
+  if (!el("pdf_ps_tt").value) el("pdf_ps_tt").value = t.nama || b.nama || ib.nama || "";
+  if (!el("pdf_ps_nama").value) el("pdf_ps_nama").value = t.nama || b.nama || ib.nama || "";
+  if (!el("pdf_ps_ic").value) el("pdf_ps_ic").value = t.ic || b.ic || ib.ic || "";
+  if (!el("pdf_ps_tarikh").value) el("pdf_ps_tarikh").value = item.tarikhDaftar || hariIni();
+  if (!el("pdf_o_cop").value) el("pdf_o_cop").value = "COP RASMI PEJABAT";
+  el("edJenis").value = jenisRekod(item);
+  el("edKeputusan").value = keputusanRekod(item); sinkronRadio();
+  setFotoEdit(fotoRekod(item));
+  el("tajukBorang").textContent = modeBaru ? "Tambah Penghuni Lama (baharu)" : "Borang Kemasukan Asrama";
+  el("subBorang").textContent = `ID: ${item.idUnik}${item.pelajar?.nama ? " | " + item.pelajar.nama : ""}`;
+  document.querySelectorAll('input[name="pdf_radio_syor"]').forEach((r) => (r.checked = r.value === String(item.ulasanPenyiasat?.syor || "").toUpperCase()));
+  terapkanKebenaran(); flex("modalBorang", true); susunMukaSurat("pdf_dokumen"); el("modalBorangScroll").scrollTop = 0;
+}
+function tutupBorang() { flex("modalBorang", false); rekodSemasa = null; modeBaru = false; }
+async function simpanBorang() {
+  if (!perlukanEditor()) return;
+  const asal = rekodSemasa || { idUnik: el("subBorang").textContent.replace(/^ID:\s*/, "").split(" |")[0] };
+  const d = bacaBorang("pdf_", { office: true });
+  const kat = d.pelajar.status;
+  if (!d.pelajar.nama) { toast("Nama pelajar diperlukan.", "⚠"); return; }
+  if (!kat) { toast("Sila pilih Status Pelajar.", "⚠"); return; }
+  const jenis = el("edJenis").value, kep = el("edKeputusan").value;
+  d.keterangan.kategori = kat;
+  const r = gabung(asal, d);
+  r.kategoriPelajar = kat; r.kategoriAsas = kat; r.gambarPelajarUrl = fotoEdit; r.pelajar.gambarUrl = fotoEdit;
+  r.ulasanPenyiasat = { ...(r.ulasanPenyiasat || {}), syor: document.querySelector('input[name="pdf_radio_syor"]:checked')?.value || "" };   // Bahagian 6
+  r.jenisPemohon = jenis; r.ulasanDanKelulusan.keputusan = kep; r.pejabat = { ...(asal.pejabat || {}), keputusan: kep };
+  const tm = r.ulasanDanKelulusan.tarikhMasukPenghuni;
+  if (kep === "DITERIMA" && !tm && jenis === "BARU") r.ulasanDanKelulusan.tarikhMasukPenghuni = hariIni();
+  const pm = parseTarikh(r.ulasanDanKelulusan.tarikhMasukPenghuni); if (jenis === "LAMA" && pm) r.tahunMasukAsrama = pm.y;
+  r.kemaskiniOleh = auth.currentUser.email; r.kemaskiniPada = Date.now();
+  if (modeBaru) { const n = masaMY(); Object.assign(r, { tahun: n.y, bulan: n.m, tarikhDaftar: hariIni(), timestamp: Date.now(), sumber: "PANEL_PENTADBIR" }); }
+  const btn = el("btnSimpanBorang"); btn.disabled = true;
+  try { await fb.set(fb.ref(db, `${NODE_REKOD}/${r.idUnik}`), r); toast(modeBaru ? "Penghuni lama berjaya ditambah." : `Borang dikemas kini (${kep}).`, "✅"); tutupBorang(); }
+  catch (e) { console.error(e); toast("Gagal menyimpan. Semak Rules / rangkaian.", "❌"); }
+  finally { btn.disabled = false; }
+}
+
+/* ========================= CETAK & EKSPORT ========================= */
+const KOL = {
+  NAMA: { h: "NAMA", g: (i) => i.pelajar?.nama || "-" }, KP: { h: "NO. KAD PENGENALAN", g: (i) => i.pelajar?.ic || "-" },
+  UMUR: { h: "UMUR", g: (i) => umurRekod(i) }, STATUS: { h: "STATUS PELAJAR", g: (i) => i.kategoriPelajar || i.kategoriAsas || i.pelajar?.status || "-" },
+  TARIKH: { h: "TARIKH KEMASUKAN", g: (i) => tarikhKemasukanRekod(i) }
+};
+function statusDipilih() { return [...document.querySelectorAll("#pilihanStatus input[data-kat]")].filter((c) => c.checked).map((c) => c.dataset.kat); }
+function umurDipilih() { return [...document.querySelectorAll("#pilihanUmur input[data-umur]")].filter((c) => c.checked).map((c) => c.dataset.umur); }
+function barisCetak() { const s = statusDipilih(), u = umurDipilih(); return ditapis.filter((i) => s.includes(kategoriRekod(i)) && (!u.length || u.some((k) => dalamPeringkat(i, k)))); }
+function ekstraStatus() {
+  const s = statusDipilih(), u = umurDipilih(), p = [];
+  if (s.length && s.length < KATEGORI_LIST.length) p.push(`Status: ${s.join(", ")}`);
+  if (u.length) p.push("Peringkat: " + u.map((k) => { const x = PERINGKAT_UMUR.find((y) => y.k === k); return `${x.label} (${x.huraian})`; }).join(", "));
+  return p.join(" · ");
+}
+function janaPilihanStatus() {
+  const k = {}; KATEGORI_LIST.forEach((x) => (k[x] = 0)); ditapis.forEach((i) => k[kategoriRekod(i)]++);
+  const lab = "flex items-center gap-2 px-3 py-2 rounded-xl border cursor-pointer text-xs font-bold ";
+  el("pilihanStatus").innerHTML = `<label class="${lab} border-teal-300 bg-teal-50 text-teal-800 font-black"><input type="checkbox" class="accent-teal-700" id="chkSemuaStatus" checked> SEMUA STATUS</label>` +
+    KATEGORI_LIST.map((x) => `<label class="${lab} border-slate-200 bg-slate-50 ${k[x] ? "" : "opacity-50"}"><input type="checkbox" class="accent-teal-700" data-kat="${esc(x)}" checked> ${esc(x)} <span class="font-mono text-[10px] text-slate-500">${k[x]}</span></label>`).join("");
+  const lab2 = "flex items-center gap-2 px-3 py-2 rounded-xl border cursor-pointer text-xs font-bold border-slate-200 bg-slate-50";
+  el("pilihanUmur").innerHTML = PERINGKAT_UMUR.map((x) => `<label class="${lab2}"><input type="checkbox" class="accent-teal-700" data-umur="${x.k}"> ${esc(x.label)} <span class="text-[10px] font-semibold text-slate-400">${esc(x.huraian)}</span> <span class="font-mono text-[10px] text-teal-700">${ditapis.filter((i) => dalamPeringkat(i, x.k)).length}</span></label>`).join("");
+  kemaskiniKiraanCetak();
+}
+function kemaskiniKiraanCetak() { const n = barisCetak().length; el("kiraanCetak").textContent = n ? `${n} rekod akan dicetak / dieksport${ekstraStatus() ? " (" + ekstraStatus() + ")" : ""}` : "Tiada rekod sepadan dengan pilihan status / umur ini."; }
+function kolumDipilih() { return [...document.querySelectorAll('#pilihanKolum input:not(#chkSemuaKolum)')].filter((c) => c.checked).map((c) => c.value); }
+function ringkasPenapis(ekstra = "") {
+  const p = [JENIS_TAJUK[tabSemasa]]; const f = (id, lab) => { const v = el(id).value; if (v !== "SEMUA") p.push(`${lab}: ${el(id).selectedOptions[0].textContent.trim()}`); };
+  if (el("fTahun").value.trim()) p.push(`Tahun: ${el("fTahun").value.trim()}`); f("fBulan", "Bulan"); f("fKat", "Kategori"); f("fKep", "Keputusan"); if (el("fCari").value.trim()) p.push(`Carian: "${el("fCari").value.trim()}"`);
+  if (ekstra) p.push(ekstra);
+  return p.join(" · ");
+}
+function cetakSenarai() {
+  const k = kolumDipilih(); if (!k.length) { toast("Pilih sekurang-kurangnya satu data.", "⚠"); return; }
+  const baris = barisCetak(); if (!baris.length) { toast("Tiada rekod untuk status yang dipilih.", "⚠"); return; }
+  const rows = baris.map((i, n) => `<tr><td style="text-align:center">${n + 1}</td>${k.map((x) => `<td>${esc(KOL[x].g(i))}</td>`).join("")}</tr>`).join("");
+  el("kawasanCetakSenarai").innerHTML = `<div style="text-align:center;margin-bottom:8px"><div style="font-weight:900;font-size:13px">BADAN KEBAJIKAN ANAK-ANAK YATIM DAN MISKIN — NADWAH PERMATA CAMAR</div>
+    <div style="font-weight:800;font-size:12px;margin-top:2px">SENARAI ${esc(JENIS_TAJUK[tabSemasa].toUpperCase())}</div><div style="font-size:10px;color:#475569;margin-top:2px">${esc(ringkasPenapis(ekstraStatus()))} &nbsp;|&nbsp; Jumlah: ${baris.length} &nbsp;|&nbsp; Dicetak: ${hariIni()}</div></div>
+    <table><thead><tr><th style="width:30px;text-align:center">BIL</th>${k.map((x) => `<th>${KOL[x].h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+  document.body.classList.add("print-senarai");
+  window.addEventListener("afterprint", () => document.body.classList.remove("print-senarai"), { once: true });
+  window.print();
+}
+function tulisExcel(judul, headers, rows, fail, ekstra = "") {
+  if (!window.XLSX) { toast("Pustaka Excel belum dimuatkan.", "⏳"); return; }
+  if (!rows.length) { toast("Tiada rekod untuk dieksport.", "⚠"); return; }
+  const aoa = [["BADAN KEBAJIKAN ANAK-ANAK YATIM DAN MISKIN NADWAH PERMATA CAMAR"], [judul], [`${ringkasPenapis(ekstra)} | Dimuat turun: ${new Date().toLocaleDateString("ms-MY")} | Jumlah: ${rows.length}`], [], headers, ...rows];
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws.A1.s = { font: { bold: true, sz: 13 } }; ws.A2.s = { font: { bold: true, sz: 11, color: { rgb: "0F766E" } } };
+  headers.forEach((_, c) => { const r = XLSX.utils.encode_cell({ r: 4, c }); ws[r].s = { font: { bold: true, color: { rgb: "FFFFFF" } }, fill: { fgColor: { rgb: "0F766E" } }, alignment: { horizontal: "center", wrapText: true } }; });
+  ws["!cols"] = headers.map((h) => ({ wch: Math.max(12, Math.min(34, h.length + 8)) }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Senarai"); XLSX.writeFile(wb, fail); toast("Fail Excel dimuat turun.", "📊");
+}
+const tarikhFail = () => new Date().toISOString().slice(0, 10);
+function excelPilihan() { const k = kolumDipilih(); if (!k.length) { toast("Pilih sekurang-kurangnya satu data.", "⚠"); return; }
+  tulisExcel("SENARAI " + JENIS_TAJUK[tabSemasa].toUpperCase(), ["BIL", ...k.map((x) => KOL[x].h)], barisCetak().map((i, n) => [n + 1, ...k.map((x) => KOL[x].g(i))]), `Senarai_${tabSemasa}_${tarikhFail()}.xlsx`, ekstraStatus()); }
+function excelPenuh() {
+  const H = ["BIL", "NO. RUJUKAN", "JENIS", "NAMA PELAJAR", "NO. KP", "JANTINA", "TARIKH LAHIR", "UMUR", "BANGSA", "AGAMA", "KATEGORI", "SEKOLAH", "NAMA BAPA", "STATUS BAPA", "TEL BAPA", "NAMA IBU", "STATUS IBU", "TEL IBU", "NAMA PENJAGA", "TEL PENJAGA", "KEPUTUSAN", "TARIKH MASUK", "TARIKH DAFTAR"];
+  tulisExcel("REKOD PENDAFTARAN & KELULUSAN", H, ditapis.map((i, n) => { const p = i.pelajar || {}, b = i.bapa || {}, m = i.ibu || {}, t = i.tiriPenjaga || {};
+    return [n + 1, i.idUnik, jenisRekod(i), p.nama || "", p.ic || "", p.jantina || "", p.tarikhLahir || "", umurRekod(i), p.bangsa || "", p.agama || "", kategoriRekod(i), p.sekolah || "", b.nama || "", b.status || "", b.tel || "", m.nama || "", m.status || "", m.tel || "", t.nama || "", t.tel || "", keputusanRekod(i), i.ulasanDanKelulusan?.tarikhMasukPenghuni || "", i.tarikhDaftar || ""]; }), `Rekod_Lengkap_${tabSemasa}_${tarikhFail()}.xlsx`);
+}
+
+
+/* ========================= SIMPAN PDF (ZIP): SATU PDF SATU PELAJAR ========================= */
+let pdfBatal = false;
+function namaFailPdf(i, guna) {
+  const asas = String(i.pelajar?.nama || i.idUnik || "BORANG").toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 60) || "BORANG";
+  const ic = String(i.pelajar?.ic || "").replace(/[^0-9-]/g, "");
+  let n = `${asas}${ic ? "_" + ic : ""}`, k = 2; while (guna.has(n)) n = `${asas}_${k++}`; guna.add(n); return n + ".pdf";
+}
+let kerangkaPdf = null, logoSemasa = "";
+async function isiBorangLuar(item) {
+  const k = $("kawasanPdf"); if (kerangkaPdf === null) kerangkaPdf = k.innerHTML; else k.innerHTML = kerangkaPdf;   // salinan bersih setiap pelajar
+  const P = "xpdf_"; isiBorang(P, item);
+  const kat = item.kategoriPelajar || item.kategoriAsas || item.pelajar?.status || "";
+  $(P + "p_status").value = kat; $(P + "k_kategori").value = (kat || "").toUpperCase();
+  ["p", "b", "i", "t"].forEach((x) => { if (!$(P + x + "_warganegara").value) $(P + x + "_warganegara").value = "WARGANEGARA"; });
+  const t = item.tiriPenjaga || {}, b = item.bapa || {}, ib = item.ibu || {};
+  if (!$(P + "ps_tt").value) $(P + "ps_tt").value = t.nama || b.nama || ib.nama || "";
+  if (!$(P + "ps_nama").value) $(P + "ps_nama").value = t.nama || b.nama || ib.nama || "";
+  if (!$(P + "ps_ic").value) $(P + "ps_ic").value = t.ic || b.ic || ib.ic || "";
+  if (!$(P + "ps_tarikh").value) $(P + "ps_tarikh").value = item.tarikhDaftar || "";
+  if (!$(P + "o_cop").value) $(P + "o_cop").value = "COP RASMI PEJABAT";
+  const kep = keputusanRekod(item); k.querySelectorAll(`input[name="${P}radio_keputusan"]`).forEach((r) => { r.checked = r.value === kep; if (r.checked) r.setAttribute("checked", ""); });
+  const syor = String(item.ulasanPenyiasat?.syor || "").toUpperCase(); k.querySelectorAll(`input[name="${P}radio_syor"]`).forEach((r) => { r.checked = r.value === syor; if (r.checked) r.setAttribute("checked", ""); });
+  // html2canvas tidak melukis <input>/<select> bersaiz kecil: tukar kepada teks biasa (salinan ini hanya untuk tangkapan PDF)
+  k.querySelectorAll("input:not([type=radio]),textarea,select").forEach((e) => {
+    const d = document.createElement("div"), sel = e.tagName === "SELECT", ta = e.tagName === "TEXTAREA";
+    d.className = e.className; d.textContent = sel ? (e.value ? e.options[e.selectedIndex].text : "") : e.value;
+    if (!/kotak/.test(e.className)) d.style.minHeight = ta ? Math.max(1, e.rows || 1) * 10.8 + 6 + "px" : "11px";
+    d.style.lineHeight = "1.35"; d.style.whiteSpace = ta ? "pre-wrap" : "normal"; d.style.wordBreak = "break-word"; d.style.width = "100%"; d.style.height = "auto"; d.style.overflow = "visible"; if (ta) d.style.padding = "3px 5px";
+    e.replaceWith(d);
+  });
+  k.querySelectorAll(".no-print").forEach((e) => (e.style.display = "none"));
+  const tunggu = [], muat = (im, url) => { if (!url) return; im.crossOrigin = "anonymous"; tunggu.push(new Promise((ok) => { im.onload = ok; im.onerror = () => { ok(); }; })); im.src = url; };
+  const f = fotoRekod(item), im = $(P + "imgFoto"), ph = $(P + "phFoto");
+  im.classList.toggle("hidden", !f); ph.classList.toggle("hidden", !!f); muat(im, f);
+  const lg = k.querySelector("[data-logo-img]"), lgSvg = k.querySelector("[data-logo-svg]");
+  if (lg && logoSemasa) { lg.classList.remove("hidden"); if (lgSvg) lgSvg.classList.add("hidden"); muat(lg, logoSemasa); lg.addEventListener("error", () => { lg.classList.add("hidden"); if (lgSvg) lgSvg.classList.remove("hidden"); }); }
+  await Promise.all(tunggu);
+  k.querySelectorAll("img").forEach((g) => { if (!g.getAttribute("src")) g.remove(); });   // <img> tanpa sumber akan dimuat sebagai halaman ini sendiri
+  susunMukaSurat("xpdf_dokumen");                       // muka surat dikira semula ikut panjang kandungan
+}
+let fontCss = null;
+async function sediaFontPdf() {   // benamkan fon Inter (subset latin) supaya PDF sama seperti paparan
+  if (fontCss !== null) return fontCss; fontCss = "";
+  try {
+    const pautan = [...document.querySelectorAll('link[rel="stylesheet"]')].find((l) => l.href.includes("fonts.googleapis.com/css2")); if (!pautan) return fontCss;
+    const css = await (await fetch(pautan.href)).text(), hasil = [];
+    for (const blok of css.split("/* ").slice(1)) {
+      if (!blok.startsWith("latin */") || !/font-family:\s*'Inter'/.test(blok)) continue;
+      const url = (blok.match(/url\((https:[^)]+)\)/) || [])[1]; if (!url) continue;
+      const buf = new Uint8Array(await (await fetch(url)).arrayBuffer()); let bin = ""; for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 8192));
+      hasil.push(blok.replace(/^latin \*\//, "").replace(url, "data:font/woff2;base64," + btoa(bin)));
+    }
+    fontCss = hasil.join("\n");
+  } catch (e) { console.warn("Fon tidak dibenamkan:", e); }
+  return fontCss;
+}
+async function simpanPdfZip() {
+  const senarai = [...dipilih].map((id) => semua.find((x) => x.idUnik === id)).filter(Boolean);
+  if (!senarai.length) { toast("Tandakan sekurang-kurangnya satu borang.", "⚠"); return; }
+  if (!window.htmlToImage || !window.jspdf || !window.JSZip) { toast("Pustaka PDF belum dimuatkan. Semak internet dan muat semula.", "⏳"); return; }
+  pdfBatal = false; flex("modalPdf", true); el("btnPdfZip").disabled = true;
+  await sediaFontPdf();
+  const zip = new JSZip(), guna = new Set(), gagal = [], tp = (p, t, n) => { el("pdfBar").style.width = p + "%"; el("pdfPeratus").textContent = Math.round(p) + "%"; el("pdfTeks").textContent = t; el("pdfNama").textContent = n || "-"; };
+  try {
+    for (let n = 0; n < senarai.length; n++) {
+      if (pdfBatal) break; const i = senarai[n];
+      tp((n / senarai.length) * 92, `Borang ${n + 1} daripada ${senarai.length}`, i.pelajar?.nama || i.idUnik);
+      try {
+        await isiBorangLuar(i); await new Promise((r) => setTimeout(r, 60));
+        const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4", compress: true });
+        for (const [k, halaman] of [...$("kawasanPdf").querySelectorAll(".a4-page")].entries()) {
+          const c = await htmlToImage.toCanvas(halaman, { pixelRatio: 2, backgroundColor: "#ffffff", cacheBust: false, fontEmbedCSS: fontCss, style: { margin: "0", boxShadow: "none" } });
+          if (k) pdf.addPage(); pdf.addImage(c.toDataURL("image/jpeg", 0.86), "JPEG", 0, 0, 210, Math.min(297, 210 * c.height / c.width));
+        }
+        zip.file(namaFailPdf(i, guna), pdf.output("arraybuffer"));
+      } catch (e) { console.error(e); gagal.push(i.pelajar?.nama || i.idUnik); }
+    }
+    if (pdfBatal) { toast("Penjanaan PDF dibatalkan.", "⏹"); return; }
+    tp(94, "Memampatkan fail ZIP...", "");
+    const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 3 } }, (m) => tp(94 + m.percent * 0.06, "Memampatkan fail ZIP...", ""));
+    const tajuk = { BARU: "Permohonan_Baharu", LAMA: "Penghuni_Lama", SEMUA: "Semua" }[tabSemasa];
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `Borang_${tajuk}_${tarikhFail()}.zip` }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(gagal.length ? `ZIP siap (${senarai.length - gagal.length} PDF). Gagal: ${gagal.join(", ")}` : `ZIP siap: ${senarai.length} PDF dimuat turun.`, gagal.length ? "⚠" : "✅");
+  } catch (e) { console.error(e); toast("Gagal menjana ZIP: " + (e.message || "ralat"), "❌"); }
+  finally { flex("modalPdf", false); el("btnPdfZip").disabled = false; }
+}
+
+/* ========================= PENDENGAR UI ========================= */
+function pasangUI() {
+  el("btnLihatKata").onclick = () => { const k = el("kataEditor"); k.type = k.type === "password" ? "text" : "password"; el("btnLihatKata").textContent = k.type === "password" ? "Lihat" : "Sorok"; };
+  el("btnLupa").onclick = async () => {
+    const e = el("emelEditor").value.trim(); if (!e) { el("ralatEditor").textContent = "Masukkan emel dahulu, kemudian tekan 'Lupa kata laluan'."; show("ralatEditor", true); return; }
+    try { await am.sendPasswordResetEmail(auth, e); toast("Pautan set semula dihantar jika emel itu berdaftar.", "📧"); } catch (err) { toast(mesejRalatAuth(err), "❌"); }
+  };
+  el("btnEditor").onclick = () => (editor ? setEditor(false) : butaEditor());
+  el("btnBatalEditor").onclick = () => flex("modalEditor", false); el("borangEditor").addEventListener("submit", sahkanEditor);
+  el("barTab").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (!b) return; tabSemasa = b.dataset.tab; dipilih.clear(); auto.tahun = auto.bulan = true; tetapLalai(); segarkan(); });
+  ["fCari", "fTahun", "fBulan", "fKat", "fKep"].forEach((id) => el(id).addEventListener(id === "fCari" || id === "fTahun" ? "input" : "change", () => {
+    if (id === "fTahun") auto.tahun = false; if (id === "fBulan") auto.bulan = false;
+    el("catatanLalai").classList.add("hidden"); paparJadual(); }));
+  el("btnPaparSemuaMasa").onclick = () => { auto.tahun = auto.bulan = false; el("fTahun").value = ""; el("fBulan").value = "SEMUA"; el("catatanLalai").classList.add("hidden"); paparJadual(); };
+  el("btnSetSemula").onclick = () => { el("fCari").value = ""; ["fKat", "fKep"].forEach((id) => (el(id).value = "SEMUA")); auto.tahun = auto.bulan = true; tetapLalai(); paparJadual(); };
+  el("btnToggleGraf").onclick = () => el("seksyenGraf").classList.toggle("hidden");
+  el("btnSimpanSasaran").onclick = () => { if (!perlukanEditor()) return; const v = parseInt(el("inputSasaran").value, 10); if (!(v >= 0)) return; lakukan(() => fb.set(fb.ref(db, NOD_INDUK + "/tetapan_sistem/sasaranPenghuniLama"), v), "Sasaran dikemas kini."); };
+  el("btnTambahLama").onclick = () => bukaBorang(null);
+  el("chkSemua").addEventListener("change", (e) => { ditapis.forEach((i) => (e.target.checked ? dipilih.add(i.idUnik) : dipilih.delete(i.idUnik))); paparJadual(); });
+  el("btnPdfZip").onclick = simpanPdfZip; el("btnPdfBatal").onclick = () => { pdfBatal = true; };
+  el("barPukal").addEventListener("click", (e) => { const b = e.target.closest("[data-pukal]"); if (b) aksiPukal(b.dataset.pukal); });
+  el("badanJadual").addEventListener("click", (e) => {
+    const c = e.target.closest("[data-pilih]"); if (c) { c.checked ? dipilih.add(c.dataset.pilih) : dipilih.delete(c.dataset.pilih); paparJadual(); return; }
+    const b = e.target.closest("[data-act]"); if (!b) return; const id = b.dataset.id, item = semua.find((x) => x.idUnik === id); if (!item) return;
+    if (b.dataset.act === "buka") bukaBorang(item);
+    else if (!perlukanEditor()) return;
+    else if (b.dataset.act === "lulus") lakukan(() => tetapKeputusan([id], "DITERIMA"), `${item.pelajar?.nama || id} diluluskan.`);
+    else if (b.dataset.act === "tolak") lakukan(() => tetapKeputusan([id], "DITOLAK"), `${item.pelajar?.nama || id} ditolak.`);
+    else if (b.dataset.act === "padam") sahkan({ ikon: "🗑️", tajuk: "Padam rekod", perihal: `Padam ${item.pelajar?.nama || id} (${id}) secara kekal? Tindakan ini tidak boleh dibatalkan.`, ya: "Ya, Padam", kelas: "btn-rose", fn: () => lakukan(() => fb.remove(fb.ref(db, `${NODE_REKOD}/${id}`)), "Rekod dipadam.") });
+  });
+  el("btnSahBatal").onclick = () => { flex("modalSah", false); aksiSah = null; };
+  el("btnSahYa").onclick = async () => { const f = aksiSah; flex("modalSah", false); aksiSah = null; if (f) await f(); };
+  // borang
+  el("btnTutupBorang").onclick = tutupBorang; el("btnSimpanBorang").onclick = simpanBorang;
+  el("btnCetakBorang").onclick = () => { document.body.classList.add("print-borang"); window.addEventListener("afterprint", () => document.body.classList.remove("print-borang"), { once: true }); window.print(); };
+  el("modalBorang").addEventListener("click", (e) => { if (e.target === el("modalBorang")) tutupBorang(); });
+  el("edKeputusan").addEventListener("change", sinkronRadio);
+  document.querySelectorAll('input[name="pdf_radio_keputusan"]').forEach((r) => r.addEventListener("change", () => (el("edKeputusan").value = r.value)));
+  el("pdf_p_status").addEventListener("change", (e) => (el("pdf_k_kategori").value = (e.target.value || "").toUpperCase()));
+  el("pdf_kotakFoto").onclick = () => { if (!editor) { toast("Aktifkan Akses Editor untuk menukar gambar.", "🔒"); return; } el("fileFotoEdit").value = ""; el("fileFotoEdit").click(); };
+  el("fileFotoEdit").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; try { setFotoEdit(await mampatGambar(f)); toast("Gambar dimuatkan. Tekan Simpan.", "📸"); } catch (er) { toast(er.message, "⚠"); } });
+  // cetak
+  el("btnBukaCetak").onclick = () => { el("skopCetak").textContent = `${ditapis.length} rekod · ${ringkasPenapis()}`; janaPilihanStatus(); flex("modalCetak", true); };
+  el("pilihanStatus").addEventListener("change", (e) => { const m = el("chkSemuaStatus"), lain = [...document.querySelectorAll("#pilihanStatus input[data-kat]")];
+    if (e.target === m) lain.forEach((c) => (c.checked = m.checked)); else m.checked = lain.every((c) => c.checked); kemaskiniKiraanCetak(); });
+  el("pilihanUmur").addEventListener("change", kemaskiniKiraanCetak);
+  el("btnTutupCetak").onclick = () => flex("modalCetak", false);
+  el("pilihanKolum").addEventListener("change", (e) => { const semuaC = el("chkSemuaKolum"), lain = [...document.querySelectorAll('#pilihanKolum input:not(#chkSemuaKolum)')];
+    if (e.target === semuaC) lain.forEach((c) => (c.checked = semuaC.checked)); else semuaC.checked = lain.every((c) => c.checked); });
+  el("btnCetakSenarai").onclick = cetakSenarai; el("btnExcelPilihan").onclick = excelPilihan; el("btnExcelPenuh").onclick = excelPenuh;
+  // logo
+  const simpanLogo = (u) => { if (perlukanEditor()) lakukan(() => fb.set(fb.ref(db, NOD_INDUK + "/tetapan_sistem/logoRasmi"), { url: u, timestamp: Date.now() }), "Logo 3 sistem dikemas kini serentak."); };
+  el("btnLogoFail").onclick = () => el("fileLogo").click();
+  el("fileLogo").addEventListener("change", async (e) => { const f = e.target.files[0]; if (f) { try { simpanLogo(await mampatGambar(f, 400, 0.9, "image/png")); } catch (er) { toast(er.message, "⚠"); } } });
+  el("btnLogoUrl").onclick = () => { const u = el("urlLogo").value.trim(); if (!/^https:\/\//i.test(u)) { toast("Masukkan pautan https:// yang sah.", "⚠"); return; } simpanLogo(u); };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { ["modalCetak", "modalSah", "modalEditor"].forEach((m) => flex(m, false)); } });
+  el("tahunFooter").textContent = masaMY().y; pasangPaginasi("pdf_dokumen");
+  mulaJam();
+}
+
+/* ========================= FIREBASE: AUTH + DATA ========================= */
+function mulaDengar() {
+  hentiDengar();
+  berhenti.push(fb.onValue(fb.ref(db, NODE_REKOD), (s) => {
+    const v = s.val() || {}; semua = Object.keys(v).map((k) => ({ ...v[k], idUnik: v[k].idUnik || k }));
+    semua.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)); segarkan();
+  }, (e) => { console.error(e); el("badanJadual").innerHTML = `<tr><td colspan="9" class="px-4 py-12 text-center text-rose-600 font-bold">Tiada kebenaran membaca data. Semak Firebase Rules (bacaan senarai_pendaftaran mesti dibenarkan).</td></tr>`; }));
+  berhenti.push(fb.onValue(fb.ref(db, NOD_INDUK + "/tetapan_sistem/logoRasmi"), (s) => { const v = s.val(); if (v && v.url) { logoSemasa = v.url; aplikasiLogo(v.url); } }, () => {}));
+  berhenti.push(fb.onValue(fb.ref(db, NOD_INDUK + "/tetapan_sistem/sasaranPenghuniLama"), (s) => { const v = parseInt(s.val(), 10); if (v >= 0) sasaranLama = v; if (document.activeElement !== el("inputSasaran")) el("inputSasaran").value = sasaranLama; segarkan(); }, () => {}));
+}
+function hentiDengar() { berhenti.forEach((f) => { try { f(); } catch (e) {} }); berhenti = []; }
+
+try { localStorage.removeItem("camar_emel_editor"); } catch (e) {}   // buang emel yang pernah diingati
+tanpaIsianAutomatik(["emelEditor", "kataEditor"]);
+tetapLalai();
+window.addEventListener("masa-disegerak", () => { tetapLalai(); if (semua.length) paparJadual(); });
+pasangUI();
+mulaDengar_tunggu();
+function mulaDengar_tunggu() {
+  (async () => {
+    try {
+      const [{ initializeApp }, dbm, a] = await Promise.all([import(FB_BASE + "firebase-app.js"), import(FB_BASE + "firebase-database.js"), import(FB_BASE + "firebase-auth.js")]);
+      const app = initializeApp(firebaseConfig, "borang-permata-camar");
+      db = dbm.getDatabase(app); fb = { ref: dbm.ref, set: dbm.set, update: dbm.update, remove: dbm.remove, onValue: dbm.onValue }; sambungMasaPelayan(dbm, db);
+      auth = a.getAuth(app); am = a;
+      a.onAuthStateChanged(auth, (u) => { if (!u && editor) setEditor(false); });   // sesi tamat -> tutup mod editor
+      mulaDengar();                                                                     // membaca data TIDAK perlukan log masuk
+    } catch (e) { console.error(e); el("badanJadual").innerHTML = '<tr><td colspan="9" class="px-4 py-12 text-center text-rose-600 font-bold">Gagal memuatkan Firebase. Semak sambungan internet.</td></tr>'; }
+  })();
+}
+</script>
+</body>
+</html>
