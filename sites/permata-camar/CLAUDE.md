@@ -227,3 +227,7 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 - Projek lama borang-camar: baca sahaja, jangan ubah/padam. Alat Pindah Data (fail 5) dihantar terus kepada ustaz; JANGAN commit (repo ini AWAM).
 - JANGAN letak data pelajar dalam repo, chat atau artifact.
 - CLI Firebase dalam bekas baharu tidak log masuk: deploy hosting melalui workflow `daftar-aset-deploy` (workflow_dispatch, mode deploy).
+- KEPUTUSAN ustaz (2026-12-31): bacaan panel KEKAL terbuka (tanpa log masuk) macam sistem asal; tulis = 2 emel pentadbir sahaja.
+  Emel TIDAK disimpan dalam repo (awam): templat = sistem-borang/rules-permata-camar.templat.txt (EMEL1/EMEL2).
+- database.rules.json dalam repo BELUM ada blok permata_camar: JANGAN deploy fail itu (akan membuang blok yang ustaz Publish).
+- Nod permata_camar/akses (.read = emel pentadbir) digunakan dashboard untuk menolak akaun lain.

@@ -6,7 +6,7 @@ Reka bentuk, medan dan nama data TIDAK diubah. Yang ditukar hanyalah:
   - ikon tab + noindex (kecuali borang awam)
   - panel & dashboard: sesi log masuk bernama tersendiri, supaya log keluar di situ tidak melog keluar /admin
   - /borang: selagi rules permata_camar belum di-Publish, buka borang lama (pautan dalam admin) supaya permohonan tidak hilang
-  - dashboard: satu butang "Borang Penghuni Lama" (selepas log masuk sahaja)
+  - dashboard: hanya emel pentadbir (nod permata_camar/akses dalam rules); satu butang "Borang Penghuni Lama" (selepas log masuk sahaja)
 """
 import hashlib, os, re, sys
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -57,6 +57,9 @@ for f, ke in KE.items():
     if f[0] == '4':
         i = s.index('id="btnLogout"'); i = s.rindex('<button', 0, i)
         s = s[:i] + '<a id="btnBorangLama" href="/dashboard-penghuni/borang-penghuni-lama" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-black whitespace-nowrap transition">＋ Borang Penghuni Lama</a>\n      ' + s[i:]
+        # Arahan PDF: paparan dashboard hanya untuk emel pentadbir. Senarai emel ada dalam RULES sahaja (nod akses), bukan dalam kod awam ini.
+        s = rep(s, 'if (u) { $("emelPengguna")', 'if (u) { try { await dbm.get(dbm.ref(db, NOD_INDUK + "/akses")); } catch (e) { if (/permission/i.test(String(e && e.message))) { await am.signOut(auth); mesej("Akaun ini bukan akaun pentadbir Permata Camar."); return; } } $("emelPengguna")')
+        s = rep(s, 'a.onAuthStateChanged(auth, (u) => {', 'a.onAuthStateChanged(auth, async (u) => {')
     p = os.path.join(PUB, ke); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, 'w', encoding='utf-8').write(s)
 print('Sistem borang: %d halaman dijana' % len(KE))

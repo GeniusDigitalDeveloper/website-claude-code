@@ -484,8 +484,8 @@ $("btnLogout").onclick = () => am.signOut(auth);
     db = dbm.getDatabase(app); fb = { ref: dbm.ref, onValue: dbm.onValue }; sambungMasaPelayan(dbm, db);
     auth = a.getAuth(app); am = a;
     dbm.onValue(dbm.ref(db, NOD_INDUK + "/tetapan_sistem/logoRasmi"), (s) => { const v = s.val(); if (v && v.url) aplikasiLogo(v.url); }, () => {});
-    a.onAuthStateChanged(auth, (u) => {
-      if (u) { $("emelPengguna").textContent = u.email || ""; $("avatarEmel").textContent = (u.email || "?")[0].toUpperCase(); tunjukApp(true); mulaDengar(); }
+    a.onAuthStateChanged(auth, async (u) => {
+      if (u) { try { await dbm.get(dbm.ref(db, NOD_INDUK + "/akses")); } catch (e) { if (/permission/i.test(String(e && e.message))) { await am.signOut(auth); mesej("Akaun ini bukan akaun pentadbir Permata Camar."); return; } } $("emelPengguna").textContent = u.email || ""; $("avatarEmel").textContent = (u.email || "?")[0].toUpperCase(); tunjukApp(true); mulaDengar(); }
       else { hentiDengar(); semua = []; dipilihId = null; tutup(); pengiraan(); tapis(); tunjukApp(false); $("loginKata").value = ""; $("loginEmel").value = ""; }
     });
   } catch (e) { console.error(e); mesej("Gagal memuatkan Firebase. Semak sambungan internet."); }
