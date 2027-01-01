@@ -253,3 +253,4 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 - SEMAK gambar AI ustaz dari dekat (papan tanda, khat, logo, doa) sebelum pasang.
 - poster/infaq-jumaat/: poster 2160x2160 + banner 1920x1080 dari ij.html?k=sq|wd (+ ij2.js). Zamrud + emas, huruf Oleo Script Swash Caps, QR FPX (disahkan jsQR),
   CIMB 8603 2193 87 (sama dengan appData.bankAccounts), logo + khat Jawi, hadis al-Bukhari 5304. Banner DIPASANG di laman (/m/1cfdbbf42cd05fad458e.jpg, tempat pertama) atas arahan ustaz.
+- Titik penunjuk banner (#sliderIndicators): opacity 35%, TANPA kabur (backdrop-blur), supaya banner tidak terhalang (ustaz minta 30-40%). Hover = 90%.
