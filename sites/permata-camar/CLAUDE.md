@@ -243,4 +243,5 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 - poster/tahun-baru-2027/: poster 2160x2160 + banner 1920x1080 dari ny.html?k=sq|wd (2x). Gambar utama: pejabat + court futsal (pejabat.jpg); gambar dron 50% opacity (dron-lapis.jpg) atas latar biru cerah di belakang teks (dua-dua TIADA dalam git),
   2027 jingga, jalur biru/hijau/kuning, bunga api gaya foto (zarah canvas, bukan vektor 2D), hero + 2027 tulisan berangkai Galada, teks lain Poppins. Doa: Al-Baqarah 201.
 - Ustaz TOLAK versi malam/ungu gelap ("aku xnk design ungu gelap") dan font Unbounded (huruf B nampak cacat), konfeti ("macam hari jadi") dan bunga api 2D ("macam kartun"). Poster: cerah, kemas, tiada teks atas gambar.
+- Banner: JANGAN padat. Kiri = logo + hero + 2027 sahaja; doa & harapan dalam jalur putih bawah (ustaz tegur "terlalu padat sebelah kiri").
 - Ustaz: setiap poster perayaan guna gaya baharu ikut tema, jangan tiru gaya poster lepas.
