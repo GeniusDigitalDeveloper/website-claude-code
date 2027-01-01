@@ -238,3 +238,8 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 - Projek permata-camar & borang-camar berada di bawah akaun Google "mediapc2026" (bukan izzulmedia01). Log masuk: alat firebase_login, ustaz tampal kod.
 - Rules hidup juga ada nod akademikCamar yang TIADA dalam database.rules.json repo. Sebelum deploy rules: baca /.settings/rules dahulu, gabung dengan versi HIDUP, JANGAN guna fail repo.
 - Dashboard: rekod TANPA jenisPemohon dikira BAHARU (sama seperti panel). Fail asal mengiranya "BELUM", jadi 2 pelajar hilang dari tab Baharu (dibaiki 2027-01-01 dalam build_borang.py).
+
+## Poster & banner Tahun Baru 2027 (2027-01-01, arahan ustaz)
+- poster/tahun-baru-2027/: poster 2160x2160 + banner 1920x1080. Gaya BARU (bukan maroon-emas): gambar dron asal ditukar jadi malam (bg.py, perlukan asal.jpg = gambar dron 4000px, TIADA dalam git),
+  bunga api + "2027" percikan cahaya dilukis canvas (ny.html?k=sq|wd, 2x). Font Unbounded + Figtree. Doa: Al-Baqarah 201.
+- Ustaz: setiap poster perayaan guna gaya baharu ikut tema, jangan tiru gaya poster lepas.
