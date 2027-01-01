@@ -240,6 +240,7 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 - Dashboard: rekod TANPA jenisPemohon dikira BAHARU (sama seperti panel). Fail asal mengiranya "BELUM", jadi 2 pelajar hilang dari tab Baharu (dibaiki 2027-01-01 dalam build_borang.py).
 
 ## Poster & banner Tahun Baru 2027 (2027-01-01, arahan ustaz)
-- poster/tahun-baru-2027/: poster 2160x2160 + banner 1920x1080. Gaya BARU (bukan maroon-emas): gambar dron asal ditukar jadi malam (bg.py, perlukan asal.jpg = gambar dron 4000px, TIADA dalam git),
-  bunga api + "2027" percikan cahaya dilukis canvas (ny.html?k=sq|wd, 2x). Font Unbounded + Figtree. Doa: Al-Baqarah 201.
+- poster/tahun-baru-2027/: poster 2160x2160 + banner 1920x1080 dari ny.html?k=sq|wd (2x). Gambar dron siang dicerahkan (siang.jpg, TIADA dalam git), latar biru langit-putih,
+  2027 jingga, jalur biru/hijau/kuning, konfeti, font Poppins. Doa: Al-Baqarah 201.
+- Ustaz TOLAK versi malam/ungu gelap ("aku xnk design ungu gelap") dan font Unbounded (huruf B nampak cacat). Poster: cerah, kemas, tiada teks atas gambar.
 - Ustaz: setiap poster perayaan guna gaya baharu ikut tema, jangan tiru gaya poster lepas.

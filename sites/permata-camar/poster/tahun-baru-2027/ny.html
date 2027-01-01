@@ -1,54 +1,35 @@
 <!doctype html><html lang="ms"><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Figtree:ital,wght@0,500;0,600;0,700;1,500;1,600&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,500;0,600;0,700;0,800;1,600&display=block" rel="stylesheet">
 <style>
-*{margin:0;box-sizing:border-box}html,body{width:100vw;height:100vh;overflow:hidden;background:#05081c;color:#fff;font-family:Figtree,sans-serif}
-#bg,canvas,.shade{position:absolute;inset:0;width:100%;height:100%}#bg{object-fit:cover}
-.abs{position:absolute}.logo{filter:drop-shadow(0 4px 14px rgba(0,0,0,.55))}
-.h1{font-family:Unbounded;font-weight:800;line-height:.98;letter-spacing:-.02em;text-shadow:0 3px 22px rgba(4,6,30,.75)}
-.h1 span{display:block;font-weight:500;letter-spacing:.34em}
-.lbl{font-weight:700;color:#ffc36b;line-height:1}
-.doa{font-weight:600;font-style:italic;line-height:1.3;text-wrap:balance}
-.mak{font-weight:500;line-height:1.4;color:#e4e7ff;text-wrap:balance}.src{font-weight:700;color:#ffc36b;white-space:nowrap}
-.t i{white-space:nowrap;font-style:inherit}.har{font-weight:600;line-height:1.36;text-wrap:balance}
-/* poster 1:1 */
-.sq .shade{background:linear-gradient(180deg,transparent 64%,rgba(4,6,26,.80) 76%,rgba(4,6,26,.95) 88%,#04061a)}
-.sq .logo{width:132px;left:474px;top:26px}.sq .h1{left:0;right:0;top:168px;text-align:center;font-size:108px}.sq .h1 span{font-size:42px;margin:0 0 12px .34em}
-.sq .t{left:70px;right:70px;bottom:36px;text-align:center}.sq .doa{font-size:34px;line-height:1.22}.sq .mak{font-size:21px;margin:9px auto 0;max-width:800px}
-.sq .har{font-size:25px;margin:15px auto 0;padding-top:15px;max-width:800px;position:relative}.sq .har::before{content:"";position:absolute;top:0;left:50%;width:110px;height:2px;margin-left:-55px;background:#ffc36b}
-.sq .web{font-size:19px;margin:12px 0 0}.sq .doakami{display:none}
-/* banner 16:9 */
-.wd .shade{background:linear-gradient(180deg,transparent 62%,rgba(4,6,26,.74) 76%,rgba(4,6,26,.95) 90%,#04061a)}
-.wd .logo{width:150px;left:96px;top:52px}.wd .h1{left:96px;top:226px;font-size:105px}.wd .h1 span{font-size:46px;margin-bottom:14px}
-.wd .t{left:100px;right:100px;bottom:62px;display:grid;grid-template-columns:1.25fr 1fr;gap:90px;align-items:end}
-.wd .doa{font-size:37px}.wd .mak{font-size:23px;margin-top:12px}.wd .lbl{font-size:21px;margin-bottom:14px}.wd .har{font-size:28px}.wd .web{font-size:21px;margin-top:16px}
-</style></head><body>
-<img id="bg" alt=""><canvas id="c"></canvas><div class="shade"></div><canvas id="n"></canvas>
-<img class="abs logo" src="hero-logo.png" alt=""><div class="abs h1"><span>SELAMAT</span>TAHUN BARU</div>
-<div class="abs t"><div><div class="lbl doakami">Doa kami</div><div class="doa">Rabbana atina <i>fid-dunya</i> hasanah, wa <i>fil-akhirati</i> hasanah, wa qina <i>‘azaban-nar.</i></div>
-<div class="mak">“Wahai Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan peliharalah kami daripada azab neraka.” <span class="src">Al-Baqarah: 201</span></div></div>
-<div><div class="har">Semoga 2027 membawa lebih banyak senyuman, ilmu dan rahmat buat <i>anak-anak</i> Permata Camar dan kita semua.</div><div class="lbl web">permatacamar.org</div></div></div>
+*{margin:0;box-sizing:border-box}html,body{width:100vw;height:100vh;overflow:hidden;font-family:Poppins,sans-serif;color:#0b4468}
+#s{position:absolute;inset:0;width:100%;height:100%}
+.a{position:absolute}.h1{font-weight:800;line-height:1.02;letter-spacing:-.01em;white-space:nowrap}
+.n{font-weight:800;line-height:.74;letter-spacing:-.035em;white-space:nowrap;background:linear-gradient(180deg,#ff9d0a 12%,#f4512c 88%);-webkit-background-clip:text;color:transparent;padding:.06em .05em .08em 0}
+.doa{font-weight:600;font-style:italic;line-height:1.35}.mak{font-weight:500;line-height:1.5;color:#3c5566}.src{font-weight:700;color:#b53a12;white-space:nowrap}
+.har{text-wrap:balance;font-weight:600;line-height:1.45}.web{font-weight:700;color:#b53a12}b{font-weight:inherit;white-space:nowrap}
+.sq .logo{width:112px;left:484px;top:28px}.sq .h1{left:0;right:0;top:150px;text-align:center;font-size:78px}.sq .n{left:50%;transform:translateX(-50%);top:238px;font-size:272px}
+.sq .d{left:60px;width:590px;top:846px}.sq .e{left:712px;width:318px;top:846px}.sq .e::before{content:"";position:absolute;left:-32px;top:4px;bottom:4px;width:3px;background:#ffb52e}
+.sq .d,.sq .e{margin-top:8px}.sq .doa{font-size:25.5px}.sq .mak{font-size:17px;margin-top:8px}.sq .src{font-size:17px}.sq .har{font-size:19.5px}.sq .web{font-size:18px;margin-top:10px}
+.wd .logo{width:126px;left:90px;top:38px}.wd .h1{left:90px;top:184px;font-size:88px}.wd .n{left:82px;top:384px;font-size:322px}
+.wd .d{left:92px;width:690px;top:676px}.wd .e{left:92px;width:640px;top:928px;padding-left:24px}.wd .e::before{content:"";position:absolute;left:0;top:5px;bottom:5px;width:4px;background:#ffb52e}
+.wd .doa{font-size:28px}.wd .mak{font-size:20px;margin-top:10px}.wd .src{font-size:20px}.wd .har{font-size:20px}.wd .web{font-size:20px;margin-top:4px}
+</style></head><body><svg id="s"></svg>
+<img class="a logo t" src="hero-logo.png" alt=""><div class="a h1 t" id="h"></div><div class="a n t">2027</div>
+<div class="a d t"><div class="doa">Rabbana atina fid-dunya hasanah,<br>wa fil-akhirati hasanah,<br>wa qina ‘azaban-nar.</div><div class="mak">“Wahai Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan peliharalah kami daripada azab neraka.” <span class="src">(Al-Baqarah: 201)</span></div></div>
+<div class="a e t"><div class="har">Semoga 2027 membawa lebih banyak senyuman, ilmu dan rahmat buat <b>anak-anak</b> Permata Camar dan kita semua.</div><div class="web">permatacamar.org</div></div>
 <script>
-const sq=new URLSearchParams(location.search).get('k')!=='wd',W=sq?1080:1920,H=1080,D=2;document.body.className=sq?'sq':'wd';bg.src=sq?'bg-1x1.jpg':'bg-16x9.jpg';
-let sd=sq?11:23;const R=()=>{sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},G=()=>(R()+R()+R()-1.5)/1.5;
-const mk=e=>{e.width=W*D;e.height=H*D;const x=e.getContext('2d');x.scale(D,D);x.globalCompositeOperation='lighter';x.lineCap='round';return x},X=mk(c),N=mk(n);
-const rgba=(h,a)=>`rgba(${h[0]},${h[1]},${h[2]},${a})`,GOLD=[255,190,92],CORAL=[255,104,92],PINK=[255,92,170],CYAN=[96,214,255],VIO=[168,128,255],MINT=[120,255,206],WH=[255,244,222];
-function burst(x,y,r,a,b,o={}){const n=o.n||120,g=o.g??.16,w=o.w||1.5;
- let q=X.createRadialGradient(x,y,0,x,y,r*1.5);q.addColorStop(0,rgba(a,.30));q.addColorStop(.35,rgba(a,.10));q.addColorStop(1,rgba(a,0));X.fillStyle=q;X.fillRect(x-r*1.5,y-r*1.5,r*3,r*3);
- for(let i=0;i<n;i++){const z=R()*2-1,t=R()*6.283,f=Math.sqrt(1-z*z*.82),len=r*(f*.86+.14)*(1+G()*.09),dx=Math.cos(t),dy=Math.sin(t),s0=(o.in??.16),S=26;let px,py;
-  for(let k=0;k<=S;k++){const u=s0+(1-s0)*k/S,e=len*(1-Math.pow(1-u,1.7)),vx=x+dx*e,vy=y+dy*e+g*r*u*u*u;if(k){const m=u,co=[0,1,2].map(j=>a[j]*(1-m)+b[j]*m|0);
-    if(!o.dots||k%2){X.strokeStyle=rgba(co,.10+.78*Math.pow(m,1.5));X.lineWidth=w*(.45+m*.9);X.beginPath();X.moveTo(px,py);X.lineTo(vx,vy);X.stroke();}}px=vx;py=vy;}
-  X.fillStyle=rgba(WH,.95);X.beginPath();X.arc(px,py,w*(.75+R()*.75),0,7);X.fill();
-  if(o.spark)for(let k=0;k<4;k++){X.fillStyle=rgba(b,.35+R()*.6);X.beginPath();X.arc(px+G()*r*.1,py+G()*r*.1+R()*r*.07,.5+R()*1,0,7);X.fill();}}}
-function trail(x,y,y2,co){let q=X.createLinearGradient(0,y,0,y2);q.addColorStop(0,rgba(co,.55));q.addColorStop(1,rgba(co,0));X.strokeStyle=q;X.lineWidth=1.6;X.beginPath();X.moveTo(x,y);X.quadraticCurveTo(x+6,(y+y2)/2,x+12,y2);X.stroke();}
-if(sq){burst(150,170,190,GOLD,CORAL,{n:170,spark:1});burst(930,150,205,CYAN,VIO,{n:170,spark:1});burst(62,425,100,PINK,VIO,{n:90});burst(1015,420,112,GOLD,WH,{n:100,g:.34});burst(330,60,74,MINT,CYAN,{n:70});burst(745,40,70,CORAL,PINK,{n:70});trail(150,200,470,GOLD);trail(930,180,470,CYAN);}
-else{burst(1030,150,150,PINK,VIO,{n:140,spark:1});burst(1760,140,215,CYAN,VIO,{n:180,spark:1});burst(1330,110,190,GOLD,CORAL,{n:170,spark:1});burst(1560,60,90,MINT,CYAN,{n:80});burst(1850,390,100,GOLD,WH,{n:90,g:.34});burst(640,95,112,GOLD,CORAL,{n:100,g:.3});burst(400,45,66,MINT,CYAN,{n:60});burst(840,60,62,CYAN,VIO,{n:60});trail(1330,140,410,GOLD);trail(1760,170,410,CYAN);}
-// 2027: cahaya bunga api tangan
-const P={2:'M8 36C10 12 28 2 50 2C76 2 92 17 92 40C92 66 66 84 8 138L95 138',0:'M50 2C19 2 6 32 6 70C6 108 19 138 50 138C81 138 94 108 94 70C94 32 81 2 50 2Z',7:'M6 2L95 2C70 42 50 86 40 138'};
-const o=sq?{x:212,y:366,s:1.39,gap:36}:{x:1080,y:196,s:1.60,gap:38};let ox=o.x;
-for(const d of '2027'){const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',P[d]);const L=e.getTotalLength(),pt=u=>{const p=e.getPointAtLength(u*L);return[ox+p.x*o.s,o.y+p.y*o.s]};
- for(const [w,co,al,bl] of [[30,[255,140,40],.34,26],[15,[255,176,70],.55,10],[7.5,[255,226,160],.95,2],[3.6,[255,255,246],1,0]]){N.save();N.filter=bl?`blur(${bl*D*.5}px)`:'none';N.strokeStyle=rgba(co,al);N.lineWidth=w*o.s*.72;N.lineJoin='round';N.stroke(new Path2D((()=>{let s='';for(let i=0;i<=140;i++){const p=pt(i/140);s+=(i?'L':'M')+p[0]+' '+p[1]}return s})()));N.restore();}
- for(let i=0;i<L*11;i++){const [x,y]=pt(R()),t=R()*6.283,l=(R()**3.2)*46*o.s*.72+3,g=l*l*.006,x2=x+Math.cos(t)*l,y2=y+Math.sin(t)*l+g;N.strokeStyle=rgba(R()<.3?WH:[255,176+R()*60|0,70+R()*70|0],.12+R()*.55);N.lineWidth=.35+R()*.9;N.beginPath();N.moveTo(x,y);N.quadraticCurveTo((x+x2)/2,(y+y2)/2-g*.5,x2,y2);N.stroke();
-  if(R()<.13){N.fillStyle=rgba(WH,.9);N.beginPath();N.arc(x2,y2,.5+R()*1.1,0,7);N.fill();}}
- ox+=100*o.s+o.gap;}
-Promise.all([document.fonts.ready,bg.decode()]).then(()=>document.body.dataset.ok=1);
+const sq=new URLSearchParams(location.search).get('k')!=='wd',W=sq?1080:1920,H=1080;document.body.className=sq?'sq':'wd';h.innerHTML=sq?'SELAMAT TAHUN BARU':'SELAMAT<br>TAHUN BARU';s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+let sd=sq?4:8;const R=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const C=['#f4512c','#ffb52e','#19a7a0','#2b8fd6','#ff7f6b'];
+// bentuk gambar: lengkung bersih + tiga jalur warna
+const shape=o=>sq?`M-20 ${572-o}C300 ${492-o} 780 ${492-o} 1100 ${572-o}L1100 816L-20 816Z`:`M${1010-o} -20C${860-o} 300 ${860-o} 760 ${1050-o} 1100L1940 1100L1940 -20Z`;
+const img=sq?'<image href="siang.jpg" x="-60" y="484" width="1200" height="675" preserveAspectRatio="none"/>':'<image href="siang.jpg" x="330" y="-6" width="1940" height="1091" preserveAspectRatio="none"/>';
+let o=`<defs><linearGradient id="g" x1="0" y1="0" x2="${sq?0:1}" y2="1"><stop offset="0" stop-color="#cfeefb"/><stop offset=".55" stop-color="#f3fbfe"/><stop offset="1" stop-color="#fff"/></linearGradient><clipPath id="c"><path d="${shape(0)}"/></clipPath></defs><rect width="${W}" height="${H}" fill="${sq?'#fff':'url(#g)'}"/>${sq?`<rect width="${W}" height="620" fill="url(#g)"/>`:''}
+<path d="${shape(sq?27:36)}" fill="#2b8fd6"/><path d="${shape(sq?18:24)}" fill="#19a7a0"/><path d="${shape(sq?9:12)}" fill="#ffb52e"/><g clip-path="url(#c)">${img}</g>`;
+document.fonts.ready.then(async()=>{await Promise.all(['800 50px Poppins','italic 600 30px Poppins','600 20px Poppins'].map(f=>document.fonts.load(f)));
+ const bx=[...document.querySelectorAll('.t')].map(e=>{if(e.id=='h'){const r=document.createRange();r.selectNodeContents(e);return[...r.getClientRects()]}return[e.getBoundingClientRect()]}).flat(),free=(x,y,p)=>bx.every(r=>x<r.left-p||x>r.right+p||y<r.top-p||y>r.bottom+p);
+ const lim=(x,y)=>sq?y<440-60*Math.sin(x/1080*3.14):y<1080&&x<870-60*Math.sin(y/1080*3.14)&&y<700;let pts=[],n=0;
+ while(pts.length<(sq?74:62)&&n++<9000){const x=R()*W,y=R()*(sq?470:700);if(!lim(x,y)||!free(x,y,20)||pts.some(p=>Math.hypot(p[0]-x,p[1]-y)<30))continue;if(sq?R()<Math.abs(x-540)/540+.15:R()<.9-y/900)pts.push([x,y]);}
+ pts.forEach(([x,y],i)=>{const c=C[i%5],a=R()*180,k=R(),z=.85+R()*.7;o+=`<g transform="translate(${x} ${y}) rotate(${a}) scale(${z})" >`+(k<.5?`<rect x="-7" y="-3.5" width="14" height="7" rx="1.2" fill="${c}"/>`:k<.72?`<circle r="4.4" fill="${c}"/>`:`<path d="M-15 0q5 -9 10 0t10 0t10 0" fill="none" stroke="${c}" stroke-width="3.6" stroke-linecap="round"/>`)+'</g>'});
+ s.innerHTML=o;const im=new Image;im.src='siang.jpg';await im.decode();document.body.dataset.ok=1});
 </script></body></html>
