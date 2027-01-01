@@ -246,3 +246,10 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 - Banner: JANGAN padat. Kiri = logo + hero + 2027 sahaja; doa & harapan dalam jalur putih bawah (ustaz tegur "terlalu padat sebelah kiri").
 - JANGAN gaya "Canva" (garis putih tebal keliling huruf, teks letak biasa): hero + 2027 = huruf timbul melengkung (badan biru, muka putih/emas berserong), doa di tengah (Lora italic + garis emas), harapan atas ruang biru.
 - Ustaz: setiap poster perayaan guna gaya baharu ikut tema, jangan tiru gaya poster lepas.
+
+## Banner Tahun Baru di laman + poster Sedekah Jumaat (2027-01-01, arahan ustaz)
+- Banner laman = gambar yang ustaz hasilkan sendiri (gaya: reben emas berlipat, huruf timbul, corak geometri). Papan tanda pejabat yang AI ubah
+  ("Teratak Bonda Maryam") dibetulkan guna foto asal (Nafisah). Fail /m/d4f4350604bb85684216.jpg, tempat PERTAMA dalam appData.heroSlides (14 banner lama kekal).
+- SEMAK gambar AI ustaz dari dekat (papan tanda, khat, logo, doa) sebelum pasang.
+- poster/infaq-jumaat/: poster 2160x2160 + banner 1920x1080 dari ij.html?k=sq|wd (+ ij2.js). Zamrud + emas, huruf Oleo Script Swash Caps, QR FPX (disahkan jsQR),
+  CIMB 8603 2193 87 (sama dengan appData.bankAccounts), logo + khat Jawi, hadis al-Bukhari 5304. Banner ini BELUM dipasang di laman.
