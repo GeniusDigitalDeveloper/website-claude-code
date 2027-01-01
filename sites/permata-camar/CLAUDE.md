@@ -244,4 +244,5 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
   2027 jingga, jalur biru/hijau/kuning, bunga api gaya foto (zarah canvas, bukan vektor 2D), hero + 2027 tulisan berangkai Galada, teks lain Poppins. Doa: Al-Baqarah 201.
 - Ustaz TOLAK versi malam/ungu gelap ("aku xnk design ungu gelap") dan font Unbounded (huruf B nampak cacat), konfeti ("macam hari jadi") dan bunga api 2D ("macam kartun"). Poster: cerah, kemas, tiada teks atas gambar.
 - Banner: JANGAN padat. Kiri = logo + hero + 2027 sahaja; doa & harapan dalam jalur putih bawah (ustaz tegur "terlalu padat sebelah kiri").
+- JANGAN gaya "Canva" (garis putih tebal keliling huruf, teks letak biasa): hero + 2027 = huruf timbul melengkung (badan biru, muka putih/emas berserong), doa di tengah (Lora italic + garis emas), harapan atas ruang biru.
 - Ustaz: setiap poster perayaan guna gaya baharu ikut tema, jangan tiru gaya poster lepas.
