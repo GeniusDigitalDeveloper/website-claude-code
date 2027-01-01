@@ -254,7 +254,7 @@ function tarikhISO(s) {
 
 /* ===================== KLASIFIKASI REKOD ===================== */
 // BARU = pemohon pengambilan baharu | LAMA = penghuni sedia ada | BELUM = rekod lama yang belum ditanda
-function jenisRekod(item) { const j = String(item.jenisPemohon || "").toUpperCase(); return j === "LAMA" || j === "BARU" ? j : "BELUM"; }
+function jenisRekod(item) { const j = String(item.jenisPemohon || "").toUpperCase(); return j === "LAMA" ? "LAMA" : "BARU"; }
 function keputusanRekod(item) {
   const k = String(item.ulasanDanKelulusan?.keputusan || item.pejabat?.keputusan || "").toUpperCase();
   return k === "DITERIMA" || k === "DITOLAK" ? k : "DIPROSES";

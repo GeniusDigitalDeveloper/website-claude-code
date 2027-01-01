@@ -59,6 +59,8 @@ for f, ke in KE.items():
     if f[0] == '4':
         i = s.index('id="btnLogout"'); i = s.rindex('<button', 0, i)
         s = s[:i] + '<a id="btnBorangLama" href="/dashboard-penghuni/borang-penghuni-lama" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-black whitespace-nowrap transition">＋ Borang Penghuni Lama</a>\n      ' + s[i:]
+        # Rekod tanpa jenisPemohon dikira BAHARU, sama seperti Panel Pentadbir (baris "jenisRekod = ..." dalam fail 3)
+        s = rep(s, 'return j === "LAMA" || j === "BARU" ? j : "BELUM"; }', 'return j === "LAMA" ? "LAMA" : "BARU"; }')
         # Arahan PDF: paparan dashboard hanya untuk emel pentadbir. Senarai emel ada dalam RULES sahaja (nod akses), bukan dalam kod awam ini.
         s = rep(s, 'if (u) { $("emelPengguna")', 'if (u) { try { await dbm.get(dbm.ref(db, NOD_INDUK + "/akses")); } catch (e) { if (/permission/i.test(String(e && e.message))) { await am.signOut(auth); mesej("Akaun ini bukan akaun pentadbir Permata Camar."); return; } } $("emelPengguna")')
         s = rep(s, 'a.onAuthStateChanged(auth, (u) => {', 'a.onAuthStateChanged(auth, async (u) => {')

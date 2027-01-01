@@ -237,3 +237,4 @@ Butiran penuh: `PROMPT-PEMINDAHAN.txt`.
 - STATUS 2026-12-31: rules permata_camar SUDAH di-Publish (digabung dengan rules HIDUP) dan 20 rekod + 2 tetapan lama SUDAH disalin (sama sebiji). Tinggal: ustaz tampal 2 kod di interactivelink, kemudian salin sekali lagi.
 - Projek permata-camar & borang-camar berada di bawah akaun Google "mediapc2026" (bukan izzulmedia01). Log masuk: alat firebase_login, ustaz tampal kod.
 - Rules hidup juga ada nod akademikCamar yang TIADA dalam database.rules.json repo. Sebelum deploy rules: baca /.settings/rules dahulu, gabung dengan versi HIDUP, JANGAN guna fail repo.
+- Dashboard: rekod TANPA jenisPemohon dikira BAHARU (sama seperti panel). Fail asal mengiranya "BELUM", jadi 2 pelajar hilang dari tab Baharu (dibaiki 2027-01-01 dalam build_borang.py).
