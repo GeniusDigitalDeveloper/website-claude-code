@@ -197,8 +197,9 @@
         @media (hover:hover) { #sliderIndicators:hover { opacity:.9; } }
         #sliderIndicators:focus-within { opacity:.9; }
         .slider-btn { position:absolute; top:50%; transform:translateY(-50%); width:44px; height:44px; border-radius:999px; background:rgba(255,255,255,.85); color:var(--maroon); display:grid; place-items:center; z-index:20; opacity:0; transition:.25s; }
-        .frame:hover .slider-btn, .slider-btn:focus-visible { opacity:1; }
-        @media (hover:none) { .slider-btn { opacity:1; } }
+        .frame:hover .slider-btn { opacity:.35; } .frame .slider-btn:focus-visible { opacity:.9; } /* ustaz 2027-01-01: lutsinar supaya banner tidak terhalang */
+        @media (hover:hover) { .frame .slider-btn:hover { opacity:.9; } }
+        @media (hover:none) { .slider-btn { opacity:.35; } }
 
         .card { background:#fff; border:1px solid #ece4d6; border-radius:18px; transition:all .3s; }
         .card-hover:hover { transform:translateY(-4px); box-shadow:0 24px 44px -26px rgba(74,0,10,.4); border-color:rgba(212,175,55,.65); }
