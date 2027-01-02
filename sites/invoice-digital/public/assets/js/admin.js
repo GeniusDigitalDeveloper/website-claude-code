@@ -3,6 +3,7 @@
 import { t, L, getLang, applyI18n, langSwitcher } from "./i18n.js";
 import { $, $$, esc, toast, setBusy, modal, confirmBox, fmtTs, fmtDate, money, calc, todayMY, addDays, readFileAsDataURL, debounce, num, invoiceStatus, quotationStatus } from "./util.js";
 import { auth, db, F } from "./firebase.js";
+import "./fit-tables.js"; // jadual muat semua peranti
 import { onUser, signIn, signOut, errMsg, isAdminUser } from "./auth.js";
 import { getAppSettings } from "./db.js";
 import { brand } from "./shared.js";

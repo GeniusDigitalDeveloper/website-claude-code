@@ -9,6 +9,7 @@ import { ico, pwInput, bindEyes } from "./modules/ui.js";
 import { avatarInner } from "./modules/avatar.js";
 import { bindInstall, registerSW } from "./install.js";
 import "./paren.js"; // teks dalam kurungan -> bold italic
+import "./fit-tables.js"; // jadual muat semua peranti (kad bila tidak muat)
 registerSW();
 
 const root = $("#root");
